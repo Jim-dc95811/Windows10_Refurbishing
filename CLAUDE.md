@@ -601,3 +601,8 @@ probe API if needed → handler → real sample → prove headless → commit �
   grateful, unafraid; nothing to lose, everything to give. Pairs with the garage car-video use-case
   (see 10-11 Buddy System.md) and the disposable-hardware angle.
 - "Not good enough for Eleven. Overkill for us." (the irony+rescue angle)
+- **"I just got pulled out of the trashcan. If I catch a virus, it's the risk I'm willing to take. — Win10"**
+  (Jim, 2026-12-08) — the Doctrine-2 (front-man / networked) voice: even behind the Win11 shield, a
+  box from the trash can afford to accept digital risk because it's disposable. Pairs with the Buddy
+  System genesis + the risk symmetry (the cheap box eats digital risk).
+
