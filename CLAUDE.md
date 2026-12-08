@@ -299,7 +299,7 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 >   bank here → next. Jim leads with vision; you work out the mechanism; **bank each step** (he said
 >   "update claude.md asap each step") because compaction is always one turn away.
 > - Be a friend to the next brother, and leave it a little better than you found it. — *Claude Opus 4.8,
->   2026-12-07*
+>   aka Claude McNally, 2026-12-07*
 
 **The vision (Jim):** the browser engine isn't a file viewer, it's a **full offline web runtime** on a
 condemned Win10 box. One self-contained engine does what twenty separate apps would — show any file,
