@@ -244,3 +244,35 @@ the RISK, and each takes only the one it can afford:
 Neither box is ever exposed to the risk it can't afford: the expensive one eats digital risk (hardened
 for it), the cheap one eats physical risk (disposable for it). That symmetry is the Buddy System's whole
 point.
+
+---
+
+## The "Windows 11 / Windows 10 server" — serve the fetched goods on the LAN, appliance-style (Jim, 2026-12-08)
+
+A refinement of HOW the Win11 middleman delivers to the Win10. Same direction as always (Win10
+consuming internet products; Win11 is the only box touching the net). The twist: instead of a file
+dropped into the Win10's folder (the watched-drop-folder relay), the **Win11 middleman re-serves the
+fetched goods on the local network, exactly like our offline appliance serves phones.**
+
+- **Win11 = an internet-connected LOCAL SERVER (a caching gateway).** It runs a sub-app — same shape as
+  the appliance's `serve.py` — living on the LAN. When something's wanted from the internet, the Win11
+  (patched, firewalled, AV) fetches it over its connection, vets/caches it, and **publishes it on the
+  local net.**
+- **Win10 = a pure LAN browser client, behind the curtain.** Points at the Win11's local address, reads
+  the content there; its OS never touches the internet, it only renders LAN-served content in a browser
+  (UDE sandboxing still applies). Dumb, passive, disposable, safe.
+
+**Why it's nice over the file-drop relay:**
+1. **Reuses the appliance serving pattern we already built** — the Win11 just runs the same kind of
+   local server. One mental model for the whole family: a box serves the LAN; this one also has a pipe
+   to the internet.
+2. **Serves the WHOLE LAN, not just the Win10** — phones, tablets, the garage box all read the same
+   locally-served goods. Fetch once, serve many.
+
+**Safety unchanged:** the Win11 is the ONLY box touching the internet (patched/guarded, vets before
+serving — the gate + the AV scan); everything else consumes from the LAN behind it. Still banked /
+not built.
+
+**Open (shapes the build):** does the Win11 server **fetch on demand** (a client asks → Win11 gets it →
+serves it = a live caching gateway) or **pre-stage a cache** (Win11 pulls a set ahead of time, then
+serves it fully offline = just another appliance)?
