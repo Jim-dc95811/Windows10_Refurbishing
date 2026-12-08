@@ -430,3 +430,30 @@ OUTER page and is the only thing that transforms/zooms/positions those iframes o
 stream, the universal save falls out of it. One middleman, three payoffs. The gesture/input router (what
 counts as a display gesture vs passes through to the handler) is the whisperer's brain and the real
 design work. NOT built — concept; effects/mechanics get documented when built and measured.
+
+### …and gates — the lateral-navigation layer of the onion (Jim, 2026-12-08)
+
+Zoom/peel is only ONE axis of movement: **depth** (into a world → deeper worlds → the live file at the
+core). **Gates are the other axis: lateral leaps.** A gate is a marked spot on one tiled world that,
+when you traverse it, makes the whisperer swap you to a *different* world entirely — across, not nested
+below. This is **EarthStick's World Gates generalized off the globe onto the UDE content plane** (the
+wormholes / hub / Home↔Central Park, but between content-worlds).
+
+So the onion gets a full navigation grammar, two motions:
+- **Peel (zoom)** — down into a world, deeper worlds, the live handler/file at the center.
+- **Gate (leap)** — sideways to a *connected* world via a targeted hotspot.
+
+Together the product stops being a pile of worlds and becomes a **graph of worlds you travel**: gates =
+the edges, zoom = the depth, every node its own blooming onion with a real file at its heart. Spatial
+hypertext — the web, but the pages are flyable worlds and the links are wormholes — and **fully offline**,
+because every gate points to another *local* world on the box.
+
+**Mechanism (gentle — mostly already on the bench):** a gate = a targeted hotspot/region on the plane
+with a `to` target (exactly the World Gates `gate=1, to=partner` placemark pattern); the whisperer loads
+the target world on traversal. The box server already serves many worlds at `/m/<slug>/`, so world-swap
+plumbing is mostly there.
+
+**Open design calls (when built):** (1) traversal = click the gate, or *fly into* it EarthStick-style
+(zoom into the gate region past a threshold = you're through)? (2) what a gate can target — another
+tiled world, a specific file/handler, or a deep region of another world? NOT built — concept; banked so
+the onion's navigation layer rides with the rest.
