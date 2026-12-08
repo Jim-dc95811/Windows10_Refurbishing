@@ -391,3 +391,34 @@ that works anywhere but heavy. So the real shape is BOTH — distill the handful
 — put a request in the home cabinet, the twin's far door opens on the internet, only the distilled
 result appears back. Ours is the SAFER cabinet: requests out, only vetted essence back. Internal
 metaphor only — coin our own name if it ever goes public-facing.)*
+
+### THE GOVERNING PRINCIPLE — one fixed cabinet, all intelligence server-side (Jim, 2026-12-08)
+
+**The doctrine:** instead of solving display/distill/input problems one-at-a-time, per-site, invest
+up front in a pair of **really good, FIXED Vanishing Cabinets** — master the mechanics ONCE (mouse/
+coordinate placement, screen size, pixel count, pixel format, codec, input protocol) and **that client
+machine never changes.** Then **all the intelligence lives on the Win11 side,** and what comes out is
+**perfectly pre-processed for that one known playback platform.**
+
+**This is the proven thin-client / fixed-terminal architecture** (game streaming — GeForce Now/Stadia;
+VNC; set-top boxes; browser-isolation products): a dumb, fixed, perfectly-known client + all the brains
+on the server. Known ground, not a gamble — lean on existing stacks.
+
+**Why the up-front cost is the smart trade:** nail the cabinet spec once and freeze it, and the hard
+interface problems (coordinate mapping, scaling, format, codec) are solved FOREVER because the target
+never moves. Every future capability stops being "make it work on the client" and becomes just **"emit
+the right bytes for the one known cabinet"** — done on the capable, patched Win11 where you can run
+anything. Complexity pools on the flexible side; the client stays a stone-simple, unchanging screen +
+input surface.
+
+**It kills the coordinate-drift caveat** (from the mechanism note above): don't keep the virtual-screen
+size equal to the frame size *dynamically* — **FIX them.** Known resolution, known pixel count, mastered
+once; the mimic can't drift because nothing changes.
+
+**The one honest counsel (freezing cuts both ways):** the value is entirely that it never changes, so
+choose the spec with care and **generously** — resolution/pixel-format/input/codec headroom enough that
+you won't want to change it. When you genuinely must, version it **deliberately and rarely — Cabinet v1,
+v2 — never per-feature.** Stability is the product; a churning spec gives back everything this buys.
+
+**It unifies the whole family** — the UDE, the distill tier, the pixel-mirror, the entire curtain all
+get simpler against a single frozen endpoint. This is the governing design principle for the cabinet.
