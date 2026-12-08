@@ -228,17 +228,78 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
   flagship being info kiosks. Captured in **Win 10 App Ideas.md**.
 - README reworded off "refurbish/surplus-market" to the slow-club / broadcaster framing.
 - This CLAUDE.md absorbed the portable rules, method, and Windows-10 knowledge (native, no ties).
-- **Universal Display Engine.md** written — the research hoard is done; the engine is ready to
-  prototype (first fork: broadcaster switchboard vs local-viewer WebView2 host — Jim's call).
-- **NEXT:** build the Phase-1 hype flyer (one-page, news-style) — "The Windows 10 Slow Club: too
+- **Universal Display Engine.md** written — the research hoard is done.
+- **Giant-image lane** added to the hoard from a rescan of **Picture World Maker** (photo tiler +
+  MBTiles→TPKX → Leaflet deep-zoom; native, no git tie).
+- **Building the toolbox NOW** (Jim's "one ring to rule them all, not afraid of the darkness" — one
+  offline engine instead of a list of apps that each bug out offline). See the toolbox section below.
+- **NEXT (after the toolbox):** finish the server skeleton + format map + manifest, then the first
+  demo (switchboard); separately, the Phase-1 hype flyer (one-page, news-style) — "The Windows 10 Slow Club: too
   slow for Eleven, perfect for us" — with the 240M stat, the one-checkbox villain, the offline-is-
   safe twist, "one box, countless jobs," and an example-machine table ("not good enough for Eleven,
   overkill for us"). Then proposals; then Phase 2 (equipment).
 
+## The Universal Display Engine toolbox — build plan & state (2026-12-07)
+
+**The vision (Jim):** the browser engine isn't a file viewer, it's a **full offline web runtime** on a
+condemned Win10 box. One self-contained engine does what twenty separate apps would — show any file,
+run forms/lookups/calculators/training, take phone camera/GPS/uploads back, serve live data — and it
+**never flinches at being offline** because everything it needs is already in the bag. "One ring to
+rule them all, not afraid of the darkness." Capability map lives in **Win 10 App Ideas.md** ("the
+engine & build" section) and the research in **Universal Display Engine.md**.
+
+**Rule Jim set: trick out the toolbox BEFORE any demo.** The box is offline — no CDN, no `npm` at
+deploy — so **every viewer must be a local, version-pinned file vendored ahead of time.** A
+half-vendored toolbox is a half-package; assemble the complete set first.
+
+**Folder:** `Universal Display Engine/` → `viewers/` (vendored JS/CSS), `giant-image/` (the tiler),
+`server/` (serving skeleton — TODO), `samples/` (one file per format to prove each — TODO).
+
+**⚠ SANDBOX NETWORK LANDMINE:** npm **and** the artifact CDNs are WALLED here — the registries
+(`registry.npmjs.org`, etc.) are in `NO_PROXY` but **DNS won't resolve them** (ENOTFOUND), and the
+proxy **403s** jsDelivr/unpkg. **GitHub clones DO work** (that's the push path). So: vendor every
+library that commits a built `dist` to GitHub via `git clone --depth 1`; the rest come **from Jim**
+(he can get past the wall — his standing offer). Leaflet was copied from his own **Lookout** offline
+build (`/home/claude/the-lookout/leaflet.js`+`.css`).
+
+**VENDORED so far (from GitHub / Jim's clones) — in `viewers/`:**
+- jszip **3.10.2** (Stuk/jszip) · papaparse **5.7.1** (mholt/PapaParse) · highlight.js **v11.x**
+  (highlightjs/cdn-release; github + atom-one-dark styles) · docx-preview **0.4.1**
+  (VolodymyrBaydalka/docxjs — covers Word, so mammoth is redundant/dropped) · fast-xml-parser
+  **5.12.1** (deck-ir dep) · utif **3.1.0** (TIFF) · leaflet (Lookout offline build).
+
+**NEEDED FROM JIM (npm/CDN-only — walled here):** drop each into `viewers/<name>/`:
+- **SheetJS** `xlsx.full.min.js` (cdn.sheetjs.com) — spreadsheets (xlsx/xls/csv)
+- **markdown-it** `markdown-it.min.js` — Markdown
+- **epub.js** `epub.min.js` (uses jszip, have it) — e-books
+- **Chart.js** `chart.umd.min.js` — dashboards/live charts
+- **deck-ir** (npm `deck-ir`) — PowerPoint pptx (uses jszip + fast-xml-parser, both have)
+- **online-3d-viewer** `o3dv.min.js` (bundles three.js) — 3D/CAD
+- *(optional later: cornerstone/dicom, libraw/heic — exotic, add on demand)*
+
+**GIANT-IMAGE TOOLS copied in** (`giant-image/`): `photo_tiler.py` (= PWM_PHOTO_TILER, Pillow+stdlib,
+per-zoom LANCZOS pyramid w/ memory release, mixed JPEG/PNG; + prepare_picture hardening) and
+`mbtiles_to_tpkx.py` (= MBTiles_to_TPKX_v0_3_0, stdlib, proven Compact Cache V2). Served via the same
+Leaflet-over-tiles path the map uses.
+
+**Format coverage tiers** (from Universal Display Engine.md): **Tier 1 = native, no library** (JPEG/
+PNG/GIF/WebP/AVIF/SVG/BMP/ICO, **PDF**, MP4/WebM video, MP3/AAC/WAV/Ogg audio, HTML/text) · **Tier 2
+= one vendored library each** (the list above) · **deep-zoom lane** for giant images.
+
+**TODO to finish the toolbox:** (1) server skeleton — tiny offline Python folder server on
+`0.0.0.0:<port>` (reuse the proven map-server pattern); (2) a documented extension/magic-byte →
+viewer **format map** (the sniffer data); (3) a **manifest README** in the toolbox (each tool: name,
+version, sha, license, what it renders) + the "needed from Jim" checklist; (4) once Jim delivers the
+6 walled libs, the toolbox is complete → then build the first **demo switchboard**. The
+broadcaster-vs-local-viewer fork (Universal Display Engine.md) is decided at demo time.
+
+---
+
 ## Resume procedure
 
 1. Clone; attach with push access (`add_repo`, `access: push`). Push with `git -c push.negotiate=true push`.
-2. Read this file → **Win 10 App Ideas.md** → the field guide PDF.
+2. Read this file → **Win 10 App Ideas.md** → **Universal Display Engine.md** → the field guide PDF.
 3. Phase 1 (hype) is active; hold Phase 2 (equipment specifics) until Jim says go.
+4. Toolbox build is active — see the toolbox section. Vendor from GitHub; the 6 walled libs come from Jim.
 
 *Keep this file lean and current. When a current-state note becomes history, trim it.*
