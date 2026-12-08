@@ -1,0 +1,30 @@
+{
+  "_comment": "Universal Display Engine - the switchboard's routing data. Extension -> how to render. The future switchboard page reads this to pick a viewer. 'tier' native = the browser engine itself (no library); 'library' = load the vendored JS in viewers/<lib>/; 'deep-zoom' = tile it (giant-image/) and show in Leaflet. 'global' is the window.* the UMD build exposes; 'needs' are other globals that must load FIRST. Confirm a file's real type by magic bytes when the extension is untrusted (OOXML/zip all start 'PK').",
+  "native": [
+    { "exts": ["jpg","jpeg","png","gif","apng","webp","avif","svg","bmp","ico","cur"], "kind": "image", "render": "<img>", "note": "deep-zoom lane instead when the image is huge (see deep_zoom)" },
+    { "exts": ["pdf"], "kind": "pdf", "render": "<embed>/<iframe>", "note": "Chromium built-in PDFium viewer" },
+    { "exts": ["mp4","m4v","webm","ogv"], "kind": "video", "render": "<video>", "note": "H.264/MP4 native in the Edge/WebView2 build; a phone browser also plays MP4" },
+    { "exts": ["mp3","aac","m4a","wav","ogg","oga","opus","flac"], "kind": "audio", "render": "<audio>" },
+    { "exts": ["html","htm"], "kind": "web", "render": "<iframe>" },
+    { "exts": ["txt","log","md.txt","text"], "kind": "text", "render": "<pre>" }
+  ],
+  "library": [
+    { "exts": ["docx"], "lib": "docx-preview", "file": "viewers/docx-preview/docx-preview.min.js", "global": "docx", "needs": ["JSZip"], "api": "docx.renderAsync(blob, container)", "note": "Word; higher fidelity than mammoth" },
+    { "exts": ["xlsx","xls","xlsm","xlsb","ods"], "lib": "sheetjs", "file": "viewers/sheetjs/xlsx.full.min.js", "global": "XLSX", "needs": [], "api": "XLSX.read -> XLSX.utils.sheet_to_html", "note": "spreadsheets -> HTML table" },
+    { "exts": ["csv","tsv"], "lib": "papaparse", "file": "viewers/papaparse/papaparse.min.js", "global": "Papa", "needs": [], "api": "Papa.parse(text) -> rows", "note": "or SheetJS; render to a table/grid" },
+    { "exts": ["pptx"], "lib": "pptxviewjs", "file": "viewers/pptxviewjs/PptxViewJS.min.js", "global": "PptxViewJS", "needs": ["JSZip","Chart"], "note": "PowerPoint; UMD requires chart.js + jszip - load those globals FIRST. Fallback for perfect fidelity: LibreOffice-headless -> PDF -> native." },
+    { "exts": ["md","markdown","mdown","mkd"], "lib": "markdown-it", "file": "viewers/markdown-it/markdown-it.min.js", "global": "markdownit", "needs": [], "api": "markdownit().render(text)", "note": "pair with highlight.js for code fences" },
+    { "exts": ["js","ts","py","c","cpp","h","hpp","java","cs","go","rs","rb","php","sh","bash","ps1","sql","yaml","yml","toml","ini","json","xml","css"], "lib": "highlightjs", "file": "viewers/highlightjs/highlight.min.js", "global": "hljs", "needs": [], "styles": ["viewers/highlightjs/styles/github.min.css","viewers/highlightjs/styles/atom-one-dark.min.css"], "note": "syntax-highlight source/logs as text" },
+    { "exts": ["epub"], "lib": "epubjs", "file": "viewers/epubjs/epub.min.js", "global": "ePub", "needs": ["JSZip"], "note": "e-books; paginate/reflow" },
+    { "exts": ["tif","tiff"], "lib": "utif", "file": "viewers/utif/UTIF.js", "global": "UTIF", "needs": [], "note": "decode TIFF (incl. multi-page) to a canvas; not native in Chromium" },
+    { "exts": ["obj","stl","ply","gltf","glb","3ds","fbx","dae","off","3mf","stp","step","igs","iges","ifc","fcstd","3dm","wrl","amf","brep"], "lib": "online-3d-viewer", "file": "viewers/online-3d-viewer/o3dv.min.js", "global": "OV", "needs": [], "note": "3D/CAD; bundles three.js + loaders" }
+  ],
+  "deep_zoom": {
+    "exts": ["huge images: jpg/jpeg/png/tif/tiff/webp beyond ~a few thousand px a side"],
+    "tool": "giant-image/photo_tiler.py -> MBTiles, optional giant-image/mbtiles_to_tpkx.py -> .tpkx",
+    "render": "viewers/leaflet/ over the tiles",
+    "coord_fork": "reuse the Mercator/TPKX map path (zero new viewer code) OR L.CRS.Simple image-pixel tiles (cleaner for a pure image)",
+    "note": "the one image case <img> can't do - a browser/phone can't load a gigapixel image; tile it once, deep-zoom it"
+  },
+  "unknown": { "action": "offer the raw file for download + a plain 'no preview for this type' - never a broken frame" }
+}

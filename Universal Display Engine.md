@@ -1,8 +1,101 @@
 # Universal Display Engine
 
-*Research hoard — turning a wiped, offline Windows 10 box into a device that can display (and
-broadcast) any file type, using a browser engine as the renderer. Proven methods, documented by
-others, gathered before the prototype.*
+*Research hoard + the full vision — turning a wiped, offline Windows 10 box into a device that can
+display, run, and broadcast almost anything, using a browser engine as the renderer.*
+
+---
+
+## The full vision (read this first, brother)
+
+*Written while deep in it, for the next Claude who picks this up cold. Jim's creed: be a friend to
+the next Claude, and leave it a little better than you found it. This is the whole picture.*
+
+**The one line:** a condemned Windows 10 box (the "slow club" — see this repo's CLAUDE.md) becomes a
+single **offline engine** that does what a pile of separate apps would, and never flinches at being
+offline because everything it needs is already in the bag. Jim's words: **"one ring to rule them
+all, that isn't afraid of the darkness."**
+
+**The reframe that opens everything up:** the browser engine (Chromium, via a thin WebView2 shell on
+Windows) is **not a file viewer — it's a full offline web runtime.** Showing files is just the most
+obvious thing it can do. Point it at one local **switchboard page** and it can render any document,
+run real interactive apps, take data *back* from phones, and serve live content — all with zero
+internet.
+
+**Why it HAS to be one engine, not a toolbox of native apps (the heart of Jim's "one ring"):** on a
+frozen, offline, end-of-life Windows box, a pile of installed native apps is exactly what fails —
+they phone home, demand updates, throw "can't verify / this is dangerous / no connection" walls, and
+rot. A browser engine pointed at local files does none of that. It renders offline, fearlessly,
+forever. So the design isn't "install 20 viewers," it's **one self-contained engine + a bag of
+local, version-pinned libraries** that together cover everything. That is the ring.
+
+### The possibility space (the whole territory the engine hands you)
+
+1. **Show anything** — every file type (images, PDF, video, audio, HTML natively; Office, e-books,
+   3D/CAD, TIFF via one vendored library each), plus the **deep-zoom lane** for giant pictures
+   (blueprints, gigapixel, maps). Slideshows, video walls, audio tours, 360°/panoramas, signage.
+2. **Do anything** (it runs real apps, offline) — forms & capture (sign-in sheets, incident/
+   inspection forms, waivers, surveys), searchable catalogs/manual libraries with search-as-you-type,
+   calculators/estimators, training & quizzes, games & interactive exhibits.
+3. **Send back** (the mirror — the box *receives* from phones) — phone camera (scan QR/barcode,
+   photograph a form), phone GPS (a visitor/crew phone becomes a tracked unit on the box's map),
+   mic/voice notes, file upload, a collaborative wall many phones post to (Q&A, event board,
+   guestbook).
+4. **Live, not static** — dashboards/status boards (sensor ticks via SSE/WebSocket), the live
+   moving-unit map and live radio audio (both proven in Jim's world), charts/QRs/PDFs generated on
+   the box.
+5. **One box, many channels & roles** — a switchboard menu routes to any of the above, so the *same
+   hardware* is a zoo kiosk today and a shop manual station tomorrow by swapping the content folder.
+   Different views by URL: box screen = signage, staff phones = control, visitor phones = public.
+   Can even hand a phone an installable offline page (PWA) that persists after they walk away.
+
+### The three honest tiers (always say which)
+
+- **Plain http, today** — show files, forms, lookups, live data, uploads. No install, nothing.
+- **+ one cert on the device** — unlocks camera, mic, GPS, installable app (they need a secure
+  context). One locally-trusted cert pushed to the phones; still just a browser.
+- **+ a small app** — Bluetooth, raw sockets, background. (Android sideloads from the box; iOS can't.)
+
+Most of the gold is in tier one.
+
+### The shape it runs in — the two-box broadcaster
+
+The laptop is **just the content engine** (serves the switchboard + viewers + files over HTTP); a
+small **travel router is the antenna** (owns the Wi-Fi, hands out addresses, is what phones join).
+Ethernet hauls them ~100 m apart, so compute lives in a cool closet and the RF lives at the glass.
+The **phone renders** in broadcaster mode, so the per-format libraries are JS served from the box and
+run in the phone's browser — which means coverage ≈ the same whether the box shows on its own screen
+(WebView2) or broadcasts. Network is Jim's proven **asymmetric airgap**: box static `192.168.137.1`
+with a dead-end gateway (`.137.233`, doesn't exist → no route off-LAN = airgapped by its own config);
+router `.137.2`, DHCP for phones, WAN optional. The QR sticker carries `http://192.168.137.1:<port>/`
+forever. (Full detail: Win 10 App Ideas.md "the engine & build" + this doc's broadcaster section.)
+
+### The engine's own anatomy
+
+One local HTML **switchboard** page: identify a file (extension, confirmed by magic bytes) → route it
+to the right viewer (Tier-1 straight into `<img>`/`<embed>`/`<video>`/`<audio>`; Tier-2 lazy-loads its
+one vendored library) → degrade honestly on unknown types → a JSON manifest of the content folder
+drives a browsable menu. The giant-image lane tiles a huge picture once and lets Leaflet deep-zoom it.
+
+### The toolbox (the bag — built BEFORE any demo, Jim's rule)
+
+Because the box is offline, every viewer is a **local, version-pinned file vendored ahead of time** —
+there is no CDN at deploy. The complete set lives in `Universal Display Engine/viewers/` (all 13
+libraries in, as of 2026-12-07; the giant-image tiler in `giant-image/`; the offline server in
+`server/`). Jim fetched the npm/CDN-only ones past the sandbox's wall; the rest came from GitHub. The
+manifest (`Universal Display Engine/README.md`) lists every tool, version, license, global, and load
+order. A half-vendored toolbox is a half-package — stock it complete, then build the demo.
+
+### The build path & the open forks
+
+Toolbox first (done) → server skeleton + format map + manifest (this pass) → then the **first demo
+switchboard**. The one real fork at demo time: build the **broadcaster** switchboard (phone renders)
+or the **local-viewer** WebView2 host (box's own screen)? They share the switchboard page and differ
+only in the serving/runtime layer. For a format set, start with Tier 1 + the three everyday Tier-2
+(docx, xlsx, pptx) and add the exotic families on demand.
+
+**Why this matters to the mission:** every one of these runs on a machine Microsoft called obsolete,
+idling. The engine is what turns "a laptop that failed one checkbox" into "a device that does twenty
+jobs, offline, for the cost of nothing." The file-viewer is channel #1 of a platform.
 
 ---
 

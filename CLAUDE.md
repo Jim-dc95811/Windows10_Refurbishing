@@ -270,11 +270,8 @@ build (`/home/claude/the-lookout/leaflet.js`+`.css`).
   markdown-it **14.1.0** · epub.js **epub.min.js** (needs jszip — present) · Chart.js
   **chart.umd.min.js** · online-3d-viewer **o3dv.min.js** (global `OV`, bundles three.js — 3D/CAD).
 
-**STILL NEEDED FROM JIM — just #6, PowerPoint.** deck-ir turned out to be a bare/ESM package with no
-clean drop-in; **switched to `pptxviewjs`** (gptsci/pptxviewjs, v1.2.0) which ships one self-contained
-`dist/PptxViewJS.min.js` and whose only peers are **chart.js + jszip (both already vendored)**. The
-exact file: `https://cdn.jsdelivr.net/npm/pptxviewjs@1.2.0/dist/PptxViewJS.min.js` → drop in
-`viewers/pptxviewjs/`. (Fallback for pixel-perfect Office: LibreOffice-headless → PDF → Tier-1.)
+- pptxviewjs **1.2.0** (PowerPoint; deck-ir dropped as ESM-only; pptxviewjs peers chart.js+jszip,
+  both present) — delivered by Jim. **All 13 viewer libraries are now vendored — the set is COMPLETE.**
 - *(optional later: cornerstone/dicom, libraw/heic — exotic, add on demand)*
 
 **GIANT-IMAGE TOOLS copied in** (`giant-image/`): `photo_tiler.py` (= PWM_PHOTO_TILER, Pillow+stdlib,
@@ -286,12 +283,18 @@ Leaflet-over-tiles path the map uses.
 PNG/GIF/WebP/AVIF/SVG/BMP/ICO, **PDF**, MP4/WebM video, MP3/AAC/WAV/Ogg audio, HTML/text) · **Tier 2
 = one vendored library each** (the list above) · **deep-zoom lane** for giant images.
 
-**TODO to finish the toolbox:** (1) server skeleton — tiny offline Python folder server on
-`0.0.0.0:<port>` (reuse the proven map-server pattern); (2) a documented extension/magic-byte →
-viewer **format map** (the sniffer data); (3) a **manifest README** in the toolbox (each tool: name,
-version, sha, license, what it renders) + the "needed from Jim" checklist; (4) once Jim delivers the
-6 walled libs, the toolbox is complete → then build the first **demo switchboard**. The
-broadcaster-vs-local-viewer fork (Universal Display Engine.md) is decided at demo time.
+**TOOLBOX STATUS: COMPLETE (2026-12-07).** All 13 viewer libs vendored; giant-image tiler in
+`giant-image/`; `server/serve.py` (offline 0.0.0.0 folder server) built; `format-map.json` (the
+switchboard routing data) written; `Universal Display Engine/README.md` is the manifest (every tool:
+version, license, global, load order). **The full vision for a resuming Claude is the opening section
+of `Universal Display Engine.md` — read it first.**
+
+**NEXT (toolbox → first demo):** (1) `samples/` — one real file per format to prove each viewer end to
+end; (2) the **switchboard page** — reads `format-map.json`, sniffs the file, lazy-loads the right
+viewer (THIS is the demo). The one fork at demo time: **broadcaster** (phone renders) vs
+**local-viewer** (WebView2 on the box's own screen) — they share the switchboard, differ only in the
+serving/runtime layer. Load-order landmine: load `jszip` (and `chart.js` for pptx) before
+docx-preview/epubjs/pptxviewjs.
 
 ---
 
