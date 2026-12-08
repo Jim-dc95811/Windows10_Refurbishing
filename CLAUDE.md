@@ -357,11 +357,23 @@ console errors; docx = full page w/ heading+bullets+table, xlsx = Budget/Notes t
 v0.1 single-file native build is what he has; a served v0.2 bundle — page + viewers/ + serve.py + a
 .bat — is the next deliverable when wanted).
 
-**NEXT, one sample-proven type at a time:** **pptx** (pptxviewjs; load jszip + chart.js first;
-LibreOffice→PDF fallback for fidelity) · **epub** (epub.js + jszip) · **tiff** (UTIF → canvas) ·
-**3D/CAD** (online-3d-viewer, global `OV`) · **giant-image** (Python-on-box: photo_tiler → tiles →
-Leaflet, cached) · exotic (DICOM/RAW/HEIC) on demand. `tpkx/mbtiles` already done (#2, served).
-Each step: write the handler, drop a real sample in `samples/`, prove it renders headless, commit, next.
+**#4 DONE — tiff, epub, 3D/CAD (2026-12-07), v0.2 served.** Three more library handlers, same
+lazy-load pattern: **tiff** (UTIF → `UTIF.decode`/`decodeImage`/`toRGBA8` → canvas, multi-page),
+**epub** (epub.js `ePub(buf).renderTo(host,{flow:'scrolled-doc'}).display()`, needs jszip),
+**3D/CAD** (online-3d-viewer: `new OV.EmbeddedViewer(host,{}).LoadModelFromInputFiles([new
+OV.InputFile(name, OV.FileSource.File, file)])` — key `"3d"`, exts stl/obj/ply/gltf/glb/step/iges/
+ifc/… global `OV`). Added `tiff/epub/3d` to `DOC_LAYOUT` + host CSS. Real samples (Sample.tiff
+2-page, Sample.epub minimal epub3, Sample.stl cube). **PROVEN headless**: all three render (3D =
+shaded interactive cube, tiff = canvas, epub = iframe), only a benign `unload` permissions-policy
+console notice (headless quirk, not a failure). **Handler count now: image·pdf·video·audio·text·html·
+docx·xlsx·markdown·code·tiff·epub·3D in the page (13), + tpkx/mbtiles via the box server.**
+
+**NEXT:** **pptx** (pptxviewjs — the fuzzy one: global `PptxViewJS`, a class with `.render`; needs
+jszip + chart.js globals first; confirm exact API; LibreOffice→PDF fallback for fidelity) ·
+**giant-image** (wire the deep-zoom lane into the switchboard as a `where:box` handoff to
+tpkx_server) · exotic (DICOM/RAW/HEIC) on demand. Still open: re-deliver a served v0.2 bundle to
+Jim's Downloads (page + viewers/ + serve.py + a .bat) when wanted. Each step: handler → real sample
+→ prove headless → commit → next.
 
 ---
 
