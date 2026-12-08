@@ -281,6 +281,9 @@ function imgDims(f){ return new Promise(res=>{
   im.onload=()=>{ clearTimeout(to); const d={w:im.naturalWidth,h:im.naturalHeight}; URL.revokeObjectURL(url); res(d); };
   im.onerror=()=>{ clearTimeout(to); URL.revokeObjectURL(url); res({failed:true}); };
   im.src=url; }); }
+// Filenames, extensions and error text are untrusted — HTML-escape before any innerHTML.
+function esc(s){ return String(s).replace(/[&<>"']/g, c => (
+  {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function giantCard(f,dim){
   const box=el('div',{className:'boxhand'});
   const dims = dim.failed ? 'too large for the browser to decode'
@@ -290,7 +293,7 @@ function giantCard(f,dim){
     '<h3>Deep-zoom this on the box</h3>'+
     '<p>This picture ('+dims+', '+fmtSize(f.size)+') is past what a browser can open in one piece. '+
     'The box tiles it once — a pyramid like a map — so you can pan and zoom it in the same pane, offline.</p>'+
-    '<div class="bh-cmd">python giant-image/giant_server.py "'+f.name.replace(/"/g,'')+'"</div>'+
+    '<div class="bh-cmd">python giant-image/giant_server.py "'+esc(f.name.replace(/"/g,''))+'"</div>'+
     '<p class="bh-sub">Then open the <code>http://&lt;box&gt;:8788/</code> address it prints — on this screen or any phone on the box Wi-Fi.</p>';
   return box;
 }
@@ -311,12 +314,12 @@ async function show(file, key){
       degrade(view, '<p><b>This type needs the engine served.</b></p><p>The '+key+' handler loads its '+
         'offline library from the <b>viewers</b> folder. Run <b>serve.py</b> (or keep this page beside '+
         'its <b>viewers</b> folder) and open it again.</p>', file);
-    else degrade(view, '<p>Couldn’t render this '+key+': '+(err.message||err)+'</p>', file);
+    else degrade(view, '<p>Couldn’t render this '+esc(key)+': '+esc(err.message||err)+'</p>', file);
   }
 }
 function degrade(view, html, file){
   const d=el('div',{className:'degrade'});
-  d.innerHTML = html || ('<p><b>No viewer for <b>.'+((file.name.split('.').pop()||'?').toLowerCase())+
+  d.innerHTML = html || ('<p><b>No viewer for <b>.'+esc((file.name.split('.').pop()||'?').toLowerCase())+
     '</b> yet.</b></p><p>This build opens the native tier (images, PDF, video, audio, HTML, text), '+
     'documents (Word, Excel, Markdown, code, TIFF, EPUB, PowerPoint, 3D meshes), and — via the box '+
     'servers — TPKX/MBTiles maps and gigapixel images.</p>');

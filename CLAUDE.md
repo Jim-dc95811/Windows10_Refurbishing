@@ -466,6 +466,22 @@ code (giant_server imports + name, pycache) → then the packaging pass (#1). Ba
   `giant-test-245f0df4`) not a bare hash. `__pycache__/` untracked + `.gitignore`d. Re-proven: giant
   server tiles + serves, tiles 200, 0 errors.
 
+**SECURITY AUDIT DONE (2026-12-07, 3rd cold agent — adversarial/hostile-input + LAN lens). NO BLOCKERS.**
+The headline threat is already DEFENDED (verified headless): hostile HTML renders in a locked
+`<iframe sandbox="">`, hostile SVG via `<img>` — neither runs script; box tile servers can't be
+path-traversed (fixed asset set + pre-discovered maps, int tile coords); no HTTP route writes to disk;
+nothing phones home (grep-clean). **FIXED this session: SNAG 1 DOM-XSS** — untrusted filename/extension/
+error text now HTML-escaped (`esc()`) before any `innerHTML` in `giantCard`/`degrade`/the render-error
+path; proven: `<img onerror>` payloads in a filename AND an extension both stay inert (xssF=0/xssE=0),
+normal names intact. **Documented as KNOWN-ACCEPTED (secret-less offline friendly-LAN box) with a loud
+caveat in README "Security posture":** doc/media handlers parse untrusted bytes with third-party libs
+IN-ORIGIN (only HTML is sandboxed), and some formats (glTF/epub external `uri`s) become **outbound
+beacons the instant the box is networked** — the "offline ⇒ no leak" guarantee holds ONLY while offline.
+Also noted: `serve.py` dir-listing + no conn cap (fine for a public-content kiosk), and the tiler's
+`MAX_IMAGE_PIXELS=None` bomb is operator-placed (CLI arg), not a LAN vector. **Hardening still open
+(README Still TODO): sandbox the doc handlers in an iframe · disable serve.py autoindex + add a conn cap
+· a sane pixel cap in the tiler.** (Coverage-breadth auditor was held per Jim's interrupt — not run.)
+
 **STILL OPEN after the audit fixes:** **#1 the one-obvious-`.bat` + `System Files/` packaging pass** (a
 non-coder still can't run it without a terminal — the biggest remaining honesty gap, its own step) · N1
 `.tpkx` over-reports extent for tiny flat pictures (render fine — empty tiles 204; loose `fitBounds`

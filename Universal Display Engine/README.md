@@ -94,6 +94,38 @@ router. Offline, no deps, correct MIME types for the viewers, no-store caching.
 All three bind `0.0.0.0`, so any phone on the box's Wi-Fi opens the printed address — nothing installed
 on the phone.
 
+## Security posture (cold-audited 2026-12-07)
+
+The engine opens **untrusted files** and serves over a LAN, so it was audited as such. The deployment
+that makes this safe: a **secret-less, fully offline** box on a **friendly Wi-Fi** — no accounts, no
+cookies, no credentials, nothing to steal, and no internet to exfiltrate to.
+
+**Defended (verified):** a hostile **HTML** file renders in a locked `<iframe sandbox="">` and a hostile
+**SVG** goes through `<img>` — neither runs its script (proven headless). The box tile servers can't be
+path-traversed to arbitrary files (routes only serve a fixed asset set + pre-discovered maps; tile
+coords are ints). Nothing writes to disk on an HTTP request. Nothing phones home (`grep`-clean: no
+`urlopen`/`requests`/`subprocess`/`eval`; the one socket is `lan_ip()`'s send-nothing trick).
+
+**Fixed:** untrusted **filenames/extensions** are now HTML-escaped before any `innerHTML` (was a
+low-impact DOM-XSS in the giant-image and degrade cards).
+
+**Known, accepted on this deployment — do NOT forget if the box ever gets networked:**
+- Document/media handlers (docx/xlsx/pptx/epub/tiff/3D) parse untrusted bytes with third-party libs
+  **in the page origin** (only the HTML handler is iframe-sandboxed). On a secret-less offline origin the
+  blast radius is "deface the current view / read the already-public served folder." **But** some of
+  those formats can embed **external resource URLs** (a glTF/epub with a remote `uri`), which become
+  **outbound beacons the instant the box touches a network.** The "offline ⇒ can't leak" guarantee holds
+  *only while the box stays offline.*
+- `serve.py` is a plain static server (directory listing on, serves its own source, no connection cap).
+  Fine for a kiosk whose content is meant to be public; don't point `--dir` at a folder with private
+  files.
+- The tiler sets `Image.MAX_IMAGE_PIXELS = None` — a crafted gigapixel image can OOM the box during
+  tiling, but the image is **operator-placed (a CLI arg), never an HTTP upload**, so it's self-inflicted,
+  not a LAN attack.
+
+Hardening still open (see below): sandbox the document handlers in an iframe; disable the `serve.py`
+directory index + add a connection cap; a sane pixel cap in the tiler.
+
 ## Still TODO
 
 1. **One-obvious-`.bat` + `System Files/` packaging** so a non-coder runs it without a terminal
@@ -103,6 +135,7 @@ on the phone.
    3DM/compressed-glTF support offline.
 3. **Exotic, add on demand (not vendored yet):** cornerstone.js (DICOM), libraw-wasm (camera RAW),
    heic2any/libde265 (HEIC) — each a vendored lib + one handler, same pattern.
+4. **Security hardening** (from the cold audit, low-priority on an offline secret-less box): sandbox the document handlers in an iframe like the HTML handler; disable `serve.py`'s directory index + add a connection cap; a sane `MAX_IMAGE_PIXELS` cap in the tiler.
 
 The switchboard page (`index.html`, 14 handlers) and the `samples/` proof files are **done** and proven
 offline; the fork (broadcaster-vs-local-viewer) is in `../Universal Display Engine.md`.
