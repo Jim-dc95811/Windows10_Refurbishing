@@ -169,3 +169,25 @@ that costs nothing and lasts.
 
 *Verify every protection claim against a real test before it goes on any public piece — this is a
 security pitch, and a wrong line here is worse than no line.*
+
+---
+
+## The teaching metaphor (Jim, 2026-12-07) — "internet sausages to the guy in the garage"
+
+A Windows 11 PC up in the house feeds a Windows 10 PC who lives in the garage with **internet
+sausages.** It maps the whole architecture exactly:
+
+- **Win11 = the house:** online, patched, has the firewall + AV. The kitchen with the grinder.
+- **Win10 = the guy in the garage:** frozen, offline, never walks to the store himself. He only eats
+  what's handed through the slot in the wall.
+- **The Python broker = the slot + the grinder:** Win11 fetches the raw internet, the file lands ON the
+  Win11 first where its AV scans it, and only the safe ground result is passed down. Garage guy gets a
+  sausage, never the raw trip to the street.
+
+**Honest edges (don't oversell):** the grinding (AV scan of a downloaded file) only happens in the
+**fetch-and-scan broker** mode — Win11 fetches, scans, then hands over. Plain **ICS is NOT a grinder** —
+it's just leaving the garage's inside door to the house open: the garage guy reaches the street *through*
+the house (a NAT inbound shield), but nobody scans anything in transit. And the slot is **one-way by
+design** (bidirectional containment): the house treats the garage guy as "an annoying app, not a
+roommate" — sausages go out to him, he can't wander into the kitchen (link NIC on a Public/untrusted
+profile, the broker the only listener he can reach, internet only through it, least-privilege).
