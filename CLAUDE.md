@@ -327,7 +327,10 @@ a folder with `/maps.json`), `viewer.html` (Leaflet), `RULES.md` (the type's bra
 → `mbtiles_to_tpkx` → `.tpkx` → `tpkx_server` → Leaflet rendered pan/zoom at native z10, 24/27 tiles
 200 (3 empty-edge 204s), zero errors. This is the **GIS moat** — the deep-zoom/map lane no other
 universal opener has. `format-map.json` gained a `"box"` section. Run: `python types/tpkx/tpkx_server.py
-<map.tpkx|folder>`.
+<map.tpkx|folder>`. (`tpkx_server.py` finds leaflet/viewer next to itself OR in the repo `viewers/` —
+so it works in a flat bundle too.) **Delivered to Jim's Downloads as `UDE Map Server/`** (one `Serve a
+map.bat` + `System Files/` + a `Maps/` folder with a sample map) so he can drop his own `.tpkx` maps in
+`Maps/` and pan them in a browser, offline — serves 0.0.0.0:8787 so LAN phones see it too.
 
 **NEXT, one sample-proven type at a time:** (2) **docx** then **xlsx** (first library handlers —
 load `jszip` first for docx); (3) **markdown** + **code** (markdown-it + highlight.js); (4) **giant

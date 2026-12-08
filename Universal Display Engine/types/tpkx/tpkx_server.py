@@ -25,7 +25,20 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import tpkx_core as core  # noqa: E402
 
-VIEWERS = HERE.parent.parent / "viewers" / "leaflet"   # Universal Display Engine/viewers/leaflet
+
+def _find(name, candidates):
+    """Locate an asset next to this file (flat bundle) or in the repo layout."""
+    for d in candidates:
+        p = d / name
+        if p.exists():
+            return p
+    return candidates[0] / name   # best guess; a 404 will tell the truth
+
+# leaflet.js/.css + viewer.html: next to this file (bundle) OR the repo's viewers/leaflet
+_ASSET_DIRS = [HERE, HERE.parent.parent / "viewers" / "leaflet"]
+LEAFLET_JS  = _find("leaflet.js", _ASSET_DIRS)
+LEAFLET_CSS = _find("leaflet.css", _ASSET_DIRS)
+VIEWER_HTML = _find("viewer.html", [HERE])
 TILE_RE = re.compile(r"^/tiles/(\d+)/(\d+)/(\d+)(?:\.(?:png|jpg|jpeg))?$")
 
 MAPS = {}      # slug -> Path   (filled at startup)
@@ -90,14 +103,14 @@ class H(BaseHTTPRequestHandler):
 
         if rest in ("/", "/index.html"):
             try:
-                self._send(200, (HERE / "viewer.html").read_bytes(), "text/html; charset=utf-8")
+                self._send(200, VIEWER_HTML.read_bytes(), "text/html; charset=utf-8")
             except OSError:
                 self._send(404, "no viewer", "text/plain")
             return
         if rest == "/leaflet.js":
-            self._send(200, (VIEWERS / "leaflet.js").read_bytes(), "text/javascript"); return
+            self._send(200, LEAFLET_JS.read_bytes(), "text/javascript"); return
         if rest == "/leaflet.css":
-            self._send(200, (VIEWERS / "leaflet.css").read_bytes(), "text/css"); return
+            self._send(200, LEAFLET_CSS.read_bytes(), "text/css"); return
         if rest == "/maps.json":
             out = [{"slug": s, "name": p.stem, "base": "/m/%s/" % s} for s, p in MAPS.items()]
             self._send(200, json.dumps(out), "application/json"); return
