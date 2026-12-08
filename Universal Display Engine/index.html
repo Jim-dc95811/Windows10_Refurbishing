@@ -30,15 +30,13 @@
   .btn:hover{border-color:var(--accent);color:#fff}
   .btn.accent{background:var(--accent);color:#06243a;border-color:transparent;font-weight:650}
   main{flex:1;display:flex;flex-direction:column;min-height:0}
-  /* drop zone */
   #drop{flex:1;margin:18px;border:2px dashed var(--edge);border-radius:var(--radius);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
     padding:24px;transition:border-color .15s,background .15s}
   #drop.hot{border-color:var(--accent);background:#4cc2ff14}
   #drop .big{font-size:20px;font-weight:600}
-  #drop .sub{color:var(--dim);max-width:46ch;line-height:1.5;font-size:13.5px}
+  #drop .sub{color:var(--dim);max-width:48ch;line-height:1.5;font-size:13.5px}
   #drop .arrow{font-size:40px;opacity:.7}
-  /* viewer */
   #stage{flex:1;display:none;flex-direction:column;min-height:0}
   #bar{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0));
     border-bottom:1px solid var(--edge);background:var(--panel);flex-wrap:wrap}
@@ -46,25 +44,46 @@
   .chip{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--edge);color:var(--dim)}
   .chip.k{color:#06243a;background:var(--accent);border-color:transparent;font-weight:650}
   .chip.where{color:var(--accent2);border-color:#2f5b36}
-  #view{flex:1;min-height:0;overflow:auto;background:
-    conic-gradient(from 90deg at 1px 1px,#0000 90deg,#ffffff06 0) 0 0/22px 22px, var(--bg);
-    display:flex;align-items:center;justify-content:center;padding:16px}
-  #view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 6px 30px #000a;background:#fff2}
-  #view video{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 6px 30px #000a}
-  #view embed,#view iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
-  #view pre{margin:0;width:100%;height:100%;overflow:auto;background:var(--panel);border:1px solid var(--edge);
-    border-radius:10px;padding:16px;white-space:pre-wrap;word-break:break-word;font-family:"Cascadia Code",Consolas,monospace;font-size:13px;line-height:1.5;color:#cdd9e5}
+  #view{flex:1;min-height:0;overflow:auto}
+  /* centered layout: media that floats in the middle */
+  #view[data-layout="center"]{display:flex;align-items:center;justify-content:center;padding:16px;background:
+    conic-gradient(from 90deg at 1px 1px,#0000 90deg,#ffffff06 0) 0 0/22px 22px, var(--bg)}
+  /* doc layout: scrollable top-aligned content */
+  #view[data-layout="doc"]{display:block;padding:0}
+  #view[data-layout="center"] img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 6px 30px #000a;background:#fff2}
+  #view[data-layout="center"] video{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 6px 30px #000a}
+  #view embed,#view iframe{width:100%;height:100%;border:0;background:#fff}
   #view .audio{display:flex;flex-direction:column;gap:16px;align-items:center}
   #view .audio .disc{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 50%,#2a3340 18%,#0e1116 20%,#1c232d 60%);box-shadow:0 8px 30px #000a,inset 0 0 0 1px #ffffff14}
-  .pending{color:var(--warn)}
-  .degrade{text-align:center;color:var(--dim);max-width:52ch;line-height:1.6}
-  .degrade b{color:var(--fg)}
+  /* text / code */
+  pre.text{margin:0;min-height:100%;overflow:auto;background:var(--panel);padding:16px 18px;white-space:pre-wrap;word-break:break-word;
+    font-family:"Cascadia Code",Consolas,monospace;font-size:13px;line-height:1.5;color:#cdd9e5}
+  pre.code{margin:0;min-height:100%;overflow:auto;font-family:"Cascadia Code",Consolas,monospace;font-size:13px;line-height:1.5}
+  /* docx */
+  .docx-host{min-height:100%;background:#525659;padding:20px 0;overflow:auto}
+  .docx-host .docx-wrapper{background:#525659}
+  /* xlsx */
+  .xl{min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+  .xl-tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--edge);flex-wrap:wrap;position:sticky;top:0;background:var(--panel)}
+  .xl-tabs button{font:inherit;font-size:12px;padding:5px 11px;border-radius:8px;border:1px solid var(--edge);background:var(--panel2);color:var(--dim);cursor:pointer}
+  .xl-tabs button.on{background:var(--accent);color:#06243a;border-color:transparent;font-weight:650}
+  .xl-grid{overflow:auto;padding:12px}
+  .xl-grid table{border-collapse:collapse;font-size:13px;background:#fff;color:#111}
+  .xl-grid td,.xl-grid th{border:1px solid #c7ccd1;padding:4px 9px;white-space:nowrap}
+  .xl-grid tr:first-child td{background:#eef1f4;font-weight:600}
+  /* markdown */
+  .md{max-width:80ch;margin:0 auto;padding:28px 22px;line-height:1.65;color:#dbe3ec}
+  .md h1,.md h2,.md h3{line-height:1.25;margin:1.4em 0 .5em}
+  .md h1{font-size:1.7em;border-bottom:1px solid var(--edge);padding-bottom:.2em}
+  .md h2{font-size:1.35em} .md code{background:#1c232d;padding:.15em .4em;border-radius:5px;font-size:.9em}
+  .md pre{background:#161b22;border:1px solid var(--edge);border-radius:10px;padding:14px;overflow:auto}
+  .md pre code{background:none;padding:0} .md a{color:var(--accent)} .md ul{padding-left:1.4em}
+  .degrade{text-align:center;color:var(--dim);max-width:54ch;line-height:1.6;margin:auto;padding:40px}
+  .degrade b{color:var(--fg)} .degrade .pending{color:var(--warn)}
   footer{border-top:1px solid var(--edge);background:var(--panel);padding:10px max(16px,env(safe-area-inset-left,0));
-    font-size:11.5px;color:var(--dim);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+    font-size:11.5px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   footer .pill{border:1px solid var(--edge);border-radius:999px;padding:2px 8px}
-  footer .on{color:var(--accent2);border-color:#2f5b36}
-  footer .soon{color:var(--dim)}
-  a{color:var(--accent)}
+  footer .on{color:var(--accent2);border-color:#2f5b36} footer .soon{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -72,7 +91,7 @@
   <div class="logo" aria-hidden="true"></div>
   <h1>Universal Display Engine<small>one offline engine &middot; show anything, no app</small></h1>
   <span class="grow"></span>
-  <span class="ver" id="ver">v0.1 &middot; native tier</span>
+  <span class="ver" id="ver">v0.2 &middot; native + documents</span>
   <button class="btn accent" id="pick">Open a file</button>
   <button class="btn" id="reset" hidden>&larr; Another file</button>
   <input type="file" id="file" hidden>
@@ -82,9 +101,10 @@
   <section id="drop">
     <div class="arrow" aria-hidden="true">&#x2913;</div>
     <div class="big">Drop a file here</div>
-    <div class="sub">Or press <b>Open a file</b>. This build shows the <b>native tier</b> with zero
-      libraries &mdash; images, PDF, video, audio, text and web pages &mdash; the browser engine doing
-      it all, fully offline. The document, 3D and deep-zoom handlers bolt on next.</div>
+    <div class="sub">Or press <b>Open a file</b>. Native types (images, PDF, video, audio, text, web)
+      need nothing. Documents (Word, Excel, Markdown, code) load their one offline library from the
+      <b>viewers</b> folder — so for those, run the engine <b>served</b> (serve.py) or keep it beside
+      its <b>viewers</b> folder.</div>
   </section>
 
   <section id="stage">
@@ -95,7 +115,7 @@
       <span class="grow" style="flex:1"></span>
       <span class="chip" id="size"></span>
     </div>
-    <div id="view"></div>
+    <div id="view" data-layout="center"></div>
   </section>
 </main>
 
@@ -103,103 +123,125 @@
   <span>Handlers:</span>
   <span class="pill on">image</span><span class="pill on">pdf</span><span class="pill on">video</span>
   <span class="pill on">audio</span><span class="pill on">text</span><span class="pill on">html</span>
-  <span class="pill soon">docx &middot; xlsx &middot; pptx &middot; md &middot; code &middot; epub &middot; tiff &middot; 3D &middot; giant-image (next)</span>
+  <span class="pill on">docx</span><span class="pill on">xlsx</span><span class="pill on">markdown</span>
+  <span class="pill on">code</span>
+  <span class="pill soon">pptx &middot; epub &middot; tiff &middot; 3D &middot; tpkx/maps &middot; giant-image (next)</span>
 </footer>
 
 <script>
-/* Universal Display Engine - switchboard shell (v0.1, native tier).
-   The core is dumb: sniff a file -> find a handler -> handler renders it. Handlers register
-   into HANDLERS with the contract { exts, where, render(file, mount) }. The library and box
-   handlers (docx/xlsx/pptx/giant-image/...) register the same way in later rounds. */
-
 const $ = s => document.querySelector(s);
 const el = (t,p={}) => Object.assign(document.createElement(t), p);
 
-/* ---- magic-byte confirmation (extension lies sometimes; OOXML/zip all start 'PK') ---- */
+/* ---- lazy dep loader (scripts load in order; each once) ---- */
+const _loaded = new Set();
+function loadScript(src){
+  if(_loaded.has(src)) return Promise.resolve();
+  return new Promise((res,rej)=>{ const s=el('script',{src}); s.onload=()=>{_loaded.add(src);res();};
+    s.onerror=()=>rej(new Error('offline-library not reachable: '+src)); document.head.appendChild(s); });
+}
+async function ensureDeps(list){ for(const src of (list||[])) await loadScript(src); }
+function loadCss(href){ if(_loaded.has(href))return; _loaded.add(href);
+  document.head.appendChild(el('link',{rel:'stylesheet',href})); }
+
+/* ---- magic-byte confirm (extension can lie; OOXML/zip start 'PK') ---- */
 async function magic(file){
-  const b = new Uint8Array(await file.slice(0,16).arrayBuffer());
-  const hex = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
-  if(hex.startsWith('25504446')) return 'pdf';                 // %PDF
-  if(hex.startsWith('89504e47')) return 'image';               // PNG
-  if(hex.startsWith('ffd8ff'))   return 'image';               // JPEG
-  if(hex.startsWith('47494638')) return 'image';               // GIF
-  if(b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46) return 'media'; // RIFF (wav/webp/avi)
+  const b=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  const hex=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(hex.startsWith('25504446')) return 'pdf';
+  if(hex.startsWith('89504e47')||hex.startsWith('ffd8ff')||hex.startsWith('47494638')) return 'image';
   return null;
 }
 
-/* ---- the handler registry ---- */
+/* ---- handlers: detect(exts) / where / deps / render ---- */
+const DOC_LAYOUT = new Set(['pdf','html','text','code','docx','xlsx','markdown']);
 const HANDLERS = {
-  image: { where:'browser',
-    exts:['jpg','jpeg','png','gif','apng','webp','avif','svg','bmp','ico','cur'],
-    render(file, mount){ mount.appendChild(el('img',{src:URL.createObjectURL(file),alt:file.name})); } },
+  image: { where:'browser', exts:['jpg','jpeg','png','gif','apng','webp','avif','svg','bmp','ico','cur'],
+    render(f,m){ m.appendChild(el('img',{src:URL.createObjectURL(f),alt:f.name})); } },
   pdf: { where:'browser', exts:['pdf'],
-    render(file, mount){ const e=el('embed',{type:'application/pdf',src:URL.createObjectURL(file)}); mount.appendChild(e); } },
+    render(f,m){ m.appendChild(el('embed',{type:'application/pdf',src:URL.createObjectURL(f)})); } },
   video: { where:'browser', exts:['mp4','m4v','webm','ogv','mov'],
-    render(file, mount){ const v=el('video',{src:URL.createObjectURL(file),controls:true,autoplay:false}); mount.appendChild(v); } },
+    render(f,m){ m.appendChild(el('video',{src:URL.createObjectURL(f),controls:true})); } },
   audio: { where:'browser', exts:['mp3','aac','m4a','wav','ogg','oga','opus','flac'],
-    render(file, mount){ const w=el('div',{className:'audio'}); w.appendChild(el('div',{className:'disc'}));
-      w.appendChild(el('audio',{src:URL.createObjectURL(file),controls:true})); mount.appendChild(w); } },
+    render(f,m){ const w=el('div',{className:'audio'}); w.appendChild(el('div',{className:'disc'}));
+      w.appendChild(el('audio',{src:URL.createObjectURL(f),controls:true})); m.appendChild(w); } },
   html: { where:'browser', exts:['html','htm'],
-    render(file, mount){ const f=el('iframe'); f.setAttribute('sandbox',''); f.src=URL.createObjectURL(file); mount.appendChild(f); } },
-  text: { where:'browser',
-    exts:['txt','log','csv','tsv','json','xml','md','markdown','js','ts','py','c','cpp','h','java','cs','go','rs','rb','php','sh','bash','ps1','sql','yaml','yml','toml','ini','css'],
-    async render(file, mount){ const t=await file.text(); const pre=el('pre'); pre.textContent=t.slice(0,2_000_000); mount.appendChild(pre); } },
+    render(f,m){ const i=el('iframe'); i.setAttribute('sandbox',''); i.src=URL.createObjectURL(f); m.appendChild(i); } },
+  text: { where:'browser', exts:['txt','log','csv','tsv','json','xml','ini','yaml','yml','toml','cfg','conf'],
+    async render(f,m){ const pre=el('pre',{className:'text'}); pre.textContent=(await f.text()).slice(0,3_000_000); m.appendChild(pre); } },
+
+  /* ---- documents: one vendored library each, lazy-loaded from viewers/ ---- */
+  docx: { where:'browser', exts:['docx'],
+    deps:['viewers/jszip/jszip.min.js','viewers/docx-preview/docx-preview.min.js'],
+    async render(f,m){ await ensureDeps(this.deps); const host=el('div',{className:'docx-host'}); m.appendChild(host);
+      await window.docx.renderAsync(f, host, null, {inWrapper:true, ignoreHeight:false}); } },
+  xlsx: { where:'browser', exts:['xlsx','xls','xlsm','xlsb','ods'],
+    deps:['viewers/sheetjs/xlsx.full.min.js'],
+    async render(f,m){ await ensureDeps(this.deps);
+      const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
+      const wrap=el('div',{className:'xl'}); const tabs=el('div',{className:'xl-tabs'}); const grid=el('div',{className:'xl-grid'});
+      wrap.appendChild(tabs); wrap.appendChild(grid); m.appendChild(wrap);
+      const paint=name=>{ grid.innerHTML=XLSX.utils.sheet_to_html(wb.Sheets[name]);
+        [...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent===name)); };
+      wb.SheetNames.forEach(n=>{ const b=el('button',{textContent:n,onclick:()=>paint(n)}); tabs.appendChild(b); });
+      paint(wb.SheetNames[0]); } },
+  markdown: { where:'browser', exts:['md','markdown','mdown','mkd'],
+    deps:['viewers/markdown-it/markdown-it.min.js','viewers/highlightjs/highlight.min.js'],
+    css:['viewers/highlightjs/styles/atom-one-dark.min.css'],
+    async render(f,m){ await ensureDeps(this.deps); (this.css||[]).forEach(loadCss);
+      const md=window.markdownit({html:false,linkify:true,breaks:false});
+      const div=el('div',{className:'md'}); div.innerHTML=md.render(await f.text()); m.appendChild(div);
+      div.querySelectorAll('pre code').forEach(b=>{ try{window.hljs.highlightElement(b);}catch(e){} }); } },
+  code: { where:'browser',
+    exts:['js','ts','jsx','tsx','py','c','cpp','cc','h','hpp','java','cs','go','rs','rb','php','sh','bash','ps1','sql','css','lua','swift','kt','r','pl','m'],
+    deps:['viewers/highlightjs/highlight.min.js'], css:['viewers/highlightjs/styles/atom-one-dark.min.css'],
+    async render(f,m){ await ensureDeps(this.deps); (this.css||[]).forEach(loadCss);
+      const pre=el('pre',{className:'code'}); const c=el('code'); c.textContent=(await f.text()).slice(0,3_000_000);
+      pre.appendChild(c); m.appendChild(pre); try{window.hljs.highlightElement(c);}catch(e){} } },
 };
-/* flat extension -> handler-key lookup */
-const EXT = {}; for(const [k,h] of Object.entries(HANDLERS)) for(const e of h.exts) EXT[e]=k;
+const EXT={}; for(const [k,h] of Object.entries(HANDLERS)) for(const e of h.exts) EXT[e]=k;
 
 async function route(file){
-  const ext = (file.name.split('.').pop()||'').toLowerCase();
-  let key = EXT[ext] || null;
-  if(!key){ const m = await magic(file); if(m==='pdf')key='pdf'; else if(m==='image')key='image'; }
-  show(file, key);
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  let key=EXT[ext]||null;
+  if(!key){ const mg=await magic(file); if(mg==='pdf')key='pdf'; else if(mg==='image')key='image'; }
+  show(file,key);
 }
-
 function fmtSize(n){ return n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB'; }
 
-function show(file, key){
-  $('#drop').style.display='none';
-  $('#stage').style.display='flex';
-  $('#reset').hidden=false;
-  $('#name').textContent=file.name;
-  $('#size').textContent=fmtSize(file.size);
+async function show(file, key){
+  $('#drop').style.display='none'; $('#stage').style.display='flex'; $('#reset').hidden=false;
+  $('#name').textContent=file.name; $('#size').textContent=fmtSize(file.size);
   const view=$('#view'); view.innerHTML='';
   const h = key && HANDLERS[key];
-  if(h){
-    $('#kind').textContent = key;
-    $('#where').textContent = h.where;
-    $('#where').style.display='';
-    try { h.render(file, view); }
-    catch(err){ degrade(file, 'This file looked like '+key+' but failed to render: '+err.message); }
-  } else {
-    $('#kind').textContent = '.'+((file.name.split('.').pop()||'?').toLowerCase());
-    $('#where').style.display='none';
-    degrade(file, null);
+  if(!h){ $('#kind').textContent='.'+((file.name.split('.').pop()||'?').toLowerCase());
+    $('#where').style.display='none'; view.dataset.layout='center'; degrade(view, null, file); return; }
+  $('#kind').textContent=key; $('#where').textContent=h.where; $('#where').style.display='';
+  view.dataset.layout = DOC_LAYOUT.has(key) ? 'doc' : 'center';
+  try { await h.render(file, view); }
+  catch(err){
+    view.innerHTML=''; view.dataset.layout='center';
+    if(String(err.message||err).indexOf('offline-library')>=0)
+      degrade(view, '<p><b>This type needs the engine served.</b></p><p>The '+key+' handler loads its '+
+        'offline library from the <b>viewers</b> folder. Run <b>serve.py</b> (or keep this page beside '+
+        'its <b>viewers</b> folder) and open it again.</p>', file);
+    else degrade(view, '<p>Couldn’t render this '+key+': '+(err.message||err)+'</p>', file);
   }
 }
-
-function degrade(file, msg){
-  const view=$('#view'); view.innerHTML='';
+function degrade(view, html, file){
   const d=el('div',{className:'degrade'});
-  d.innerHTML = msg
-    ? '<p>'+msg+'</p>'
-    : '<p><b>No handler for this type yet.</b></p>'+
-      '<p>This v0.1 build covers the native tier (images, PDF, video, audio, text, web). '+
-      'The handler for <b>.'+((file.name.split('.').pop()||'?').toLowerCase())+'</b> '+
-      '(<span class="pending">document / 3D / giant-image</span>) bolts on in a later round &mdash; '+
-      'the engine already knows where it goes.</p>';
+  d.innerHTML = html || ('<p><b>No handler for this type yet.</b></p><p>This build covers the native '+
+    'tier + documents. The handler for <b>.'+((file.name.split('.').pop()||'?').toLowerCase())+'</b> '+
+    '(<span class="pending">pptx / 3D / tpkx / giant-image</span>) bolts on in a later round.</p>');
   view.appendChild(d);
 }
-
 function reset(){ $('#stage').style.display='none'; $('#drop').style.display='flex'; $('#reset').hidden=true; }
 
-/* ---- wiring: file picker + drag/drop (preventDefault so the browser doesn't navigate) ---- */
-$('#pick').onclick = ()=>$('#file').click();
-$('#file').onchange = e => { if(e.target.files[0]) route(e.target.files[0]); };
-$('#reset').onclick = reset;
+$('#pick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{ if(e.target.files[0]) route(e.target.files[0]); };
+$('#reset').onclick=reset;
 const drop=$('#drop');
 ['dragenter','dragover'].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('hot');}));
-['dragleave','drop'].forEach(ev=>window.addEventListener(ev,e=>{e.preventDefault();if(ev!=='dragleave'||e.target===document.documentElement)drop.classList.remove('hot');}));
+window.addEventListener('dragleave',e=>{ if(e.target===document.documentElement)drop.classList.remove('hot'); });
 window.addEventListener('drop',e=>{ e.preventDefault(); drop.classList.remove('hot');
   const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) route(f); });
 </script>

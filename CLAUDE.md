@@ -344,13 +344,24 @@ so it works in a flat bundle too.) **Delivered to Jim's Downloads as `UDE Map Se
 map.bat` + `System Files/` + a `Maps/` folder with a sample map) so he can drop his own `.tpkx` maps in
 `Maps/` and pan them in a browser, offline — serves 0.0.0.0:8787 so LAN phones see it too.
 
-**NEXT, one sample-proven type at a time:** (2) **docx** then **xlsx** (first library handlers —
-load `jszip` first for docx); (3) **markdown** + **code** (markdown-it + highlight.js); (4) **giant
-image** (first Python-on-box sub: tiler → Leaflet, cached); (5) **pptx** (pptxviewjs; load jszip +
-chart.js first; LibreOffice→PDF fallback for fidelity); (6) epub/tiff/3D; exotic on demand. For the
-library/box handlers the page must be **served** (`serve.py`) so it can load `viewers/*` — that's also
-when the broadcaster-vs-local-viewer shell gets settled. Each step: write the handler, drop a real
-sample in `samples/`, prove it renders, commit, next.
+**#3 DONE — the DOCUMENT tier (docx, xlsx, markdown, code), served (2026-12-07).** `index.html` evolved
+to **v0.2 — native + documents**: library handlers **lazy-load** their vendored lib from `viewers/` on
+demand (relative paths, so they work served by `serve.py` AND from the repo file:// with its `viewers/`
+sibling). Handlers: **docx** (docx-preview + jszip → a real Word page view), **xlsx** (SheetJS →
+HTML table + sheet tabs), **markdown** (markdown-it + highlight.js), **code** (highlight.js). `#view`
+gained a `data-layout` (center for media, doc for scrollable docs). Honest degrade: a library type
+opened where its lib can't load (bare file://) says "run it served." Real samples in `samples/`
+(Sample.docx/.xlsx/.md/.py/.csv). **PROVEN headless** (serve.py + Playwright): all 5 render, zero
+console errors; docx = full page w/ heading+bullets+table, xlsx = Budget/Notes tabs + grid.
+**Load-order honored:** jszip before docx-preview. **NOT yet re-delivered to Jim's Downloads** (the
+v0.1 single-file native build is what he has; a served v0.2 bundle — page + viewers/ + serve.py + a
+.bat — is the next deliverable when wanted).
+
+**NEXT, one sample-proven type at a time:** **pptx** (pptxviewjs; load jszip + chart.js first;
+LibreOffice→PDF fallback for fidelity) · **epub** (epub.js + jszip) · **tiff** (UTIF → canvas) ·
+**3D/CAD** (online-3d-viewer, global `OV`) · **giant-image** (Python-on-box: photo_tiler → tiles →
+Leaflet, cached) · exotic (DICOM/RAW/HEIC) on demand. `tpkx/mbtiles` already done (#2, served).
+Each step: write the handler, drop a real sample in `samples/`, prove it renders headless, commit, next.
 
 ---
 
