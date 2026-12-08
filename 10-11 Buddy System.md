@@ -362,3 +362,32 @@ whole middleman.
 **The one detail to keep aligned — coordinate mapping:** the fake browser reports where on the STREAMED
 IMAGE the user clicked; keep the virtual screen size == the streamed-frame size so clicks land 1:1 on the
 Win11 browser. Mismatched sizes = drifted clicks. Easy to get right, easy to forget.
+
+### Distill, don't mirror — "humans are easy to fool" (Jim, 2026-12-08) — the two-tier fake browser
+
+**Jim's insight:** a human comes with an INTENT ("I want to watch *this* video"), not a demand for a
+pixel-perfect copy of YouTube. So when they ask for YouTube there's tons the twin **doesn't have to
+forward** and they won't miss — ads, the recommendations rail, comments, login/account junk, trackers,
+the whole SPA scaffolding. The cabinet hands back the **distilled thing wanted,** not the whole far world.
+
+**This splits the fake browser into TWO TIERS:**
+- **Distill tier (light, preferred, per-site).** For a known destination the twin extracts just the
+  essence and serves THAT. YouTube = pull the **actual video stream** → hand the Win10 a plain `<video>`
+  to play **natively** (the Motion World charter — cheap, no heavy live screen-encode). Article → just
+  the text. Image search → just the pictures.
+- **Pixel-mirror tier (heavy, universal fallback).** For a genuinely interactive site you can't cleanly
+  distill, fall back to the full virtual-screen + virtual-clicker mirror (the section above).
+
+**The double win (the headline):** stripping at the twin is both LIGHTER and SAFER. The cruft you don't
+forward is exactly where the danger lives (ads, malvertising, trackers, beacons) — if it never crosses
+the cabinet it can't hurt the Win10 and can't phone home. **The distiller IS the filter.** Gate + slot
++ distill are the same act.
+
+**Honest cost:** distilling is per-site work (a little extractor per known destination) vs the mirror
+that works anywhere but heavy. So the real shape is BOTH — distill the handful of big known destinations
+(YouTube, articles, image search), pixel-mirror the long tail.
+
+*(Working metaphor for this whole curtain family, Jim 2026-12-08: a pair of linked "Vanishing Cabinets"
+— put a request in the home cabinet, the twin's far door opens on the internet, only the distilled
+result appears back. Ours is the SAFER cabinet: requests out, only vetted essence back. Internal
+metaphor only — coin our own name if it ever goes public-facing.)*
