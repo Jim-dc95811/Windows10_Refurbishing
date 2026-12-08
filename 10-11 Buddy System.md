@@ -218,3 +218,29 @@ box is disposable, so you USE it where a real laptop would make you nervous).
 
 **Broker design, pinned:** watched drop folder → AV-scanned on the Win11 → one-way relay → native play
 on a box you don't baby. (Still banked/not built — this refines the v1 shape.)
+
+---
+
+## The full safety model — two checkpoints + the risk symmetry (Jim, 2026-12-08)
+
+The earlier notes under-told this. Two checkpoints, in order:
+1. **The GATE (the bigger, first line).** The Win11 buddy is the ONLY machine that touches the internet,
+   and it stands at that door **fully patched, live firewall up, AV current** — fresh guards at the gate.
+   First contact with the world always happens on a hardened, up-to-date box; the Win11 takes the
+   punches so the unpatched EOL Win10 never faces them. **This is why the Win11 half MUST stay patched
+   and guarded — the gate is only as good as the guard at it.**
+2. **The SLOT.** The file that already landed on the guarded Win11 gets an AV scan before the one-way
+   relay down to the Win10 (the watched-drop-folder broker). Second checkpoint.
+
+The Win10 behind both: **never faces the internet, period.**
+
+**The risk symmetry (the elegance — "they aren't cheap"):** the two boxes split not just the work but
+the RISK, and each takes only the one it can afford:
+- **Win11 buddy — not cheap, so it never leaves the house.** Takes the DIGITAL risk at the gate (it's
+  built for it: current OS, live firewall/AV), and is kept PHYSICALLY safe indoors.
+- **Win10 — trash-rescue, so it goes to the garage.** Takes the PHYSICAL risk (drops, grease, theft —
+  it's disposable), and is kept DIGITALLY safe (never on the net).
+
+Neither box is ever exposed to the risk it can't afford: the expensive one eats digital risk (hardened
+for it), the cheap one eats physical risk (disposable for it). That symmetry is the Buddy System's whole
+point.
