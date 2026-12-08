@@ -1,0 +1,171 @@
+# The 10/11 Buddy System
+
+*Jim's idea, 2026-12-07. Bank it; explore it hard. The capability that lets a stranded Win10 box go
+**safely back online** — pair it with a patched Windows 11 "buddy" that stands in front of it as a
+bodyguard/gateway.*
+
+---
+
+## The idea in one breath
+
+Two laptops. One **Windows 10** (a slow-club box — failed the Win11 test, no more OS patches). One
+**Windows 11** (still patched, has real internet via Wi-Fi/Ethernet). Link the two — Wi-Fi, a
+crossover cable, or a little unmanaged switch — and the **Win11 proxies the internet to the Win10**,
+so the Win10 gets online **behind the Win11's protection** instead of exposed on its own.
+
+## Why it matters (what it breaks)
+
+Every slow-club pitch so far rested on one rule: *keep the Win10 box offline, because an unpatched
+end-of-life Win10 machine on the open internet is the danger.* The Buddy System **removes that rule.**
+Instead of airgapping the box, you put a bodyguard in front of it. That turns a stranded machine from
+"offline appliance only" into **"a safely-online computer again"** — a kid's homework laptop, a shop's
+back-office PC, a workstation that needs occasional real internet. It roughly doubles the rescue story:
+*offline forever* OR *online, protected.*
+
+## The honest protection model (what actually shields the Win10 — and what does NOT)
+
+Get this exactly right; overclaiming here would be a lie, and it's the whole credibility of the idea.
+
+**What the EOL risk actually is:** on Oct 14 2025 Win10 stopped getting **OS vulnerability patches**.
+It did **not** lose its antivirus — **Microsoft Defender's definitions keep updating** on Win10 past
+EOL (Microsoft's own Defender team confirmed; third-party AVs like Bitdefender continue too). So the
+real danger of EOL Win10 online is **unpatched OS-level holes (especially network-facing services)
+getting exploited from outside** — not "it has no antivirus."
+
+**What the buddy genuinely provides (the stack):**
+1. **NAT shield (the big one).** The Win10 sits behind the Win11's NAT, so **unsolicited inbound
+   traffic from the internet can't reach it.** That directly neutralizes the main EOL vector —
+   remote exploitation of unpatched OS services. Same protection any box gets behind a router, except
+   the "router" is a fully-patched Windows 11 machine.
+2. **A patched gateway.** The internet-facing machine (the Win11) is current and defended, so the
+   edge is sound.
+3. **The Win10's own Defender still works.** File-level malware the Win10 encounters is still caught
+   by its own still-updating antivirus.
+4. **Optional active filtering on the buddy.** Run a **DNS filter** and/or a **filtering proxy** on
+   the Win11 → malicious domains get blocked before they ever reach the Win10. This is where the Win11
+   adds *content* protection — by a filter we run, not by magic.
+
+**What it does NOT do (do not claim this):** the Win11's **antivirus does not scan the traffic passing
+through to the Win10.** Windows Defender protects the machine it runs on; it is **not** a transparent
+network AV gateway. "The Win11's antivirus protects the Win10's downloads" is false. The protection is
+NAT + patched gateway + the Win10's own Defender + the optional filter — and that combination is
+genuinely strong, which is why we don't need to oversell it.
+
+## How it's built (mechanisms)
+
+**The link (pick one):**
+- **Little unmanaged switch** or a **crossover cable** (modern NICs auto-MDI-X, so a straight cable
+  usually works too) — a wired Win10↔Win11 link. Most reliable, no Wi-Fi contention.
+- **Wi-Fi** — the Win11 hosts a hotspot the Win10 joins (or both on one LAN), if no cable is handy.
+
+**The sharing (native, zero-install path):**
+- **Windows Internet Connection Sharing (ICS)** on the Win11: it shares its internet NIC to the link
+  NIC, doing **NAT + DHCP**. The Win11 becomes the gateway (ICS fixes it at **192.168.137.1**; the
+  Win10 gets a 192.168.137.x lease). The Win10's traffic flows out through the Win11. This is the
+  built-in, no-download path — and it's the exact ICS mechanism we already know from the broadcaster
+  work (same `192.168.137.1`, same quirks).
+
+**The filtering layer (optional, adds real content protection):**
+- A **DNS filter** on the Win11 (point the Win10's DNS at a blocklist resolver) and/or a **small
+  filtering proxy**. This is the piece that turns "NAT shield" into "NAT shield + bad-domain
+  blocking." It's also the choke point where the buddy can log/limit what the Win10 reaches.
+
+## The two design dials: how strong × how wide
+
+The buddy isn't one design — it's a point on two dials. Pick per box and per job; "everything's up
+for consideration" (Jim).
+
+**Dial A — strength (how much the middle-man vets):**
+1. **ICS / NAT only** — inbound shield, transparent, zero-install; no content vetting.
+2. **+ DNS / proxy filter** — block known-bad domains.
+3. **Python forwarding proxy** — your code is the choke point (allow/block/log). Seeing *inside*
+   HTTPS payload needs a cert on the Win10 (TLS-intercept); allow/block *by domain* needs no cert.
+4. **Python fetch-and-scan broker** — the middle-man fetches on the patched Win11, lets the Win11's
+   Defender scan the file, and forwards only vetted bytes. **This is where "the Win11's AV protects
+   the Win10" becomes literally true** (it can't with plain ICS — the AV only scans files that land
+   on the Win11 itself).
+- *GC sweet spot:* **#3 + download-interception** — normal browsing passes through the proxy, but
+  file downloads are pulled to the Win11, Defender-scanned, then delivered. Best protection-per-friction.
+
+**Dial B — scope (how wide the pipe is):** ← Jim, 2026-12-07
+From "all of the web (general browsing)" down to "**only an allowlist of trusted endpoints.**"
+**Narrow is a feature, not a compromise:** a box that can reach only (say) its cloud drive + a tile
+source + an update server has a **tiny attack surface** and needs no attempt to make arbitrary HTTPS
+work. It's fine — and often better — if **not everything works.** Most slow-club boxes are
+single-purpose, so they only need a handful of "standard somethings": **cloud storage
+(Drive/OneDrive/Dropbox), a specific web app/SaaS, software/definition updates, map tiles, email,
+time sync.** Declare the box's job → allow exactly its hooks → block the rest.
+- *Honest friction (bank it):* a modern cloud service isn't one domain — Drive/OneDrive sprawl across
+  a **set** of hosts (googleusercontent, gstatic, CDNs). "Allow Drive" = allow its domain set, a small
+  per-service onboarding (allow → test → add the hosts it still reaches). Still a pinhole vs the whole
+  web, and once a service's set is nailed it's reusable across every box.
+
+**The combined sweet spot:** an **allowlisted Python broker** — the Win10 reaches only approved
+services, through the middle-man, with downloads from those services fetched-and-scanned on the
+patched Win11. Smallest surface **and** the realest protection **and** the simplest build (no need to
+make arbitrary HTTPS work). *Limited by design = safer by design.*
+
+## Bidirectional containment — the Win10 is a contained app, not a peer (Jim, 2026-12-07)
+
+The reverse risk most people miss: the Win11 shields the Win10 from the internet, **but the Win10 is
+unpatched, so it's a threat to the Win11 too** (lateral movement — a compromised EOL box reaching into
+the patched box over SMB/discovery/RDP). Protect **both** directions. Jim's framing: the Win11 should
+see the Win10 as **"an annoying app, not a co-computer"** — give it a pipe, grant it **zero peer
+trust.**
+
+**How to make Windows actually treat it that way:**
+- **Set the Win11's link interface to a Public / untrusted firewall profile** — network discovery
+  **off**, file & printer sharing **off**. The Win10 is a stranger on a hostile network, not a peer.
+- **The Python broker is the ONLY listener on the Win11 the Win10 can reach** — bind it to the link
+  interface on one port; Windows Firewall blocks **all other** inbound from that interface. The entire
+  Win10↔Win11 contact surface becomes **one process** — that's the "it's just an app": the Win10 can
+  knock on exactly one door.
+- **Internet flows only *through* the broker/NAT** — never lateral access to the Win11's shares or
+  services.
+- **Least-privilege the broker** (limited user, optionally sandboxed) so even a broker compromise has
+  a tiny blast radius.
+
+**Net:** the broker is the **airlock between two mutually-untrusting boxes.** Win11 → shields Win10
+from the internet. Public-profile firewall + single-process door → shields Win11 from the (untrusted)
+Win10. *Honest caveat:* we can't make Windows literally model another PC as a process, but a
+locked-down interface + broker-as-sole-listener **achieves** exactly this containment. It also means
+both dials (strength × scope) are enforced at that one chokepoint.
+
+## Variants worth exploring
+
+- **One buddy, many stranded boxes.** A single patched Win11 (or any patched gateway) in front of a
+  little switch protects a **whole enclave** of slow-club Win10 machines — a classroom, a shop, a
+  back office. One bodyguard, many rescued boxes.
+- **Buddy for the UDE "internet-once, then freeze."** The slow-club appliance build needs one online
+  window (Python, WebView2, drivers) before it's frozen. Do that window **through the buddy**, safely,
+  then freeze or keep it buddied.
+- **Permanent safe-internet second life.** Not every rescued box wants to be a frozen appliance —
+  some just need to be a usable computer. The buddy makes that safe without paying for anything.
+- **Reverse/defense-in-depth framing.** The Win11 as the "dirty" internet-facing box, the Win10 as the
+  protected inside box — useful mental model, same mechanism.
+
+## Honest context / the alternative (so we're straight about it)
+
+Microsoft sells **ESU (Extended Security Updates)** for Win10 — ~a year of continued OS patches
+(free with certain conditions, or a small fee). That's the "just keep patching it" path. The Buddy
+System is the **"no ESU, no cloud, no recurring fee"** path: it fits the slow-club's free/offline
+ethos, needs no Microsoft account or payment, and works **indefinitely** (not just the ESU year) —
+the protection comes from the architecture, not a subscription. Both are legitimate; ours is the one
+that costs nothing and lasts.
+
+## Open questions → what to prototype & test
+
+1. **Prove the ICS path end to end** — Win11 shares internet over the link, Win10 gets a lease and
+   real internet, and confirm (e.g. an inbound-port probe) that the Win10 is **not reachable from the
+   internet** (NAT shield working).
+2. **The filtering layer** — pick the DNS-filter / proxy approach, get it running on the Win11, prove
+   a known-bad domain is blocked before the Win10 sees it.
+3. **The link** — settle the recommended default (switch vs crossover vs Wi-Fi) with specific,
+   in-stock cheap hardware.
+4. **One-page "how to pair them"** — the human recipe (both machines, the link, enable ICS, set DNS),
+   human-style layout, after it's proven.
+5. **Measure the honest claim** — so the public piece says exactly what's true (NAT + patched gateway
+   + Win10 Defender + filter), never the AV-through-traffic overclaim.
+
+*Verify every protection claim against a real test before it goes on any public piece — this is a
+security pitch, and a wrong line here is worse than no line.*

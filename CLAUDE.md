@@ -225,6 +225,18 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
   field guide (the illustrated long form of the knowledge section above). The repo's first addition.
 - **Win 10 App Ideas.md** — the living use-case catalog (the *what*, by type), 8 chapters + an
   "engine & build" section (universal display engine, two-box broadcaster, the `.137` airgap).
+- **10-11 Buddy System.md** — a separate capability (Jim, 2026-12-07): pair a stranded Win10 box with
+  a **patched Windows 11 "buddy"** that stands in front of it as a gateway, so the Win10 can go
+  **safely back online** (breaks the offline-only limit). Two dials — **strength** (ICS/NAT →
+  DNS/proxy filter → Python proxy → fetch-and-scan broker) × **scope** (all-the-web → an allowlist of
+  trusted endpoints; narrow = safer AND simpler). Sweet spot: an **allowlisted Python broker** that
+  fetches-and-scans downloads on the patched box. **Honest line (don't overclaim):** plain ICS gives
+  only a NAT inbound-shield; the Win11's AV scans the Win10's downloads **only** in the fetch-and-scan
+  broker (file lands on the Win11 first). Win10's own Defender keeps updating past EOL; what's gone is
+  OS patches. **Bidirectional containment (Jim):** the Win11 must treat the unpatched Win10 as "an
+  annoying app, not a co-computer" — link interface on a Public/untrusted profile (no discovery/sharing),
+  the Python broker the ONLY listener the Win10 can reach, internet only *through* it, least-privilege —
+  so the broker is the airlock protecting BOTH boxes. Idea banked + explored; nothing built yet.
 - **Universal Display Engine.md** — research hoard for the browser-as-universal-renderer: the
   WebView2 host + local-content methods, the runtime (fixed-version for a frozen box), Tier 1 native
   formats, Tier 2 one-library-per-family (docx/xlsx/pptx/epub/3D/TIFF/DICOM/…), the switchboard
