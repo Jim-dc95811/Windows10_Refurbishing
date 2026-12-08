@@ -457,3 +457,34 @@ plumbing is mostly there.
 (zoom into the gate region past a threshold = you're through)? (2) what a gate can target — another
 tiled world, a specific file/handler, or a deep region of another world? NOT built — concept; banked so
 the onion's navigation layer rides with the rest.
+
+### The two kingdoms — Still World vs Motion World (Jim, 2026-12-08) — the governing split
+
+The architecture splits two ways, and the cut falls out of the physics:
+
+**Split 1 — Kings of the Still World.** Everything that is a frame or a small stack of frames: images,
+PDF, Word, Excel, slides, Markdown, code, TIFF, EPUB, 3D stills, maps, giant pictures. A still has no
+time axis, so it's cheap to own COMPLETELY — zoom, pan, compose, lay thousands together as worlds, peel
+(the onion), gate between them, and save cheaply (distinct frames + a control track, or an rrweb
+session). **All the magic — magnifier, onion, gates, universal `.feed` — lives here and is tractable,
+even on a weak fanless stranded box.** This is where we build.
+
+**Split 2 — the Motion World (video + audio).** A fundamentally different beast: continuous time,
+real-time decode, EVERY frame unique — so none of the still world's cheap tricks apply (can't store
+distinct frames, no compression win, re-capturing degrades an already-efficient stream), orders of
+magnitude more processing. We do NOT drag it into the whisperer's own-the-pixels machinery. The browser's
+NATIVE `<video>`/`<audio>` plays it (GPU decodes it, cheap); the whisperer only FRAMES it (place, size,
+fullscreen). Its "save" is just the original file, not a re-rendered sausage.
+
+**Why the split is strategically right for the Slow Club (not just tidy):** the still world is exactly
+where a weak fanless box THRIVES (static frames, near-zero CPU); video is the one thing that would
+STRESS it (decode is the heavy lift). Owning the still world completely is the right bet for the target
+hardware; punting motion to native playback dodges the orders-of-magnitude trap instead of walking into
+it. The architecture and the hardware agree.
+
+**Where they touch:** a video can still live as a TILE in a still world — it sits in the onion, you can
+gate to it — but when you land on it, it PLAYS ITSELF natively; the whisperer frames it, never
+re-renders it. Present in the kingdom, riding its own rails.
+
+(Open, per Jim: whether the Motion World is in-scope as play-and-frame only, or fully outside the
+whisperer's charter.)
