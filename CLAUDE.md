@@ -483,7 +483,7 @@ probe API if needed → handler → real sample → prove headless → commit �
 ## Resume procedure
 
 1. Clone; attach with push access (`add_repo`, `access: push`). Push with `git -c push.negotiate=true push`.
-2. Read this file → **Win 10 App Ideas.md** → **Universal Display Engine.md** → the field guide PDF.
+2. Read this file → **VISION.md** (the big-picture arc) → **Win 10 App Ideas.md** → **Universal Display Engine.md** → the field guide PDF.
 3. Phase 1 (hype) is active; hold Phase 2 (equipment specifics) until Jim says go.
 4. Toolbox build is active — see the toolbox section. Vendor from GitHub; the 6 walled libs come from Jim.
 
