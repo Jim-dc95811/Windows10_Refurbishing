@@ -382,3 +382,51 @@ feed"* export button, perfect for flat/presentational content and "must look ide
 opens needing nothing." It sits BESIDE the live render lanes; it does not become them. For interactive
 things that must stay live/zoomable, that's the other fork (a container bundling the source + its pinned
 viewer), not the sausage.
+
+---
+
+## Dreamed architecture — the "screen whisperer" display middleman + the universal save it unlocks (Jim, 2026-12-08; NOT built, banked so the next brother inherits it)
+
+**Jim's idea:** invent a middleman — the **screen whisperer** — that owns 100% of the real display and
+is the ONLY thing that talks to the display plumbing. It hands each handler a surface that *pretends to
+be the display*, so the handlers behave totally normally (size themselves, scroll, draw). Nothing a
+handler draws touches the real glass directly — the whisperer composites every handler's surface onto
+the screen, and it alone decides what shows: scaled, panned, cropped, fullscreened, with its own
+controls overlaid.
+
+**Mechanism (browser form):** each handler runs inside its **own sandboxed `<iframe>`** — the iframe
+IS the "fake display" (own window/document, handler thinks it owns the screen). The whisperer owns the
+OUTER page and is the only thing that transforms/zooms/positions those iframes onto the real glass.
+
+**Three payoffs from the one middleman:**
+1. **Universal controls, free.** Zoom/pan/fullscreen/rotate stop being 14 handlers' problem and become
+   one thing the whisperer does to whatever surface it holds (Jim's mouse-wheel **magnifier** = mod #1,
+   the first universal control). Dumb visual surfaces (image, rendered doc page) → the whisperer just
+   CSS-scales them. Smart surfaces with their OWN resolution-aware zoom (the deep-zoom Leaflet map) →
+   the whisperer FORWARDS the zoom so the handler loads finer tiles instead of blowing up blurry pixels.
+   So the whisperer offers a dumb universal zoom for everything and defers to a handler that "raises its
+   hand" and says it has its own.
+2. **Isolation, free.** Every handler in its own sandboxed iframe = closes the audit's in-origin-doc
+   XSS surface (last night's SNAG 2) at the same time. One move, both the control problem and the
+   security problem.
+3. **The universal SAVE falls right out of it** (ties to the "direct feed / sausage" note above). Last
+   night the capture point was fuzzy (render scattered across handlers). The whisperer is the single
+   chokepoint that OWNS the output stream, so there's one clean place to tee off. And because it sits in
+   the middle, we choose WHAT to tap — which gives three honest tiers:
+   - **Output tap (the glass)** → pixels+sound = the flat video sausage. Looks identical anywhere,
+     great compression, replays even outside the engine. A recording of what showed. (= the `.feed` note.)
+   - **Session tap (handler surfaces + the whisperer's control track over time)** → a session recording:
+     the surfaces PLUS every control event timestamped ("zoom here, pan there, next slide at 0:08").
+     Fed back into an IDENTICAL UDE, the whisperer re-drives it → replays the *experience* (zooms, pans,
+     pages) as data, not flat pixels. Richer than video, and **UDE-only by nature** — you need the same
+     whisperer to re-run the track. (Jim: "only works fed into an identical UDE, but that's the point" —
+     engine-locked = a feature, makes it ours.)
+   - **Source+viewer bundle** → fully live/free re-exploration (pan the map ANYWHERE on replay), but
+     that carries the underlying data + the library; that's the other fork, not a whisperer-stream.
+   **Honest boundary:** output-tap and session-tap are both *recordings* — they replay the paths that
+   were taken, a performance, not free re-exploration. Free interaction means carrying the data (fork 3).
+
+**The spine:** whisperer owns the display → universal controls come free → and because it owns the
+stream, the universal save falls out of it. One middleman, three payoffs. The gesture/input router (what
+counts as a display gesture vs passes through to the handler) is the whisperer's brain and the real
+design work. NOT built — concept; effects/mechanics get documented when built and measured.
