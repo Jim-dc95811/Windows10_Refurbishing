@@ -103,7 +103,7 @@
   <div class="logo" aria-hidden="true"></div>
   <h1>Universal Display Engine<small>one offline engine &middot; show anything, no app</small></h1>
   <span class="grow"></span>
-  <span class="ver" id="ver">v0.2 &middot; native + documents</span>
+  <span class="ver" id="ver">v0.3 &middot; 14 types + 2 box lanes</span>
   <button class="btn accent" id="pick">Open a file</button>
   <button class="btn" id="reset" hidden>&larr; Another file</button>
   <input type="file" id="file" hidden>
@@ -137,8 +137,9 @@
   <span class="pill on">audio</span><span class="pill on">text</span><span class="pill on">html</span>
   <span class="pill on">docx</span><span class="pill on">xlsx</span><span class="pill on">markdown</span>
   <span class="pill on">code</span><span class="pill on">tiff</span><span class="pill on">epub</span><span class="pill on">pptx</span>
-  <span class="pill on">3D</span>
-  <span class="pill soon">pptx &middot; tpkx/maps &middot; giant-image (next)</span>
+  <span class="pill on">3D mesh</span>
+  <span class="pill on">tpkx/maps</span><span class="pill on">giant-image</span>
+  <span class="pill soon">CAD &middot; DICOM &middot; RAW/HEIC (next)</span>
 </footer>
 
 <script>
@@ -233,12 +234,28 @@ const HANDLERS = {
       const book=window.ePub(await f.arrayBuffer());
       const r=book.renderTo(host,{width:'100%',height:'100%',flow:'scrolled-doc',spread:'none'});
       await r.display(); } },
+  // Mesh formats three.js decodes in-process (no network) — offline-safe.
   "3d": { where:'browser',
-    exts:['stl','obj','ply','gltf','glb','3ds','fbx','dae','off','3mf','stp','step','igs','iges','wrl','amf','3dm','brep','fcstd'],
+    exts:['stl','obj','ply','gltf','glb','3ds','fbx','off','3mf'],
     deps:['viewers/online-3d-viewer/o3dv.min.js'],
     async render(f,m){ await ensureDeps(this.deps); const host=el('div',{className:'three-host'}); m.appendChild(host);
       const viewer=new OV.EmbeddedViewer(host,{});
       viewer.LoadModelFromInputFiles([ new OV.InputFile(f.name, OV.FileSource.File, f) ]); } },
+  // CAD / exchange formats need extra WASM decoders (OpenCascade / web-ifc / rhino3dm) that aren't
+  // vendored for the offline box yet. online-3d-viewer would silently fetch them from a CDN and fail
+  // on an offline box, so route them to an honest card — never a silent blank, never a phone-home.
+  cad: { where:'offline: not yet',
+    exts:['stp','step','igs','iges','ifc','3dm','brep','fcstd','dae','wrl','amf'],
+    render(f,m){ const box=el('div',{className:'boxhand'});
+      box.innerHTML =
+        '<div class="bh-k">CAD / EXCHANGE · offline: not yet</div>'+
+        '<h3>This format needs decoder libraries we haven’t vendored yet</h3>'+
+        '<p>STEP, IGES, IFC, 3DM, Collada and the like decode through extra WASM libraries '+
+        '(OpenCascade, web-ifc, rhino3dm). They aren’t bundled for the offline box yet, so this '+
+        'file can’t open here — and it must <b>not</b> quietly reach the internet to fetch them.</p>'+
+        '<p class="bh-sub">Mesh formats open offline today: STL, OBJ, PLY, glTF/GLB, 3DS, FBX, OFF, 3MF. '+
+        'Convert to one of those, or wait for the vendored-loader round.</p>';
+      m.appendChild(box); } },
   pptx: { where:'browser', exts:['pptx'],
     deps:['viewers/jszip/jszip.min.js','viewers/chartjs/chart.umd.min.js','viewers/pptxviewjs/PptxViewJS.min.js'],
     async render(f,m){ await ensureDeps(this.deps);
@@ -299,9 +316,10 @@ async function show(file, key){
 }
 function degrade(view, html, file){
   const d=el('div',{className:'degrade'});
-  d.innerHTML = html || ('<p><b>No handler for this type yet.</b></p><p>This build covers the native '+
-    'tier + documents. The handler for <b>.'+((file.name.split('.').pop()||'?').toLowerCase())+'</b> '+
-    '(<span class="pending">pptx / tpkx / giant-image</span>) bolts on in a later round.</p>');
+  d.innerHTML = html || ('<p><b>No viewer for <b>.'+((file.name.split('.').pop()||'?').toLowerCase())+
+    '</b> yet.</b></p><p>This build opens the native tier (images, PDF, video, audio, HTML, text), '+
+    'documents (Word, Excel, Markdown, code, TIFF, EPUB, PowerPoint, 3D meshes), and — via the box '+
+    'servers — TPKX/MBTiles maps and gigapixel images.</p>');
   view.appendChild(d);
 }
 function reset(){ $('#stage').style.display='none'; $('#drop').style.display='flex'; $('#reset').hidden=true; }

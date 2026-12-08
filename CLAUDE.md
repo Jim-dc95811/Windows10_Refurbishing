@@ -443,6 +443,15 @@ round-trip-correct. The gaps are the honesty + stand-up layer. Triaged:**
 **Fix order (Claude, lead): B1+S1 → docs honesty (README + format-map + footer/ver/degrade + Pillow) →
 code (giant_server imports + name, pycache) → then the packaging pass (#1). Bank each here as it lands.**
 
+**FIXED so far (2026-12-07, each proven):**
+- **B1+S1 DONE** — `index.html` `3d` handler scoped to the three.js-built-in, offline-safe meshes
+  (stl/obj/ply/gltf/glb/3ds/fbx/off/3mf); new **`cad` handler** catches the CDN-only exchange formats
+  (stp/step/igs/iges/ifc/3dm/brep/fcstd/dae/wrl/amf) and renders an honest "needs vendored offline
+  loaders — not shipped" card (where: "offline: not yet") instead of o3dv silently phoning home and
+  blanking. Proven headless: `.step`→cad card + **0 off-site requests**; `.stl`→three.js canvas renders;
+  0 off-site requests total. Also fixed the stale `degrade()` text, the footer pills (added 3D-mesh/
+  tpkx-maps/giant-image as on, CAD/DICOM/RAW-HEIC as next), and `#ver`→"v0.3 · 14 types + 2 box lanes".
+
 **NEXT:** triage + act on the two audits (above) · a one-obvious `.bat` + `System Files/` packaging pass
 so it meets Jim's package standard · exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib +
 handler, same pattern) · re-deliver a served bundle to Jim's Downloads (page + viewers/ + serve.py + the
