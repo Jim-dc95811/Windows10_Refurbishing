@@ -289,7 +289,19 @@ Morning session = **first packaging piece proven + a big architecture-dreaming r
   relays to the Win10; video is RELAYED not ground); the **full safety model = GATE (patched Win11 at
   the internet door, live firewall/AV — the first line) + SLOT (AV-scanned hand-off)**; and the **risk
   symmetry** — the not-cheap Win11 eats *digital* risk and stays indoors, the trash-rescue Win10 eats
-  *physical* risk in the garage, neither facing the risk it can't afford.
+  *physical* risk in the garage, neither facing the risk it can't afford. Also captured the **LAN-server
+  delivery (5B)**, the **fake-browser pixel relay** (the three delivery architectures, two tiers
+  distill-vs-mirror, the virtual-screen+clicker CDP mechanism), the **fixed-cabinet governing
+  principle**, and the **researched Cabinet v1 broadcast spec (H.264/720p/30/AAC-LC)**.
+- **`10-11 Buddy System.md` REORGANIZED (2026-12-08)** — the whole Buddy/curtain body of work had grown
+  into a chronological append-pile with real overlap (the garage story, safety model, cabinet material
+  each told in pieces). Rewrote it into one coherent architecture doc — genesis → honest protection
+  model → the two-checkpoint safety model + risk symmetry → the three delivery architectures (file-drop
+  5A / LAN-server 5B / fake-browser 5C) → fake-browser depth → the fixed-cabinet governing principle →
+  Cabinet v1 spec → the config dials + bidirectional containment → open-questions/build-order. Every
+  fact, caveat, attribution and "not built" flag preserved; duplication removed. It is the single
+  best-fit home for this architecture (the cabinet IS the Buddy System's delivery mechanism — a new
+  file would fragment it).
 - **Pitch jar started** (bottom of this file) — the rescued-box-voice tagline for the Phase-1 flyer.
 
 **NEXT (Jim's pick when he's back):** lay the whisperer's first rail (`middleman.md` E1 — the

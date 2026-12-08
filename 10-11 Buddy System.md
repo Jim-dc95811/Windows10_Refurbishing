@@ -1,12 +1,14 @@
 # The 10/11 Buddy System
 
-*Jim's idea, 2026-12-07. Bank it; explore it hard. The capability that lets a stranded Win10 box go
-**safely back online** — pair it with a patched Windows 11 "buddy" that stands in front of it as a
-bodyguard/gateway.*
+*Jim's idea, first raised 2026-12-07, expanded hard 2026-12-08. The capability that lets a stranded
+Win10 box go **safely back online** — pair it with a patched Windows 11 "buddy" that stands in front
+of it as a bodyguard/gateway. Everything here is **banked / not built** unless a line says otherwise;
+honest caveats are kept, not smoothed over, because this is a security pitch and a wrong line is worse
+than no line.*
 
 ---
 
-## THE GRAND GENESIS (Jim, 2026-12-08) — the founding thesis
+## 1. The grand genesis — the founding thesis
 
 > **"Don't throw your Windows 10 computer away — just put it behind a Windows 11 front man."**
 
@@ -20,9 +22,10 @@ protection per box — you reuse the one current machine to rescue the whole pil
 life"):**
 - **Doctrine 1 — the airgap.** Freeze the Win10 offline, one job, safe by isolation (the kiosk /
   appliance — the rest of the Slow Club material).
-- **Doctrine 2 — the front man (this genesis).** Let the Win10 be *networked and useful* — consuming
+- **Doctrine 2 — the front man (this file).** Let the Win10 be *networked and useful* — consuming
   internet goods, reading the LAN — while a patched Win11 takes all the exposure. Safe by the shared
-  shield. (Everything in this file.)
+  shield.
+
 Same rescued box, two ways to make it safe to use. A real fork — keep them distinct, don't muddle.
 
 **The one honest boundary that comes WITH 1-to-many:** the front man is now the single thing you MUST
@@ -30,25 +33,29 @@ keep patched, AND the single point of failure. One throat to protect — if the 
 compromised, the fleet behind it is exposed. Fair trade (keep *one* box current instead of worrying
 about all of them), but say it plainly.
 
+**The box's own voice on the bargain (Jim, taglines for a public piece):**
+- *"I just got pulled out of the trashcan. I'll take my chances in the garage. Thanks, Win10."*
+- *"I just got pulled out of the trashcan. If I catch a virus, it's the risk I'm willing to take. — Win10."*
+
 ---
 
-## The idea in one breath
+## 2. The idea in one breath
 
 Two laptops. One **Windows 10** (a slow-club box — failed the Win11 test, no more OS patches). One
 **Windows 11** (still patched, has real internet via Wi-Fi/Ethernet). Link the two — Wi-Fi, a
 crossover cable, or a little unmanaged switch — and the **Win11 proxies the internet to the Win10**,
 so the Win10 gets online **behind the Win11's protection** instead of exposed on its own.
 
-## Why it matters (what it breaks)
+**What it breaks (why it matters):** every slow-club pitch so far rested on one rule — *keep the Win10
+box offline, because an unpatched end-of-life Win10 machine on the open internet is the danger.* The
+Buddy System **removes that rule.** Instead of airgapping the box, you put a bodyguard in front of it.
+A stranded machine goes from "offline appliance only" to **"a safely-online computer again"** — a
+kid's homework laptop, a shop's back-office PC, a workstation that needs occasional real internet. It
+roughly doubles the rescue story: *offline forever* OR *online, protected.*
 
-Every slow-club pitch so far rested on one rule: *keep the Win10 box offline, because an unpatched
-end-of-life Win10 machine on the open internet is the danger.* The Buddy System **removes that rule.**
-Instead of airgapping the box, you put a bodyguard in front of it. That turns a stranded machine from
-"offline appliance only" into **"a safely-online computer again"** — a kid's homework laptop, a shop's
-back-office PC, a workstation that needs occasional real internet. It roughly doubles the rescue story:
-*offline forever* OR *online, protected.*
+---
 
-## The honest protection model (what actually shields the Win10 — and what does NOT)
+## 3. The honest protection model — what actually shields the Win10, and what does NOT
 
 Get this exactly right; overclaiming here would be a lie, and it's the whole credibility of the idea.
 
@@ -71,277 +78,142 @@ getting exploited from outside** — not "it has no antivirus."
    the Win11 → malicious domains get blocked before they ever reach the Win10. This is where the Win11
    adds *content* protection — by a filter we run, not by magic.
 
-**What it does NOT do (do not claim this):** the Win11's **antivirus does not scan the traffic passing
+**What it does NOT do (never claim this):** the Win11's **antivirus does not scan the traffic passing
 through to the Win10.** Windows Defender protects the machine it runs on; it is **not** a transparent
 network AV gateway. "The Win11's antivirus protects the Win10's downloads" is false. The protection is
 NAT + patched gateway + the Win10's own Defender + the optional filter — and that combination is
-genuinely strong, which is why we don't need to oversell it.
-
-## How it's built (mechanisms)
-
-**The link (pick one):**
-- **Little unmanaged switch** or a **crossover cable** (modern NICs auto-MDI-X, so a straight cable
-  usually works too) — a wired Win10↔Win11 link. Most reliable, no Wi-Fi contention.
-- **Wi-Fi** — the Win11 hosts a hotspot the Win10 joins (or both on one LAN), if no cable is handy.
-
-**The sharing (native, zero-install path):**
-- **Windows Internet Connection Sharing (ICS)** on the Win11: it shares its internet NIC to the link
-  NIC, doing **NAT + DHCP**. The Win11 becomes the gateway (ICS fixes it at **192.168.137.1**; the
-  Win10 gets a 192.168.137.x lease). The Win10's traffic flows out through the Win11. This is the
-  built-in, no-download path — and it's the exact ICS mechanism we already know from the broadcaster
-  work (same `192.168.137.1`, same quirks).
-
-**The filtering layer (optional, adds real content protection):**
-- A **DNS filter** on the Win11 (point the Win10's DNS at a blocklist resolver) and/or a **small
-  filtering proxy**. This is the piece that turns "NAT shield" into "NAT shield + bad-domain
-  blocking." It's also the choke point where the buddy can log/limit what the Win10 reaches.
-
-## The two design dials: how strong × how wide
-
-The buddy isn't one design — it's a point on two dials. Pick per box and per job; "everything's up
-for consideration" (Jim).
-
-**Dial A — strength (how much the middle-man vets):**
-1. **ICS / NAT only** — inbound shield, transparent, zero-install; no content vetting.
-2. **+ DNS / proxy filter** — block known-bad domains.
-3. **Python forwarding proxy** — your code is the choke point (allow/block/log). Seeing *inside*
-   HTTPS payload needs a cert on the Win10 (TLS-intercept); allow/block *by domain* needs no cert.
-4. **Python fetch-and-scan broker** — the middle-man fetches on the patched Win11, lets the Win11's
-   Defender scan the file, and forwards only vetted bytes. **This is where "the Win11's AV protects
-   the Win10" becomes literally true** (it can't with plain ICS — the AV only scans files that land
-   on the Win11 itself).
-- *GC sweet spot:* **#3 + download-interception** — normal browsing passes through the proxy, but
-  file downloads are pulled to the Win11, Defender-scanned, then delivered. Best protection-per-friction.
-
-**Dial B — scope (how wide the pipe is):** ← Jim, 2026-12-07
-From "all of the web (general browsing)" down to "**only an allowlist of trusted endpoints.**"
-**Narrow is a feature, not a compromise:** a box that can reach only (say) its cloud drive + a tile
-source + an update server has a **tiny attack surface** and needs no attempt to make arbitrary HTTPS
-work. It's fine — and often better — if **not everything works.** Most slow-club boxes are
-single-purpose, so they only need a handful of "standard somethings": **cloud storage
-(Drive/OneDrive/Dropbox), a specific web app/SaaS, software/definition updates, map tiles, email,
-time sync.** Declare the box's job → allow exactly its hooks → block the rest.
-- *Honest friction (bank it):* a modern cloud service isn't one domain — Drive/OneDrive sprawl across
-  a **set** of hosts (googleusercontent, gstatic, CDNs). "Allow Drive" = allow its domain set, a small
-  per-service onboarding (allow → test → add the hosts it still reaches). Still a pinhole vs the whole
-  web, and once a service's set is nailed it's reusable across every box.
-
-**The combined sweet spot:** an **allowlisted Python broker** — the Win10 reaches only approved
-services, through the middle-man, with downloads from those services fetched-and-scanned on the
-patched Win11. Smallest surface **and** the realest protection **and** the simplest build (no need to
-make arbitrary HTTPS work). *Limited by design = safer by design.*
-
-## Bidirectional containment — the Win10 is a contained app, not a peer (Jim, 2026-12-07)
-
-The reverse risk most people miss: the Win11 shields the Win10 from the internet, **but the Win10 is
-unpatched, so it's a threat to the Win11 too** (lateral movement — a compromised EOL box reaching into
-the patched box over SMB/discovery/RDP). Protect **both** directions. Jim's framing: the Win11 should
-see the Win10 as **"an annoying app, not a co-computer"** — give it a pipe, grant it **zero peer
-trust.**
-
-**How to make Windows actually treat it that way:**
-- **Set the Win11's link interface to a Public / untrusted firewall profile** — network discovery
-  **off**, file & printer sharing **off**. The Win10 is a stranger on a hostile network, not a peer.
-- **The Python broker is the ONLY listener on the Win11 the Win10 can reach** — bind it to the link
-  interface on one port; Windows Firewall blocks **all other** inbound from that interface. The entire
-  Win10↔Win11 contact surface becomes **one process** — that's the "it's just an app": the Win10 can
-  knock on exactly one door.
-- **Internet flows only *through* the broker/NAT** — never lateral access to the Win11's shares or
-  services.
-- **Least-privilege the broker** (limited user, optionally sandboxed) so even a broker compromise has
-  a tiny blast radius.
-
-**Net:** the broker is the **airlock between two mutually-untrusting boxes.** Win11 → shields Win10
-from the internet. Public-profile firewall + single-process door → shields Win11 from the (untrusted)
-Win10. *Honest caveat:* we can't make Windows literally model another PC as a process, but a
-locked-down interface + broker-as-sole-listener **achieves** exactly this containment. It also means
-both dials (strength × scope) are enforced at that one chokepoint.
-
-## Variants worth exploring
-
-- **One buddy, many stranded boxes.** A single patched Win11 (or any patched gateway) in front of a
-  little switch protects a **whole enclave** of slow-club Win10 machines — a classroom, a shop, a
-  back office. One bodyguard, many rescued boxes.
-- **Buddy for the UDE "internet-once, then freeze."** The slow-club appliance build needs one online
-  window (Python, WebView2, drivers) before it's frozen. Do that window **through the buddy**, safely,
-  then freeze or keep it buddied.
-- **Permanent safe-internet second life.** Not every rescued box wants to be a frozen appliance —
-  some just need to be a usable computer. The buddy makes that safe without paying for anything.
-- **Reverse/defense-in-depth framing.** The Win11 as the "dirty" internet-facing box, the Win10 as the
-  protected inside box — useful mental model, same mechanism.
-
-## Honest context / the alternative (so we're straight about it)
-
-Microsoft sells **ESU (Extended Security Updates)** for Win10 — ~a year of continued OS patches
-(free with certain conditions, or a small fee). That's the "just keep patching it" path. The Buddy
-System is the **"no ESU, no cloud, no recurring fee"** path: it fits the slow-club's free/offline
-ethos, needs no Microsoft account or payment, and works **indefinitely** (not just the ESU year) —
-the protection comes from the architecture, not a subscription. Both are legitimate; ours is the one
-that costs nothing and lasts.
-
-## Open questions → what to prototype & test
-
-1. **Prove the ICS path end to end** — Win11 shares internet over the link, Win10 gets a lease and
-   real internet, and confirm (e.g. an inbound-port probe) that the Win10 is **not reachable from the
-   internet** (NAT shield working).
-2. **The filtering layer** — pick the DNS-filter / proxy approach, get it running on the Win11, prove
-   a known-bad domain is blocked before the Win10 sees it.
-3. **The link** — settle the recommended default (switch vs crossover vs Wi-Fi) with specific,
-   in-stock cheap hardware.
-4. **One-page "how to pair them"** — the human recipe (both machines, the link, enable ICS, set DNS),
-   human-style layout, after it's proven.
-5. **Measure the honest claim** — so the public piece says exactly what's true (NAT + patched gateway
-   + Win10 Defender + filter), never the AV-through-traffic overclaim.
-
-*Verify every protection claim against a real test before it goes on any public piece — this is a
-security pitch, and a wrong line here is worse than no line.*
+genuinely strong, which is why we don't need to oversell it. (The one way "the Win11's AV protects the
+Win10" becomes literally true is the fetch-and-scan broker in §5 — because there the file lands ON the
+Win11 and its Defender scans it *before* the hand-off, not in transit.)
 
 ---
 
-## The teaching metaphor (Jim, 2026-12-07) — "internet sausages to the guy in the garage"
+## 4. The full safety model — two checkpoints and the risk symmetry
 
-A Windows 11 PC up in the house feeds a Windows 10 PC who lives in the garage with **internet
-sausages.** It maps the whole architecture exactly:
+The protection reads as two checkpoints, in order — and an elegance in how the two boxes split the
+risk. The teaching metaphor (Jim): **"internet sausages to the guy in the garage."**
 
-- **Win11 = the house:** online, patched, has the firewall + AV. The kitchen with the grinder.
-- **Win10 = the guy in the garage:** frozen, offline, never walks to the store himself. He only eats
-  what's handed through the slot in the wall.
-- **The Python broker = the slot + the grinder:** Win11 fetches the raw internet, the file lands ON the
-  Win11 first where its AV scans it, and only the safe ground result is passed down. Garage guy gets a
-  sausage, never the raw trip to the street.
-
-**Honest edges (don't oversell):** the grinding (AV scan of a downloaded file) only happens in the
-**fetch-and-scan broker** mode — Win11 fetches, scans, then hands over. Plain **ICS is NOT a grinder** —
-it's just leaving the garage's inside door to the house open: the garage guy reaches the street *through*
-the house (a NAT inbound shield), but nobody scans anything in transit. And the slot is **one-way by
-design** (bidirectional containment): the house treats the garage guy as "an annoying app, not a
-roommate" — sausages go out to him, he can't wander into the kitchen (link NIC on a Public/untrusted
-profile, the broker the only listener he can reach, internet only through it, least-privilege).
-
----
-
-## The garage car-video use-case — and the simplest-viable broker it pins down (Jim, 2026-12-08)
-
-**The story:** you need to fix your car, you find a YouTube video you like, you download it on the Win11
-buddy into "my spot" (a watched folder); the Python broker sees the fresh file and feeds it across to
-the Win10; you take the trash-rescue Win10 laptop out to the garage to follow along — and don't freak
-out if it falls and breaks. No account on it, no data, no cost; disposable on purpose.
-
-**Why it matters:** it clicks three pieces together at once — the Buddy System (internet → the garage
-box), the Motion World charter (play it natively, low-res, stress-free), and the Slow Club thesis (the
-box is disposable, so you USE it where a real laptop would make you nervous).
-
-**Two design sharpenings it pins down:**
-1. **The simplest-viable broker = a watched "spot" (drop folder) relay.** The human does the fetch
-   (picks the video on the Win11); the broker just DETECTS the fresh file in the watched folder and
-   does the one-way hand-off to the Win10's folder. The file sat on the patched Win11 first, so its AV
-   got a look before it crossed = the safety "grind." This is far simpler than the request-driven
-   fetch-and-scan broker and is the **v1 to build first**; fetch-and-scan-on-demand is the fancier tier.
-2. **For video/audio the broker RELAYS, it does not grind.** The sausage metaphor was about flattening
-   STILL content; a video stays its own file (Motion World = never re-rendered). So "feed the sausage"
-   for a video = pass the AV-scanned file through the slot untouched. The broker is format-agnostic:
-   still files *could* be ground/flattened, motion files just get relayed.
-
-**Broker design, pinned:** watched drop folder → AV-scanned on the Win11 → one-way relay → native play
-on a box you don't baby. (Still banked/not built — this refines the v1 shape.)
-
----
-
-## The full safety model — two checkpoints + the risk symmetry (Jim, 2026-12-08)
-
-The earlier notes under-told this. Two checkpoints, in order:
-1. **The GATE (the bigger, first line).** The Win11 buddy is the ONLY machine that touches the internet,
-   and it stands at that door **fully patched, live firewall up, AV current** — fresh guards at the gate.
-   First contact with the world always happens on a hardened, up-to-date box; the Win11 takes the
-   punches so the unpatched EOL Win10 never faces them. **This is why the Win11 half MUST stay patched
-   and guarded — the gate is only as good as the guard at it.**
+**The two checkpoints:**
+1. **The GATE (the bigger, first line).** The Win11 buddy is the ONLY machine that touches the
+   internet, and it stands at that door **fully patched, live firewall up, AV current** — fresh
+   guards at the gate. First contact with the world always happens on a hardened, up-to-date box; the
+   Win11 takes the punches so the unpatched EOL Win10 never faces them. *This is why the Win11 half
+   MUST stay patched and guarded — the gate is only as good as the guard at it.*
 2. **The SLOT.** The file that already landed on the guarded Win11 gets an AV scan before the one-way
-   relay down to the Win10 (the watched-drop-folder broker). Second checkpoint.
+   relay down to the Win10. Second checkpoint. (This only happens in the fetch-and-scan / drop-folder
+   modes; plain NAT has no slot — see §5 for which delivery mode gives which checkpoint.)
 
 The Win10 behind both: **never faces the internet, period.**
+
+**The metaphor, mapped:** Win11 = the house (online, patched, the kitchen with the grinder). Win10 =
+the guy in the garage (frozen, never walks to the store himself; eats only what's handed through the
+slot). The broker = the slot + the grinder (Win11 fetches the raw internet, the file lands on the
+Win11 where its AV scans it, only the safe result passes down). *Honest edge:* the "grinding" (AV scan
+of a downloaded file) happens only in the fetch-and-scan/drop-folder modes; **plain ICS is NOT a
+grinder** — it just leaves the garage's inside door open (a NAT inbound shield; nobody scans anything
+in transit). And the slot is **one-way by design** (see §9 bidirectional containment): sausages go out
+to the garage guy; he can't wander into the kitchen.
 
 **The risk symmetry (the elegance — "they aren't cheap"):** the two boxes split not just the work but
 the RISK, and each takes only the one it can afford:
 - **Win11 buddy — not cheap, so it never leaves the house.** Takes the DIGITAL risk at the gate (it's
-  built for it: current OS, live firewall/AV), and is kept PHYSICALLY safe indoors.
+  built for it: current OS, live firewall/AV), kept PHYSICALLY safe indoors.
 - **Win10 — trash-rescue, so it goes to the garage.** Takes the PHYSICAL risk (drops, grease, theft —
-  it's disposable), and is kept DIGITALLY safe (never on the net).
+  it's disposable), kept DIGITALLY safe (never on the net).
 
 Neither box is ever exposed to the risk it can't afford: the expensive one eats digital risk (hardened
-for it), the cheap one eats physical risk (disposable for it). That symmetry is the Buddy System's whole
-point.
+for it), the cheap one eats physical risk (disposable for it). That symmetry is the Buddy System's
+whole point.
+
+**The use-case that pins it (the garage car-video story):** you need to fix your car, you find a
+YouTube video you like, you get it onto the Win11 buddy; the broker feeds it across to the Win10; you
+take the trash-rescue Win10 out to the garage to follow along — and don't freak out if it falls and
+breaks. No account on it, no data, no cost; disposable on purpose. It clicks three pieces together at
+once: the Buddy System (internet → the garage box), the Motion World charter (play video natively,
+low-res, stress-free), and the Slow Club thesis (the box is disposable, so you USE it where a real
+laptop would make you nervous).
 
 ---
 
-## The "Windows 11 / Windows 10 server" — serve the fetched goods on the LAN, appliance-style (Jim, 2026-12-08)
+## 5. How the Win11 hands goods to the Win10 — three delivery architectures
 
-A refinement of HOW the Win11 middleman delivers to the Win10. Same direction as always (Win10
-consuming internet products; Win11 is the only box touching the net). The twist: instead of a file
-dropped into the Win10's folder (the watched-drop-folder relay), the **Win11 middleman re-serves the
-fetched goods on the local network, exactly like our offline appliance serves phones.**
+Same direction always (Win10 consumes; Win11 is the only box on the net). These are three ways to make
+the hand-off, smallest → strongest. Pick per box and per job.
 
-- **Win11 = an internet-connected LOCAL SERVER (a caching gateway).** It runs a sub-app — same shape as
-  the appliance's `serve.py` — living on the LAN. When something's wanted from the internet, the Win11
-  (patched, firewalled, AV) fetches it over its connection, vets/caches it, and **publishes it on the
-  local net.**
-- **Win10 = a pure LAN browser client, behind the curtain.** Points at the Win11's local address, reads
-  the content there; its OS never touches the internet, it only renders LAN-served content in a browser
-  (UDE sandboxing still applies). Dumb, passive, disposable, safe.
+### 5A. File-drop relay — a watched "spot" (the v1 to build first)
 
-**Why it's nice over the file-drop relay:**
-1. **Reuses the appliance serving pattern we already built** — the Win11 just runs the same kind of
-   local server. One mental model for the whole family: a box serves the LAN; this one also has a pipe
-   to the internet.
-2. **Serves the WHOLE LAN, not just the Win10** — phones, tablets, the garage box all read the same
-   locally-served goods. Fetch once, serve many.
+The simplest viable broker. A human does the fetch (picks the file/video on the Win11); a small Python
+broker **detects the fresh file in a watched folder** and does the one-way hand-off to the Win10's
+folder. The file sat on the patched Win11 first, so its AV got a look before it crossed = the safety
+"grind." Far simpler than a request-driven fetch-and-scan broker — **this is the v1.**
 
-**Safety unchanged:** the Win11 is the ONLY box touching the internet (patched/guarded, vets before
-serving — the gate + the AV scan); everything else consumes from the LAN behind it. Still banked /
-not built.
+- **Format-agnostic:** still files *could* be ground/flattened; **motion files just get relayed**
+  (Motion World = a video stays its own file, never re-rendered). "Feed the sausage" for a video =
+  pass the AV-scanned file through the slot untouched.
+- Broker design, pinned: *watched drop folder → AV-scanned on the Win11 → one-way relay → native play
+  on a box you don't baby.*
 
-**Open (shapes the build):** does the Win11 server **fetch on demand** (a client asks → Win11 gets it →
-serves it = a live caching gateway) or **pre-stage a cache** (Win11 pulls a set ahead of time, then
-serves it fully offline = just another appliance)?
+### 5B. The LAN server — re-serve the fetched goods appliance-style
+
+Instead of dropping a file into the Win10's folder, the **Win11 middleman re-serves the fetched goods
+on the local network, exactly like our offline appliance serves phones.**
+
+- **Win11 = an internet-connected LOCAL SERVER (a caching gateway).** It runs a sub-app — same shape
+  as the appliance's `serve.py` — living on the LAN. When something's wanted from the internet, the
+  Win11 (patched, firewalled, AV) fetches it, vets/caches it, and **publishes it on the local net.**
+- **Win10 = a pure LAN browser client, behind the curtain.** Points at the Win11's local address,
+  reads the content there; its OS never touches the internet — it only renders LAN-served content in a
+  browser (UDE sandboxing still applies). Dumb, passive, disposable, safe.
+
+**Why it's nice over the file-drop:** (1) reuses the appliance serving pattern we already built — one
+mental model for the whole family (a box serves the LAN; this one also has a pipe to the internet);
+(2) serves the WHOLE LAN, not just the Win10 — phones, tablets, the garage box all read the same
+locally-served goods. Fetch once, serve many.
+
+- **Open (shapes the build):** does the Win11 server **fetch on demand** (a client asks → Win11 gets
+  it → serves it = a live caching gateway) or **pre-stage a cache** (Win11 pulls a set ahead of time,
+  then serves it fully offline = just another appliance)?
+
+### 5C. The fake browser — a remote-browser PIXEL relay (the strongest curtain)
+
+The whole of §6 and §7. Type `youtube.com` on the Win10, hit enter, a YouTube screen comes back — and
+the Win10 **never touches the internet.** Only the Win11 makes the real connection; the Win10 gets
+pixels in, input out, never a byte of internet code. This is the strongest curtain and the main line
+of design work; see below.
 
 ---
 
-## The "fake browser" — a remote-browser PIXEL relay (Jim, 2026-12-08) — the strongest curtain
+## 6. The fake browser in depth
 
-**Jim's idea:** a fake browser on the Win10 — type `youtube.com`, hit enter — and a YouTube screen comes
-back, but the Win10 **never actually touches the internet.** Only the Win11 makes the real connection;
-Python relays the request from the fake browser to the real one and serves back "the screen we get back."
+### The key design fork — relay the PIXELS, not the content
 
-**This is browser isolation / a remote browser, and the key design fork is which thing you relay:**
+This is browser isolation / a remote browser, and which thing you relay is the whole decision:
 - **Relay the CONTENT (a forward proxy):** the Win10's browser fetches the real pages/JS *through* the
   Win11 and runs them itself. Lighter, BUT **re-exposes the Win10** (it executes internet code again,
-  just via a hop) AND **breaks on YouTube** (giant JS app + DRM'd video — can't grab HTML and re-serve).
-  ✗ Wrong one.
+  just via a hop) AND **breaks on YouTube** (giant JS app + DRM'd video — can't grab HTML and
+  re-serve). ✗ Wrong one.
 - **Relay the PIXELS (Jim's instinct — "serve them the screen we get back"):** the Win11 runs the REAL
   browser, renders, plays the video, and sends the Win10 only a PICTURE of it; the Win10's fake browser
-  shows the picture and relays the user's clicks/keys back. The Win10 gets **pixels in, input out — never
-  a byte of internet code.** ✓ The right one.
+  shows the picture and relays the user's clicks/keys back. The Win10 gets **pixels in, input out —
+  never a byte of internet code.** ✓ The right one.
 
 **Why the pixel relay is the strongest curtain yet:** nothing from the internet ever *executes* on the
 Win10 (stronger than the file-relay, which hands over real files). And it's exactly why YouTube works —
-you're not scraping it, you're **streaming video of a video**: the Win11 owns the JS/DRM/player and ships
-rendered pixels+sound down the LAN. Reuses our own thinking: **Motion World** (the Win10 natively decodes
-the incoming stream — cheap) + the pixels-are-the-universal-primitive insight.
+you're not scraping it, you're **streaming video of a video**: the Win11 owns the JS/DRM/player and
+ships rendered pixels+sound down the LAN. Reuses our own thinking: **Motion World** (the Win10 natively
+decodes the incoming stream — cheap) + the pixels-are-the-universal-primitive insight.
 
-**Flow, pinned:** fake browser (address bar + screen + input capture) → type URL → **Python relays just
-the URL + clicks/keys** to the Win11 → Win11's real browser navigates/renders/plays → Win11 **captures
-the screen (pixels+sound)** → streams it back over the LAN → fake browser displays it. Only the Win11
-ever touches the site.
+**Flow, pinned:** fake browser (address bar + screen + input capture) → type URL → Python relays just
+the URL + clicks/keys to the Win11 → Win11's real browser navigates/renders/plays → Win11 captures the
+screen (pixels+sound) → streams it back over the LAN → fake browser displays it. Only the Win11 ever
+touches the site.
 
-**Honest cost:** heavy on the Win11 (runs the real browser AND encodes a live video stream), light on the
-Win10 (decode + show). LAN bandwidth is huge + latency low, so it feels live. It's **remote-desktop
-scoped to a browser** — a known category (noVNC, WebRTC remote browsers, Playwright-driven headless +
-frame stream); lean on existing stacks, don't reinvent the pixel pipe. Still banked / not built.
+**Honest cost:** heavy on the Win11 (runs the real browser AND encodes a live video stream), light on
+the Win10 (decode + show). LAN bandwidth is huge + latency low, so it feels live. It's
+**remote-desktop scoped to a browser** — a known category (noVNC, WebRTC remote browsers,
+Playwright-driven headless + frame stream); lean on existing stacks, don't reinvent the pixel pipe.
 
-**Open (shapes the build):** (1) full remote-browser (go anywhere as pixels) vs scoped (only allowed
-destinations)? (2) live video stream (WebRTC/MJPEG — needed for YouTube, heavier) vs page snapshots
-(lighter, great for reading, useless for video) — likely BOTH, chosen per destination.
-
-### How the pixel relay actually works — virtual screen + virtual clicker (Jim, 2026-12-08)
+### The mechanism — virtual screen + virtual clicker
 
 The engine of the fake browser: on the Win11, a **virtual screen** (the capture source) + a **virtual
 clicker** (synthetic input); the Win10's clicks get **mimicked** onto them. Two ways to build it:
@@ -349,34 +221,35 @@ clicker** (synthetic input); the Win10's clicks get **mimicked** onto them. Two 
 - **OS-level (literal):** a real browser on a Windows *virtual display* (virtual monitor), capture that
   display, inject OS input via `SendInput` at the relayed coordinates. Works for ANY app, not just a
   browser; fiddlier (global mouse/keyboard, window focus).
-- **Browser-level (cleaner — recommended):** let the browser BE the virtual screen + clicker. Controlled
-  Chrome via the DevTools Protocol (or Playwright) gives both for free: **`Page.startScreencast`** streams
-  rendered frames (= the virtual screen), **`Input.dispatchMouseEvent` / `dispatchKeyEvent`** inject
-  clicks/keys at coordinates (= the virtual clicker). No OS virtual monitor, no global input — exactly
-  what real browser-isolation products use.
+- **Browser-level (cleaner — recommended):** let the browser BE the virtual screen + clicker.
+  Controlled Chrome via the DevTools Protocol (or Playwright) gives both for free:
+  **`Page.startScreencast`** streams rendered frames (= the virtual screen),
+  **`Input.dispatchMouseEvent` / `dispatchKeyEvent`** inject clicks/keys at coordinates (= the virtual
+  clicker). No OS virtual monitor, no global input — exactly what real browser-isolation products use.
 
-**The Python relay shrinks to almost nothing:** Win10 fake browser sends `{click x,y}` / `{key}` → relay
-dispatches it into the Win11 browser; browser emits frames → relay pushes them to the Win10. That's the
-whole middleman.
+**The Python relay shrinks to almost nothing:** Win10 fake browser sends `{click x,y}` / `{key}` →
+relay dispatches it into the Win11 browser; browser emits frames → relay pushes them to the Win10.
+That's the whole middleman.
 
-**The one detail to keep aligned — coordinate mapping:** the fake browser reports where on the STREAMED
-IMAGE the user clicked; keep the virtual screen size == the streamed-frame size so clicks land 1:1 on the
-Win11 browser. Mismatched sizes = drifted clicks. Easy to get right, easy to forget.
+**Coordinate mapping — the one detail to keep aligned:** the fake browser reports where on the STREAMED
+IMAGE the user clicked; the virtual screen size must equal the streamed-frame size so clicks land 1:1
+on the Win11 browser. Mismatched sizes = drifted clicks. (The governing principle in §7 kills this
+caveat by *fixing* both sizes rather than matching them dynamically.)
 
-### Distill, don't mirror — "humans are easy to fool" (Jim, 2026-12-08) — the two-tier fake browser
+### Two tiers — distill, don't mirror ("humans are easy to fool")
 
-**Jim's insight:** a human comes with an INTENT ("I want to watch *this* video"), not a demand for a
-pixel-perfect copy of YouTube. So when they ask for YouTube there's tons the twin **doesn't have to
-forward** and they won't miss — ads, the recommendations rail, comments, login/account junk, trackers,
-the whole SPA scaffolding. The cabinet hands back the **distilled thing wanted,** not the whole far world.
+A human comes with an INTENT ("I want to watch *this* video"), not a demand for a pixel-perfect copy of
+YouTube. So when they ask for YouTube there's tons the twin **doesn't have to forward** and they won't
+miss — ads, the recommendations rail, comments, login/account junk, trackers, the whole SPA scaffolding.
+The cabinet hands back the **distilled thing wanted,** not the whole far world. That splits the fake
+browser into two tiers:
 
-**This splits the fake browser into TWO TIERS:**
 - **Distill tier (light, preferred, per-site).** For a known destination the twin extracts just the
-  essence and serves THAT. YouTube = pull the **actual video stream** → hand the Win10 a plain `<video>`
-  to play **natively** (the Motion World charter — cheap, no heavy live screen-encode). Article → just
-  the text. Image search → just the pictures.
+  essence and serves THAT. YouTube = pull the **actual video stream** → hand the Win10 a plain
+  `<video>` to play **natively** (the Motion World charter — cheap, no heavy live screen-encode).
+  Article → just the text. Image search → just the pictures.
 - **Pixel-mirror tier (heavy, universal fallback).** For a genuinely interactive site you can't cleanly
-  distill, fall back to the full virtual-screen + virtual-clicker mirror (the section above).
+  distill, fall back to the full virtual-screen + virtual-clicker mirror above.
 
 **The double win (the headline):** stripping at the twin is both LIGHTER and SAFER. The cruft you don't
 forward is exactly where the danger lives (ads, malvertising, trackers, beacons) — if it never crosses
@@ -384,18 +257,24 @@ the cabinet it can't hurt the Win10 and can't phone home. **The distiller IS the
 + distill are the same act.
 
 **Honest cost:** distilling is per-site work (a little extractor per known destination) vs the mirror
-that works anywhere but heavy. So the real shape is BOTH — distill the handful of big known destinations
-(YouTube, articles, image search), pixel-mirror the long tail.
+that works anywhere but heavy. So the real shape is BOTH — distill the handful of big known
+destinations (YouTube, articles, image search), pixel-mirror the long tail.
 
-*(Working metaphor for this whole curtain family, Jim 2026-12-08: a pair of linked "Vanishing Cabinets"
-— put a request in the home cabinet, the twin's far door opens on the internet, only the distilled
-result appears back. Ours is the SAFER cabinet: requests out, only vetted essence back. Internal
-metaphor only — coin our own name if it ever goes public-facing.)*
+**Open (shapes the build):** (1) full remote-browser (go anywhere as pixels) vs scoped (only allowed
+destinations)? (2) live video stream (WebRTC/MJPEG — needed for YouTube, heavier) vs page snapshots
+(lighter, great for reading, useless for video) — likely BOTH, chosen per destination.
 
-### THE GOVERNING PRINCIPLE — one fixed cabinet, all intelligence server-side (Jim, 2026-12-08)
+*Working metaphor for this whole curtain family (Jim): a pair of linked **Vanishing Cabinets** — put a
+request in the home cabinet, the twin's far door opens on the internet, only the distilled result
+appears back. Ours is the SAFER cabinet: requests out, only vetted essence back. Internal metaphor
+only — coin our own name if it ever goes public-facing.*
 
-**The doctrine:** instead of solving display/distill/input problems one-at-a-time, per-site, invest
-up front in a pair of **really good, FIXED Vanishing Cabinets** — master the mechanics ONCE (mouse/
+---
+
+## 7. The governing principle — one fixed cabinet, all intelligence server-side
+
+**The doctrine:** instead of solving display/distill/input problems one-at-a-time, per-site, invest up
+front in a pair of **really good, FIXED Vanishing Cabinets** — master the mechanics ONCE (mouse/
 coordinate placement, screen size, pixel count, pixel format, codec, input protocol) and **that client
 machine never changes.** Then **all the intelligence lives on the Win11 side,** and what comes out is
 **perfectly pre-processed for that one known playback platform.**
@@ -409,29 +288,29 @@ interface problems (coordinate mapping, scaling, format, codec) are solved FOREV
 never moves. Every future capability stops being "make it work on the client" and becomes just **"emit
 the right bytes for the one known cabinet"** — done on the capable, patched Win11 where you can run
 anything. Complexity pools on the flexible side; the client stays a stone-simple, unchanging screen +
-input surface.
-
-**It kills the coordinate-drift caveat** (from the mechanism note above): don't keep the virtual-screen
-size equal to the frame size *dynamically* — **FIX them.** Known resolution, known pixel count, mastered
-once; the mimic can't drift because nothing changes.
+input surface. It also **kills the coordinate-drift caveat** (§6): don't keep the virtual-screen size
+equal to the frame size *dynamically* — FIX them; the mimic can't drift because nothing changes.
 
 **The one honest counsel (freezing cuts both ways):** the value is entirely that it never changes, so
 choose the spec with care and **generously** — resolution/pixel-format/input/codec headroom enough that
-you won't want to change it. When you genuinely must, version it **deliberately and rarely — Cabinet v1,
-v2 — never per-feature.** Stability is the product; a churning spec gives back everything this buys.
+you won't want to change it. When you genuinely must, version it **deliberately and rarely — Cabinet
+v1, v2 — never per-feature.** Stability is the product; a churning spec gives back everything this
+buys.
 
 **It unifies the whole family** — the UDE, the distill tier, the pixel-mirror, the entire curtain all
-get simpler against a single frozen endpoint. This is the governing design principle for the cabinet.
+get simpler against a single frozen endpoint.
 
-### Cabinet v1 spec — RESEARCHED: what a typical Win10 box wants on the other end (2026-12-08)
+---
 
-Per the governing principle (choose the frozen spec well, with data), researched the one best broadcast
-format for the slow-club cohort. **It's a hardware-decode question** — decode in the GPU = stress-free;
-software decode = the weak CPU chokes (Motion World charter). Verified timeline for the cohort (Win11
-rejects **7th-gen Intel and older**, ~2011–2017):
+## 8. Cabinet v1 spec — RESEARCHED (what a typical Win10 box wants on the other end)
 
-- **H.264/AVC** — hardware decode on EVERY Intel iGPU since Sandy Bridge (2nd gen, 2011); same for AMD of
-  the era. The whole cohort decodes it in hardware. **UNIVERSAL — the winner.** ✓
+Per §7 (choose the frozen spec well, with data), researched the one best broadcast format for the
+slow-club cohort. **It's a hardware-decode question** — decode in the GPU = stress-free; software decode
+= the weak CPU chokes (Motion World charter). The cohort is defined by failing the Win11 test (Win11
+rejects **7th-gen Intel and older**, ~2011–2017), so:
+
+- **H.264/AVC** — hardware decode on EVERY Intel iGPU since Sandy Bridge (2nd gen, 2011); same for AMD
+  of the era. The whole cohort decodes it in hardware. **UNIVERSAL — the winner.** ✓
 - **H.265/HEVC** — full hw decode only from Skylake (6th gen, 2015); the older half (2nd–5th gen) has
   none. ✗
 - **VP9** — only from Kaby Lake (7th gen); newest sliver only. ✗
@@ -450,10 +329,146 @@ one, not the newest/most-efficient — because the cohort is DEFINED by being ol
   WebRTC if hw-decode is clean, **MJPEG as the no-surprises LAN fallback** (simple, universal, heavier
   but trivial on a local link).
 
-**Honest caveat:** "typical" is a distribution (some discrete-GPU desktops, some AMD), but H.264/720p/30
-is the FLOOR nearly all clear with hardware margin — exactly what a fixed generous-but-safe spec targets.
-Build to the floor; strong boxes get it effortlessly.
+**Honest caveat:** "typical" is a distribution (some discrete-GPU desktops, some AMD), but
+H.264/720p/30 is the FLOOR nearly all clear with hardware margin — exactly what a fixed
+generous-but-safe spec targets. Build to the floor; strong boxes get it effortlessly.
 
-Sources: en.wikipedia.org/wiki/Intel_Quick_Sync_Video (decode by generation) · theregister.com 2025/02/24
-(Win11 CPU cutoff) · laptopmag.com laptop-screen-resolution-ripoff (1366×768 dominant) · caniuse.com/mp4
-(H.264/MP4 universal browser support). NOT built — this is the spec recommendation to build Cabinet v1 to.
+Sources: en.wikipedia.org/wiki/Intel_Quick_Sync_Video (decode by generation) · theregister.com
+2025/02/24 (Win11 CPU cutoff) · laptopmag.com laptop-screen-resolution-ripoff (1366×768 dominant) ·
+caniuse.com/mp4 (H.264/MP4 universal browser support).
+
+---
+
+## 9. The config layer — the two dials, and bidirectional containment
+
+Above the delivery architecture sits the configuration: how strong the vetting is, how wide the pipe
+is, and how the two boxes are walled off from each other. "Everything's up for consideration" (Jim) —
+pick a point per box and per job.
+
+### Dial A — strength (how much the middle-man vets)
+
+1. **ICS / NAT only** — inbound shield, transparent, zero-install; no content vetting.
+2. **+ DNS / proxy filter** — block known-bad domains.
+3. **Python forwarding proxy** — your code is the choke point (allow/block/log). Seeing *inside* HTTPS
+   payload needs a cert on the Win10 (TLS-intercept); allow/block *by domain* needs no cert.
+4. **Python fetch-and-scan broker** — the middle-man fetches on the patched Win11, lets the Win11's
+   Defender scan the file, and forwards only vetted bytes. **This is where "the Win11's AV protects the
+   Win10" becomes literally true** (it can't with plain ICS — the AV only scans files that land on the
+   Win11 itself).
+
+*GC sweet spot:* **#3 + download-interception** — normal browsing passes through the proxy, but file
+downloads are pulled to the Win11, Defender-scanned, then delivered. Best protection-per-friction.
+(Note how the §6 distill tier is this dial at its strongest *and* lightest: it only ever forwards the
+one distilled artifact, so the danger-laden cruft never crosses — the distiller is the filter.)
+
+### Dial B — scope (how wide the pipe is)
+
+From "all of the web (general browsing)" down to "**only an allowlist of trusted endpoints.**"
+**Narrow is a feature, not a compromise:** a box that can reach only (say) its cloud drive + a tile
+source + an update server has a **tiny attack surface** and needs no attempt to make arbitrary HTTPS
+work. It's fine — and often better — if **not everything works.** Most slow-club boxes are
+single-purpose, so they only need a handful of "standard somethings": cloud storage
+(Drive/OneDrive/Dropbox), a specific web app/SaaS, software/definition updates, map tiles, email, time
+sync. Declare the box's job → allow exactly its hooks → block the rest.
+
+*Honest friction (bank it):* a modern cloud service isn't one domain — Drive/OneDrive sprawl across a
+**set** of hosts (googleusercontent, gstatic, CDNs). "Allow Drive" = allow its domain set, a small
+per-service onboarding (allow → test → add the hosts it still reaches). Still a pinhole vs the whole
+web, and once a service's set is nailed it's reusable across every box.
+
+**The combined sweet spot:** an **allowlisted Python broker** — the Win10 reaches only approved
+services, through the middle-man, with downloads from those services fetched-and-scanned on the patched
+Win11. Smallest surface **and** the realest protection **and** the simplest build (no need to make
+arbitrary HTTPS work). *Limited by design = safer by design.*
+
+### Bidirectional containment — the Win10 is a contained app, not a peer
+
+The reverse risk most people miss: the Win11 shields the Win10 from the internet, **but the Win10 is
+unpatched, so it's a threat to the Win11 too** (lateral movement — a compromised EOL box reaching into
+the patched box over SMB/discovery/RDP). Protect **both** directions. Jim's framing: the Win11 should
+see the Win10 as **"an annoying app, not a co-computer"** — give it a pipe, grant it **zero peer
+trust.**
+
+How to make Windows actually treat it that way:
+- **Set the Win11's link interface to a Public / untrusted firewall profile** — network discovery off,
+  file & printer sharing off. The Win10 is a stranger on a hostile network, not a peer.
+- **The Python broker is the ONLY listener on the Win11 the Win10 can reach** — bind it to the link
+  interface on one port; Windows Firewall blocks **all other** inbound from that interface. The entire
+  Win10↔Win11 contact surface becomes **one process** — that's the "it's just an app": the Win10 can
+  knock on exactly one door.
+- **Internet flows only *through* the broker/NAT** — never lateral access to the Win11's shares or
+  services.
+- **Least-privilege the broker** (limited user, optionally sandboxed) so even a broker compromise has a
+  tiny blast radius.
+
+**Net:** the broker is the **airlock between two mutually-untrusting boxes.** Win11 → shields Win10
+from the internet. Public-profile firewall + single-process door → shields Win11 from the (untrusted)
+Win10. *Honest caveat:* we can't make Windows literally model another PC as a process, but a
+locked-down interface + broker-as-sole-listener **achieves** exactly this containment. It also means
+both dials (strength × scope) are enforced at that one chokepoint.
+
+---
+
+## 10. How the link is built (the plumbing) + variants + the honest alternative
+
+**The link (pick one):**
+- **Little unmanaged switch** or a **crossover cable** (modern NICs auto-MDI-X, so a straight cable
+  usually works too) — a wired Win10↔Win11 link. Most reliable, no Wi-Fi contention.
+- **Wi-Fi** — the Win11 hosts a hotspot the Win10 joins (or both on one LAN), if no cable is handy.
+
+**The sharing (native, zero-install path):** **Windows Internet Connection Sharing (ICS)** on the
+Win11 shares its internet NIC to the link NIC, doing NAT + DHCP. The Win11 becomes the gateway (ICS
+fixes it at **192.168.137.1**; the Win10 gets a 192.168.137.x lease). This is the built-in, no-download
+path — and the exact ICS mechanism we already know from the broadcaster work (same `192.168.137.1`,
+same quirks).
+
+**The filtering layer (optional):** a DNS filter on the Win11 (point the Win10's DNS at a blocklist
+resolver) and/or a small filtering proxy — the piece that turns "NAT shield" into "NAT shield +
+bad-domain blocking," and the choke point where the buddy can log/limit what the Win10 reaches.
+
+**Variants worth exploring:**
+- **One buddy, many stranded boxes.** A single patched Win11 in front of a little switch protects a
+  **whole enclave** — a classroom, a shop, a back office. One bodyguard, many rescued boxes.
+- **Buddy for the UDE "internet-once, then freeze."** The slow-club appliance build needs one online
+  window (Python, WebView2, drivers) before freezing. Do that window **through the buddy**, safely,
+  then freeze or keep it buddied.
+- **Permanent safe-internet second life.** Not every rescued box wants to be a frozen appliance — some
+  just need to be a usable computer. The buddy makes that safe without paying for anything.
+- **Reverse/defense-in-depth framing.** The Win11 as the "dirty" internet-facing box, the Win10 as the
+  protected inside box — same mechanism, useful mental model.
+
+**The honest alternative (so we're straight about it):** Microsoft sells **ESU (Extended Security
+Updates)** for Win10 — ~a year of continued OS patches (free with certain conditions, or a small fee).
+That's the "just keep patching it" path. The Buddy System is the **"no ESU, no cloud, no recurring
+fee"** path: it fits the slow-club's free/offline ethos, needs no Microsoft account or payment, and
+works **indefinitely** (not just the ESU year) — the protection comes from the architecture, not a
+subscription. Both are legitimate; ours is the one that costs nothing and lasts.
+
+---
+
+## 11. Open questions → build order
+
+The build order runs smallest → strongest, each a clean step that proves before the next:
+
+1. **Prove the ICS path end to end** — Win11 shares internet over the link, Win10 gets a lease and real
+   internet, and confirm (an inbound-port probe) the Win10 is **not reachable from the internet** (NAT
+   shield working).
+2. **The v1 broker = the watched drop-folder relay (§5A)** — the simplest real capability: detect a
+   fresh file on the Win11, one-way relay to the Win10, native play. Ship this first.
+3. **The filtering layer** — pick the DNS-filter / proxy approach, prove a known-bad domain is blocked
+   before the Win10 sees it.
+4. **The LAN server (§5B)** — decide fetch-on-demand vs pre-staged cache; reuse `serve.py`.
+5. **The fake browser (§5C/§6)** — start with the distill tier for one known destination (YouTube →
+   native `<video>`), then the pixel-mirror fallback (CDP `Page.startScreencast` + `dispatchMouseEvent`),
+   built against the **frozen Cabinet v1 spec (§8)**.
+6. **The link hardware** — settle the recommended default (switch vs crossover vs Wi-Fi) with specific,
+   in-stock cheap hardware.
+7. **Bidirectional containment (§9)** — lock the Win11's link interface to Public, broker as sole
+   listener, least-privilege.
+8. **One-page "how to pair them"** — the human recipe (both machines, the link, enable ICS, set DNS),
+   human-style layout, after it's proven.
+
+*Verify every protection claim against a real test before it goes on any public piece — this is a
+security pitch, and a wrong line here is worse than no line. Measure the honest claim so the public
+piece says exactly what's true (NAT + patched gateway + Win10 Defender + filter), never the
+AV-through-traffic overclaim.*
