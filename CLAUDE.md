@@ -318,6 +318,17 @@ console errors) and **delivered to Jim's Downloads** as `Universal Display Engin
 confirmed on device). Double-click → drag a file on. Works from `file://` AND when served by
 `serve.py` (same page).
 
+**#2 DONE — the TPKX / MBTiles map handler, the first `where:box` type (2026-12-07).** Jim's call:
+"add tpkx, you already figured it out." `types/tpkx/` — `tpkx_core.py` (the **sealed** Compact Cache V2
+byte-seek reader + MBTiles sqlite reader, byte-exact from the appliance's live map), `tpkx_server.py`
+(stdlib server: `/meta.json` + `/tiles/{z}/{x}/{y}` + Leaflet viewer, binds 0.0.0.0, takes one file or
+a folder with `/maps.json`), `viewer.html` (Leaflet), `RULES.md` (the type's brain). Esri tiles = XYZ
+(no flip), MBTiles = TMS (flip). **PROVEN end to end headless**: test picture → `photo_tiler` → MBTiles
+→ `mbtiles_to_tpkx` → `.tpkx` → `tpkx_server` → Leaflet rendered pan/zoom at native z10, 24/27 tiles
+200 (3 empty-edge 204s), zero errors. This is the **GIS moat** — the deep-zoom/map lane no other
+universal opener has. `format-map.json` gained a `"box"` section. Run: `python types/tpkx/tpkx_server.py
+<map.tpkx|folder>`.
+
 **NEXT, one sample-proven type at a time:** (2) **docx** then **xlsx** (first library handlers —
 load `jszip` first for docx); (3) **markdown** + **code** (markdown-it + highlight.js); (4) **giant
 image** (first Python-on-box sub: tiler → Leaflet, cached); (5) **pptx** (pptxviewjs; load jszip +

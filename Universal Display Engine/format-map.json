@@ -19,6 +19,9 @@
     { "exts": ["tif","tiff"], "lib": "utif", "file": "viewers/utif/UTIF.js", "global": "UTIF", "needs": [], "note": "decode TIFF (incl. multi-page) to a canvas; not native in Chromium" },
     { "exts": ["obj","stl","ply","gltf","glb","3ds","fbx","dae","off","3mf","stp","step","igs","iges","ifc","fcstd","3dm","wrl","amf","brep"], "lib": "online-3d-viewer", "file": "viewers/online-3d-viewer/o3dv.min.js", "global": "OV", "needs": [], "note": "3D/CAD; bundles three.js + loaders" }
   ],
+  "box": [
+    { "exts": ["tpkx","mbtiles"], "lib": "tpkx (types/tpkx/)", "where": "box", "global": "L (leaflet)", "needs": ["leaflet"], "server": "types/tpkx/tpkx_server.py", "reader": "types/tpkx/tpkx_core.py", "api": "serve /meta.json + /tiles/{z}/{x}/{y} -> Leaflet", "note": "tiled map/deep-zoom package; Python byte-seeks the Compact Cache V2 (.tpkx) or sqlite (.mbtiles) and serves XYZ tiles. Esri=XYZ no flip; mbtiles=TMS flip. PROVEN 2026-12-07. See types/tpkx/RULES.md." }
+  ],
   "deep_zoom": {
     "exts": ["huge images: jpg/jpeg/png/tif/tiff/webp beyond ~a few thousand px a side"],
     "tool": "giant-image/photo_tiler.py -> MBTiles, optional giant-image/mbtiles_to_tpkx.py -> .tpkx",
