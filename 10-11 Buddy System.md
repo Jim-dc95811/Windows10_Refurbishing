@@ -340,3 +340,25 @@ frame stream); lean on existing stacks, don't reinvent the pixel pipe. Still ban
 **Open (shapes the build):** (1) full remote-browser (go anywhere as pixels) vs scoped (only allowed
 destinations)? (2) live video stream (WebRTC/MJPEG — needed for YouTube, heavier) vs page snapshots
 (lighter, great for reading, useless for video) — likely BOTH, chosen per destination.
+
+### How the pixel relay actually works — virtual screen + virtual clicker (Jim, 2026-12-08)
+
+The engine of the fake browser: on the Win11, a **virtual screen** (the capture source) + a **virtual
+clicker** (synthetic input); the Win10's clicks get **mimicked** onto them. Two ways to build it:
+
+- **OS-level (literal):** a real browser on a Windows *virtual display* (virtual monitor), capture that
+  display, inject OS input via `SendInput` at the relayed coordinates. Works for ANY app, not just a
+  browser; fiddlier (global mouse/keyboard, window focus).
+- **Browser-level (cleaner — recommended):** let the browser BE the virtual screen + clicker. Controlled
+  Chrome via the DevTools Protocol (or Playwright) gives both for free: **`Page.startScreencast`** streams
+  rendered frames (= the virtual screen), **`Input.dispatchMouseEvent` / `dispatchKeyEvent`** inject
+  clicks/keys at coordinates (= the virtual clicker). No OS virtual monitor, no global input — exactly
+  what real browser-isolation products use.
+
+**The Python relay shrinks to almost nothing:** Win10 fake browser sends `{click x,y}` / `{key}` → relay
+dispatches it into the Win11 browser; browser emits frames → relay pushes them to the Win10. That's the
+whole middleman.
+
+**The one detail to keep aligned — coordinate mapping:** the fake browser reports where on the STREAMED
+IMAGE the user clicked; keep the virtual screen size == the streamed-frame size so clicks land 1:1 on the
+Win11 browser. Mismatched sizes = drifted clicks. Easy to get right, easy to forget.
