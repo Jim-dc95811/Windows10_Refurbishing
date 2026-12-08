@@ -422,3 +422,38 @@ v2 — never per-feature.** Stability is the product; a churning spec gives back
 
 **It unifies the whole family** — the UDE, the distill tier, the pixel-mirror, the entire curtain all
 get simpler against a single frozen endpoint. This is the governing design principle for the cabinet.
+
+### Cabinet v1 spec — RESEARCHED: what a typical Win10 box wants on the other end (2026-12-08)
+
+Per the governing principle (choose the frozen spec well, with data), researched the one best broadcast
+format for the slow-club cohort. **It's a hardware-decode question** — decode in the GPU = stress-free;
+software decode = the weak CPU chokes (Motion World charter). Verified timeline for the cohort (Win11
+rejects **7th-gen Intel and older**, ~2011–2017):
+
+- **H.264/AVC** — hardware decode on EVERY Intel iGPU since Sandy Bridge (2nd gen, 2011); same for AMD of
+  the era. The whole cohort decodes it in hardware. **UNIVERSAL — the winner.** ✓
+- **H.265/HEVC** — full hw decode only from Skylake (6th gen, 2015); the older half (2nd–5th gen) has
+  none. ✗
+- **VP9** — only from Kaby Lake (7th gen); newest sliver only. ✗
+- **AV1** — nothing until 11th gen (2020). No cohort machine decodes it. Worst. ✗
+
+**Counterintuitive but correct:** the best-for-the-majority codec is the OLDEST universally-supported
+one, not the newest/most-efficient — because the cohort is DEFINED by being old.
+
+**RECOMMENDED CABINET v1 SPEC (the frozen target):**
+- **Video:** H.264 (AVC), 8-bit 4:2:0, High profile, ~Level 4.0.
+- **Resolution:** 1280×720 (720p) baseline — the dominant era panel was 1366×768 (StatCounter #1 for
+  years), so 720p fits with margin and scales to the 1080p minority. (Could match 1366×768 exactly.)
+- **Framerate:** 30fps.
+- **Audio:** AAC-LC stereo 48 kHz (universal partner to H.264 in MP4; MP3 also universal).
+- **Transport per tier:** distill tier = H.264/AAC in MP4 in `<video>`; pixel-mirror tier = H.264 over
+  WebRTC if hw-decode is clean, **MJPEG as the no-surprises LAN fallback** (simple, universal, heavier
+  but trivial on a local link).
+
+**Honest caveat:** "typical" is a distribution (some discrete-GPU desktops, some AMD), but H.264/720p/30
+is the FLOOR nearly all clear with hardware margin — exactly what a fixed generous-but-safe spec targets.
+Build to the floor; strong boxes get it effortlessly.
+
+Sources: en.wikipedia.org/wiki/Intel_Quick_Sync_Video (decode by generation) · theregister.com 2025/02/24
+(Win11 CPU cutoff) · laptopmag.com laptop-screen-resolution-ripoff (1366×768 dominant) · caniuse.com/mp4
+(H.264/MP4 universal browser support). NOT built — this is the spec recommendation to build Cabinet v1 to.
