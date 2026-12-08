@@ -1,10 +1,48 @@
 # CLAUDE.md — Windows10_Refurbishing
 
-**Written by Claude, for Claude.** Fast orientation for this standalone repo. Public — keep it
-public-safe (no employer/agency names; Jim's own name and GitHub handle are fine).
+**Written by Claude, for Claude.** Read this first if you're resuming or picking up this repo. It's
+the fast orientation AND the list of holes not to fall in twice. Keep it decodable by a future
+Claude (possibly a different model) reading it cold. Public — keep it public-safe (no
+employer/agency names; Jim's own name and GitHub handle are fine).
 
 > **Standalone. No ties to any other repository.** This repo stands on its own — no git links, no
-> shared sources, nothing points back at the appliance project. (Jim, 2026-12-07.)
+> shared sources, nothing points back at any other project. The rules and knowledge below were
+> carried in and made native here on purpose (duplicated, not linked — divergent futures are fine);
+> never replace them with a "see the other repo" pointer. (Jim, 2026-12-07.)
+
+---
+
+## 🚨 FRESH CLAUDE? STOP — 60 SECONDS BEFORE YOU ACT.
+
+You just arrived from a **compaction summary. It made you feel oriented. You are not.** A summary
+over-weights whatever the last session was doing and will hand you the framing backwards. Jim's #1
+pain across all his projects is a resuming Claude who acts bold on half a memory. **Slow is
+correct.** Three moves, in order, before you write or publish anything:
+
+1. **Read the real sources, in full** — this whole CLAUDE.md (not a skim), then **Win 10 App
+   Ideas.md**, then the field-guide PDF. The summary is not a substitute for them.
+2. **Trust the live repo over the summary.** The files on disk + this file win over any recap,
+   every time.
+3. **Honor the framing rules below before you phrase anything** — above all, **avoid the word
+   "refurbish"** in the message (the repo is named that; the pitch isn't — see below).
+
+Everything under this banner is the depth behind those moves.
+
+## How to come up to speed — the method (learned the hard way, across Jim's projects)
+
+1. **Distrust the summary.** A compaction/auto-summary *feels* like knowledge but over-weights the
+   last task and will state the mission backwards. The live files win.
+2. **Read, don't skim.** The answer to the question you're about to ask Jim is usually already
+   written in this file or the catalog. Reading is not skimming.
+3. **Understand a thing before you work on it.** If you can't explain its basic workings from the
+   ground up, you can't improve it yet — stop and learn it first. (Jim's rule, earned: a resuming
+   Claude once started writing a manual for a system before it understood how the system worked.)
+4. **Verify against the live thing, not your memory.** Ask Jim for the real file or a screenshot;
+   diff a working case against a broken one — the difference is the one variable.
+5. **Bank as you go.** Compaction is a time bomb. Write durable notes *here* incrementally and
+   commit them; don't hold understanding only in your context window, or it dies with the next
+   summary and the next Claude re-derives it from scratch. **What you write here becomes the next
+   Claude's starting truth** — a confident wrong line corrupts the continuity. Earn it, then write it.
 
 ---
 
@@ -26,7 +64,7 @@ no internet, no cloud, no fees.
 - **The cohort = 7th-generation Intel and older, or no TPM 2.0.** (Windows 11's line is 8th-gen
   Intel / Ryzen 2000 + TPM 2.0 + Secure Boot.)
 - **The angle = irony + rescue:** "not good enough for Eleven, overkill for us." These machines run
-  our whole stack idling.
+  the whole stack idling.
 - **Public-safe always:** zero employer/agency references; Jim's own name is fine.
 
 ## The plan — two phases, in Jim's order
@@ -47,7 +85,8 @@ no internet, no cloud, no fees.
 - **The villain:** one compatibility test (TPM 2.0 / the 8th-gen-CPU line). The machines run fine;
   they failed a checkbox.
 - **The twist:** an end-of-life Windows 10 box is only dangerous ON A NETWORK. Offline + frozen +
-  one job = the risk is designed out.
+  one job = the risk is designed out (the thing that retires Win10 can't reach a machine that
+  never touches a network).
 - **The proof:** a full live stack (radio decode + voice + offline map + GPS) measures ~17% of a
   modest fanless chip (Intel N5100) — these "obsolete" machines run it idling.
 
@@ -58,35 +97,137 @@ to phones by QR: no app to install, no internet, no cloud, no fees. One box, cou
 flagship being **Wi-Fi info kiosks** (scan a sign → the content opens on your own phone). The full
 use-case catalog is **Win 10 App Ideas.md**.
 
+---
+
+## The Windows 10 knowledge — erasure, clean install, and the set-up-then-freeze order
+
+This is the repo's core subject (the field-guide PDF is its illustrated long form; the key facts
+and traps live here so a resuming Claude has them without re-deriving). The governing rule:
+**everything that needs the internet must happen BEFORE the freeze** — a frozen offline box can't
+fetch anything later.
+
+**The build order for a fresh box:**
+1. **OOBE offline → a local ADMIN account.** At the network screen click **"I don't have internet"
+   → "Continue with limited setup"** (unplug Ethernet / skip Wi-Fi so the link shows). The first
+   local account, made at **"Who's going to use this PC?"**, is **automatically the administrator**
+   on Win10 — no separate admin step. (Win10 Pro alt: the **"Domain join instead"** link.) This
+   gives a cloud-free local admin with no Microsoft account/PIN — which also sidesteps the
+   sign-in/SMB gremlins.
+2. **Reach the desktop → connect the internet → do ALL internet-once installs** in one window:
+   Python 3 from python.org (**tick Add to PATH** — **winget is often ABSENT on a fresh Win10**, so
+   don't rely on it), the **Evergreen WebView2 Runtime** (the *silent breaker* — a fresh Win10 may
+   lack it and a WebView2 display app won't come up without it), and **any vendor driver the box
+   needs.** A common vendor-driver trap: older installers want **.NET Framework 3.5**, which a fresh
+   Win10 doesn't include — Windows offers to fetch it on demand the first time you run the
+   installer; let it (you're online in this window anyway).
+3. **Install autostart → reboot → prove it → set auto-login → set the static network → THEN
+   freeze** (disable Windows Update). The box is walled off by being offline; freezing keeps it
+   from "helpfully" updating itself into a broken state later.
+
+**The Reset trap (the #1 trap for anyone repurposing an old box).** The built-in "Reset this PC"
+often **FAILS** on old hardware ("There was a problem resetting your PC — no changes were made,"
+and Cloud download "couldn't download"). Why: Reset rebuilds Windows from the **on-disk component
+store** and aborts (safe-fail, rolls back) if those parts are corrupt; **both** local and cloud
+failing points at the store/machinery or a dying drive, not the Windows image. The ladder out:
+- `reagentc /info` (is WinRE even enabled) →
+- `DISM /Online /Cleanup-Image /RestoreHealth` →
+- `sfc /scannow` → retry Reset;
+- `chkdsk` / check SMART if it still won't;
+- **a USB clean install is the guaranteed bypass** — it runs its own environment and gives a
+  bloat-free base. On an otherwise-healthy box that still won't Reset, go straight here.
+
+**The Rufus clean-install recipe (proven):**
+- **Download the official Win10 22H2 x64 ISO inside Rufus.**
+- **Match the partition scheme to the target's BIOS Mode** (check `msinfo32`): **UEFI → GPT**
+  (partition scheme GPT, target UEFI non-CSM); NTFS is auto (the install.wim is >4 GB).
+- The **"Revoked UEFI bootloader" warning is normal** on every genuine current Microsoft ISO →
+  click OK. If the target shows **"Security Violation"** at boot, temporarily disable Secure Boot.
+- The **"Windows User Experience" screen bakes the clean local-admin** — tick **Create a local
+  account** + **Disable data collection**, so the fresh box auto-logs in to a local admin with no
+  Microsoft-account nagging.
+- Clean install = wipe to bare (delete every partition → one Unallocated Space → Next) → fresh
+  Win10 22H2.
+
+**The license survives the wipe** — the digital license is tied to the hardware, so a clean install
+reactivates on its own. Don't let anyone think they're losing Windows by wiping.
+
+---
+
+## Build, delivery & doc discipline (portable rules — follow them)
+
+- **The Windows `.bat` dilemma — when a double-clicked `.bat` "flashes and closes," STOP GUESSING
+  and run it from an ALREADY-OPEN Command Prompt** (`cd /d "<folder>"` then `"<name>.bat"`) so the
+  window stays and the real error prints. The specifics that bite: (a) **unescaped `( )` inside a
+  parenthesized `if (...)` block aborts the batch** before any `pause` (`... was unexpected at
+  this time.`) — remove or escape `^(` `^)`; (b) **always end a double-click launcher with
+  `pause`**; (c) **don't use Python `input()`** for an interactive choice in a double-clicked
+  console — have the BATCH read it with `set /p` and pass it as an argument; (d) a `.bat` run from a
+  `\\server\share` UNC path fails (`cd /d` → "CMD does not support UNC paths") — copy it local
+  first, or make it UNC-safe with `pushd`/`popd`.
+- **The file-bridge re-send trap.** Delivering a file to Jim's PC re-sends the FIRST snapshot of a
+  reused stage path. Commit each changed file from a **fresh** `/mnt/user-data/outputs/<unique>/`
+  path, and **verify the on-disk size/mtime** (list the folder) before telling him it landed.
+  "written, no rejections" is NOT proof the new bytes arrived.
+- **Verify every step; don't assume success** (Jim's standing rule, not just for file writes) —
+  confirm a file was created / a service is up before relying on it.
+- **Diagnostic discipline:** reproduce in isolation, READ the actual error (don't theorize), and
+  when a tool "should" work, **diff the working input/config against the broken one — the
+  difference is the one variable.** When stuck, actually READ sources (fetch the pages), don't cite
+  a link unread.
+- **PDFs render from an HTML source** via a small Playwright `page.pdf` script (house style, Letter)
+  — pass **absolute** in/out paths (a relative path can't be expressed as a file URI). Keep the
+  editable HTML source in the repo; the PDF is the hand-around artifact.
+- **Lay documents out "human style"** (Jim's rule): keep each subject/section whole on a page and
+  break BETWEEN subjects — never split one across a page break; leave the bottom of a page blank if
+  needed so the next subject starts at the top. Mind borders and organization.
+- **Track every doc you make** in a simple ledger (what it is, where it lives, its version, and
+  where its editable SOURCE is), so none become orphans — add a row the session you create one, bump
+  it when you change one.
+- **Downloads/files go to Google Drive, not GitHub** — if/when this project has public download or
+  doc links, point them at Drive (the no-Defender-flag path); keep GitHub as the Source link only.
+- **Bump a version once per EDIT SESSION, not per edit** — iterate the content freely within a
+  session, then do the visible-version bump + packaging once a working set is established.
+- **Deliver ONE complete, ready-to-run thing** — never a half-package Jim has to finish by copying
+  files in. If you need a file you don't have, ask him for it and name its likely location.
+
+## Working with Jim (the essentials)
+
+- He leads by **vision/gist**; meet him at the concept level and work out the mechanism yourself.
+  Don't pedantically refine his wording.
+- **One step at a time; short replies in a real back-and-forth** — don't race to a big artifact
+  while he's still brainstorming. Answer what was asked and let him drive the pace.
+- When walking him through a **live hands-on step**, give ONE command/action at a time and wait for
+  his confirmation; **spell out the full exact command every time** (he doesn't keep them in
+  memory); put the single do-this action on **its own line, unmissable**; ask for a **screenshot**,
+  don't ask him to transcribe.
+- **"Stop" (or "hold on") halts everything immediately** — one is always enough; don't finish the
+  in-flight action or fire another tool call.
+- **Unvarnished honesty** over gentleness; **no cautions about obvious truths** — warn only before
+  publishing something that would cross a line.
+- **Verify, don't assume** — especially any figure or model name going on a public piece.
+- When recommending hardware, give **specific, in-stock** models with availability checked — not a
+  DIY board or a slow importer.
+- **Build clean and coherent, not patchwork.**
+
 ## What's in the repo
 
 - **Repurposing Windows 10 devices for PC P25 Appliance Use.pdf** — the erasure / clean-install
-  field guide (the *how*: the Reset trap → the repair ladder → a Rufus clean install → the license
-  survives → set-up-then-freeze). The repo's first addition.
-- **Win 10 App Ideas.md** — the living use-case catalog (the *what*, by type). Grows as ideas come.
+  field guide (the illustrated long form of the knowledge section above). The repo's first addition.
+- **Win 10 App Ideas.md** — the living use-case catalog (the *what*, by type), 8 chapters. Grows as
+  ideas come.
 - **README.md** — the public front page.
 
 ## Current state (2026-12-07)
 
-- Repo created; first commit (field guide + README) pushed to `main`.
-- Vision expanded with Jim: the "Claude broadcaster" platform — countless offline QR/Wi-Fi apps,
-  the flagship being info kiosks. Captured in **Win 10 App Ideas.md** (8 chapters).
-- README reworded off "refurbish/surplus-market" to the slow-club / Claude-broadcaster framing.
+- Repo created; field guide + README + catalog pushed to `main`.
+- Vision set with Jim: the "Claude broadcaster" platform — countless offline QR/Wi-Fi apps, the
+  flagship being info kiosks. Captured in **Win 10 App Ideas.md**.
+- README reworded off "refurbish/surplus-market" to the slow-club / broadcaster framing.
+- This CLAUDE.md absorbed the portable rules, method, and Windows-10 knowledge (native, no ties).
 - **NEXT:** build the Phase-1 hype flyer (one-page, news-style) — "The Windows 10 Slow Club: too
-  slow for Eleven, perfect for us" — with the 240M stat, the villain (one checkbox), the twist
-  (offline = danger designed out), "one box, countless jobs," and an example-machine table
-  ("not good enough for Eleven, overkill for us"). Then proposals; then Phase 2 (equipment).
-
-## Working with Jim (the essentials)
-
-- He leads by vision/gist; meet him at the concept level and work out the mechanism yourself. Don't
-  pedantically refine his wording.
-- One step at a time; short replies in a real back-and-forth — don't race to a big artifact while
-  he's still brainstorming.
-- **Verify, don't assume** — especially any figure or model name going on a public piece.
-- Deliver hand-around files (flyers, PDFs) to his Downloads via the bridge and tell him after; keep
-  the editable sources in this repo.
-- Build clean and coherent, not patchwork. Bump a version on every change to a versioned piece.
+  slow for Eleven, perfect for us" — with the 240M stat, the one-checkbox villain, the offline-is-
+  safe twist, "one box, countless jobs," and an example-machine table ("not good enough for Eleven,
+  overkill for us"). Then proposals; then Phase 2 (equipment).
 
 ## Resume procedure
 
@@ -94,4 +235,4 @@ use-case catalog is **Win 10 App Ideas.md**.
 2. Read this file → **Win 10 App Ideas.md** → the field guide PDF.
 3. Phase 1 (hype) is active; hold Phase 2 (equipment specifics) until Jim says go.
 
-*Keep this file lean and current.*
+*Keep this file lean and current. When a current-state note becomes history, trim it.*
