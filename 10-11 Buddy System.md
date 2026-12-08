@@ -6,6 +6,32 @@ bodyguard/gateway.*
 
 ---
 
+## THE GRAND GENESIS (Jim, 2026-12-08) — the founding thesis
+
+> **"Don't throw your Windows 10 computer away — just put it behind a Windows 11 front man."**
+
+**The topology: 1 house, 1 Win11, 3 (or more) Win10s — the Win10s live behind the one Win11.** The
+powerful, new part is that the front man is **shared, 1-to-many, not 1-to-1.** The single capable
+machine you already own becomes the household's internet face + guard + local gateway/server, and
+*every* old Win10 you'd have trashed gets a second life behind it. The economics flip: you don't buy
+protection per box — you reuse the one current machine to rescue the whole pile of dead ones.
+
+**This gives the Slow Club TWO doctrines under one mission ("don't throw it away, give it a second
+life"):**
+- **Doctrine 1 — the airgap.** Freeze the Win10 offline, one job, safe by isolation (the kiosk /
+  appliance — the rest of the Slow Club material).
+- **Doctrine 2 — the front man (this genesis).** Let the Win10 be *networked and useful* — consuming
+  internet goods, reading the LAN — while a patched Win11 takes all the exposure. Safe by the shared
+  shield. (Everything in this file.)
+Same rescued box, two ways to make it safe to use. A real fork — keep them distinct, don't muddle.
+
+**The one honest boundary that comes WITH 1-to-many:** the front man is now the single thing you MUST
+keep patched, AND the single point of failure. One throat to protect — if the Win11 front is
+compromised, the fleet behind it is exposed. Fair trade (keep *one* box current instead of worrying
+about all of them), but say it plainly.
+
+---
+
 ## The idea in one breath
 
 Two laptops. One **Windows 10** (a slow-club box — failed the Win11 test, no more OS patches). One
