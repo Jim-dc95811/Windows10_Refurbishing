@@ -544,3 +544,13 @@ probe API if needed → handler → real sample → prove headless → commit �
 4. Toolbox build is active — see the toolbox section. Vendor from GitHub; the 6 walled libs come from Jim.
 
 *Keep this file lean and current. When a current-state note becomes history, trim it.*
+
+---
+
+## Pitch jar — taglines in the box's own voice (for the Phase-1 hype flyer)
+
+- **"I just got pulled out of the trash. I'll take my chances in the garage. Thanks, Win 10."** (Jim,
+  2026-12-08) — the whole Slow Club thesis in the rescued box's voice: condemned, disposable,
+  grateful, unafraid; nothing to lose, everything to give. Pairs with the garage car-video use-case
+  (see 10-11 Buddy System.md) and the disposable-hardware angle.
+- "Not good enough for Eleven. Overkill for us." (the irony+rescue angle)
