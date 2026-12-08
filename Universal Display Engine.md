@@ -488,3 +488,22 @@ re-renders it. Present in the kingdom, riding its own rails.
 
 (Open, per Jim: whether the Motion World is in-scope as play-and-frame only, or fully outside the
 whisperer's charter.)
+
+#### Motion World charter — SETTLED (Jim, 2026-12-08)
+
+Take video/audio inputs and handle them **natively — "whatever on God's green earth works"** (no codec
+dogma; lean on the browser's built-in decoder) — at **relatively low-res settings so it's stress-free**
+on weak stranded hardware. Deliberately small scope: take it in → hand it to native `<video>`/`<audio>`
+→ the whisperer only frames it (place/size/fullscreen) → done. No whisperer own-the-pixels machinery,
+no re-rendering, no tiling, no sausage save (the original file IS the save).
+
+Honest specifics so "whatever works" doesn't bite:
+- **Prefer the universally-decodable formats:** H.264/AAC in `.mp4`, or VP9/Opus in `.webm` — those GPU-
+  decode on essentially everything. The exotic codecs/containers are where playback fails; steer around
+  them for content we author.
+- **Low-res is free for content WE prepare** (export kiosk clips small — stress-free, nothing to build);
+  a user's dropped file is whatever res they hand us, and on a weak box a heavy/4K file may stutter —
+  that's physics, and the answer is "use low-res source."
+- **The ONLY lever to force heavy dropped input stress-free = a one-time down-transcode to a low-res
+  proxy (ffmpeg, cached).** Flagged as an OPTIONAL later tool, NOT part of the charter. Default stays:
+  play native, keep ours light.
