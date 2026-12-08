@@ -382,10 +382,27 @@ prototype) before writing the handler — don't assume a div/`.render()` shape.*
 page now **14** (image·pdf·video·audio·text·html·docx·xlsx·markdown·code·tiff·epub·3D·pptx) + tpkx/
 mbtiles via the box server. **Every Tier-1 native + every Tier-2 library type is now handled.**
 
-**NEXT:** **giant-image** (wire the deep-zoom lane into the switchboard as a `where:box` handoff to
-tpkx_server — the one remaining lane) · exotic (DICOM/RAW/HEIC) on demand. Still open: re-deliver a
-served v0.2 bundle to Jim's Downloads (page + viewers/ + serve.py + a .bat) when wanted. Each step:
-probe API if needed → handler → real sample → prove headless → commit → next.
+**#6 DONE — giant-image deep-zoom lane, the last box on the board (2026-12-07).** Two coherent parts:
+(a) **`giant-image/giant_server.py`** — the box-side `where:box` tool: a gigapixel photo can't go in an
+`<img>` (browsers choke past ~a few k px a side / ~256 MP canvas), so it tiles the picture ONCE with the
+proven `photo_tiler.build_photo_mbtiles` (placed at 1 m/px, centred on the Mercator origin — square
+pixels, geography irrelevant), **caches** the `.mbtiles` by a path+size+mtime fingerprint (cache every
+Python result — second run is instant), and **serves it through the SAME Leaflet deep-zoom viewer as
+TPKX** by importing `tpkx_server` and reusing its `discover`/`H`/`lan_ip` (zero serving dup — it reads
+mbtiles natively). Proven headless: a 4000×2600 test → 53 tiles → `/meta.json` has_tiles, Leaflet pulled
+tiles 200, 0 errors. (b) **switchboard handoff** — the browser-only `index.html` can't tile, so the image
+handler now probes dimensions (`imgDims`, 4 s timeout) and, when a raster is oversized (>12000 px a side,
+>60 MP, >40 MB, or won't decode), renders a themed **box-handoff card** (`giantCard`) with the exact
+`python giant-image/giant_server.py "<name>"` command instead of a broken `<img>`; SVG is exempt (vectors
+are tiny whatever their size); ordinary photos still render inline. Proven: small.png → inline `<img>`;
+13000 px wide.png → the card with the command, no broken image, 0 errors. **THE BOARD IS COMPLETE** —
+every Tier-1 native type, every Tier-2 library type (14 in-page handlers), and both box deep-zoom lanes
+(TPKX/MBTiles maps + giant images) are handled.
+
+**NEXT:** exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib + handler, same pattern) ·
+re-deliver a served v0.2 bundle to Jim's Downloads (page + viewers/ + serve.py + a `.bat`) when wanted ·
+a possible one-shot "Giant Image Viewer" bundle to Downloads like the UDE Map Server. Each step: probe
+API if needed → handler → real sample → prove headless → commit → next.
 
 ---
 
