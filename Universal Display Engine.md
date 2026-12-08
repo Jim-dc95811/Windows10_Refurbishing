@@ -340,3 +340,45 @@ The phone renders; the box serves the page, the per-format libraries, and the fi
 - [Online3DViewer](https://github.com/OpenDataBIM/Online3DViewer) · [model-viewer](https://modelviewer.dev/)
 - [UTIF.js (TIFF)](https://github.com/photopea/UTIF.js) · [cornerstone.js (DICOM)](https://github.com/cornerstonejs/cornerstone) · [dicom.ts](https://www.npmjs.com/package/dicom.ts)
 - [ViewerJS (offline PDF+ODF)](https://github.com/cozy/ViewerJS) · [dbrant/fileviewer](https://github.com/dbrant/fileviewer) · [a survey of HTML office/PDF viewers](https://odys-z.github.io/notes/topics/doc-viewer.html)
+
+---
+
+## Dreamed concept — the "direct feed" / soft-sausage universal capture format (Jim, 2026-12-07; NOT built, banked so the next brother inherits it, not re-dreams it)
+
+**Jim's core idea:** every file type renders through the same faucet (the switchboard → `#view`),
+and whatever the source, the thing that comes *out* the faucet is the same primitive — **pixels over
+time + sound.** So: discard each format's embedded machinery (a PDF's text objects/fonts, a docx's
+XML, an mp4's codec frames, a png's pixel array), keep only what actually renders, and grind it into
+one common form — the "soft sausage." Replay = just duplicate/play the sausage. One grinder eats every
+format; one casing comes out.
+
+**What it actually is, in engineering terms:** the primitive "timed pixels + sound" *is video.* The
+browser captures it natively — `canvas.captureStream()` / an element stream + `MediaRecorder` → VP9
+video + Opus audio (webm). Point the recorder at the rendered `#view` and any source collapses to the
+same clip of exactly what the screen showed and the speakers played. It's not custom codec work — it's
+recording the render.
+
+**Our own file type = a little header on the front (Jim's spec):**
+```
+[ magic bytes, e.g. UDEFEED1 ]   self-identifies as a direct feed → routed to the feed handler on sight
+[ small JSON header ]            {source: "invoice.pdf", date, w, h, dur, audio:true, poster?: dataURI}
+[ pixels + sound stream ]        the faucet's spray, recorded (webm/opus)
+```
+Handler is trivial: read magic → metadata to the status bar → hand the rest to a `<video>` as a blob →
+play. Extension TBD (`.feed` / `.udf`). **The header is what makes it ours + engine-locked on purpose:**
+raw, the payload is just video that plays anywhere; with the signature prepended, a plain player chokes,
+so it opens only in our engine — and the header is where provenance/metadata lives. Good trade for a
+broadcaster that serves these off a box (the box knows a `.feed` instantly).
+
+**The honest trade (unvarnished — this is why it's an EXPORT beside the live engine, never a replacement):**
+flattening to pixels throws away the crown jewels. A PDF/docx becomes a *photograph* of a document — no
+select, copy, search, or reflow-to-phone-width; text stops being text. It's captured at **one resolution
+and one timeline** — zoom in and it's mush, so the **deep-zoom Z20 map + gigapixel lane (the GIS moat)
+cannot survive the grinder** (grind a map → you've made a screenshot of it). Interactivity (paging, pan,
+3D orbit, phone-sends-GPS-back) is gone — it's a recording, not a thing you use.
+
+**So the verdict:** real, clean, worth building — as a *"freeze this render to a universal pixels+sound
+feed"* export button, perfect for flat/presentational content and "must look identical on every phone,
+opens needing nothing." It sits BESIDE the live render lanes; it does not become them. For interactive
+things that must stay live/zoomable, that's the other fork (a container bundling the source + its pinned
+viewer), not the sausage.
