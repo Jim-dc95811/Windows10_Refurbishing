@@ -99,6 +99,47 @@ jobs, offline, for the cost of nothing." The file-viewer is channel #1 of a plat
 
 ---
 
+## Architecture — DECIDED (2026-12-07, Jim made Claude the GC: "you decide which subs and when")
+
+This is the frame. Build to it; don't re-litigate it without a real reason.
+
+**Primary mode = BROADCASTER (the phone renders).** The box serves; the viewer's own browser does the
+work. The **local-viewer** (WebView2 on the box's own screen) is the *same engine in a thin native
+shell, reusing the identical handlers* — one codebase, two shells. **Consequence (a rule, not a
+preference): handlers are plain browser JS — no WebView2-only features** — so the exact same handler
+runs on a phone and on the box screen.
+
+**The crew (which "subs" and when):**
+- **CORE — always on site.** The dumb switchboard page + the handler registry + `format-map.json`,
+  and `server/serve.py` (the offline Python file server). This is the framing; everything hangs on it.
+- **BROWSER / JS — the primary finish engine.** Unwraps and renders every type in the viewer's
+  browser with the vendored libraries. **Every handler defaults to `where: browser`.**
+- **PYTHON-ON-BOX — the specialist sub, called only when the browser can't or the file is too heavy
+  for a phone, and its output is CACHED (one-time → then served as a simple browser-friendly
+  artifact).** Jobs: giant-image tiling (`photo_tiler`), pixel-perfect Office fallback
+  (LibreOffice-headless → PDF), RAW/HEIC/exotic decode, thumbnail + content-manifest generation.
+- **PYTHON-HARDWARE — a later sub** for the live / send-back channels (GPS, radio, sensors, uploads).
+
+**The governing rule:** *default browser; bring in Python only when it must; cache every Python
+result.* The box's muscle is used sparingly and never per-view.
+
+**The handler contract (final) — five slots + a `where` flag:** detect · load · unwrap · mount ·
+degrade · **`where: browser | box`**. The switchboard stays dumb; the knowledge lives in each handler.
+
+**Build sequence (one honest, sample-proven type at a time):**
+1. Shell + handler interface + the sample-prove loop, on a **native image** (zero library — proves
+   the plumbing clean).
+2. **PDF** (native).
+3. **docx**, then **xlsx** (first real browser unwraps).
+4. **markdown** + **code/logs**.
+5. **giant image** — the first PYTHON-ON-BOX sub (tiler → Leaflet, cached tiles).
+6. **pptx** (browser via pptxviewjs; LibreOffice→PDF fallback only if fidelity fails).
+7. **epub**, **tiff**, **3D/CAD** — then exotic (DICOM/RAW/HEIC) on demand.
+
+Each step: write the handler, drop one real sample in `samples/`, prove it renders, commit, next.
+
+---
+
 ## The core idea
 
 A browser engine (Chromium, via a thin **WebView2** shell on Windows) is already a near-universal

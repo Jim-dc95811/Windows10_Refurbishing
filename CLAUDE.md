@@ -289,12 +289,20 @@ switchboard routing data) written; `Universal Display Engine/README.md` is the m
 version, license, global, load order). **The full vision for a resuming Claude is the opening section
 of `Universal Display Engine.md` — read it first.**
 
-**NEXT (toolbox → first demo):** (1) `samples/` — one real file per format to prove each viewer end to
-end; (2) the **switchboard page** — reads `format-map.json`, sniffs the file, lazy-loads the right
-viewer (THIS is the demo). The one fork at demo time: **broadcaster** (phone renders) vs
-**local-viewer** (WebView2 on the box's own screen) — they share the switchboard, differ only in the
-serving/runtime layer. Load-order landmine: load `jszip` (and `chart.js` for pptx) before
-docx-preview/epubjs/pptxviewjs.
+**ARCHITECTURE DECIDED (2026-12-07 — Jim made Claude the GC).** Full frame in the "Architecture —
+DECIDED" section of `Universal Display Engine.md`. In one breath: **primary mode = broadcaster (the
+phone renders); local-viewer (WebView2) is the same handlers in a thin shell, so handlers are plain
+JS, no WebView2-only features.** Engine split: **browser/JS = the default renderer for every type
+(`where: browser`); Python-on-box = a specialist sub only for giant-image tiling, Office→PDF fidelity
+fallback, RAW/HEIC/exotic decode, and thumbnail/manifest generation — cached, one-time (`where:
+box`).** Rule: *default browser; Python only when it must; cache every Python result.* Handler
+contract = detect · load · unwrap · mount · degrade · `where`.
+
+**NEXT (toolbox → first demo), one sample-proven type at a time:** (1) shell + handler interface on a
+native **image**; (2) **PDF**; (3) **docx** then **xlsx**; (4) **markdown** + **code**; (5) **giant
+image** (first Python-on-box sub); (6) **pptx**; (7) epub/tiff/3D, exotic on demand. Each step: write
+the handler, drop one real sample in `samples/`, prove it renders, commit, next. Load-order landmine:
+load `jszip` (and `chart.js` for pptx) before docx-preview/epubjs/pptxviewjs.
 
 ---
 
