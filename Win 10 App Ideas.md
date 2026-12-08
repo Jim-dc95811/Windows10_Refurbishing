@@ -25,6 +25,49 @@ This document collects the jobs it can do, grouped by type. It grows as ideas co
 
 ---
 
+## The engine & the build (how every app above is powered)
+
+Two ideas do the heavy lifting under all of these.
+
+### The universal display engine
+The box runs a **stripped-down browser engine** (a thin Chromium/WebView2 shell pointed at a local
+page) as a **universal display device.** What it can show splits in two tiers:
+- **Tier 1 — free, native, zero libraries:** images (JPG, PNG, GIF, WebP, AVIF, SVG, BMP, ICO),
+  **PDF** (built-in viewer), video (MP4/H.264, WebM), audio (MP3, AAC, WAV, Ogg), HTML and text.
+  That alone covers most of what people actually hand around.
+- **Tier 2 — one small *offline, embedded* library each** unlocks the rest: Word (mammoth.js),
+  Excel/CSV (SheetJS), PowerPoint, Markdown, EPUB e-books (epub.js), 3D models, and so on. Each
+  ships inside the box — still no internet, still nothing "installed." The map was just the first
+  file type; the same engine shows any of these.
+
+### The two-box broadcaster (compute and radio, split)
+The laptop stops being a radio and becomes **just the content engine** — it serves the page and the
+files over HTTP on the wire. A small **travel router is the antenna:** it owns the Wi-Fi, hands out
+addresses, and is the thing phones join. Why split them:
+- **Ethernet hauls cheap and far** (~100 m, no gear between) — put the compute wherever it's
+  convenient (a cool closet, a locked office) and the RF wherever it's useful (the glass at the
+  front). Example: the laptop sits in an office and rides the building's Ethernet to the router at
+  the front door.
+- **Heat and noise leave the radio** — fanless old laptop tucked away, small cool router at the window.
+- **PoE option** — if the router takes passive/802.3 PoE, one Ethernet run both powers and networks
+  it at the front; no outlet needed up there.
+
+### The network scheme (proven — the asymmetric airgap)
+- **Laptop (content engine):** static **192.168.137.1**, gateway **192.168.137.233** — a *dead-end*
+  gateway that doesn't exist, so the box has no route off its own subnet. It's airgapped by its own
+  config, not by trusting the router (belt-and-suspenders with leaving the WAN empty). It serves the
+  LAN all day but has no road to the internet.
+- **Router:** LAN IP **192.168.137.2**; DHCP pool hands phones their addresses with the router
+  (`.2`) as their *real* gateway — so phones route normally (and get internet too if a Starlink/ISP
+  is ever plugged into the WAN) while the laptop never does. WAN is **optional, not required.**
+- **Two pool sizes, one scheme:** small pool **`.3`–`.7`** for a private/office broadcaster; widen
+  it (e.g. **`.3`–`.100`**) for a public-crowd kiosk where 20+ phones hit it at once. Only the pool
+  grows — the laptop's static `.137.1` and the dead gateway don't change.
+- **The QR sticker** just carries `http://192.168.137.1:<port>/` and is good forever, because the
+  address never moves.
+
+---
+
 ## Chapter 1 — Wi-Fi info kiosks (scan & read)
 
 The flagship pattern: a sign or sticker carries a QR; a visitor scans it and the content opens on
