@@ -239,6 +239,10 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
   annoying app, not a co-computer" — link interface on a Public/untrusted profile (no discovery/sharing),
   the Python broker the ONLY listener the Win10 can reach, internet only *through* it, least-privilege —
   so the broker is the airlock protecting BOTH boxes. Idea banked + explored; nothing built yet.
+- **middleman.md** — the Screen Whisperer research + build plan (the display middleman that owns
+  100% of the output; the track bed under universal controls, the universal save, the onion and
+  gates). Ordered experiments + the offline-vendorable tools, with the honest constraints
+  (captureStream is canvas-only; rrweb is DOM-first). Read before building the whisperer.
 - **Universal Display Engine.md** — research hoard for the browser-as-universal-renderer: the
   WebView2 host + local-content methods, the runtime (fixed-version for a frozen box), Tier 1 native
   formats, Tier 2 one-library-per-family (docx/xlsx/pptx/epub/3D/TIFF/DICOM/…), the switchboard
