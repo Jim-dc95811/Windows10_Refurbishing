@@ -302,3 +302,41 @@ not built.
 **Open (shapes the build):** does the Win11 server **fetch on demand** (a client asks → Win11 gets it →
 serves it = a live caching gateway) or **pre-stage a cache** (Win11 pulls a set ahead of time, then
 serves it fully offline = just another appliance)?
+
+---
+
+## The "fake browser" — a remote-browser PIXEL relay (Jim, 2026-12-08) — the strongest curtain
+
+**Jim's idea:** a fake browser on the Win10 — type `youtube.com`, hit enter — and a YouTube screen comes
+back, but the Win10 **never actually touches the internet.** Only the Win11 makes the real connection;
+Python relays the request from the fake browser to the real one and serves back "the screen we get back."
+
+**This is browser isolation / a remote browser, and the key design fork is which thing you relay:**
+- **Relay the CONTENT (a forward proxy):** the Win10's browser fetches the real pages/JS *through* the
+  Win11 and runs them itself. Lighter, BUT **re-exposes the Win10** (it executes internet code again,
+  just via a hop) AND **breaks on YouTube** (giant JS app + DRM'd video — can't grab HTML and re-serve).
+  ✗ Wrong one.
+- **Relay the PIXELS (Jim's instinct — "serve them the screen we get back"):** the Win11 runs the REAL
+  browser, renders, plays the video, and sends the Win10 only a PICTURE of it; the Win10's fake browser
+  shows the picture and relays the user's clicks/keys back. The Win10 gets **pixels in, input out — never
+  a byte of internet code.** ✓ The right one.
+
+**Why the pixel relay is the strongest curtain yet:** nothing from the internet ever *executes* on the
+Win10 (stronger than the file-relay, which hands over real files). And it's exactly why YouTube works —
+you're not scraping it, you're **streaming video of a video**: the Win11 owns the JS/DRM/player and ships
+rendered pixels+sound down the LAN. Reuses our own thinking: **Motion World** (the Win10 natively decodes
+the incoming stream — cheap) + the pixels-are-the-universal-primitive insight.
+
+**Flow, pinned:** fake browser (address bar + screen + input capture) → type URL → **Python relays just
+the URL + clicks/keys** to the Win11 → Win11's real browser navigates/renders/plays → Win11 **captures
+the screen (pixels+sound)** → streams it back over the LAN → fake browser displays it. Only the Win11
+ever touches the site.
+
+**Honest cost:** heavy on the Win11 (runs the real browser AND encodes a live video stream), light on the
+Win10 (decode + show). LAN bandwidth is huge + latency low, so it feels live. It's **remote-desktop
+scoped to a browser** — a known category (noVNC, WebRTC remote browsers, Playwright-driven headless +
+frame stream); lean on existing stacks, don't reinvent the pixel pipe. Still banked / not built.
+
+**Open (shapes the build):** (1) full remote-browser (go anywhere as pixels) vs scoped (only allowed
+destinations)? (2) live video stream (WebRTC/MJPEG — needed for YouTube, heavier) vs page snapshots
+(lighter, great for reading, useless for video) — likely BOTH, chosen per destination.
