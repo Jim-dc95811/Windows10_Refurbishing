@@ -191,3 +191,30 @@ the house (a NAT inbound shield), but nobody scans anything in transit. And the 
 design** (bidirectional containment): the house treats the garage guy as "an annoying app, not a
 roommate" — sausages go out to him, he can't wander into the kitchen (link NIC on a Public/untrusted
 profile, the broker the only listener he can reach, internet only through it, least-privilege).
+
+---
+
+## The garage car-video use-case — and the simplest-viable broker it pins down (Jim, 2026-12-08)
+
+**The story:** you need to fix your car, you find a YouTube video you like, you download it on the Win11
+buddy into "my spot" (a watched folder); the Python broker sees the fresh file and feeds it across to
+the Win10; you take the trash-rescue Win10 laptop out to the garage to follow along — and don't freak
+out if it falls and breaks. No account on it, no data, no cost; disposable on purpose.
+
+**Why it matters:** it clicks three pieces together at once — the Buddy System (internet → the garage
+box), the Motion World charter (play it natively, low-res, stress-free), and the Slow Club thesis (the
+box is disposable, so you USE it where a real laptop would make you nervous).
+
+**Two design sharpenings it pins down:**
+1. **The simplest-viable broker = a watched "spot" (drop folder) relay.** The human does the fetch
+   (picks the video on the Win11); the broker just DETECTS the fresh file in the watched folder and
+   does the one-way hand-off to the Win10's folder. The file sat on the patched Win11 first, so its AV
+   got a look before it crossed = the safety "grind." This is far simpler than the request-driven
+   fetch-and-scan broker and is the **v1 to build first**; fetch-and-scan-on-demand is the fancier tier.
+2. **For video/audio the broker RELAYS, it does not grind.** The sausage metaphor was about flattening
+   STILL content; a video stays its own file (Motion World = never re-rendered). So "feed the sausage"
+   for a video = pass the AV-scanned file through the slot untouched. The broker is format-agnostic:
+   still files *could* be ground/flattened, motion files just get relayed.
+
+**Broker design, pinned:** watched drop folder → AV-scanned on the Win11 → one-way relay → native play
+on a box you don't baby. (Still banked/not built — this refines the v1 shape.)
