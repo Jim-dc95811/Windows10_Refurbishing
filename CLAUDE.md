@@ -262,19 +262,19 @@ library that commits a built `dist` to GitHub via `git clone --depth 1`; the res
 (he can get past the wall — his standing offer). Leaflet was copied from his own **Lookout** offline
 build (`/home/claude/the-lookout/leaflet.js`+`.css`).
 
-**VENDORED so far (from GitHub / Jim's clones) — in `viewers/`:**
-- jszip **3.10.2** (Stuk/jszip) · papaparse **5.7.1** (mholt/PapaParse) · highlight.js **v11.x**
-  (highlightjs/cdn-release; github + atom-one-dark styles) · docx-preview **0.4.1**
-  (VolodymyrBaydalka/docxjs — covers Word, so mammoth is redundant/dropped) · fast-xml-parser
-  **5.12.1** (deck-ir dep) · utif **3.1.0** (TIFF) · leaflet (Lookout offline build).
+**VENDORED — in `viewers/`:**
+- From GitHub/Lookout: jszip **3.10.2** · papaparse **5.7.1** · highlight.js **v11.x** (github +
+  atom-one-dark styles) · docx-preview **0.4.1** (covers Word, mammoth dropped as redundant) ·
+  fast-xml-parser **5.12.1** · utif **3.1.0** (TIFF) · leaflet (Lookout offline build).
+- Delivered by Jim (walled from the sandbox): SheetJS **xlsx.full.min.js** (spreadsheets) ·
+  markdown-it **14.1.0** · epub.js **epub.min.js** (needs jszip — present) · Chart.js
+  **chart.umd.min.js** · online-3d-viewer **o3dv.min.js** (global `OV`, bundles three.js — 3D/CAD).
 
-**NEEDED FROM JIM (npm/CDN-only — walled here):** drop each into `viewers/<name>/`:
-- **SheetJS** `xlsx.full.min.js` (cdn.sheetjs.com) — spreadsheets (xlsx/xls/csv)
-- **markdown-it** `markdown-it.min.js` — Markdown
-- **epub.js** `epub.min.js` (uses jszip, have it) — e-books
-- **Chart.js** `chart.umd.min.js` — dashboards/live charts
-- **deck-ir** (npm `deck-ir`) — PowerPoint pptx (uses jszip + fast-xml-parser, both have)
-- **online-3d-viewer** `o3dv.min.js` (bundles three.js) — 3D/CAD
+**STILL NEEDED FROM JIM — just #6, PowerPoint.** deck-ir turned out to be a bare/ESM package with no
+clean drop-in; **switched to `pptxviewjs`** (gptsci/pptxviewjs, v1.2.0) which ships one self-contained
+`dist/PptxViewJS.min.js` and whose only peers are **chart.js + jszip (both already vendored)**. The
+exact file: `https://cdn.jsdelivr.net/npm/pptxviewjs@1.2.0/dist/PptxViewJS.min.js` → drop in
+`viewers/pptxviewjs/`. (Fallback for pixel-perfect Office: LibreOffice-headless → PDF → Tier-1.)
 - *(optional later: cornerstone/dicom, libraw/heic — exotic, add on demand)*
 
 **GIANT-IMAGE TOOLS copied in** (`giant-image/`): `photo_tiler.py` (= PWM_PHOTO_TILER, Pillow+stdlib,
