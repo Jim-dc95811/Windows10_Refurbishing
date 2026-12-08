@@ -213,8 +213,12 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 - **Repurposing Windows 10 devices for PC P25 Appliance Use.pdf** — the erasure / clean-install
   field guide (the illustrated long form of the knowledge section above). The repo's first addition.
-- **Win 10 App Ideas.md** — the living use-case catalog (the *what*, by type), 8 chapters. Grows as
-  ideas come.
+- **Win 10 App Ideas.md** — the living use-case catalog (the *what*, by type), 8 chapters + an
+  "engine & build" section (universal display engine, two-box broadcaster, the `.137` airgap).
+- **Universal Display Engine.md** — research hoard for the browser-as-universal-renderer: the
+  WebView2 host + local-content methods, the runtime (fixed-version for a frozen box), Tier 1 native
+  formats, Tier 2 one-library-per-family (docx/xlsx/pptx/epub/3D/TIFF/DICOM/…), the switchboard
+  architecture, proven precedents, and the prototype decisions. Ready to build the prototype from.
 - **README.md** — the public front page.
 
 ## Current state (2026-12-07)
@@ -224,6 +228,8 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
   flagship being info kiosks. Captured in **Win 10 App Ideas.md**.
 - README reworded off "refurbish/surplus-market" to the slow-club / broadcaster framing.
 - This CLAUDE.md absorbed the portable rules, method, and Windows-10 knowledge (native, no ties).
+- **Universal Display Engine.md** written — the research hoard is done; the engine is ready to
+  prototype (first fork: broadcaster switchboard vs local-viewer WebView2 host — Jim's call).
 - **NEXT:** build the Phase-1 hype flyer (one-page, news-style) — "The Windows 10 Slow Club: too
   slow for Eleven, perfect for us" — with the 240M stat, the one-checkbox villain, the offline-is-
   safe twist, "one box, countless jobs," and an example-machine table ("not good enough for Eleven,
