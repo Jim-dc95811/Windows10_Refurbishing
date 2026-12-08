@@ -1,33 +1,37 @@
 {
-  "_comment": "Universal Display Engine - the switchboard's routing data. Extension -> how to render. The future switchboard page reads this to pick a viewer. 'tier' native = the browser engine itself (no library); 'library' = load the vendored JS in viewers/<lib>/; 'deep-zoom' = tile it (giant-image/) and show in Leaflet. 'global' is the window.* the UMD build exposes; 'needs' are other globals that must load FIRST. Confirm a file's real type by magic bytes when the extension is untrusted (OOXML/zip all start 'PK').",
-  "native": [
-    { "exts": ["jpg","jpeg","png","gif","apng","webp","avif","svg","bmp","ico","cur"], "kind": "image", "render": "<img>", "note": "deep-zoom lane instead when the image is huge (see deep_zoom)" },
-    { "exts": ["pdf"], "kind": "pdf", "render": "<embed>/<iframe>", "note": "Chromium built-in PDFium viewer" },
-    { "exts": ["mp4","m4v","webm","ogv"], "kind": "video", "render": "<video>", "note": "H.264/MP4 native in the Edge/WebView2 build; a phone browser also plays MP4" },
-    { "exts": ["mp3","aac","m4a","wav","ogg","oga","opus","flac"], "kind": "audio", "render": "<audio>" },
-    { "exts": ["html","htm"], "kind": "web", "render": "<iframe>" },
-    { "exts": ["txt","log","md.txt","text"], "kind": "text", "render": "<pre>" }
-  ],
-  "library": [
-    { "exts": ["docx"], "lib": "docx-preview", "file": "viewers/docx-preview/docx-preview.min.js", "global": "docx", "needs": ["JSZip"], "api": "docx.renderAsync(blob, container)", "note": "Word; higher fidelity than mammoth" },
-    { "exts": ["xlsx","xls","xlsm","xlsb","ods"], "lib": "sheetjs", "file": "viewers/sheetjs/xlsx.full.min.js", "global": "XLSX", "needs": [], "api": "XLSX.read -> XLSX.utils.sheet_to_html", "note": "spreadsheets -> HTML table" },
-    { "exts": ["csv","tsv"], "lib": "papaparse", "file": "viewers/papaparse/papaparse.min.js", "global": "Papa", "needs": [], "api": "Papa.parse(text) -> rows", "note": "or SheetJS; render to a table/grid" },
-    { "exts": ["pptx"], "lib": "pptxviewjs", "file": "viewers/pptxviewjs/PptxViewJS.min.js", "global": "PptxViewJS", "needs": ["JSZip","Chart"], "note": "PowerPoint; UMD requires chart.js + jszip - load those globals FIRST. Fallback for perfect fidelity: LibreOffice-headless -> PDF -> native." },
-    { "exts": ["md","markdown","mdown","mkd"], "lib": "markdown-it", "file": "viewers/markdown-it/markdown-it.min.js", "global": "markdownit", "needs": [], "api": "markdownit().render(text)", "note": "pair with highlight.js for code fences" },
-    { "exts": ["js","ts","py","c","cpp","h","hpp","java","cs","go","rs","rb","php","sh","bash","ps1","sql","yaml","yml","toml","ini","json","xml","css"], "lib": "highlightjs", "file": "viewers/highlightjs/highlight.min.js", "global": "hljs", "needs": [], "styles": ["viewers/highlightjs/styles/github.min.css","viewers/highlightjs/styles/atom-one-dark.min.css"], "note": "syntax-highlight source/logs as text" },
-    { "exts": ["epub"], "lib": "epubjs", "file": "viewers/epubjs/epub.min.js", "global": "ePub", "needs": ["JSZip"], "note": "e-books; paginate/reflow" },
-    { "exts": ["tif","tiff"], "lib": "utif", "file": "viewers/utif/UTIF.js", "global": "UTIF", "needs": [], "note": "decode TIFF (incl. multi-page) to a canvas; not native in Chromium" },
-    { "exts": ["obj","stl","ply","gltf","glb","3ds","fbx","dae","off","3mf","stp","step","igs","iges","ifc","fcstd","3dm","wrl","amf","brep"], "lib": "online-3d-viewer", "file": "viewers/online-3d-viewer/o3dv.min.js", "global": "OV", "needs": [], "note": "3D/CAD; bundles three.js + loaders" }
-  ],
-  "box": [
-    { "exts": ["tpkx","mbtiles"], "lib": "tpkx (types/tpkx/)", "where": "box", "global": "L (leaflet)", "needs": ["leaflet"], "server": "types/tpkx/tpkx_server.py", "reader": "types/tpkx/tpkx_core.py", "api": "serve /meta.json + /tiles/{z}/{x}/{y} -> Leaflet", "note": "tiled map/deep-zoom package; Python byte-seeks the Compact Cache V2 (.tpkx) or sqlite (.mbtiles) and serves XYZ tiles. Esri=XYZ no flip; mbtiles=TMS flip. PROVEN 2026-12-07. See types/tpkx/RULES.md." }
-  ],
-  "deep_zoom": {
-    "exts": ["huge images: jpg/jpeg/png/tif/tiff/webp beyond ~a few thousand px a side"],
-    "tool": "giant-image/photo_tiler.py -> MBTiles, optional giant-image/mbtiles_to_tpkx.py -> .tpkx",
-    "render": "viewers/leaflet/ over the tiles",
-    "coord_fork": "reuse the Mercator/TPKX map path (zero new viewer code) OR L.CRS.Simple image-pixel tiles (cleaner for a pure image)",
-    "note": "the one image case <img> can't do - a browser/phone can't load a gigapixel image; tile it once, deep-zoom it"
+  "_comment": "GENERATED REFERENCE, NOT READ AT RUNTIME. The switchboard (index.html) hardcodes its own HANDLERS/EXT table; this file mirrors it so humans and other tooling can see the routing at a glance. Keep it in sync with index.html by hand (or regenerate). where = 'browser' (renders in-page), 'box' (a Python server tiles + serves it), or 'offline: not yet' (needs a decoder not yet vendored for the offline box).",
+  "_generated": "2026-12-07 from index.html v0.3",
+
+  "native": {
+    "_note": "Tier 1 — the browser renders these with no library.",
+    "image": ["jpg", "jpeg", "png", "gif", "apng", "webp", "avif", "svg", "bmp", "ico", "cur"],
+    "pdf": ["pdf"],
+    "video": ["mp4", "m4v", "webm", "ogv", "mov"],
+    "audio": ["mp3", "aac", "m4a", "wav", "ogg", "oga", "opus", "flac"],
+    "html": ["html", "htm"],
+    "text": ["txt", "log", "csv", "tsv", "json", "xml", "ini", "yaml", "yml", "toml", "cfg", "conf"]
   },
-  "unknown": { "action": "offer the raw file for download + a plain 'no preview for this type' - never a broken frame" }
+
+  "library": {
+    "_note": "Tier 2 — one vendored library each (loaded from viewers/ on demand).",
+    "docx": { "exts": ["docx"], "lib": "docx-preview", "needs": ["jszip"] },
+    "xlsx": { "exts": ["xlsx", "xls", "xlsm", "xlsb", "ods"], "lib": "sheetjs" },
+    "markdown": { "exts": ["md", "markdown", "mdown", "mkd"], "lib": "markdown-it + highlightjs" },
+    "code": { "exts": ["js", "ts", "jsx", "tsx", "py", "c", "cpp", "cc", "h", "hpp", "java", "cs", "go", "rs", "rb", "php", "sh", "bash", "ps1", "sql", "css", "lua", "swift", "kt", "r", "pl", "m"], "lib": "highlightjs" },
+    "tiff": { "exts": ["tif", "tiff"], "lib": "utif" },
+    "epub": { "exts": ["epub"], "lib": "epubjs", "needs": ["jszip"] },
+    "pptx": { "exts": ["pptx"], "lib": "pptxviewjs", "needs": ["jszip", "chartjs"] },
+    "3d": { "exts": ["stl", "obj", "ply", "gltf", "glb", "3ds", "fbx", "off", "3mf"], "lib": "online-3d-viewer", "_note": "mesh formats only — three.js built-in, no network" }
+  },
+
+  "box": {
+    "_note": "A Python server tiles + serves these to a Leaflet viewer; reach it from any phone.",
+    "tpkx": { "exts": ["tpkx", "mbtiles"], "server": "types/tpkx/tpkx_server.py", "port": 8787 },
+    "giant-image": { "exts": ["__huge raster: detected by dimensions, not extension__"], "server": "giant-image/giant_server.py", "port": 8788, "_note": "index.html routes an oversized image (>12000px a side / >60MP / >40MB / won't decode) to a box-handoff card carrying this command" }
+  },
+
+  "offline_not_yet": {
+    "_note": "Needs a WASM decoder not vendored for the offline box yet; index.html shows an honest card instead of phoning home. Vendor the decoders + OV.SetExternalLibLocation to promote these.",
+    "cad": { "exts": ["stp", "step", "igs", "iges", "ifc", "3dm", "brep", "fcstd", "dae", "wrl", "amf"], "needs": ["occt-import-js", "web-ifc", "rhino3dm", "draco3d"] }
+  }
 }

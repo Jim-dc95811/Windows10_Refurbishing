@@ -129,7 +129,9 @@ fetch anything later.
    lack it and a WebView2 display app won't come up without it), and **any vendor driver the box
    needs.** A common vendor-driver trap: older installers want **.NET Framework 3.5**, which a fresh
    Win10 doesn't include — Windows offers to fetch it on demand the first time you run the
-   installer; let it (you're online in this window anyway).
+   installer; let it (you're online in this window anyway). **If the box will run the Universal Display
+   Engine's giant-image lane, `pip install pillow` here too** — it's the one extra Python dep (the
+   deep-zoom tiler needs it); the rest of the engine is stdlib/vendored-only.
 3. **Install autostart → reboot → prove it → set auto-login → set the static network → THEN
    freeze** (disable Windows Update). The box is walled off by being offline; freezing keeps it
    from "helpfully" updating itself into a broken state later.
@@ -451,6 +453,13 @@ code (giant_server imports + name, pycache) → then the packaging pass (#1). Ba
   blanking. Proven headless: `.step`→cad card + **0 off-site requests**; `.stl`→three.js canvas renders;
   0 off-site requests total. Also fixed the stale `degrade()` text, the footer pills (added 3D-mesh/
   tpkx-maps/giant-image as on, CAD/DICOM/RAW-HEIC as next), and `#ver`→"v0.3 · 14 types + 2 box lanes".
+- **DOCS HONESTY DONE (S2/S3/#3/#4 + nits)** — README rewritten: `index.html` (the central switchboard)
+  and the `types/tpkx/` box lane are now in the tree + a real "How you actually run it" run story for all
+  three servers; `samples/` + the switchboard no longer mislabeled TODO; the 3D row scoped to offline
+  meshes with a CAD-not-yet note; papaparse + fast-xml-parser marked RESERVED/unused (not an active
+  "complete set"); Pillow flagged as an online-install dep (README + the Win10 build-order step 2). The
+  "switchboard reads format-map.json" claim is corrected everywhere — `format-map.json` is regenerated
+  from the live handler table and relabeled a GENERATED REFERENCE, NOT read at runtime (valid JSON).
 
 **NEXT:** triage + act on the two audits (above) · a one-obvious `.bat` + `System Files/` packaging pass
 so it meets Jim's package standard · exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib +

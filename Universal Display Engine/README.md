@@ -10,11 +10,17 @@ so every viewer must already be local). The full vision and the proven methods a
 
 ```
 Universal Display Engine/
+  index.html      THE SWITCHBOARD — the page you open: sniffs a file, lazy-loads the
+                  right viewer, renders it. 14 in-page handlers + the two box lanes below.
   viewers/        the vendored viewer libraries (offline, pinned)   — the Tier-2 engines
-  giant-image/    the deep-zoom lane (tile a huge picture -> Leaflet)
+  types/tpkx/     box lane: tpkx_server.py + tpkx_core.py + viewer.html — serve a .tpkx/
+                  .mbtiles map's tiles to Leaflet (pan/zoom, offline)
+  giant-image/    box lane: giant_server.py (+ photo_tiler.py, mbtiles_to_tpkx.py) — tile
+                  a gigapixel picture once and deep-zoom it in Leaflet
   server/         serve.py — the offline folder server (0.0.0.0)
-  samples/        one file per format to prove each viewer (TODO)
-  format-map.json extension -> viewer routing data (the switchboard reads this)
+  samples/        one real file per in-page format, used to prove each handler
+  format-map.json a GENERATED routing reference (doc only — the switchboard hardcodes its
+                  own HANDLERS table; this file is not read at runtime)
 ```
 
 ## The viewer set (complete, 2026-12-07)
@@ -33,12 +39,18 @@ builds fall back to globals in a plain `<script>` world).
 | `highlightjs/highlight.min.js` | 11.x | code/logs (syntax) | `hljs` | — | BSD-3 |
 | `epubjs/epub.min.js` | 0.3.93 | e-books (.epub) | `ePub` | `JSZip` | BSD-2 |
 | `utif/UTIF.js` | 3.1.0 | TIFF (multi-page) | `UTIF` | — | MIT |
-| `online-3d-viewer/o3dv.min.js` | 0.16.x | 3D/CAD (obj, stl, gltf, step, ifc, …) | `OV` | — (bundles three.js) | MIT |
+| `online-3d-viewer/o3dv.min.js` | 0.16.x | **3D meshes, offline:** obj, stl, ply, gltf, glb, 3ds, fbx, off, 3mf | `OV` | — (bundles three.js) | MIT |
 | `chartjs/chart.umd.min.js` | 4.4.6 | charts/dashboards (+ pptx dep) | `Chart` | — | MIT |
-| `papaparse/papaparse.min.js` | 5.7.1 | CSV/TSV parsing | `Papa` | — | MIT |
 | `jszip/jszip.min.js` | 3.10.2 | unzip (dep for docx/pptx/epub; .cbz) | `JSZip` | — | MIT |
-| `fast-xml-parser/fxp.min.js` | 5.12.1 | XML parsing (OOXML helper) | *(per build)* | — | MIT |
-| `leaflet/leaflet.{js,css}` | 1.9.x | tiled/deep-zoom map viewer | `L` | — | BSD-2 |
+| `leaflet/leaflet.{js,css}` | 1.9.x | tiled/deep-zoom map viewer (both box lanes) | `L` | — | BSD-2 |
+| `papaparse/papaparse.min.js` | 5.7.1 | *vendored, RESERVED — no handler uses it yet (CSV currently shows as text)* | `Papa` | — | MIT |
+| `fast-xml-parser/fxp.min.js` | 5.12.1 | *vendored, RESERVED — no handler uses it yet* | *(per build)* | — | MIT |
+
+> **3D is mesh-only offline.** online-3d-viewer fetches its CAD decoders (OpenCascade for STEP/IGES,
+> web-ifc for IFC, rhino3dm for 3DM, draco3d for compressed glTF) from a CDN, which an offline box
+> can't reach — so the engine routes those exchange formats to an honest "not vendored for offline
+> yet" card instead of letting the library silently phone home and blank. Vendoring those WASM
+> decoders (+ `OV.SetExternalLibLocation` to a local path) is a planned round.
 
 \* Each file carries its own license header; treat the column as a reminder, not a substitute. All are
 permissive (MIT / Apache-2.0 / BSD) — fine to redistribute inside the box.
@@ -55,10 +67,15 @@ Word at higher fidelity. deck-ir was dropped — ESM-only, no clean drop-in; ppt
 ## The giant-image lane (`giant-image/`)
 
 A huge picture can't go in an `<img>` — tile it once, deep-zoom it in Leaflet (same path the map
-uses). Both tools are offline and Pillow/stdlib only:
+uses). `giant_server.py <image>` tiles to a cached `.mbtiles` (instant on re-view) and serves it.
 - `photo_tiler.py` — flat picture → MBTiles tile pyramid (per-zoom LANCZOS, memory-released,
   mixed JPEG/PNG; + `prepare_picture` hardening: EXIF-upright, 16-bit stretch, transparency→white).
 - `mbtiles_to_tpkx.py` — MBTiles → proven Compact Cache V2 `.tpkx` (stdlib; tiles never recompressed).
+
+> **⚠ Pillow is the one extra dependency, and it needs the internet to install.** `photo_tiler.py`
+> and `giant_server.py` need `pip install pillow` — do it while the box is still online, **before the
+> freeze** (a frozen offline box can't fetch it later). `serve.py`, `tpkx_server.py` and every in-page
+> handler are stdlib/vendored-only and need no Pillow.
 
 ## The server (`server/serve.py`)
 
@@ -66,13 +83,26 @@ uses). Both tools are offline and Pillow/stdlib only:
 static-IP box (`192.168.137.1`) is reachable at `http://192.168.137.1:8080/` from any phone on the
 router. Offline, no deps, correct MIME types for the viewers, no-store caching.
 
-## Still TODO (to go from toolbox → first demo)
+## How you actually run it (today, by command — a one-click `.bat` is the next step)
 
-1. `samples/` — one real file per format, to prove each viewer end to end.
-2. The **switchboard page** — reads `format-map.json`, sniffs the file, lazy-loads the right viewer.
-   (This is the demo; the fork is broadcaster-vs-local-viewer — see `../Universal Display Engine.md`.)
+- **The switchboard:** `python server/serve.py` → open `http://<box>:8080/index.html`, drop a file.
+  (Opening `index.html` straight from disk works for native types; the library/document handlers need
+  it **served** so they can load from `viewers/` by relative path.)
+- **A map:** `python types/tpkx/tpkx_server.py <map.tpkx | map.mbtiles | folder>` → open `http://<box>:8787/`.
+- **A gigapixel image:** `python giant-image/giant_server.py <image>` → open `http://<box>:8788/`.
 
-## Exotic, add on demand (not vendored yet)
+All three bind `0.0.0.0`, so any phone on the box's Wi-Fi opens the printed address — nothing installed
+on the phone.
 
-cornerstone.js (DICOM), libraw-wasm (camera RAW), heic2any/libde265 (HEIC). Pull these only when a
-use-case needs camera-native or medical files.
+## Still TODO
+
+1. **One-obvious-`.bat` + `System Files/` packaging** so a non-coder runs it without a terminal
+   (Jim's package standard) — the engine currently starts by the `python …` commands above.
+2. **Vendor the CAD/Draco WASM decoders** (OpenCascade / web-ifc / rhino3dm / draco3d) + point o3dv at
+   them with `OV.SetExternalLibLocation`, to turn the "offline: not yet" card into real STEP/IGES/IFC/
+   3DM/compressed-glTF support offline.
+3. **Exotic, add on demand (not vendored yet):** cornerstone.js (DICOM), libraw-wasm (camera RAW),
+   heic2any/libde265 (HEIC) — each a vendored lib + one handler, same pattern.
+
+The switchboard page (`index.html`, 14 handlers) and the `samples/` proof files are **done** and proven
+offline; the fork (broadcaster-vs-local-viewer) is in `../Universal Display Engine.md`.
