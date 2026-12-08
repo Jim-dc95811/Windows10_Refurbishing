@@ -247,7 +247,54 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
   WebView2 host + local-content methods, the runtime (fixed-version for a frozen box), Tier 1 native
   formats, Tier 2 one-library-per-family (docx/xlsx/pptx/epub/3D/TIFF/DICOM/…), the switchboard
   architecture, proven precedents, and the prototype decisions. Ready to build the prototype from.
+- **VISION.md** — the big-picture arc in one sitting (Slow Club → broadcaster → the Universal Display
+  Engine as keystone → the ladder → honest proven-vs-ahead line). Read first for the "why."
 - **README.md** — the public front page.
+
+## Current state (2026-12-08) — LATEST (read this first)
+
+Morning session = **first packaging piece proven + a big architecture-dreaming run, all banked.**
+
+- **UDE launcher `Open the Viewer.bat` BUILT + PROVEN on Jim's box** (he ran it: *"All good. What a
+  tool."*). Checks for Python (`py -3`/`python`, Store-stub guarded), **offers to install it if missing
+  — winget-if-present else opens python.org, never a silent install** (Defender rule); then starts
+  `serve.py` on :8080 and opens the browser. Complete test bundle delivered to his Downloads as
+  `Universal Display Engine (test build).zip` (38 files). This is the FIRST piece of the #1 packaging
+  gap. **Still to do on packaging:** the proper one-obvious-`.bat` + `System Files/` layout, launchers
+  for the two box lanes (map / giant-image), and a re-delivered clean bundle. (The install-offer branch
+  only shows on a box with NO Python — not exercised on Jim's dev PC; test on a stranded box later.)
+- **Architecture dreaming — all CONCEPT / not built, all banked** (in `Universal Display Engine.md`
+  unless noted):
+  - **The screen whisperer** — a display middleman that owns 100% of the output; each handler runs in
+    its own sandboxed iframe (a "fake display") so it behaves normally while the whisperer composites
+    onto the real glass. Payoffs: universal controls free (the mouse-wheel **magnifier = mod #1**),
+    handler isolation free (closes the in-origin XSS surface), and a clean single tap for the save.
+    **Research + 8-experiment build plan = `middleman.md`** (honest constraints there: `captureStream`
+    is canvas-only, so the flat-video save = `getDisplayMedia`-with-a-gesture; **rrweb** is the
+    ready-made but DOM-first session-replay engine).
+  - **The blooming onion** — the deep-zoom map spine generalized: lay many files together as a tiled
+    plane, fly it, **peel** (zoom into a world → deeper worlds → the live file at the core), and
+    **gate** (lateral leaps to connected worlds — EarthStick World Gates onto the content plane). Tiles
+    = the browse layer; the live handler = the destination when you land.
+  - **The two kingdoms (governing split):** **Still World** = own it completely (all the magic lives
+    here, tractable on weak hardware); **Motion World** (video/audio) = play **native, low-res,
+    stress-free**, whisperer only frames it, ffmpeg down-transcode proxy is optional-only. The split
+    matches the hardware (stills are cheap, video decode is the one heavy lift → punt it to native).
+  - **The universal `.feed` save** — because the whisperer owns the stream, one clean tap; 3 honest
+    tiers: flat video (looks identical anywhere) / UDE-only rrweb **session** (replays the zoom/pan/page
+    choreography — DOM worlds) / source+viewer bundle (free re-exploration). Little magic+metadata
+    header makes it ours.
+- **Buddy System (`10-11 Buddy System.md`)** — fleshed out: the **garage car-video use-case**; the
+  **v1 broker = a watched "drop folder" relay** (human fetches on the Win11, broker detects + one-way
+  relays to the Win10; video is RELAYED not ground); the **full safety model = GATE (patched Win11 at
+  the internet door, live firewall/AV — the first line) + SLOT (AV-scanned hand-off)**; and the **risk
+  symmetry** — the not-cheap Win11 eats *digital* risk and stays indoors, the trash-rescue Win10 eats
+  *physical* risk in the garage, neither facing the risk it can't afford.
+- **Pitch jar started** (bottom of this file) — the rescued-box-voice tagline for the Phase-1 flyer.
+
+**NEXT (Jim's pick when he's back):** lay the whisperer's first rail (`middleman.md` E1 — the
+fake-display iframe) · OR finish the proper packaging layout (one `.bat` + `System Files/`) · OR the
+Phase-1 hype flyer. **Still World is where the build happens.**
 
 ## Current state (2026-12-07)
 
