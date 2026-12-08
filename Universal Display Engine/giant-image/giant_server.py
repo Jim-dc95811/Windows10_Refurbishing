@@ -13,17 +13,23 @@ The first run tiles (slower, ~1 m/picture-pixel); every run after is instant fro
 """
 import argparse
 import hashlib
+import re
 import sys
 import time
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))                       # photo_tiler lives beside us
-sys.path.insert(0, str(HERE.parent / "types" / "tpkx"))  # reuse the proven serving path
+# Import the two siblings from the repo layout OR from a flat bundle (all .py in one folder).
+# HERE first = a flat "Giant Image Viewer" bundle (photo_tiler.py + tpkx_server.py beside this file)
+# wins; the repo's types/tpkx path is added only if it exists.
+sys.path.insert(0, str(HERE))
+_repo_tpkx = HERE.parent / "types" / "tpkx"
+if _repo_tpkx.is_dir():
+    sys.path.insert(0, str(_repo_tpkx))
 
-import photo_tiler as PT
-import tpkx_server as TS
+import photo_tiler as PT      # beside this file
+import tpkx_server as TS      # beside this file (flat bundle) or in ../types/tpkx (repo)
 
 
 def _upright_size(src: Path):
@@ -45,9 +51,16 @@ def _fingerprint(src: Path) -> str:
     return hashlib.sha1(raw).hexdigest()[:16]
 
 
+def _slug(stem: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
+    return s or "image"
+
+
 def tile_to_cache(src: Path, cache: Path, zmin: int, zmax: int) -> Path:
     cache.mkdir(parents=True, exist_ok=True)
-    out = cache / (_fingerprint(src) + ".mbtiles")
+    # Name the cache file after the picture (+ a short fingerprint for uniqueness) so the Leaflet
+    # viewer bar shows the real name, not a bare hash. tpkx_server labels the map with the file stem.
+    out = cache / ("%s-%s.mbtiles" % (_slug(src.stem), _fingerprint(src)[:8]))
     if out.exists() and out.stat().st_size > 0:
         print("cache hit: %s" % out.name, flush=True)
         return out

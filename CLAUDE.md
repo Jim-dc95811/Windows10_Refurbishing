@@ -460,6 +460,17 @@ code (giant_server imports + name, pycache) → then the packaging pass (#1). Ba
   "complete set"); Pillow flagged as an online-install dep (README + the Win10 build-order step 2). The
   "switchboard reads format-map.json" claim is corrected everywhere — `format-map.json` is regenerated
   from the live handler table and relabeled a GENERATED REFERENCE, NOT read at runtime (valid JSON).
+- **CODE FIXES DONE (S4/S5 + pycache nit)** — `giant_server.py`: import fallback so it works from a flat
+  "Giant Image Viewer" bundle (HERE first, the repo `types/tpkx` path added only `if is_dir()`) AND the
+  cache file is now named `<slug>-<hash8>.mbtiles`, so the Leaflet bar shows the picture name (proven:
+  `giant-test-245f0df4`) not a bare hash. `__pycache__/` untracked + `.gitignore`d. Re-proven: giant
+  server tiles + serves, tiles 200, 0 errors.
+
+**STILL OPEN after the audit fixes:** **#1 the one-obvious-`.bat` + `System Files/` packaging pass** (a
+non-coder still can't run it without a terminal — the biggest remaining honesty gap, its own step) · N1
+`.tpkx` over-reports extent for tiny flat pictures (render fine — empty tiles 204; loose `fitBounds`
+framing only) · optionally add a native-tier sample or two to `samples/` · vendoring the CAD/Draco WASM
+loaders to promote the `cad` card to real offline support.
 
 **NEXT:** triage + act on the two audits (above) · a one-obvious `.bat` + `System Files/` packaging pass
 so it meets Jim's package standard · exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib +
