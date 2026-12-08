@@ -399,17 +399,49 @@ are tiny whatever their size); ordinary photos still render inline. Proven: smal
 every Tier-1 native type, every Tier-2 library type (14 in-page handlers), and both box deep-zoom lanes
 (TPKX/MBTiles maps + giant images) are handled.
 
-**AUDIT IN FLIGHT (2026-12-07 ~21:15) — two COLD general-purpose audit agents spawned, running in the
-background; Claude is LEAD ON EDITS (agents only look — every fix is Claude's call, verified against live
-code first; Jim's "no AI winking", relay findings straight).** Agent 1 = engine CORRECTNESS (each
-handler matches its vendored lib's real API, dep load order, the offline-no-network guarantee, the two
-box servers, overclaims vs README/CLAUDE.md). Agent 2 = OFFLINE/RUNNABLE story (manifest accuracy, the
-one-obvious run entry point + stated Python/Pillow deps, every network assumption, half-package
-"sprinkling" risks, honesty gaps). **A resuming Claude: collect both agents' reports, triage into
-BLOCKER/SNAG/NIT, verify each finding against the live code yourself before acting, then fix as lead and
-bank each fix here.** (One already-known gap to expect them to flag: there is no one-click `.bat` run
-entry point yet, and no `System Files/` packaging — the engine runs via `python server/serve.py` + the
-two box servers by command; that's the next packaging step, not shipped.)
+**AUDIT DONE (2026-12-07 ~21:16) — two COLD general-purpose agents, both returned; findings CONVERGED and
+Claude spot-verified the core ones against live code. Claude is LEAD ON EDITS (agents only looked). The
+machinery is genuinely offline-correct where it counts: both agents cut the network (Playwright
+route-abort / true-offline sim) and every native-tier type, all docs (docx/xlsx/md/code/tiff/epub/pptx),
+the TPKX/MBTiles map lane and the giant-image deep-zoom lane rendered with ZERO blocked requests; both box
+servers served correct tiles from the repo AND a flat bundle; tile addressing (XYZ no-flip / TMS flip)
+round-trip-correct. The gaps are the honesty + stand-up layer. Triaged:**
+- **BLOCKER B1 — 3D/CAD silently phones home → breaks offline, while advertised as handled.** `viewers/
+  online-3d-viewer/o3dv.min.js` fetches its decoders from jsdelivr (`occt-import-js`=STEP/IGES,
+  `web-ifc`=IFC, `rhino3dm`=3DM, `draco3d`=compressed glTF) and `index.html` never calls
+  `SetExternalLibLocation` (verified: 0). Both agents PROVED a `.step` aborts to jsdelivr + renders
+  nothing on the offline box. STL/OBJ/PLY/plain-glTF/GLB/3DS/FBX/OFF/3MF are three.js-built-in and work
+  offline (STL proven). **S1 compounds it: the failure is a SILENT BLANK** (`LoadModelFromInputFiles`
+  returns before the async CDN load fails, so the try/catch never fires — no degrade card). → FIX: scope
+  the `3d` handler + `format-map.json` + README + this file to the built-in formats; route the CDN-only
+  CAD exts to an honest "needs vendored offline loaders — not shipped" card (kills the silent blank).
+- **SNAG S2 — `format-map.json` is DEAD DATA and already drifted.** `index.html` never reads it (verified:
+  0 refs — `HANDLERS`/`EXT` are hardcoded), yet the file's comment + README say "the switchboard reads
+  this." Drift: it routes csv/json/xml/yaml to papaparse/highlightjs, but the live engine sends them to
+  the plain-text handler. → FIX: regenerate it from the live HANDLERS and relabel it a generated
+  reference (not read at runtime); correct the README claim.
+- **SNAG S3/#3 — README misdescribes the deliverable.** Omits `index.html` (the central file, 0 mentions)
+  and the whole `types/tpkx/` box lane (0); marks DONE work as TODO (the 14-handler page + `samples/`);
+  lists papaparse + fast-xml-parser in the "complete viewer set" but NO handler references either
+  (verified unused); no run story for the box servers. → FIX: rewrite the manifest honestly.
+- **SNAG S4 — `giant_server.py` has no flat-bundle import fallback** (resolves `tpkx_server`/`photo_tiler`
+  only via hardcoded repo paths), so a flat "Giant Image Viewer" bundle would fail `import tpkx_server`.
+  → FIX: add a `_find`-style path fallback like `tpkx_server` has.
+- **SNAG S5 — the giant-image viewer bar shows the cache HASH, not the picture name** (`tpkx_server`
+  overrides meta name with `mapfile.stem` = the fingerprint). → FIX: name the cache file `<slug>-<hash8>`.
+- **#4 — Pillow is an unflagged ONLINE-install dep for the giant-image lane** (`photo_tiler`/`giant_server`
+  `from PIL import`); must be `pip install pillow` BEFORE the freeze. serve.py + all in-page handlers need
+  no Pillow. → FIX: flag it in README + the Win10 build order.
+- **NITs:** stale footer/`#ver`/degrade text in `index.html` (pptx listed both active AND "(next)";
+  "v0.2 · native + documents" though 3D/pptx/box lanes are live) · `__pycache__/` shipped in 3 dirs
+  (verified) → gitignore + rm · `.tpkx` over-reports extent for tiny pictures (render unaffected,
+  204s) · no native-tier sample in `samples/` · benign headless `unload` console notice (not a failure).
+- **#1 — NO one-click `.bat` / `System Files/` packaging yet** (verified: no `.bat` anywhere). The engine
+  runs by `python server/serve.py` + the two box servers by command — below Jim's one-obvious-`.bat`
+  standard and the non-coder audience. This is the PACKAGING pass, its own step (not a quick fix).
+
+**Fix order (Claude, lead): B1+S1 → docs honesty (README + format-map + footer/ver/degrade + Pillow) →
+code (giant_server imports + name, pycache) → then the packaging pass (#1). Bank each here as it lands.**
 
 **NEXT:** triage + act on the two audits (above) · a one-obvious `.bat` + `System Files/` packaging pass
 so it meets Jim's package standard · exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib +
