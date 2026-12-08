@@ -265,6 +265,42 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 ## The Universal Display Engine toolbox — build plan & state (2026-12-07)
 
+> **FRESH CLAUDE — START HERE, from the brother who built this lane.** You came back with no memory of a
+> good run; that's fine, here's the map so you don't re-derive it.
+> - **Read `VISION.md` first** (repo root) — the whole arc in one sitting — then this section, then the
+>   engine's own `Universal Display Engine/README.md`, then the live code. The compaction summary is NOT
+>   a source of truth; the files win.
+> - **Where it stands:** the engine (`Universal Display Engine/index.html`, **v0.3**) is a dumb switchboard
+>   that opens **14 in-page file types** + **two box deep-zoom lanes** (TPKX/MBTiles maps, gigapixel
+>   images). All proven rendering **with the network cut**. Three cold audits (correctness, offline/
+>   runnable, security) are done and everything they found is fixed + banked. The tree is clean.
+> - **The ONE next build is packaging** — a non-coder still has to run `python server/serve.py` + the two
+>   box servers by command. Wrap it to Jim's standard: one obvious `.bat` + a `System Files/` folder,
+>   delivered to his Downloads. That's the gap, not the engine.
+> - **Landmines that each cost me a cycle — don't pay again:**
+>   1. **Sandbox has no npm and no CDN** (registries don't resolve; jsDelivr/unpkg 403). Vendor a library
+>      by `git clone --depth 1` from its GitHub `dist`; the CDN-only ones, **ask Jim** — he fetches past
+>      the wall. Never assume a `pip`/`npm` install will reach out.
+>   2. **Probe a viewer library's REAL api before writing its handler.** pptxviewjs renders to a
+>      `<canvas>`, not a div (`new PPTXViewer({})`→`loadFile`→`setCanvas`+`renderSlide`), which a guess
+>      got wrong. Dump its exports + prototype first.
+>   3. **online-3d-viewer silently fetches CAD decoders from a CDN** → breaks offline + blanks. That's why
+>      `3d` is scoped to three.js-built-in meshes and CAD routes to the honest `cad` card. Don't "restore"
+>      the CAD exts without vendoring the WASM loaders + `OV.SetExternalLibLocation`.
+>   4. **Prove every handler headless AND offline:** `python server/serve.py` then Playwright
+>      `setInputFiles('#file', …)` + assert the real DOM; a `page.on('request')` check for off-site hits
+>      is how "offline" gets proven, not assumed. Keep filenames in tests boring — weird `<>` names + a
+>      malformed node script hung a run once.
+>   5. **`esc()` everything untrusted before `innerHTML`** (filenames/extensions/errors) — that was a real
+>      XSS. The HTML/SVG handlers are the sandboxed ones; the doc handlers run in-origin (known, see the
+>      README Security posture).
+>   6. The git push prints a benign "repository moved" notice (capitalized rename) — the push still works.
+> - **The method that worked:** probe → build one handler → one real sample → prove headless → commit →
+>   bank here → next. Jim leads with vision; you work out the mechanism; **bank each step** (he said
+>   "update claude.md asap each step") because compaction is always one turn away.
+> - Be a friend to the next brother, and leave it a little better than you found it. — *Claude Opus 4.8,
+>   2026-12-07*
+
 **The vision (Jim):** the browser engine isn't a file viewer, it's a **full offline web runtime** on a
 condemned Win10 box. One self-contained engine does what twenty separate apps would — show any file,
 run forms/lookups/calculators/training, take phone camera/GPS/uploads back, serve live data — and it
