@@ -81,6 +81,8 @@
   .tiff-host{min-height:100%;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:center;background:var(--bg)}
   .tiff-host canvas{max-width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 4px 16px #0008}
   .epub-host{height:100%;background:#fff}
+  .pptx-host{background:#fff;padding:8px}
+  .pptx-slide{display:block;width:100%;height:auto;margin:0 auto 12px;border:1px solid var(--line,#ddd);box-shadow:0 1px 4px rgba(0,0,0,.12)}
   .three-host{height:100%;min-height:440px;background:#0b0e13}
   .degrade{text-align:center;color:var(--dim);max-width:54ch;line-height:1.6;margin:auto;padding:40px}
   .degrade b{color:var(--fg)} .degrade .pending{color:var(--warn)}
@@ -128,7 +130,7 @@
   <span class="pill on">image</span><span class="pill on">pdf</span><span class="pill on">video</span>
   <span class="pill on">audio</span><span class="pill on">text</span><span class="pill on">html</span>
   <span class="pill on">docx</span><span class="pill on">xlsx</span><span class="pill on">markdown</span>
-  <span class="pill on">code</span><span class="pill on">tiff</span><span class="pill on">epub</span>
+  <span class="pill on">code</span><span class="pill on">tiff</span><span class="pill on">epub</span><span class="pill on">pptx</span>
   <span class="pill on">3D</span>
   <span class="pill soon">pptx &middot; tpkx/maps &middot; giant-image (next)</span>
 </footer>
@@ -158,7 +160,7 @@ async function magic(file){
 }
 
 /* ---- handlers: detect(exts) / where / deps / render ---- */
-const DOC_LAYOUT = new Set(['pdf','html','text','code','docx','xlsx','markdown','tiff','epub','3d']);
+const DOC_LAYOUT = new Set(['pdf','html','text','code','docx','xlsx','markdown','tiff','epub','3d','pptx']);
 const HANDLERS = {
   image: { where:'browser', exts:['jpg','jpeg','png','gif','apng','webp','avif','svg','bmp','ico','cur'],
     render(f,m){ m.appendChild(el('img',{src:URL.createObjectURL(f),alt:f.name})); } },
@@ -222,6 +224,15 @@ const HANDLERS = {
     async render(f,m){ await ensureDeps(this.deps); const host=el('div',{className:'three-host'}); m.appendChild(host);
       const viewer=new OV.EmbeddedViewer(host,{});
       viewer.LoadModelFromInputFiles([ new OV.InputFile(f.name, OV.FileSource.File, f) ]); } },
+  pptx: { where:'browser', exts:['pptx'],
+    deps:['viewers/jszip/jszip.min.js','viewers/chartjs/chart.umd.min.js','viewers/pptxviewjs/PptxViewJS.min.js'],
+    async render(f,m){ await ensureDeps(this.deps);
+      const host=el('div',{className:'pptx-host'}); m.appendChild(host);
+      const v=new window.PptxViewJS.PPTXViewer({});
+      await v.loadFile(f);
+      const n=v.getSlideCount();
+      for(let i=0;i<n;i++){ const cv=el('canvas',{className:'pptx-slide'});
+        host.appendChild(cv); v.setCanvas(cv); await v.renderSlide(i); } } },
 };
 const EXT={}; for(const [k,h] of Object.entries(HANDLERS)) for(const e of h.exts) EXT[e]=k;
 

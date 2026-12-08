@@ -368,12 +368,24 @@ shaded interactive cube, tiff = canvas, epub = iframe), only a benign `unload` p
 console notice (headless quirk, not a failure). **Handler count now: image·pdf·video·audio·text·html·
 docx·xlsx·markdown·code·tiff·epub·3D in the page (13), + tpkx/mbtiles via the box server.**
 
-**NEXT:** **pptx** (pptxviewjs — the fuzzy one: global `PptxViewJS`, a class with `.render`; needs
-jszip + chart.js globals first; confirm exact API; LibreOffice→PDF fallback for fidelity) ·
-**giant-image** (wire the deep-zoom lane into the switchboard as a `where:box` handoff to
-tpkx_server) · exotic (DICOM/RAW/HEIC) on demand. Still open: re-deliver a served v0.2 bundle to
-Jim's Downloads (page + viewers/ + serve.py + a .bat) when wanted. Each step: handler → real sample
-→ prove headless → commit → next.
+**#5 DONE — pptx (PowerPoint), v0.2 served (2026-12-07).** The pptxviewjs API was NOT the guessed
+`new PPTXViewer(host).render()` — empirical probing (exports `["PPTXViewer","mountSimpleViewer",
+"loadFile","version",…]`, prototype `loadFile,loadFromUrl,render,renderSlide,setCanvas,getSlideCount,
+goToSlide,nextSlide,…`) showed it **renders to a `<canvas>`, not a div**, and the sequence is
+`new PptxViewJS.PPTXViewer({})` → `await v.loadFile(file)` → `v.getSlideCount()` → per slide
+`v.setCanvas(cv); await v.renderSlide(i)`. Handler stacks one `<canvas>` per slide (scroll-doc).
+Deps load order matters: **jszip + chart.js globals BEFORE PptxViewJS** (UMD header
+`e(t.PptxViewJS={},t.Chart,t.JSZip)`). **PROVEN headless** through the switchboard: Sample.pptx → 2
+slides, both canvases painted (36 KB / 60 KB data-URLs = real content), kind=pptx, doc layout, zero
+errors. **Landmine for the next type that uses a canvas-based viewer: probe the real API (exports +
+prototype) before writing the handler — don't assume a div/`.render()` shape.** Handler count in the
+page now **14** (image·pdf·video·audio·text·html·docx·xlsx·markdown·code·tiff·epub·3D·pptx) + tpkx/
+mbtiles via the box server. **Every Tier-1 native + every Tier-2 library type is now handled.**
+
+**NEXT:** **giant-image** (wire the deep-zoom lane into the switchboard as a `where:box` handoff to
+tpkx_server — the one remaining lane) · exotic (DICOM/RAW/HEIC) on demand. Still open: re-deliver a
+served v0.2 bundle to Jim's Downloads (page + viewers/ + serve.py + a .bat) when wanted. Each step:
+probe API if needed → handler → real sample → prove headless → commit → next.
 
 ---
 
