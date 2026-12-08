@@ -96,6 +96,47 @@ WebView2 *and* in a phone browser). No internet, no server-side converter.
 
 ---
 
+## The giant-image lane — deep zoom (the Picture World Maker method)
+
+The one image case Tier 1 can't do: a **huge** picture. A browser — especially a phone — can't load
+a 50,000-px panorama, a gigapixel scan, or a giant blueprint into an `<img>`; it runs out of memory
+or crawls. The family's **Picture World Maker** already solved this, and the pieces drop straight in
+because the box's map viewer is already **Leaflet over tiled imagery**.
+
+**The method:** turn the flat picture into a **tile pyramid** once, then let the slippy-map viewer
+pan/zoom it — same as a map, no reprojection needed (a flat picture is just placed at 1 px = N
+metres, axis-aligned, so every 256×256 tile at every zoom is a scaled patch of the picture).
+
+**Proven engines (both reusable as-is, offline):**
+- **The photo tiler** (`PWM_PHOTO_TILER.py`) — **Pillow + stdlib sqlite only.** Builds the pyramid
+  top-down, keeping **reduced copies per zoom and releasing the big ones** as it descends (so a
+  gigapixel source doesn't blow memory); tiles fully inside the picture are **JPEG q85**, edge tiles
+  are **PNG with transparency** (TPKX "MIXED"); LANCZOS resample. Measured ~**35k tiles from a
+  50,000-px panorama in ~50 s**. Emits progress; cancellable.
+- **The converter** (`MBTiles_to_TPKX_v0_3_0.py`) — **stdlib only**, turns that MBTiles into a
+  proven **Compact Cache V2 `.tpkx`** (bundle bytes identical to the accepted mb2tpkx output; tiles
+  never recompressed, TMS rows flipped to Esri rows). Optional — Leaflet can read the MBTiles tiles
+  directly too; TPKX is the path if you want the exact single-file package the map already serves.
+- **The serving side is already built** — the appliance's map server reads a `.tpkx` (Compact Cache
+  V2) by direct byte-seek and hands tiles to Leaflet. A tiled picture is just another tile source at
+  `/m/<slug>/tiles/{z}/{x}/{y}`.
+
+**Two coordinate choices (fork at prototype time):**
+- **Reuse the Mercator/TPKX map path** (what PWM does) — zero new viewer code, the picture rides the
+  exact pipeline the map uses. Proven.
+- **`L.CRS.Simple`** — Leaflet's non-geographic mode using plain image pixel coordinates. Cleaner for
+  a *pure image* (no fake lat/lon), same pyramid, less Mercator math. The simplification if the
+  picture is never meant to be a "world."
+
+**Carry over the upload-hardening** (`prepare_picture`): EXIF-**upright** (phone portraits stored
+sideways), **16-bit/float stretched** to normal brightness (else they render white), **transparency
+→ white** (else black). It matters wherever Pillow does the decode (the tiled path), and makes the
+engine robust to whatever file a user actually drops in.
+
+**What this unlocks for the kiosk:** deep-zoomable **blueprints, floor plans, site maps, large
+scanned documents, posters, gigapixel photos, exhibit art, offline area maps** — pan and zoom
+smoothly on any phone, nothing installed, built on the box in about a minute.
+
 ## The switchboard architecture
 
 One local HTML page is the whole engine:
@@ -150,6 +191,8 @@ The phone renders; the box serves the page, the per-format libraries, and the fi
 - **Content manifest:** auto-scan a drop-folder → JSON index (title/type/thumb/path) for the menu.
 - **Fidelity line:** where "good enough" (mammoth/deck-ir) is accepted vs where a LibreOffice-headless
   → PDF step is worth it for exact Office layout.
+- **Giant-image coordinates:** reuse the Mercator/TPKX map path (zero new viewer code) or
+  `L.CRS.Simple` image-pixel tiles (cleaner for a pure image). Decide per the picture's purpose.
 
 ---
 
