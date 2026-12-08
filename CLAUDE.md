@@ -308,11 +308,23 @@ fallback, RAW/HEIC/exotic decode, and thumbnail/manifest generation — cached, 
 box`).** Rule: *default browser; Python only when it must; cache every Python result.* Handler
 contract = detect · load · unwrap · mount · degrade · `where`.
 
-**NEXT (toolbox → first demo), one sample-proven type at a time:** (1) shell + handler interface on a
-native **image**; (2) **PDF**; (3) **docx** then **xlsx**; (4) **markdown** + **code**; (5) **giant
-image** (first Python-on-box sub); (6) **pptx**; (7) epub/tiff/3D, exotic on demand. Each step: write
-the handler, drop one real sample in `samples/`, prove it renders, commit, next. Load-order landmine:
-load `jszip` (and `chart.js` for pptx) before docx-preview/epubjs/pptxviewjs.
+**#1 DONE — the switchboard shell + the whole NATIVE TIER (2026-12-07).** `Universal Display
+Engine/index.html` — one self-contained offline file (no libs, no CDN, no server): drop/open a file →
+sniff by extension (+ magic-byte confirm for pdf/png/jpeg/gif) → route to a handler → render → honest
+degrade on unknown. Native handlers live: **image, pdf, video, audio, text, html** (all
+`where:browser`). The `HANDLERS` registry + flat EXT map is the machine; library/box handlers register
+the same way next. **Headless-proven** (Playwright: image renders, text renders, `.xyz` degrades, zero
+console errors) and **delivered to Jim's Downloads** as `Universal Display Engine v0.1.html` (11,620 B,
+confirmed on device). Double-click → drag a file on. Works from `file://` AND when served by
+`serve.py` (same page).
+
+**NEXT, one sample-proven type at a time:** (2) **docx** then **xlsx** (first library handlers —
+load `jszip` first for docx); (3) **markdown** + **code** (markdown-it + highlight.js); (4) **giant
+image** (first Python-on-box sub: tiler → Leaflet, cached); (5) **pptx** (pptxviewjs; load jszip +
+chart.js first; LibreOffice→PDF fallback for fidelity); (6) epub/tiff/3D; exotic on demand. For the
+library/box handlers the page must be **served** (`serve.py`) so it can load `viewers/*` — that's also
+when the broadcaster-vs-local-viewer shell gets settled. Each step: write the handler, drop a real
+sample in `samples/`, prove it renders, commit, next.
 
 ---
 
