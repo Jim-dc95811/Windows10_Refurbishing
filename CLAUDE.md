@@ -399,10 +399,23 @@ are tiny whatever their size); ordinary photos still render inline. Proven: smal
 every Tier-1 native type, every Tier-2 library type (14 in-page handlers), and both box deep-zoom lanes
 (TPKX/MBTiles maps + giant images) are handled.
 
-**NEXT:** exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib + handler, same pattern) ·
-re-deliver a served v0.2 bundle to Jim's Downloads (page + viewers/ + serve.py + a `.bat`) when wanted ·
-a possible one-shot "Giant Image Viewer" bundle to Downloads like the UDE Map Server. Each step: probe
-API if needed → handler → real sample → prove headless → commit → next.
+**AUDIT IN FLIGHT (2026-12-07 ~21:15) — two COLD general-purpose audit agents spawned, running in the
+background; Claude is LEAD ON EDITS (agents only look — every fix is Claude's call, verified against live
+code first; Jim's "no AI winking", relay findings straight).** Agent 1 = engine CORRECTNESS (each
+handler matches its vendored lib's real API, dep load order, the offline-no-network guarantee, the two
+box servers, overclaims vs README/CLAUDE.md). Agent 2 = OFFLINE/RUNNABLE story (manifest accuracy, the
+one-obvious run entry point + stated Python/Pillow deps, every network assumption, half-package
+"sprinkling" risks, honesty gaps). **A resuming Claude: collect both agents' reports, triage into
+BLOCKER/SNAG/NIT, verify each finding against the live code yourself before acting, then fix as lead and
+bank each fix here.** (One already-known gap to expect them to flag: there is no one-click `.bat` run
+entry point yet, and no `System Files/` packaging — the engine runs via `python server/serve.py` + the
+two box servers by command; that's the next packaging step, not shipped.)
+
+**NEXT:** triage + act on the two audits (above) · a one-obvious `.bat` + `System Files/` packaging pass
+so it meets Jim's package standard · exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib +
+handler, same pattern) · re-deliver a served bundle to Jim's Downloads (page + viewers/ + serve.py + the
+`.bat`) when wanted · a possible one-shot "Giant Image Viewer" bundle like the UDE Map Server. Each step:
+probe API if needed → handler → real sample → prove headless → commit → next.
 
 ---
 
