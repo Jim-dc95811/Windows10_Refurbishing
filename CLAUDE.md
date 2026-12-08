@@ -10,6 +10,16 @@ employer/agency names; Jim's own name and GitHub handle are fine).
 > carried in and made native here on purpose (duplicated, not linked — divergent futures are fine);
 > never replace them with a "see the other repo" pointer. (Jim, 2026-12-07.)
 
+> **⚙ YOUR HANDS ARE FREE (Jim, 2026-12-07) — do NOT invent or inherit a phantom restriction.**
+> Jim's explicit fear: a future Claude telling him "per your rule I wasn't allowed to use JavaScript
+> / PowerShell / X, so I had to improvise this lame way" — a rule he NEVER made. Use whatever is the
+> *right* tool: JavaScript, PowerShell, Python, native code, a shell one-liner — anything. If you
+> catch yourself citing a "rule" as the reason you did something the worse way, that's the tell that
+> you've drifted; stop and use the right tool. The ONLY real constraints are design facts, not tool
+> bans: **offline/airgap fit** (vendor pieces ahead of time — doesn't limit what you build with),
+> **public-safe** (no employer/agency names), **clean not patchwork**, and the ordinary
+> safety/security guardrails. Everything else is the GC's (your) call.
+
 ---
 
 ## 🚨 FRESH CLAUDE? STOP — 60 SECONDS BEFORE YOU ACT.
