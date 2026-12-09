@@ -213,6 +213,58 @@ the Win10 (decode + show). LAN bandwidth is huge + latency low, so it feels live
 **remote-desktop scoped to a browser** — a known category (noVNC, WebRTC remote browsers,
 Playwright-driven headless + frame stream); lean on existing stacks, don't reinvent the pixel pipe.
 
+### The manifestation floor, and why single-owner collapses the whole thing (2026-12-08)
+
+The first-principles version of *why* the pixel relay is the right primitive, worked out in
+exploration — and the realization that for Jim's actual case the security story collapses to one line.
+
+- **Any display, any content, reduces to one thing:** a fixed W×H pixel surface, refreshed over time.
+  A text file and a playing video don't differ *at the glass* — only in how hard the box works to
+  decide each pixel and how often it changes (static vs 30 fps). The hardware carries it as a **serial
+  raster stream** (pixels one after another in raster order, over a few HDMI/DP lanes — not
+  parallel-per-pixel). That stream — **pixels out + audio out + input back** — is the irreducible
+  floor: everything above it (format, codec, app, OS, machine) is just a recipe for producing it. It is
+  **format-, app-, and OS-agnostic**, so whoever owns this layer owns everything that can be displayed.
+- **So the cabinet transfers the manifestation, not the content** → it is **content-blind** → it
+  carries literally anything with **zero per-format work.** That is the escape hatch from the entire
+  handler-per-format problem.
+- **This already exists — don't reinvent it:** the protocol is **RFB (Remote FrameBuffer)**, the
+  product is **VNC**, and **noVNC** is the in-browser client (the phone keeps its browser, but now as a
+  dumb pixel window, not a per-format renderer). Honest gaps to carry: classic VNC is **screen + input,
+  no audio** (needs an audio side-channel, or a WebRTC transport that carries both), and **full-motion
+  video is the stress test** that separates the flavors.
+- **Scope it to the window, not the desktop (sharper than classic VNC):** borrow just the **one browser
+  window** (app-scoped, e.g. CDP `Page.startScreencast`), not the whole Win11 desktop — so the Win10
+  never sees the rest of the Win11. Single owner also moots the "whose browser" fork: borrow your own
+  live, signed-in browser — it's all you.
+
+**The single-owner collapse (the crystallization — Jim, 2026-12-08):** when BOTH boxes are one
+person's, there is **no trust boundary between the user and the content** — you're trusted, it's your
+stuff, nothing to filter (no allowlist, no DNS filter, no "what can the user reach"). The ONLY boundary
+left is the Win10's unpatched OS being reachable on the network. So the cabinet's job narrows to exactly
+one thing — **keep the Win10's OS off the wire.** The browser pixels arrive from the Win11; the Win10
+just paints them and sends clicks back on a tiny local link; its own network stack stays **completely
+dark** — no internet-facing surface, nothing on it for the network to attack. The un-trashing, stated
+precisely: the box wasn't trashed because it stopped working — it was trashed because **its OS on the
+network was the liability.** The cabinet doesn't patch the OS or make it safe to expose; it changes
+*how* the box is on the network at all (pixels in, clicks out, OS dark), so the liability is **removed,
+not reduced.**
+
+**No single universal mode — route per content type.** Working backward from the ideal ("a computer
+that seems to work flawlessly as it did before it was thrown off the internet"): transparency and safety
+**invert.** The most-transparent mode — the Win10's own browser going out through the Win11's NAT,
+native and crisp — is the **least safe** (it re-executes internet code). The safest + most universal
+mode — the pixel mirror — is the **least transparent** (video-of-a-computer: latency, soft text, the
+audio side-channel). You can't buy both in one pipe. So "seamless" is an **emergent trick of routing,**
+not one cabinet: stills/reading → distill and render locally (crisp, cheap, safe); video → pull the
+actual stream and play it natively, pixel-mirror only if interactive/DRM; arbitrary interactive site/app
+→ the pixel mirror (universal, heaviest). A dispatcher recognizes the task and picks the mode that makes
+*that* feel native, while internet code never runs on the Win10 in any of them.
+
+*(Still concept / not built. This is the Buddy System's Doctrine-2 delivery — and it also opens a fork
+for the UDE's own foundation: render-at-the-edge per-format handlers vs render-on-the-box-and-stream-
+pixels. See the UDE note in CLAUDE.md.)*
+
 ### The mechanism — virtual screen + virtual clicker
 
 The engine of the fake browser: on the Win11, a **virtual screen** (the capture source) + a **virtual

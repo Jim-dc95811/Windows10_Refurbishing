@@ -302,6 +302,21 @@ Morning session = **first packaging piece proven + a big architecture-dreaming r
   fact, caveat, attribution and "not built" flag preserved; duplication removed. It is the single
   best-fit home for this architecture (the cabinet IS the Buddy System's delivery mechanism — a new
   file would fragment it).
+- **Cabinet / VNC exploration (2026-12-08 eve, CONCEPT — banked in `10-11 Buddy System.md` §6).** Worked
+  the pixel-relay from first principles: any display reduces to a fixed W×H **serial raster stream**
+  (pixels + audio out, input back) = the irreducible, format/app/OS-agnostic floor → the cabinet
+  transfers the **manifestation, not the content**, so it is content-blind and carries anything with
+  **zero per-format work.** This already exists — **RFB (protocol) / VNC (product) / noVNC (browser
+  client)**; don't reinvent (honest gaps: classic VNC has no audio; full-motion video is the stress
+  test). **Single-owner collapse** (both boxes Jim's): no user↔content trust boundary, so the cabinet's
+  whole job narrows to **keep the Win10's OS off the wire** (pixels in, clicks out on a local link, its
+  network stack dark) — the liability is removed, not reduced. **No single universal mode** —
+  transparency vs safety invert, so route per content type (stills = distill, video = native stream,
+  arbitrary interactive = pixel-mirror). **The fork it opens for the UDE itself (hold, not decided):**
+  Foundation A = the built per-format handler switchboard (light server, per-format tax, some formats
+  lose) vs **Foundation B = cabinet / pixel-stream** (the box renders with real native apps + streams
+  pixels; **zero per-format work, universal**, but lossy "video-of-content," per-viewer cost, and
+  universality moves to an "installed-apps closet").
 - **Pitch jar started** (bottom of this file) — the rescued-box-voice tagline for the Phase-1 flyer.
 
 **NEXT (Jim's pick when he's back):** lay the whisperer's first rail (`middleman.md` E1 — the
