@@ -495,6 +495,37 @@ kiosk box → Take Over → lands at the Win11 desktop, audio+input working; a s
 first falls back). Everything else about the box (freeze, the `.137`-style LAN, no employer refs) is
 unchanged.
 
+**Prior-art sweep on THIS combination (2026-12-09) — both halves are trodden paths; the combination is
+the whitespace.** Deep search for "EOL Win10 → RDP into a patched box, airgapped":
+
+- **Closest published match:** [virtualizationreview, "Repurposing an Obsolete Windows 10 Laptop into a
+  Thin Client"](https://virtualizationreview.com/articles/2025/12/11/repurposing-an-obsolete-windows-10-laptop-into-a-thin-client-part-1.aspx)
+  (two parts, Dec 2025). Same start (a 2014 Dell that can't run Win11), same move (RDP into a Win11
+  box). **Three differences from ours:** (1) they **wipe Win10** and flash a dedicated thin-client OS
+  (10ZiG RepurpOS) — we **keep Win10** and boot to a Take Over button; (2) their host is a **VM / VDI /
+  cloud** (Win11 VM, Omnissa Horizon, AWS WorkSpaces, AVD) — ours is a **plain Win11 Pro peer on the
+  LAN**, free, one-at-a-time; (3) their security story is "RDP has NLA + TLS" (untrusted-network
+  machinery) — ours **deletes that with the dead-end gateway.** The whole "old PC → thin client" space
+  is a big *enterprise* category (NComputing LeafOS, Parallels RAS, Amazon WorkSpaces) — all VDI/cloud,
+  all wipe-and-reflash.
+- **The airgap half is documented, deliberate security practice** — [networkworld, "How to eliminate
+  the default route for greater security"](https://www.networkworld.com/article/3252090/how-to-eliminate-the-default-route-for-greater-security.html):
+  removing/dead-ending the default gateway drops outbound packets while LAN subnets still deliver
+  normally, and *"prevents malware on internal hosts from calling out to C2."* Our `.233` dead-end
+  gateway is a variant of this (a default route pointing at a non-existent gateway → ARP fails → dropped;
+  same LAN-only outcome). There's even a forum thread that is literally our pairing —
+  [netgate: "block internet access on a LAN computer BUT STILL RDC to it"](https://forum.netgate.com/topic/13771/how-do-i-block-internet-access-on-a-lan-computer-but-still-rdc-to-it).
+- **The whitespace = our exact three-way combination** (keep Win10 on the box, remote into a plain
+  patched Win11 Pro LAN peer, dead-end-gateway airgapped) — not found packaged anywhere. Consistent with
+  the §6 prior-art finding: the pieces are trodden, the novelty is our packaging + framing for the
+  slow-club cohort.
+- **The honest counter (surface it, don't hide it):** the enterprise reflex is *"don't keep the
+  vulnerable OS — wipe it, run a thin-client OS, zero attack surface."* We deliberately keep Win10.
+  That's defensible **because of the dead-end gateway**: the vulnerable OS never touches a network it
+  can be attacked over — it only speaks RDP to one trusted LAN peer. The airgap earns the right to skip
+  the wipe, and skipping the wipe is what makes ours simpler than the whole thin-client industry (no
+  reflash, no thin-client OS, no VDI licensing).
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
