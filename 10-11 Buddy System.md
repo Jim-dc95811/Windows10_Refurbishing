@@ -495,6 +495,22 @@ kiosk box → Take Over → lands at the Win11 desktop, audio+input working; a s
 first falls back). Everything else about the box (freeze, the `.137`-style LAN, no employer refs) is
 unchanged.
 
+**Not a zombie — a DUAL-MODE box (Jim, 2026-12-09).** The Win10 kiosk is not an exclusive full-screen
+lock. The "Take Over" button is a **home screen you return to**, and it carries a **minimize** so you can
+drop the remote session and use the Win10 **locally** — its own **UDE** (the Solo flavor), its own
+files, its own apps — whenever you don't want the Win11. So the two flavors (Buddy / Solo) **coexist on
+one box**, toggled by the button; minimize is trivial (the RDP client just windows itself). This unifies
+the project: a rescued box can be a local UDE appliance AND a Take-Over terminal at once.
+- **Saving files back to the local box = RDP drive redirection (native, cleaner than a share).** When
+  you Take Over, the Win10's drives appear *inside* the Win11 session as `\\tsclient\C` (etc.), so you
+  save straight from the Win11 desktop back onto the local Win10 — **no SMB share to configure.** A plain
+  shared folder works too, but redirection is free and zero-setup.
+- **Honest wrinkle (touches the airgap):** a file crossing **from the Win11 (internet-facing) back to
+  the Win10** is the one path the dead-end gateway holds shut. It is **not a hole — it is the deliberate
+  §4 "slot"** (the Win11's Defender gets a look on the way). So the Win10's **attack surface stays zero**
+  (nothing can reach in and run code on it over the network); a **file hand-off is opt-in, scanned, not
+  open.** Keep that distinction in any pitch: *attack surface zero; file crossing is a chosen channel.*
+
 **Prior-art sweep on THIS combination (2026-12-09) — both halves are trodden paths; the combination is
 the whitespace.** Deep search for "EOL Win10 → RDP into a patched box, airgapped":
 
