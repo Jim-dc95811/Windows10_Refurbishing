@@ -1,0 +1,137 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Take Over Security Architecture</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --line:#9aa6bd;
+    --accent:#1f7a46; --accent-ink:#0c3f22;      /* the one allowed path (RDP) */
+    --danger:#c0392b;                            /* blocked / trap */
+    --zone:#eef1f6; --zone-line:#c3ccde;
+    --chip:#eaf3ee;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; color-scheme:dark;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{padding-block:28px;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    max-width:1000px;margin:0 auto;}
+  h1{font:600 22px/1.25 "Space Grotesk","Inter",system-ui,sans-serif;margin:0 0 2px;text-wrap:balance;}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:13.5px;}
+  figure{margin:0;background:var(--panel);border:1px solid var(--zone-line);border-radius:14px;
+    padding:14px;overflow-x:auto;}
+  svg{display:block;max-width:100%;height:auto;min-width:720px;}
+  figcaption{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.55;}
+  .legend{display:flex;flex-wrap:wrap;gap:14px 22px;margin:16px 2px 0;font-size:12.5px;color:var(--muted);}
+  .legend b{color:var(--fg);font-weight:600;}
+  .k{display:inline-flex;align-items:center;gap:7px;}
+  .sw{width:22px;height:0;border-top-width:3px;border-top-style:solid;display:inline-block;}
+</style>
+
+<div class="wrap">
+  <h1>The &ldquo;Take Over&rdquo; Security Architecture</h1>
+  <p class="sub">One internet-facing Win&nbsp;11&nbsp;Pro box, a series of airgapped Win&nbsp;10 kiosks, and the layered enforcers that box the threat on three sides. Each wall is enforced in two independent places.</p>
+
+  <figure>
+    <svg viewBox="0 0 960 760" role="img" aria-label="Network security diagram: the public internet connects through an OpenWrt/GL.iNet router to one internet-facing Windows 11 Pro box; a series of Windows 10 kiosks on an isolated LAN may reach only the Windows 11 box over RDP port 3389; the Win10 boxes have a dead-end gateway and are blocked from the internet by both the host and the router, which logs any attempt; a file slot from Win11 to Win10 is opt-in and Defender-scanned.">
+      <defs>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+        </marker>
+        <marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+
+      <!-- INTERNET -->
+      <g text-anchor="middle">
+        <rect x="360" y="16" width="240" height="46" rx="23" fill="none" stroke="var(--danger)" stroke-width="1.6"/>
+        <text x="480" y="38" font-weight="600" fill="var(--fg)" font-size="14">PUBLIC INTERNET</text>
+        <text x="480" y="54" fill="var(--muted)" font-size="11.5">standard ISP · hostile by default</text>
+      </g>
+      <!-- internet <-> router -->
+      <line x1="480" y1="62" x2="480" y2="96" stroke="currentColor" stroke-width="1.6" marker-start="url(#arw)" marker-end="url(#arw)"/>
+      <text x="492" y="83" fill="var(--muted)" font-size="11">NAT · inbound default-deny · no port-forwards · UPnP off</text>
+
+      <!-- ROUTER -->
+      <g>
+        <rect x="150" y="98" width="660" height="78" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="172" y="124" font-weight="600" fill="var(--fg)" font-size="14.5">ROUTER &mdash; OpenWrt / GL.iNet  <tspan fill="var(--muted)" font-weight="400" font-size="12">(the network-level enforcer)</tspan></text>
+        <text x="172" y="146" fill="var(--muted)" font-size="12">• WAN-deny on the Win10 subnet   • RDP-3389-only isolation   • deny-DNS to Win10</text>
+        <text x="172" y="164" fill="var(--muted)" font-size="12">• inter-client isolation (no Win10↔Win10)   • <tspan fill="var(--danger)">tripwire: log any Win10→WAN attempt</tspan></text>
+      </g>
+
+      <!-- router to win11 (left branch) and to LAN zone (right) -->
+      <line x1="300" y1="176" x2="300" y2="214" stroke="var(--accent)" stroke-width="2.4" marker-start="url(#arwA)" marker-end="url(#arwA)"/>
+      <text x="312" y="200" fill="var(--accent-ink)" font-size="11" font-weight="600">real internet</text>
+
+      <!-- WIN11 -->
+      <g>
+        <rect x="150" y="216" width="300" height="104" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+        <text x="170" y="242" font-weight="700" fill="var(--fg)" font-size="15">WIN 11 PRO &mdash; the one dirty box</text>
+        <text x="170" y="262" fill="var(--muted)" font-size="12">internet-facing · patched · does all web work</text>
+        <text x="170" y="280" fill="var(--muted)" font-size="12">RDP HOST (single session, one-at-a-time)</text>
+        <text x="170" y="302" fill="var(--fg)" font-size="12">§9: host firewall treats its own Win10 as <tspan font-weight="600">untrusted</tspan></text>
+      </g>
+
+      <!-- ISOLATED LAN ZONE -->
+      <g>
+        <rect x="150" y="360" width="660" height="330" rx="14" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.4" stroke-dasharray="2 5"/>
+        <text x="172" y="384" fill="var(--muted)" font-size="12" font-weight="600" letter-spacing=".04em">ISOLATED LAN &mdash; the .137-style segment (no road to the internet)</text>
+      </g>
+
+      <!-- the ONE allowed path: Win10 -> RDP:3389 -> Win11 -->
+      <path d="M300 440 L300 320" fill="none" stroke="var(--accent)" stroke-width="3" marker-end="url(#arwA)"/>
+      <rect x="236" y="330" width="128" height="22" rx="11" fill="var(--chip)" stroke="var(--accent)" stroke-width="1"/>
+      <text x="300" y="345" text-anchor="middle" fill="var(--accent-ink)" font-size="11.5" font-weight="700">RDP 3389 — the only door</text>
+
+      <!-- file slot: Win11 -> Win10 (dashed, opt-in) -->
+      <path d="M410 320 L600 432" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arw)"/>
+      <text x="520" y="372" fill="var(--muted)" font-size="11" transform="rotate(30 520 372)">file slot · opt-in · Defender-scanned</text>
+
+      <!-- WIN10 cohort -->
+      <g>
+        <rect x="196" y="440" width="300" height="118" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+        <text x="216" y="466" font-weight="700" fill="var(--fg)" font-size="15">WIN 10 &times; N &mdash; kiosks</text>
+        <text x="216" y="486" fill="var(--muted)" font-size="12">dead-end gateway (host airgap)</text>
+        <text x="216" y="504" fill="var(--muted)" font-size="12">&ldquo;Take Over&rdquo; kiosk = RDP client · dual-mode: local UDE</text>
+        <text x="216" y="522" fill="var(--muted)" font-size="12">may reach <tspan font-weight="600" fill="var(--fg)">only</tspan> Win11 : 3389 — nothing else on the LAN</text>
+        <text x="216" y="544" fill="var(--accent-ink)" font-size="12" font-weight="600">renders nothing from the web itself</text>
+      </g>
+
+      <!-- blocked: Win10 -> internet -->
+      <g>
+        <path d="M560 500 L740 500" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="7 5"/>
+        <line x1="642" y1="486" x2="658" y2="514" stroke="var(--danger)" stroke-width="3"/>
+        <line x1="658" y1="486" x2="642" y2="514" stroke="var(--danger)" stroke-width="3"/>
+        <text x="750" y="496" fill="var(--danger)" font-size="12" font-weight="700">INTERNET</text>
+        <text x="750" y="512" fill="var(--muted)" font-size="11">no route out</text>
+        <text x="560" y="478" fill="var(--muted)" font-size="10.5">blocked twice: host gateway + router WAN-deny</text>
+      </g>
+
+      <!-- three-sides-boxed callout -->
+      <g>
+        <rect x="196" y="596" width="568" height="74" rx="12" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="216" y="620" font-weight="700" fill="var(--fg)" font-size="13.5">THREE SIDES BOXED</text>
+        <text x="216" y="640" fill="var(--muted)" font-size="12">① inbound attack = <tspan fill="var(--fg)" font-weight="600">0</tspan> (nothing reaches in)    ② internet callout / exfil = <tspan fill="var(--fg)" font-weight="600">dead</tspan> (dead-end gateway)</text>
+        <text x="216" y="658" fill="var(--muted)" font-size="12">③ LAN lateral pivot = <tspan fill="var(--fg)" font-weight="600">closed</tspan> (§9 host firewall + router one-port isolation)</text>
+      </g>
+    </svg>
+
+    <figcaption>The Win&nbsp;10 kiosks never touch the web &mdash; they only speak RDP (3389) to the single internet-facing Win&nbsp;11&nbsp;Pro box, which does all the risky work. Each wall holds in two independent places: the airgap is both a host setting (dead-end gateway) <em>and</em> a router rule (WAN-deny); the lateral wall is both the Win&nbsp;11&rsquo;s host firewall (§9) <em>and</em> the router&rsquo;s one-port isolation. A file crossing back is opt-in and Defender-scanned &mdash; and even if it slipped, it lands on a box with no road home.</figcaption>
+  </figure>
+
+  <div class="legend">
+    <span class="k"><span class="sw" style="border-top-color:var(--accent)"></span><b>RDP 3389</b> — the one allowed path</span>
+    <span class="k"><span class="sw" style="border-top-color:var(--muted);border-top-style:dashed"></span>file slot — opt-in, scanned</span>
+    <span class="k"><span class="sw" style="border-top-color:var(--danger);border-top-style:dashed"></span>blocked route (no internet for Win10)</span>
+  </div>
+</div>
