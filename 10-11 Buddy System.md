@@ -41,6 +41,14 @@ about all of them), but say it plainly.
 
 ## 2. The idea in one breath
 
+> **Two flavors of the whole project (Jim, 2026-12-09).** The slow-club rescue splits into two
+> parallel flavors, divided by whether the box has a buddy. **(1) The Buddy flavor** — a Win10 that
+> hides behind a Win11 (this doc). The Win10 renders *nothing* itself; it borrows the Win11's
+> internet, or its whole desktop (§6A). Thin terminal, all work on the Win11. **(2) The Solo flavor**
+> — a Win10 alone, no buddy to borrow, so it must render everything itself, offline: that is the
+> **Universal Display Engine**'s job (`Universal Display Engine.md`). Clean division: Buddy = borrow
+> everything, Solo = do it all yourself. This doc is the Buddy flavor.
+
 Two laptops. One **Windows 10** (a slow-club box — failed the Win11 test, no more OS patches). One
 **Windows 11** (still patched, has real internet via Wi-Fi/Ethernet). Link the two — Wi-Fi, a
 crossover cable, or a little unmanaged switch — and the **Win11 proxies the internet to the Win10**,
@@ -420,6 +428,72 @@ destinations)? (2) live video stream (WebRTC/MJPEG — needed for YouTube, heavi
 request in the home cabinet, the twin's far door opens on the internet, only the distilled result
 appears back. Ours is the SAFER cabinet: requests out, only vetted essence back. Internal metaphor
 only — coin our own name if it ever goes public-facing.*
+
+---
+
+## 6A. The "Take Over" kiosk — full remote desktop, the strongest + simplest Buddy tier (Jim, 2026-12-09)
+
+The Buddy flavor is a spectrum. Everything in §5/§6 is the **scoped** end — hand the Win10 one safe
+surface (a distilled page, a relayed video, a pixel-mirrored app) when you deliberately do NOT want to
+lend the whole machine. This section is the **other end, and the simplest one of all: just lend the
+whole Win11.**
+
+**The vision (Jim's words):** one **Win11 box facing the public ISP**, a **series of Win10 devices on
+the shared LAN**. Each Win10 boots to an empty screen with a single box that says **"Take Over."**
+Click it and it is **as if you swapped the video and mouse/keyboard cable over to the Win11.** You are
+now sitting at the Win11's full desktop — audio and all — from the Win10's seat. The Win10 did nothing
+but show pixels and send input; every byte of internet code ran on the patched Win11.
+
+**The constraint that his own rule dissolves — "one Win10 at a time" (Jim):** a Win11 **Pro** box hosts
+exactly **one interactive session at a time** (confirmed on his box: it is Win11 Pro, which *can*
+accept an incoming session; Home cannot host one at all). A *series* of Win10s each wanting their own
+**independent, simultaneous** desktop would force Windows Server + RDS licensing, or VMs, or the
+RDPWrap hack — the patchwork we avoid. **Jim ruled that out: one Win10 at a time.** That collapses the
+whole problem — the series are just **many seats to one shared remote computer, taking turns**, which
+is *exactly* what a single Pro session is. No Server, no RDS, no VMs, no hacks.
+
+**"One at a time" enforces itself for free.** When a second Win10 clicks Take Over, it is the **same
+user reconnecting**, so stock RDP **moves** the live session to the new seat and the previous Win10
+**drops back to its idle "Take Over" button on its own.** Walk up to any seat, take the box; the seat
+you left goes dark by itself. That hand-off behavior is native — nothing to build.
+
+**How open is RDP's internal code? Fully.** It is a **published open spec** — Microsoft documents the
+whole thing as [`MS-RDPBCGR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/)
+(Basic Connectivity and Graphics Remoting) plus a family of extension docs (`MS-RDPEGFX` graphics,
+`MS-RDPEUDP` UDP transport, …), and **[FreeRDP](https://github.com/FreeRDP/FreeRDP)** is a mature,
+permissively-licensed open implementation of *both* client and server. So "could we build our own?" is
+already answered — the spec is public and someone re-implemented it. The reason RDP *feels* heavy is
+its **security + negotiation stack**: TLS, NLA/CredSSP authentication, licensing, capability
+negotiation, the T.120 conferencing heritage — nearly all of it there to secure/authenticate across an
+**untrusted** network. **Jim's insight (correct):** a single-owner trust LAN with **no internal threat
+actors** makes that machinery dead weight. The enterprise name for exactly this pattern is **Remote
+Browser Isolation / VDI** (render on a server, ship pixels+input); the hard parts of the commercial
+versions — auth, encryption, NAT traversal, internet-reachable relay/signaling — are **the exact
+things the trust LAN deletes.**
+
+**The reframe — the transport problem evaporates.** Stock RDP already does the hard part natively (and
+it is Win11-Pro native, no third-party engine). So the **"better Claude version of RDP" is a packaging
+job, not a protocol one.** Everything that makes it *ours* lives in the **wrapper**, built against the
+proven transport:
+
+- the Win10 boots straight to **one fullscreen "Take Over" button, nothing else** (kiosk shell)
+- one click → **fullscreen into the Win11** — no login prompt, no `.rdp` fiddle, no "which computer" picker (a pre-baked connection)
+- when the session is handed off or dropped, the Win10 **falls back to the button by itself**
+- the Win11's **gateway-airgap story is unchanged** — it faces the ISP, the Win10s never do (they only ever speak RDP to the Win11 on the LAN)
+
+**The alternatives ladder, for the record** (if full-desktop RDP ever proves wrong, or we want the
+scoped tier delivered the same clean way):
+
+- **VNC / RFB** — dead-simple open protocol, raw framebuffer; **no audio, weak video.** The floor.
+- **[Apache Guacamole](https://guacamole.apache.org/doc/gug/guacamole-architecture.html)** — *clientless*: a `guacd` proxy speaks RDP/VNC on the back and renders to a **plain HTML5 browser tab** over WebSocket. The Win10 installs nothing — opens a tab. (This is the delivery path if we ever want Take Over to live in a browser instead of a kiosk client.)
+- **[neko](https://github.com/m1k1o/neko)** — a browser/app/desktop in a container, streamed to a browser tab over **WebRTC with built-in audio and smooth (not-screenshot) video.** Its headline use case is literally **"throwaway browser" isolation** — *"sensitive data like cookies are not transferred, only video is shared."* The scoped-tier thesis, already built, open (Apache-2.0).
+- **[Sunshine + Moonlight](https://github.com/LizardByte/Sunshine)** — game-streaming grade: hardware H.264/HEVC/AV1, audio, built for low-latency full-motion on a LAN. The "flawless as before, even video is smooth" end — the open alternative to RDP for the full-desktop case if RDP's video ever disappoints.
+
+**Build note:** this tier is Win11-Pro native. The build is the **kiosk shell + the pre-baked
+auto-connect + the fall-back-to-button**, not a remote-desktop engine. Prove it the usual way (a Win10
+kiosk box → Take Over → lands at the Win11 desktop, audio+input working; a second seat takes it, the
+first falls back). Everything else about the box (freeze, the `.137`-style LAN, no employer refs) is
+unchanged.
 
 ---
 

@@ -251,7 +251,38 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
   Engine as keystone → the ladder → honest proven-vs-ahead line). Read first for the "why."
 - **README.md** — the public front page.
 
-## Current state (2026-12-08) — LATEST (read this first)
+## Current state (2026-12-09) — LATEST (read this first)
+
+**TWO FLAVORS OF THE PROJECT, named (Jim) + the "Take Over" kiosk banked.** Jim framed the whole
+slow-club rescue as two parallel flavors, split by whether the box has a buddy: **(1) Buddy flavor** —
+a Win10 that hides behind a Win11 (`10-11 Buddy System.md`); it renders nothing itself, it borrows the
+Win11. **(2) Solo flavor** — a Win10 alone that must render everything itself offline = the **Universal
+Display Engine** (`Universal Display Engine.md`). Clean division: Buddy = borrow everything, Solo = do
+it all yourself.
+
+**★ The "Take Over" kiosk — full remote desktop, banked as the top Buddy tier (`10-11 Buddy System.md`
+§6A).** Jim's vision: one **Win11 Pro box facing the public ISP**, a **series of Win10 kiosks on the
+shared LAN**, each an empty screen with one **"Take Over"** button → click = *as if you swapped the
+video + mouse/keyboard to the Win11* (full desktop, audio and all). The hard physics (one Win11 Pro =
+one interactive session) **dissolves because Jim ruled "one Win10 at a time"** — so the series are just
+many seats to one shared remote computer, taking turns, which is exactly a single Pro session: **no
+Server/RDS, no VMs, no RDPWrap hacks.** RDP's "one at a time" + seat hand-off is **native/free** (same
+user reconnecting → session moves to the new seat, the old seat falls back to its button). Deep-dive
+findings also banked in §6A: RDP is a **fully published open spec** (`MS-RDPBCGR` + FreeRDP, so not
+locked — the weight is its auth/TLS/negotiation stack, which a **trust LAN deletes**; the category is
+**Remote Browser Isolation / VDI**), and the alternatives ladder (VNC → Guacamole clientless-in-a-tab →
+neko WebRTC browser-isolation → Sunshine/Moonlight game-grade). **The reframe:** stock RDP does the hard
+part natively, so the "better Claude version" is a **packaging job, not a protocol** — kiosk shell +
+pre-baked auto-connect + fall-back-to-button, built on Win11-Pro-native RDP. **Confirmed:** his Win11
+box is **Pro** (About Windows: "Windows 11 Pro"), so the host gate is cleared. **NEXT on this thread:**
+build order = a Win10 kiosk booting to the Take Over button → auto-connect fullscreen to the Win11 → the
+seat-handoff fall-back; prove on real boxes (he has a Win10 on the LAN). **The video-combo live test
+(below) is still open in parallel** (Win10 airgap half); the Take Over kiosk is a *different*, simpler
+Buddy tier (lend the whole box) than the scoped cabinet/distill tiers.
+
+---
+
+## Current state (2026-12-08)
 
 Morning session = **first packaging piece proven + a big architecture-dreaming run, all banked.**
 
