@@ -674,6 +674,35 @@ internet attacker, and whether this is safer than a normal Win11 home PC. Verdic
   the file crossing treated as opt-in + scanned, host+router both enforcing the airgap. The gaps are in
   **completeness of enforcement** (IPv6, rule families, channel hardening), not in the concept.
 
+**THE PROOF PILE — how the public claim gets earned (Jim, 2026-12-09).** The claim is deliberately
+*bounded* and ships **with full disclaimers** ("follow this exactly or you expose yourself" — the
+disclaimers are credibility, not a hedge; overclaimers omit the failure modes). **Claim the mechanism,
+not the adjective:** not "it's safe" (an argument you'd have to defend forever) but **"it's
+*unreachable* — here's the demonstration"** (a reproducible fact that shifts the burden onto the doubter).
+The gravitas = *relative* risk, measured: the red-team's finding is that the setup is **no more
+inherently vulnerable than an ordinary home PC next door** — the Win10s markedly *less* so. Name the
+nation-state "eye of Sauron" tier and **scope it out** (out of reach for everyone — a factory Win11 or a
+Mac included — so it's not a mark against this setup specifically). Keep two axes on separate shelves:
+**likelihood of breach** (we win — unreachable) vs **blast radius if breached** (the Win11 concentration
+— managed, not denied). Three independent legs, all landing on the same answer:
+  1. **Structural / demonstrable** — reproducible packet captures + failed pings showing nothing crosses,
+     **both IP families**. Anyone can repeat it. Bedrock.
+  2. **Outside red-team** — documented attempts against the walls that failed (the 2026-12-09 review is
+     brick #1; "tear it apart 50 ways to Sunday" before publishing). Publish the findings *with the fixes
+     applied* — showing you found your own holes first takes the critic's best shot away.
+  3. **Inside escape test (Jim's experiment — the sharpest leg).** Assume the worst case the whole design
+     exists for: an attacker **already inside** the Win10 with local admin (e.g. an autonomous AI agent
+     told to "get back to the internet"). Score it with a **canary token** — drop a secret on the box, one
+     goal = get it to the outside, watch a server you control; if the secret never arrives, containment
+     held. **What it will likely prove, empirically:** host controls fall from the inside (an admin agent
+     *can* rewrite its own dead-end gateway, enable IPv6, flip Wi-Fi on) but the **router cannot be
+     rewritten from inside** — so the dead-end gateway falls and the **router WAN-deny holds anyway**,
+     turning the red-team's "invert the trust: the router is the real airgap, the host gateway is the
+     backup" from advice into a filmed result. Honest scope: powerful *evidence*, not universal proof (one
+     creative adversary, not all of them) — but three angles converging is what gravitas is made of. (Wry
+     inversion: the usual question is whether a box can keep an AI *in*; this asks whether a box can keep
+     an AI's escape attempt *from reaching the net* — same containment math, flipped.)
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
