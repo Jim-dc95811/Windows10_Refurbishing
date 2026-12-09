@@ -265,6 +265,67 @@ actual stream and play it natively, pixel-mirror only if interactive/DRM; arbitr
 for the UDE's own foundation: render-at-the-edge per-format handlers vs render-on-the-box-and-stream-
 pixels. See the UDE note in CLAUDE.md.)*
 
+### Prior art — this is a trodden path; the security plumbing is NOT novel (2026-12-08)
+
+A deep sweep (Jim fetched the bot-walled source himself). **The core idea is well-established, and the
+two cabinet tiers both already exist as mature open-source tools** — so lean on them, don't reinvent the
+pixel pipe; our distinct value is the packaging, not the plumbing.
+
+- **The field, in three buckets.** (1) *Isolating an EOL/old Windows box* is a heavily-discussed topic
+  (BleepingComputer, Susan Bradley/CSO, dev.to, lemmy), but the advice is almost all **restriction** —
+  cut it off, router + DNS filter + no browser, loopback-proxy block, or virtualize it — and ends with
+  "retire it ASAP." (2) *"Old PC as a firewall/gateway"* is common (IPFire, pfSense, IPCop) but the
+  **roles are reversed** from ours — the *old* box is the guard; nobody does **new-guards-old** at the
+  home level. (3) *Remote Browser Isolation* (render in a safe place, stream pixels, input back, endpoint
+  executes nothing) is a **mature commercial category** — Palo Alto, Cloudflare, CrowdStrike, Parallels
+  — but sold as **enterprise cloud**, not self-hosted-on-your-own-Win11-for-an-exiled-box.
+- **The closest public match: a lemmy guide "How to Continue Using Unsupported Windows Online on Old
+  Hardware"** names three options that mirror our architecture almost exactly: **"The Bubble"** (old box
+  behind a router + DNS filter + no browser = our gateway-airgap), **"The Airlock"** (same with a
+  hardware firewall), and **"The Proxy Shell"** — *force all browsing through a modern proxy that
+  terminates TLS, strips content, and **re-renders pages as images or simplified HTML**; "the old OS
+  never touches modern JavaScript, fonts, images, or TLS."* That is our cabinet's distill + pixel tiers,
+  and it **names the real tools.**
+- **Browservice = the PIXEL-MIRROR tier, already built (C++/CEF).** Runs a real Chromium off-screen on
+  the modern box (CEF on an Xvfb framebuffer), captures the page → **JPEG/PNG → plain HTTP → an ancient
+  client browser that shows the images and POSTs mouse/keyboard back**; it even draws its own URL/control
+  bar server-side, and the client transport is a swappable plugin ("vice"/Retrojsvice). Security is the
+  **strongest** version — the old OS executes nothing from the web, just shows images. **Limits:**
+  image-over-HTTP tuned for *maximum ancient-browser compatibility*, **not video** (YouTube = choppy
+  frames), and **no audio.** A stills/browsing cabinet.
+- **WebOne = the DISTILL/TRANSCODE tier, already built (C#).** An HTTP proxy the old browser points at;
+  terminates TLS (MITM), converts images via ImageMagick, and **plays YouTube by pulling the real video
+  with yt-dlp and transcoding it with ffmpeg — with sound** (our video-distill case, solved). Security is
+  **weaker** — the old box still **executes the decrypted/simplified content**; its own README warns
+  stripping the encryption "may cause security problems."
+- **The transparency-vs-safety inversion, confirmed in shipping code.** Browservice is *safe but
+  stills-only*; WebOne is *video-with-sound but exposing*. Neither delivers "safe AND smooth video with
+  sound" in one pipe — exactly the inversion §6/the dispatcher argument predicted; it's a real
+  engineering tension, not a gap nobody noticed.
+
+**THE WHITESPACE (where adopting runs out and building begins).** Both those tools target **genuinely
+ancient clients** (Win98/XP, Netscape, IE) — which is *why* they lean on image-over-HTTP and simplified
+HTML and skip modern transports. **Our cohort is Win10** — a capable client: current browser, H.264
+hardware decode, WebRTC. So the retro tools **over-solve a compatibility problem we don't have.** The
+transport that actually fits a *capable-but-exiled* Win10 — a **self-hosted WebRTC remote browser
+carrying audio + full-motion video** — is the thing the retro projects deliberately avoid and commercial
+RBI does only as cloud. **That is the untrodden ground**, and the point at which "select an existing
+tool" turns into "build a clean, purpose-built thing from what these taught us."
+
+**Novelty, honestly:** the security *mechanism* (hide the old box behind a modern renderer/proxy) is
+thorough prior art. Our distinct value is the **packaging** — the Win11-rejected *cohort* + the
+disposable "garage rescue" framing + **Win11-as-the-guard** (vs their Linux/router/pfSense) + the
+host-enforced **gateway-airgap** + the **UDE/broadcaster** content platform on top. Not the pixel relay.
+
+**Method (Jim, 2026-12-08) — the governing rule for this whole line of work:** survey hard, *exhaust the
+options*, then either **(a) select an existing tool** (Browservice for pixels, WebOne for transcode) **or
+(b) use the knowledge from them to construct our own purpose-built script** — clean, not patchwork.
+Prior-art first; adopt-or-build-from-knowledge second.
+
+*Repos pulled + read this session: `github.com/ttalvitie/browservice` (CODEINFO.md = the architecture),
+`github.com/atauenis/webone` (README + HttpTransit.cs). Both are the real thing; neither covers
+capable-client WebRTC audio+video.*
+
 ### The mechanism — virtual screen + virtual clicker
 
 The engine of the fake browser: on the Win11, a **virtual screen** (the capture source) + a **virtual

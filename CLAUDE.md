@@ -326,6 +326,25 @@ Morning session = **first packaging piece proven + a big architecture-dreaming r
   Win11 serves). So the Win11 fetches/renders and **serves over IP** — LAN-server goods (§5B) or cabinet
   pixels (§5C) — and every airgapped Win10/phone consumes it; the file-drop relay (§5A) is the fallback,
   not the ideal. **NAT-behind demoted to a variant** (and the §9 strength dial applies only to it).
+- **Prior-art sweep on the cabinet (2026-12-08 eve — banked in `10-11 Buddy System.md` §6 "Prior art").**
+  Deep search (Jim fetched the bot-walled source). **The security mechanism is NOT novel — it's a trodden
+  path with mature tools.** A lemmy guide "How to Continue Using Unsupported Windows Online on Old
+  Hardware" names three options that mirror ours: "The Bubble" (airgap + router + DNS + no browser), "The
+  Airlock" (hardware-firewall airgap), and **"The Proxy Shell"** (force browsing through a modern proxy
+  that re-renders pages as **images or simplified HTML** — our distill + pixel tiers), naming real tools.
+  The two cabinet tiers already exist: **Browservice** (C++/CEF) = the pixel-mirror tier — real Chromium
+  off-screen → JPEG/PNG over plain HTTP → ancient client shows images + POSTs input; strongest security
+  (old OS executes nothing) but **image-over-HTTP, NOT video, NO audio** (stills/browsing). **WebOne**
+  (C#) = the distill/transcode tier — MITM HTTP proxy, **YouTube via yt-dlp+ffmpeg with sound**, but
+  weaker (old box still executes decrypted/simplified content). The **transparency-vs-safety inversion**
+  is confirmed in shipping code (Browservice safe-but-stills; WebOne video-but-exposing; neither = safe +
+  smooth video + sound in one). **THE WHITESPACE:** both tools target *ancient* clients (Win98/XP) and
+  over-solve a compat problem our **capable Win10 cohort** doesn't have — a **self-hosted WebRTC remote
+  browser (audio + full-motion video)** fitted to a capable-but-airgapped Win10 is the untrodden ground,
+  and where "adopt a tool" turns into "build a clean purpose-built thing." **Novelty = our packaging**
+  (the Win11-rejected cohort, disposable-rescue framing, Win11-as-guard, host-enforced gateway-airgap,
+  the UDE/broadcaster platform), **not the pixel relay.** **Method (Jim):** exhaust the options → then
+  SELECT an existing tool OR use its knowledge to build our own clean purpose-built script (not patchwork).
 - **Pitch jar started** (bottom of this file) — the rescued-box-voice tagline for the Phase-1 flyer.
 
 **NEXT (Jim's pick when he's back):** lay the whisperer's first rail (`middleman.md` E1 — the
