@@ -48,6 +48,19 @@ about all of them), but say it plainly.
 > — a Win10 alone, no buddy to borrow, so it must render everything itself, offline: that is the
 > **Universal Display Engine**'s job (`Universal Display Engine.md`). Clean division: Buddy = borrow
 > everything, Solo = do it all yourself. This doc is the Buddy flavor.
+>
+> **The flavors are two ROLES, not two products (Jim, 2026-12-09 — the framing that unifies it).** The
+> real unit isn't one orphan laptop — it's a **fleet on a shared LAN** (the household/small-business
+> with several PCs sharing one ISP WAN). The EOL narrative assumes everyone *replaces* the condemned
+> machines; the real behavior is **subtraction** — people prune the Win10s and scale down to fewer
+> working computers (a mass *downgrade* in access, landing hardest on those with the oldest hardware =
+> the least budget to replace). This project is the answer in those terms: the benched machine doesn't
+> leave the team, it **changes positions to one where the EOL rule doesn't apply.** A fleet distributes
+> its Win10s across the two roles by what each must do — **Solo role** (its own airgapped UDE/kiosk) for
+> offline jobs, **Buddy role** (borrow the Win11 via Take Over, §6A) for needs-real-internet jobs. The
+> roster reorganizes; nobody gets pruned. **Pitch consequence:** the value prop is operational, not
+> sentimental — *"stop the shrinkage of a network you already paid for, at zero replacement cost"* ("don't
+> lose a third of your workstations over a TPM checkbox") beats "rescue an old laptop."
 
 Two laptops. One **Windows 10** (a slow-club box — failed the Win11 test, no more OS patches). One
 **Windows 11** (still patched, has real internet via Wi-Fi/Ethernet). Link the two — Wi-Fi, a
