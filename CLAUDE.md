@@ -255,6 +255,24 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 Morning session = **first packaging piece proven + a big architecture-dreaming run, all banked.**
 
+**★ EVENING (2026-12-08 ~22:15) — FIRST LIVE HARDWARE TEST OF THE VIDEO COMBO, IN PROGRESS (RESUME
+HERE).** Proving "materialize, don't mirror" (Buddy doc §6) on real boxes. **Setup:** Jim's **Win11**
+(his dev box = the guard/server; build 10.0.26300, user `dc958`) + a **Win10 on his LAN** he'll give a
+**dead-end gateway** (the exiled consumer). **Done so far:** engine installed on the Win11 via winget —
+**yt-dlp** (`yt-dlp.yt-dlp`, v2026.12.06) + **FFmpeg** (`Gyan.FFmpeg`, v9.1), both PATH-added; verifying
+in a fresh shell + checking for Python (`where yt-dlp & where ffmpeg & where python`). **Plan / next
+steps:** (1) build a thin purpose-built **"video cabinet" server** on the Win11 — one-click `.bat` +
+`System Files/`, Python-based (install Python if absent, per the UDE-launcher pattern): a page where you
+paste a YouTube URL → it runs `yt-dlp "<url>" -o -` (optionally `| ffmpeg -i pipe: … pipe:`) → serves on
+**0.0.0.0:<port>** and prints the Win11 LAN IP+port; deliver it to his Downloads as ONE complete package.
+(2) On the Win10: set a **static IP with a dead-end gateway**, verify **no internet** AND **can reach the
+Win11**. (3) On the Win10 browser: open the Win11 page, pick a video, **watch it play with sound on a box
+with no internet.** **The vision it proves:** the whole cabinet thesis on its cheapest slice —
+gateway-airgap + materialize-and-serve = an exiled Win10 watching YouTube, **strongest-safety AND
+best-playback at once** — the first *built* proof of the Buddy System's **Doctrine-2** and the "build
+clean from their knowledge" path (yt-dlp+ffmpeg orchestration, not WebOne wholesale). Nothing built yet;
+tools installed, server next.
+
 - **UDE launcher `Open the Viewer.bat` BUILT + PROVEN on Jim's box** (he ran it: *"All good. What a
   tool."*). Checks for Python (`py -3`/`python`, Store-stub guarded), **offers to install it if missing
   — winget-if-present else opens python.org, never a silent install** (Defender rule); then starts
