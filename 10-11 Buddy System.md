@@ -524,6 +524,48 @@ the project: a rescued box can be a local UDE appliance AND a Take-Over terminal
   that). Keep the honest boundary in the pitch: *the gateway traps it from the **internet**; §9 traps it
   from the **LAN**.*
 
+**THE ROUTER AS A SECOND, INDEPENDENT SECURITY LAYER (Jim, 2026-12-09 — gathered, not yet built).**
+Everything above is **host-enforced** — the airgap lives in the Win10's own static config (the dead-end
+gateway) and in the Win11's own host firewall (§9). That means you're trusting each *box's settings* to
+stay correct. The router lets you enforce the same walls **at the network**, as a separate layer that
+**does not trust the hosts at all.** The governing principle: **two independent enforcers — both would
+have to fail.** If a Win10's gateway ever got changed back to a real one (misconfig, or malware editing
+it), the router still drops its traffic. All of the below is native on the **OpenWrt / GL.iNet** gear
+Jim already runs (firewall zones + traffic rules); documented here as the full menu to pick from later.
+
+- **1. WAN block on the Win10 subnet (the airgap backstop).** A router firewall rule drops all
+  internet-bound traffic from the Win10 subnet, regardless of each box's own gateway setting. Now the
+  airgap holds whether or not the host config is right — the same wall enforced in **two different
+  places** (host dead-end gateway + router WAN-deny).
+- **2. One-port lockdown + inter-client isolation (closes the §9 lateral gap AT the router).** A traffic
+  rule permits each Win10 exactly **one** destination: **RDP (TCP 3389) to the Win11**, and nothing
+  else on the LAN. Blocks Win10↔Win10 and Win10→Win11-on-anything-but-3389. The Win10 can't scan the
+  LAN, can't pivot to another box, can't reach any service but the one RDP port — **enforced at the
+  router, independent of the Win11's host firewall.** This is the tightest version of §9's
+  lateral-containment and it doesn't rely on the Win11 being hardened correctly.
+- **3. VLAN / network segmentation.** Put the Win10s on an isolated VLAN/subnet, separate from the
+  Win11's WAN-facing side; optionally segment each Win10 from the others. A structural wall under the
+  per-rule ones above.
+- **4. Deny DNS to the Win10 subnet.** Malware usually needs a name lookup to find home; no resolver
+  reachable = another leg kicked out from under the callout (stacks with the dead-end gateway's "no
+  route out").
+- **5. Tripwire / logging.** Log or alert on **any** Win10→WAN attempt. A box that is supposed to have
+  no internet trying to reach the internet is a clean, high-signal event — both **proof-of-containment**
+  (you can show the WAN-deny firing) and an **early warning** that something on that box is trying to
+  phone home.
+- **6. Guest network / separate SSID for the Win10s.** The consumer-router isolation primitive — a
+  one-click way to drop the Win10s onto an isolated segment with client isolation on.
+- **7. Front-line shield for the Win11's ISP exposure.** The Win11 faces the public ISP, so the
+  router/modem's NAT + firewall is its front line: keep port-forward discipline (**never forward 3389 —
+  or anything — to the WAN**; RDP stays LAN-only), disable UPnP (so nothing auto-opens a port), and keep
+  the Win11 behind the router's inbound-default-deny.
+
+**The stacked picture (all enforcers, independent):** host dead-end gateway (Win10) · router WAN-deny +
+one-port isolation + DNS-deny (network) · Win11 host firewall / §9 (the other host) · + a router
+tripwire that *tells you* if any of it is being tested. The airgap stops being a single setting on a
+single box and becomes a property of the **whole network topology** — which is exactly the
+"security-from-architecture, not from a subscription" thesis the slow-club pitch rests on.
+
 **Prior-art sweep on THIS combination (2026-12-09) — both halves are trodden paths; the combination is
 the whitespace.** Deep search for "EOL Win10 → RDP into a patched box, airgapped":
 
