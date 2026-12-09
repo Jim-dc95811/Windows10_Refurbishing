@@ -323,8 +323,47 @@ options*, then either **(a) select an existing tool** (Browservice for pixels, W
 Prior-art first; adopt-or-build-from-knowledge second.
 
 *Repos pulled + read this session: `github.com/ttalvitie/browservice` (CODEINFO.md = the architecture),
-`github.com/atauenis/webone` (README + HttpTransit.cs). Both are the real thing; neither covers
-capable-client WebRTC audio+video.*
+`github.com/atauenis/webone` (`WebVideoConverter.cs` = the video engine). Both are the real thing;
+neither covers capable-client WebRTC audio+video.*
+
+### The video combo — materialize, don't mirror (Jim, 2026-12-08)
+
+The sharpest combo: **watching a video isn't interactive in the moment**, so you never needed a live
+pixel/WebRTC stream for the *watch* step — that's the heavy path, and it's overkill. Instead route video
+specifically like this:
+
+- **Browse/pick** = a light path (a distilled picker, or the real page if you insist).
+- **Click = the seam** (the dispatcher's mode-switch): hand the URL to the Win11, which runs **yt-dlp**
+  (optionally piped through **ffmpeg** to H.264/AAC) and serves the result on the LAN.
+- **Watch** = the Win10 opens it in a plain `<video>` in the next tab — **native, hardware-decoded,
+  smooth, full quality, with sound.**
+
+This **turns the hard case into the easy case:** "stream smooth video+sound through a safe pipe" (hard)
+becomes "serve a media file/stream and play it natively" (the easiest, safest thing there is). The watch
+tab is just a LAN media source — it **executes zero web code** — so it is **simultaneously the
+strongest-safety path AND the best playback.** It dissolves the transparency-vs-safety inversion *for
+video* by not streaming the page at all — you materialize the media first. The video becomes the sausage.
+
+**The engine, from reading WebOne's `WebVideoConverter.cs` (≈15 lines wrapping two mature standalone
+binaries):**
+```
+yt-dlp "<url>" … -o -            # yt-dlp pulls the video to STDOUT (streaming, not a saved file)
+        | (pipe)
+ffmpeg -i pipe: … pipe:          # optional on-the-fly transcode to an old-box-friendly format
+        ↓
+→ the HTTP response stream       # served straight to the client
+```
+Key properties: it's a **live pipe → progressive** (playback starts in seconds; no wait-for-full-
+download — answers the only real downside); a **no-ffmpeg pass-through** when no transcode is needed
+(`yt-dlp STDOUT` is the response directly); and a **metadata mode** (`yt-dlp … -J` / STDERR JSON) that
+feeds a **distilled picker** (titles + thumbnails) so you don't have to pixel-mirror the real YouTube
+page at all. **The real engines are yt-dlp + ffmpeg** — both standalone, cross-platform, proven; a clean
+purpose-built version is trivial orchestration, exactly the "build from their knowledge" path.
+
+**The one real design choice is the BROWSE half:** genuine YouTube page (heavy — needs the pixel-mirror)
+vs a **distilled picker** (cheap — yt-dlp's JSON → a title/thumbnail list). The *watch* half is
+file-serve either way. **Caveat:** VOD clips are perfect; a true **live stream** or a multi-hour video
+strains the materialize-first model (though the pipe handles long VOD fine).
 
 ### The mechanism — virtual screen + virtual clicker
 

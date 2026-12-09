@@ -345,6 +345,23 @@ Morning session = **first packaging piece proven + a big architecture-dreaming r
   (the Win11-rejected cohort, disposable-rescue framing, Win11-as-guard, host-enforced gateway-airgap,
   the UDE/broadcaster platform), **not the pixel relay.** **Method (Jim):** exhaust the options → then
   SELECT an existing tool OR use its knowledge to build our own clean purpose-built script (not patchwork).
+- **The video combo — "materialize, don't mirror" (2026-12-08 eve — banked in `10-11 Buddy System.md`
+  §6).** Watching isn't interactive, so don't live-stream the page: **browse (light) → click = the seam →
+  the Win11 runs yt-dlp (optionally piped through ffmpeg to H.264/AAC) and serves the media on the LAN →
+  the Win10 plays it in a plain `<video>` in the next tab** (native, hardware-decoded, smooth, with
+  sound). This **turns the hard case into the easy case** — the watch tab is just a LAN media source,
+  executes zero web code = **strongest-safety AND best playback at once**, dissolving the
+  transparency-vs-safety inversion *for video*. The engine (read from WebOne's `WebVideoConverter.cs`) is
+  ~15 lines: `yt-dlp "<url>" -o -` → optional `ffmpeg -i pipe: … pipe:` → the HTTP response stream —
+  **progressive** (plays in seconds, no wait-for-full-download), no-ffmpeg pass-through when no transcode
+  is needed, and a yt-dlp JSON metadata mode that feeds a **distilled picker** (titles+thumbnails) so you
+  needn't pixel-mirror the real YouTube page. Real engines = **yt-dlp + ffmpeg** (standalone, proven); a
+  clean purpose-built build is trivial. One design choice: genuine page (heavy, pixel-mirror) vs distilled
+  picker (cheap). Caveat: great for VOD; a true live stream / multi-hour video strains materialize-first.
+- **Google Drive is available for storage (Jim, 2026-12-08)** — Jim offered his Drive for this project's
+  files. Per repo convention, research/docs bank to the GitHub repo; **Drive is the home for deliverables
+  / large files / public download links** when the project has them (the prior-art clones are public +
+  re-clonable, so not stored). Use it when there's an actual artifact to hand him, not for the git-tracked docs.
 - **Pitch jar started** (bottom of this file) — the rescued-box-voice tagline for the Phase-1 flyer.
 
 **NEXT (Jim's pick when he's back):** lay the whisperer's first rail (`middleman.md` E1 — the
