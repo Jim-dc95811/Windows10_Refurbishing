@@ -716,6 +716,39 @@ Mac included — so it's not a mark against this setup specifically). Keep two a
      inversion: the usual question is whether a box can keep an AI *in*; this asks whether a box can keep
      an AI's escape attempt *from reaching the net* — same containment math, flipped.)
 
+**6A-VDI — THE SCALE-UP TIER: the base as a VM server (Jim, 2026-12-09).** The Take-Over tiers above
+share ONE Win11 desktop one-at-a-time. The scale-up for a *busy* fleet (several people using boxes at
+once): make the Win11 base a **hypervisor host** and give each Win10 its **own simultaneous VM** — this
+is **VDI (Virtual Desktop Infrastructure), self-hosted.** Drawing: `graphics/vdi_architecture.html`.
+- **It makes the thesis STRONGER:** the Win10 becomes pure glass — even the *computing* happens in a
+  disposable, fully-patched modern guest the physical box never touches. Infected VM → **roll back a
+  snapshot**, 30 s. "Unsafe Win10" doesn't just lose, it goes *irrelevant* (no real workload lives on the
+  unsupported hardware at all).
+- **Jim's video-seat hybrid (the clean fix for the GPU catch):** a VM has no real GPU → software-rendered
+  desktops are fine for office/browse but **choppy for full-motion video**, and N VMs software-decoding
+  video crush even a strong CPU; smooth video *per VM* needs GPU passthrough/partitioning (real
+  complexity). **Fix = one real RDP seat into the HOST desktop** (the box WITH the real GPU) for video /
+  the Video Cabinet, and **the rest into their own VMs** for desktop work. Keeps the GPU on the host for
+  the one seat that needs it, software-renders the VMs, **dodges GPU passthrough entirely.** (Honest: the
+  video/host seat is single-session — one at a time; the VM seats are all simultaneous.)
+- **The honest costs** (where "a bit of a badass" cashes a check): **RAM is the ceiling** (4–8 GB per
+  Windows guest → 64 GB+ host), **NVMe SSD mandatory** (many VMs on one disk = the real bottleneck),
+  cores (2+ vCPU each), and **one Windows license per Windows guest** (Linux guests are free). Multi-
+  session Windows (Server+RDS / Win11-Enterprise-multi-session) is the licensing-heavy alternative —
+  VMs sidestep it.
+- **Security delta:** isolation **better** (disposable, patched, snapshot-able sandboxes); blast radius
+  **bigger** (the host now carries everyone's desktops — host/hypervisor compromise = all fall, so host
+  hardening is the whole game; VM escapes are rare but total); the **Win10-side airgap is unchanged**
+  (static IP + dead-end gateway, RDP-to-host only; the VMs live inside the host, the Win10s never touch
+  the net).
+- **Where it fits — the Buddy spectrum, lightest→heaviest:** scoped cabinet/distill (one surface) →
+  Take Over (borrow the whole Win11, free, one-at-a-time) → **VDI (own VM each, simultaneous, needs the
+  muscle + licensing).** Doesn't replace Take Over; it's the upgrade when concurrency is needed and the
+  host can be afforded.
+- **Try it today, zero new software:** **Hyper-V is already in Win11 Pro** (confirmed his box is Pro) —
+  spin up 2 VMs, RDP in from a Win10, proof of concept this afternoon. Grown-up fleet server =
+  **Proxmox VE** on a dedicated beefy box (the self-hoster's standard).
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
