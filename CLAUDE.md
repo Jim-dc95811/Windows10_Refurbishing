@@ -317,6 +317,15 @@ Morning session = **first packaging piece proven + a big architecture-dreaming r
   lose) vs **Foundation B = cabinet / pixel-stream** (the box renders with real native apps + streams
   pixels; **zero per-format work, universal**, but lossy "video-of-content," per-viewer cost, and
   universality moves to an "installed-apps closet").
+- **Network model locked (2026-12-08 eve) — the gateway-airgap LAN is the ideal (Buddy doc §10).** "The
+  IP route is the best way to feed the sausage" (Jim): everyone on ONE shared LAN, **only the Win11 holds
+  a real gateway**, every Win10 is **gateway-airgapped** (an IP on the LAN but a dead-end gateway → no
+  route off-LAN at all) = the proven `.137` dead-end-gateway trick reused, host-enforced, no firewall
+  rule to trust. This is **stronger than NAT-behind** (NAT = the Win10 is genuinely online + shielded,
+  still executes internet code; gateway-airgap = the Win10 is NOT online, a pure LAN consumer of what the
+  Win11 serves). So the Win11 fetches/renders and **serves over IP** — LAN-server goods (§5B) or cabinet
+  pixels (§5C) — and every airgapped Win10/phone consumes it; the file-drop relay (§5A) is the fallback,
+  not the ideal. **NAT-behind demoted to a variant** (and the §9 strength dial applies only to it).
 - **Pitch jar started** (bottom of this file) — the rescued-box-voice tagline for the Phase-1 flyer.
 
 **NEXT (Jim's pick when he's back):** lay the whisperer's first rail (`middleman.md` E1 — the

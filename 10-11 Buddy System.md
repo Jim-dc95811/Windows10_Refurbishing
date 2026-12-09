@@ -397,6 +397,11 @@ Above the delivery architecture sits the configuration: how strong the vetting i
 is, and how the two boxes are walled off from each other. "Everything's up for consideration" (Jim) —
 pick a point per box and per job.
 
+**Scope note:** the two dials below apply to the **NAT-behind variant** (the Win10 genuinely online
+through the Win11). The **ideal is gateway-airgap** (§10) — the Win10 has no internet route at all and
+only consumes the Win11's LAN-served content — which sidesteps the whole strength dial (there's no
+internet traffic to vet). Bidirectional containment still matters in both.
+
 ### Dial A — strength (how much the middle-man vets)
 
 1. **ICS / NAT only** — inbound shield, transparent, zero-install; no content vetting.
@@ -468,15 +473,34 @@ both dials (strength × scope) are enforced at that one chokepoint.
   usually works too) — a wired Win10↔Win11 link. Most reliable, no Wi-Fi contention.
 - **Wi-Fi** — the Win11 hosts a hotspot the Win10 joins (or both on one LAN), if no cable is handy.
 
-**The sharing (native, zero-install path):** **Windows Internet Connection Sharing (ICS)** on the
-Win11 shares its internet NIC to the link NIC, doing NAT + DHCP. The Win11 becomes the gateway (ICS
-fixes it at **192.168.137.1**; the Win10 gets a 192.168.137.x lease). This is the built-in, no-download
-path — and the exact ICS mechanism we already know from the broadcaster work (same `192.168.137.1`,
-same quirks).
+**THE NETWORK MODEL — the gateway-airgap LAN (the ideal; the proven `.137` trick reused) (Jim,
+2026-12-08).** Everyone shares ONE LAN, but **only the Win11 holds a real gateway**; every Win10 is
+**gateway-airgapped** — it has an IP on the LAN but a **dead-end default gateway pointing at nothing**,
+so it can talk LAN-local all day and has **no route off the LAN at all.** This is the exact
+host-enforced airgap already proven on the broadcaster appliance (the `.137` dead-end-gateway): no extra
+hardware, no firewall rule to trust — the box simply has nowhere to send off-LAN traffic.
 
-**The filtering layer (optional):** a DNS filter on the Win11 (point the Win10's DNS at a blocklist
-resolver) and/or a small filtering proxy — the piece that turns "NAT shield" into "NAT shield +
-bad-domain blocking," and the choke point where the buddy can log/limit what the Win10 reaches.
+Why this is the headline model, not NAT-behind: **gateway-airgap is stronger than NAT.** NAT-behind
+means the Win10 is *genuinely online* — just shielded on the inbound side; it still routes out and still
+executes internet code. Gateway-airgap means the Win10 is **not online at all** — the internet has no
+address it can reach, even through the Win11. Its only possible conversation is LAN-local with the
+Win11. That is the precise mechanism behind "keep the Win10's OS off the wire": the Win10 isn't a
+filtered internet client, it's a **pure LAN consumer** of whatever the Win11 serves.
+
+So **the IP route is the best way to feed the sausage** (Jim, 2026-12-08). The Win11 fetches/renders on
+its side and **serves the result on the LAN** — the LAN-server goods (§5B) or the cabinet's pixels
+(§5C) — and every gateway-airgapped Win10 (and every phone) just consumes it over IP. One shared LAN,
+one real gateway, everyone else dark to the outside. All three delivery modes ride this one proven
+network shape; the file-drop relay (§5A) becomes the **fallback** for when IP serving isn't set up, not
+the ideal.
+
+**NAT-behind — demoted to a variant.** Giving the Win10 the Win11 as a real NAT gateway (Windows ICS
+fixes it at **192.168.137.1**; the Win10 gets a `.137.x` lease and routes out *through* the Win11) is
+the weaker option — it puts the Win10 genuinely online behind a shield, re-exposing its OS to executed
+internet code. Use it only when the Win10 truly must run its own native online app; otherwise prefer
+gateway-airgap + served content. When NAT-behind IS used, the optional **filtering layer** (a DNS filter
+pointed at a blocklist resolver, and/or a small filtering proxy on the Win11) turns "NAT shield" into
+"NAT shield + bad-domain blocking" — the §9 strength dial applies to this variant only.
 
 **Variants worth exploring:**
 - **One buddy, many stranded boxes.** A single patched Win11 in front of a little switch protects a
