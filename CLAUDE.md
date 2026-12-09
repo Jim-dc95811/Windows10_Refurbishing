@@ -255,23 +255,44 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 Morning session = **first packaging piece proven + a big architecture-dreaming run, all banked.**
 
-**★ EVENING (2026-12-08 ~22:15) — FIRST LIVE HARDWARE TEST OF THE VIDEO COMBO, IN PROGRESS (RESUME
-HERE).** Proving "materialize, don't mirror" (Buddy doc §6) on real boxes. **Setup:** Jim's **Win11**
-(his dev box = the guard/server; build 10.0.26300, user `dc958`) + a **Win10 on his LAN** he'll give a
-**dead-end gateway** (the exiled consumer). **Done so far:** engine installed on the Win11 via winget —
-**yt-dlp** (`yt-dlp.yt-dlp`, v2026.12.06) + **FFmpeg** (`Gyan.FFmpeg`, v9.1), both PATH-added; verifying
-in a fresh shell + checking for Python (`where yt-dlp & where ffmpeg & where python`). **Plan / next
-steps:** (1) build a thin purpose-built **"video cabinet" server** on the Win11 — one-click `.bat` +
-`System Files/`, Python-based (install Python if absent, per the UDE-launcher pattern): a page where you
-paste a YouTube URL → it runs `yt-dlp "<url>" -o -` (optionally `| ffmpeg -i pipe: … pipe:`) → serves on
-**0.0.0.0:<port>** and prints the Win11 LAN IP+port; deliver it to his Downloads as ONE complete package.
-(2) On the Win10: set a **static IP with a dead-end gateway**, verify **no internet** AND **can reach the
-Win11**. (3) On the Win10 browser: open the Win11 page, pick a video, **watch it play with sound on a box
-with no internet.** **The vision it proves:** the whole cabinet thesis on its cheapest slice —
-gateway-airgap + materialize-and-serve = an exiled Win10 watching YouTube, **strongest-safety AND
-best-playback at once** — the first *built* proof of the Buddy System's **Doctrine-2** and the "build
-clean from their knowledge" path (yt-dlp+ffmpeg orchestration, not WebOne wholesale). Nothing built yet;
-tools installed, server next.
+**★ EVENING (2026-12-08 ~22:30) — FIRST LIVE HARDWARE TEST OF THE VIDEO COMBO. SERVER BUILT + PROVEN ON
+THE WIN11; paused for the night, RESUME HERE tomorrow (just the Win10 airgap half left).** Proving
+"materialize, don't mirror" (Buddy doc §6) on real boxes — the first *built* proof of the Buddy System's
+**Doctrine-2** and the "build clean from their knowledge" path (yt-dlp+ffmpeg orchestration, not WebOne
+wholesale). An exiled Win10 watching YouTube with no internet of its own = **strongest-safety AND
+best-playback at once.**
+
+**PROVEN so far (2026-12-08):**
+- Engine on the Win11 via winget: **yt-dlp** (`yt-dlp.yt-dlp`, v2026.12.06), **FFmpeg** (`Gyan.FFmpeg`,
+  v9.1), **real Python 3.14** (`...\Programs\Python\Python314\python.exe`; the WindowsApps `python.exe`
+  below it is the harmless Store stub — real one wins on PATH).
+- **Built the "Video Cabinet" server** and delivered it to his Downloads as ONE package
+  `Video Cabinet (Win11)\` (`Start the Video Cabinet.bat` + `System Files\video_cabinet.py`). It's a
+  stdlib Python http.server on **0.0.0.0:8808**: `/` = paste-a-YouTube-URL form → `/watch` → `/stream`
+  runs `yt-dlp -S "res:720,vcodec:h264,acodec:aac" -f "bv*+ba/b" --merge-output-format mp4` to a cached
+  mp4 in `%TEMP%\video_cabinet_cache`, then serves it with **HTTP range support** (download-then-range-
+  serve — chosen over the live pipe for reliability; matches Jim's "download then play" words). HTTP/range
+  logic self-tested in the sandbox (200/206/416/400 all correct). The `.bat` prefers `py -3` else
+  `python`, runs the server in-window, prints the LAN IP+port.
+- **LIVE-PROVEN on the Win11 itself:** opened `http://127.0.0.1:8808/`, pasted a YouTube link, it fetched
+  and **played with sound + a scrubber** (0:08/3:15). The whole chain yt-dlp→ffmpeg→serve→native `<video>`
+  works. (Server source lives only on his Win11 + in `/mnt/user-data/outputs/vc1/` + `/tmp/vc/` this
+  session — NOT in the repo yet; re-fetch from his Downloads or rebuild from this spec if needed.)
+
+**NETWORK FACTS (confirmed from Win11 `ipconfig`):** Win11 = **192.168.2.43**, mask **255.255.255.0**,
+gateway **192.168.2.1**, DNS suffix `home`; LAN = **192.168.2.0/24**. So the Video Cabinet URL the Win10
+will hit = **http://192.168.2.43:8808/**.
+
+**TOMORROW — the Win10 airgap half (exact steps, all pending):**
+1. **(Win11, admin cmd)** open the port so the Win10 can reach it:
+   `netsh advfirewall firewall add rule name="Video Cabinet 8808" dir=in action=allow protocol=TCP localport=8808`
+   (Also make sure the Video Cabinet server is running — double-click the `.bat`.)
+2. **(Win10) static-assign:** IP **192.168.2.50**, mask **255.255.255.0**, **gateway 192.168.2.233**
+   (the dead-end — nothing there, so no route off-LAN = the airgap), DNS blank.
+3. **(Win10) the proof:** (a) `google.com` → must FAIL (no internet); (b) `http://192.168.2.43:8808/` →
+   must LOAD (still reaches the Win11 on-subnet); (c) paste a YouTube link → **plays with sound on a box
+   with no internet.** Likely gotcha: if (b) fails, it's the Win11 firewall — confirm step 1 ran / the
+   server is up.
 
 - **UDE launcher `Open the Viewer.bat` BUILT + PROVEN on Jim's box** (he ran it: *"All good. What a
   tool."*). Checks for Python (`py -3`/`python`, Store-stub guarded), **offers to install it if missing
