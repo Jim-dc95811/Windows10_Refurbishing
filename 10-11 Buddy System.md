@@ -524,6 +524,17 @@ the project: a rescued box can be a local UDE appliance AND a Take-Over terminal
   that). Keep the honest boundary in the pitch: *the gateway traps it from the **internet**; §9 traps it
   from the **LAN**.*
 
+**Win10 addressing — STATIC, and the static part is load-bearing (Jim, canonical `.137` scheme).** Each
+Win10 gets a **static** IP (e.g. `192.168.137.1`, outside the router's DHCP pool `.3–.7`) with a
+**dead-end gateway `192.168.137.233`** — no host at that address, so no route off the LAN. Static is a
+*security* property, not just addressing: **a statically-configured box runs no DHCP client, so it cannot
+be offered a real gateway by a rogue DHCP server** — the IPv4 "sweet-talk it onto a route" vector is
+closed by design. (Router = LAN `.137.2`, DHCP `.3–.7`; the internet-facing Win11 uses `.137.2` as its
+*real* gateway; WAN optional Starlink/ISP. Same dead-end-gateway scheme proven in the P25 appliance
+project — asymmetric airgap: only the Win10 is sealed, the Win11 routes normally.) **The residual the
+static IPv4 config does NOT cover is IPv6** — see the red-team review below; a dead-end *IPv4* gateway
+does not stop an IPv6 route, so IPv6 must be killed on the Win10 and denied at the router too.
+
 **THE ROUTER AS A SECOND, INDEPENDENT SECURITY LAYER (Jim, 2026-12-09 — gathered, not yet built).**
 Everything above is **host-enforced** — the airgap lives in the Win10's own static config (the dead-end
 gateway) and in the Win11's own host firewall (§9). That means you're trusting each *box's settings* to
@@ -596,6 +607,72 @@ the whitespace.** Deep search for "EOL Win10 → RDP into a patched box, airgapp
   can be attacked over — it only speaks RDP to one trusted LAN peer. The airgap earns the right to skip
   the wipe, and skipping the wipe is what makes ours simpler than the whole thin-client industry (no
   reflash, no thin-client OS, no VDI licensing).
+
+**RED-TEAM REVIEW of this architecture (2026-12-09 — a hostile security agent attacked the config +
+drawing; findings banked, fixes NOT yet built).** Threat framing Jim set: he concedes an
+architecture-aware insider could craft a theoretical attack; the real question is the realistic
+internet attacker, and whether this is safer than a normal Win11 home PC. Verdict + ranked findings:
+
+- **Headline answer (the comparison Jim asked for):** **Win10 cohort = *much* safer** than the
+  EOL-Win10-on-the-internet status quo it replaces — unreachable inbound and, *if* exfil is truly dead,
+  unable to call home (removes ~90% of what makes an EOL box dangerous). **Win11 = about the same attack
+  surface as a normal home PC** (making it the single internet-facing box does NOT add exposure — the
+  dangerous version is 3389 forwarded to the WAN, which we explicitly don't do) **but higher
+  consequence-if-breached** (it's the crown jewel: all browsing, all data, and write-access to whatever
+  Win10 drives are redirected at that moment funnel through it). Net: safer than the status quo. **BUT it
+  is NOT yet "three sides boxed" — two walls have realistic bypasses.**
+- **#1 CRITICAL — IPv6 probably defeats the dead-gateway airgap.** The dead `.233` gateway + the static
+  config are **IPv4 only**; Win10 ships IPv6 **on and preferred**. A Router Advertisement (a real/mis-set
+  router, a second NIC, or an **attacker-planted RA from a compromised Win10**) → SLAAC self-assigns a
+  global IPv6 + a working default route, and malware calls home over IPv6 past an airgap that never saw
+  it. Link-local `fe80::` always works host-to-host too, so Win10↔Win10 isolation may also be v4-only.
+  **AND OpenWrt firewall rules are per-family** — WAN-deny / deny-DNS / one-port isolation authored for
+  IPv4 leave IPv6 **wide open by default**. *Fix:* disable IPv6 on each Win10 NIC (`DisabledComponents
+  = 0xFF`) + IPv6 WAN-deny + RA-guard at the router (or kill IPv6/RA on the Win10 VLAN) + **verify
+  behaviorally** (`ping -6` must fail). This is the one to escalate hardest — until it's done, "no way
+  to call home" is cosmetic.
+- **#2 HIGH — the file slot is the real malware highway; "Defender on the way" is not a wall.** It
+  catches *known* malware, not a zero-day / novel-obfuscated / password-zip / macro-laden doc. Anything
+  unrecognized rides `\\tsclient` onto an unpatched, never-patched, no-EDR Win10. **The airgap — not the
+  scan — is what actually contains a miss, so #1 is load-bearing for this one.** (Server-side
+  tsclient-harvesting malware like **RDStealer** exists.) *Fix:* keep the crossing manual/rare; a single
+  quarantine folder over full-drive redirection; open unknown docs with macros hard-off.
+- **#3 HIGH (consequence) — risk concentration on the Win11.** A commodity breach (phishing, drive-by,
+  browser/Office exploit — same odds as any home PC) yields all data + an interactive desktop + write
+  access to redirected Win10 drives. *Fix:* run the RDP session as a **standard, limited user not admin**;
+  **redirect a Win10 drive only during an active save, never as a standing mount**; controlled-folder /
+  ransomware protection on; back the Win11 up off-box.
+- **#4 MEDIUM — pivot from a compromised Win10 → the Win11 over the one allowed RDP channel (§9 claim is
+  too confident).** RDP is bidirectional: the **clipboard + drive-redirection** channels have a
+  documented reverse-RDP RCE/path-traversal history (Check Point "Reverse RDP"; fresh 2025 client RCEs
+  CVE-2025-48817 / -26645 / -33054), and a Win10 keylogger can **scrape the Win11 credentials** on entry
+  and reuse them over the permitted 3389. *Fix:* disable RDP **clipboard + standing drive redirection**,
+  enable drive only during a save; dedicated limited Win11 account so a scraped credential isn't the
+  kingdom.
+- **#5 MEDIUM — router silent-failure modes.** A firmware upgrade / factory reset / config restore
+  **silently drops** the custom WAN-deny + isolation → the Win10 segment quietly becomes a normal routed
+  LAN, no alert. Rule ordering / zone defaults can shadow a deny. The tripwire must fire on **IPv6** too
+  and land **somewhere you'll actually read**. *Fix:* put the Win10 cohort in a **dedicated firewall zone,
+  REJECT-to-WAN for both IP families**; back up the router config + re-verify after any firmware change;
+  route the alert somewhere seen. **Invert the trust: the router rule is the real airgap, the dead
+  gateway is the backup** (a local process can rewrite its own gateway; it can't rewrite the router).
+- **#6 MEDIUM — USB / physical bypasses every network wall.** The dual-mode Win10s run local apps, so a
+  USB stick or a malicious file on removable media lands code directly, no network. *Fix:* disable USB
+  mass-storage on the Win10s if unneeded (autorun off), treat any USB as the file slot.
+- **#7–#8 LOW — RDP NLA/CredSSP posture** (fine on a trusted LAN with 3389 LAN-only + NLA; keep CredSSP
+  patched) and **"inbound = 0" is "unreachable, not invulnerable"** — it holds only while router
+  isolation + dead gateway + IPv6 closure all hold; frame it as *unreachable as long as nothing
+  regresses*, not a durable zero.
+- **THE TOP-3 FIXES, in order (do these and the "three sides boxed" claim becomes largely defensible):**
+  **(1)** kill IPv6 on the Win10 segment + confirm the router denies IPv6 to WAN (verify `ping -6`
+  fails); **(2)** turn off RDP clipboard + standing drive redirection, mount a drive only during a save;
+  **(3)** dedicated router firewall zone with REJECT-to-WAN for both families, back up the config, and
+  behaviorally re-test the airgap after any firmware change.
+- **What's already right (not all teeth):** no WAN port-forward of 3389 + UPnP off (the single most
+  important thing — the difference from the RDP-on-the-internet boxes that get ransomwared), inbound
+  default-deny, patched + NLA host, one-port + inter-client isolation as a concept, a tripwire at all,
+  the file crossing treated as opt-in + scanned, host+router both enforcing the airgap. The gaps are in
+  **completeness of enforcement** (IPv6, rule families, channel hardening), not in the concept.
 
 ---
 
