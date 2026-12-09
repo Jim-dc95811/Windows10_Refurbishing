@@ -510,6 +510,19 @@ the project: a rescued box can be a local UDE appliance AND a Take-Over terminal
   §4 "slot"** (the Win11's Defender gets a look on the way). So the Win10's **attack surface stays zero**
   (nothing can reach in and run code on it over the network); a **file hand-off is opt-in, scanned, not
   open.** Keep that distinction in any pitch: *attack surface zero; file crossing is a chosen channel.*
+- **Defense-in-depth — the scan is the net, the dead-end gateway is the trap (Jim, 2026-12-09).** The
+  AV scan catches the *known*; the airgap catches whatever slips it. A novel payload that defeats
+  Defender and lands on the Win10 finds a box that **can't call home** — no C2 for instructions, no
+  second-stage download, no exfil path, ransomware can't reach its key server. Most modern malware is
+  near-useless without that callout, so "trapped" usually means **inert.** You'd have to beat *both*
+  layers. The strength of this middle layer: it **doesn't depend on recognizing the threat** — it just
+  removes the road. **Full picture, three sides boxed:** (1) **inbound attack = zero** (nothing reaches
+  in over the network); (2) **internet callout / exfil = dead** (dead-end gateway — Jim's "no way to
+  call home"); (3) **LAN lateral pivot = closed by §9** (the Win10 is still live on the LAN, so a
+  payload could in theory poke the Win11 or ride the shared-folder channel back toward the Win11's
+  internet — §9's bidirectional containment, Win11 treats its own Win10 as untrusted, is what shuts
+  that). Keep the honest boundary in the pitch: *the gateway traps it from the **internet**; §9 traps it
+  from the **LAN**.*
 
 **Prior-art sweep on THIS combination (2026-12-09) — both halves are trodden paths; the combination is
 the whitespace.** Deep search for "EOL Win10 → RDP into a patched box, airgapped":
