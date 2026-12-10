@@ -747,4 +747,17 @@ probe API if needed → handler → real sample → prove headless → commit �
   (Jim, 2026-12-08) — the Doctrine-2 (front-man / networked) voice: even behind the Win11 shield, a
   box from the trash can afford to accept digital risk because it's disposable. Pairs with the Buddy
   System genesis + the risk symmetry (the cheap box eats digital risk).
+- **PITCH SCENE — "The Family Meeting" (Jim, 2026-12-09; a cartoon/skit, on-brand for the YouTube
+  channel).** The narrative they'd have you believe: a home net of 1 Win11 frontman + 4 Win10 LAN
+  buddies gets wormed, and the Win11 screams at the Win10s *"It's your fault we got infected! We should
+  have kept you in the trash!"* — the smear dramatized. The rebuttal (the real build, roles inverted):
+  the Win10 claps back — *"I don't have internet. Dead-end gateway. I can't click a link if I wanted to,
+  so I couldn't catch it OR bring it home. YOU'RE the frontman — you browse, you opened the attachment,
+  you walked the worm through your own front door (NAT doesn't stop what you open). And it can't even
+  jump to me — I only speak RDP to you on one port, I'm behind glass. You touch the whole internet, hold
+  every file, clicked the bad thing — and WE should've stayed in the trash? Brother, I'm the only machine
+  in this house that can't get infected. If anyone should've been the kiosk, it was you."* The honest
+  kicker: if the family ever gets wormed, forensics points at the frontman every time — the trash-rescue
+  boxes have an airtight alibi (never online). This is the smear + its rebuttal in one scene; dramatizes
+  the security thesis + the anatomy-of-the-smear (both in `10-11 Buddy System.md` §6A).
 
