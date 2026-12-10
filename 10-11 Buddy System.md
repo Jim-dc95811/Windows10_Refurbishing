@@ -1032,6 +1032,116 @@ that can be locked to near-perfection; foundation for the whole claim.
 
 ---
 
+## 6C. The all-stock Take-Over — the killer demo, the network, and the file-risk rules (Jim, 2026-12-09 late)
+
+Tonight the Take-Over tier (§6A) crystallized into the thing worth filming. **Jim's framing: "the
+winner of the group is back to a single RDP at a time, and we can do that stock Windows."** The
+multicast CLONE (§6B) stays a valid tier, but it needs NDI or a KVM box (not stock), so it is NOT the
+demo target. The **single-RDP Take-Over, built from stock Windows + a simple travel router, is the
+killer demo — and it IS the PoC already set as the next build.** Its power is that there's **nothing
+to distrust**: every moving part is Microsoft's own or the router's own firmware.
+
+**The all-stock parts list (zero third-party software):**
+- **Win11 host:** built-in Remote Desktop (the RDP host). **Needs Pro** — Home can't host RDP (the one
+  real gate; Jim's box is confirmed Pro).
+- **Win10 terminal:** built-in `mstsc.exe` + a plain-text `.rdp` connection file, launched at boot by
+  stock **Task Scheduler** or **Assigned Access** kiosk mode. Nothing installed on it.
+- **The walls:** Windows' own static-IP config + Windows Firewall.
+- **The router:** a ~$40 travel router doing the LAN + the dead-end-gateway airgap + IPv6-off — a
+  handful of `uci`/LuCI settings, no custom code.
+
+**The demo's headline = Jim's phrase: "use the equipment until it naturally fails from age."** The
+reframe in six words — sever the *artificial* death (Microsoft's support calendar) from the *natural*
+death (drive/caps/screen). The 240M machines were condemned by a date, not by failure. Un-smearable
+(all Microsoft/router parts) and auditable (stock parts + a readable router config = exactly what a
+skeptic's own AI can check — ties to the headline tagline). The filmed proof strip = the banked PoC's:
+ping the internet fails, RDP works, packet capture shows nothing crosses.
+
+**THE NETWORK FOR THIS DESIGN — all-static, DHCP OFF (Jim corrected a conflation 2026-12-09).** The
+*appliance* repo uses a DHCP reservation; **this Take-Over design uses NO DHCP** — every PC static, the
+router's DHCP server **disabled**. Consequences, all good:
+- The whole "router hands out an in-use address" conflict class is **designed out** — no pool, no
+  server assigning, so the router can never create a conflict. The router is reduced to a dumb switch +
+  WAN uplink that routes only the one box with a real gateway (the Win11).
+- **Only conflict source = a human typing a duplicate static IP.** Guard = a written address list, one
+  IP per box. If it happens it's a host-level ARP tug-of-war + Windows "IP address conflict" balloon;
+  **the router has no power to fix it.** (Researched + confirmed: [RFC 5227](https://www.rfc-editor.org/rfc/rfc5227.html) — hosts detect
+  duplicates via ARP, there is **no router-to-host "that address is taken, change it" message in
+  IPv4**, and a stable-address device is told to *defend*, not renumber; a DHCP server can only decline
+  to *offer* an in-use address — often off by default — and cannot displace a static host. IPv6 has
+  router-influenced addressing/DAD, but IPv6 is OFF here.)
+- **Fail-safe:** forget to set a box static → with DHCP off it gets no lease → falls back to APIPA
+  169.254.x.x → it simply **doesn't join** the subnet (can't grab a wrong address and cause trouble).
+
+**The decoy-gateway option (Jim's "sneaky" idea).** Point every Win10 at the *conventional* gateway
+**`.1`** (which is **empty** → dead-end → airgap holds exactly as a weird `.233` would); only the
+**Win11** knows the real gateway is an oddball like **`.218`**. Honest verdict:
+- **It's a CURTAIN, not a wall** — pure obscurity. Its value is real but narrow: a Win10 that points at
+  `.1` looks *normally configured*, so a curious/meddling **human** assumes the internet is just down,
+  not that there's a trick to undo. And a human pokes `.1`–`.5`, not `.218` (Jim's correct point — I'd
+  wrongly imported a scanner-wielding attacker, who is **out of scope** on an all-trusted LAN; a
+  one-command `nmap -sn`/arp-scan finds `.218` instantly, but nobody on this LAN is running one). So the
+  curtain **fits the threat it's for** (casual tamper), and does nothing against a tool that isn't present.
+- **Back it with the real walls** so security never depends on the secret: the dead-end itself + per-box
+  **Windows Firewall default-deny-outbound** + ideally a **router WAN-ACL that only lets the Win11's IP
+  reach the WAN** (so even if someone found `.218` and re-pointed a Win10, it's still dropped).
+- **Honest downside of choosing `.1` specifically:** `.1` is the single most *likely* address a
+  factory-reset/replacement router grabs → if that ever happens, every Win10's dead-end gateway silently
+  goes **live** and they all get internet at once. An oddball dead-end (`.233`-style) resists accidental
+  reactivation *better* precisely because nothing ever wants that address. Weigh the obscurity gain
+  against that reactivation risk.
+
+**FILE-RISK / "my Win10 getting a dirty file" — the rules that make it safe (Jim's live worry).** In
+the Take-Over model the Win10 is a **terminal** (runs nothing, holds nothing). For a dirty file to hurt
+it, two separate things must both happen — it must *land on* the Win10 **and** be *opened/run on* it:
+- **Landing:** the Win10 has a dead-end gateway (can't fetch from the web). The only built-in channel
+  that reaches its disk is **RDP drive redirection** → **keep redirection OFF**. With it off and the box
+  pulling/mounting nothing, no file has a road onto the Win10.
+- **Running:** even a file that somehow landed is inert — the Win10 boots to the Take-Over button and
+  runs **nothing locally** (no browser, no Office, no user double-clicking). The dangerous act
+  (download *and open* untrusted content) happens entirely on the **Win11**, inside the session; the
+  Win10 only ever sees *pixels* of it.
+- **Where "local" saves go:** RDP'd in, a browser "Save to local machine" saves to the **Win11** (the
+  machine the browser actually runs on), NOT the Win10 — by default, every time. So downloads land on
+  the front-man that's built to carry the risk.
+- **The shared-folder slot (Jim's refinement):** domicile a downloaded file in a **Win11-hosted share**
+  (one-way, read-only from the Win10 side, AV-watched) rather than redirecting it onto the Win10. That's
+  the "AV-scanned hand-off slot" already in this doc, in its simplest form. Caveat kept honest: a share
+  keeps the file's *storage* on the Win11, but a file bites whoever *opens* it — so it's fully contained
+  only because the Win10, as a terminal, never opens anything itself.
+- **The two switches that guarantee it:** (1) **drive redirection OFF**, (2) **Win10 stays a pure
+  terminal** (pulls/opens nothing locally). Far-tail risks, named for honesty, both outside the
+  download-path worry: a *fully compromised* Win11 attacking its own RDP client; and a dirty **USB stick
+  plugged into the Win10** and opened (a physical vector, unrelated to the network path).
+
+**"Host busy" — stock RDP gives TAKEOVER, not busy.** There is no "the host is in use, wait your turn"
+state in Win11 Pro. **Same shared account on every Win10** (the natural setup): a second box connecting
+is *the same user reconnecting*, so Windows silently **moves the session to the new box and kicks the
+first** (it drops back to its Take-Over button) — which is the *desired* roaming for one person walking
+the house. **Different accounts:** the newcomer gets an "another user is logged on — end their session?"
+**kick** prompt (+ an allow/deny with timeout on the current side), still not a polite wait. A true
+"busy, hold on" signal is the one thing stock Windows can't give — that was the gatekeeper's only job,
+and it's **moot** for the single user (§6A-GK, and the CLAUDE.md note).
+
+**Port mechanics (settled, so a fresh Claude doesn't re-derive):** a TCP/UDP port is **not**
+one-device-at-a-time — one listening port handles many simultaneous connections (a web server on :443
+proves it; the host tells connections apart by source IP). RDP's "one at a time" is a **Windows session
+limit**, not a port limit. For the multicast clone the per-box view is **two ports total**: listen on
+the display/audio multicast coming in, transmit keyboard+mouse out to the host's one input-receiver port
+(keyboard and mouse are message *types* on the same channel, not separate ports; audio rides inside the
+display stream). Because it's one session with one focus, **turn-based input from two boxes merges into
+one stream** (two people could type one sentence together) — "single user" is a *usage convention*, not
+a technical lock.
+
+**Clock upkeep (the one maintenance item for a frozen offline box):** offline = no NTP, so the clock
+free-runs on the motherboard crystal (~a minute or two/month). Hand-set it a few times a year (30 s,
+still airgapped). It matters here only because **RDP rides TLS and TLS checks the host cert's dates** —
+a *wildly* wrong clock (years off, e.g. after a dead CMOS battery) can make the Win10 refuse the Win11
+with a cert-date complaint; minutes/hours of skew are fine. GPS-time is the offline hands-off option if
+ever wanted (gilding).
+
+---
+
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
 
 **The doctrine:** instead of solving display/distill/input problems one-at-a-time, per-site, invest up

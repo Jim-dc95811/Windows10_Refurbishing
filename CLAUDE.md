@@ -336,8 +336,15 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 ## Current state (2026-12-09) — LATEST (read this first)
 
+**★★ CURRENT DIRECTION, settled 2026-12-09 late — the ALL-STOCK single-RDP TAKE-OVER is the WINNER and the KILLER DEMO (= the PoC). Full design: `10-11 Buddy System.md` §6C.** After the clone reframe below, the session landed here: Jim — "the winner of the group is back to a single RDP at a time, and we can do that **stock Windows**." So the live demo target is the **single-RDP Take-Over built from stock Windows + a simple travel router — ZERO third-party software** (Win11 Pro's built-in RDP host + Win10's stock `mstsc`/`.rdp` + Task Scheduler/Assigned Access kiosk + Windows static IP + Windows Firewall + a ~$40 travel router). The multicast CLONE (§6B) stays a valid tier but is NOT the demo — it needs NDI or a KVM box (not stock). The demo's headline is Jim's: **"use the equipment until it naturally fails from age"** — sever the artificial death (support calendar) from the natural death (hardware); un-smearable (all Microsoft/router parts) and auditable (ties the headline tagline). **This demo IS the PoC already set as NEXT BUILD.** Tonight hardened its specifics — all banked in §6C, read it before any Take-Over work:
+- **Network = all-static, DHCP OFF** (Jim corrected a conflation: the *appliance* uses a DHCP reservation; THIS design disables the router's DHCP, every PC static). Conflict class designed out; only a human-typed dup can collide (guard = a written address list); router can't order a static host to renumber (RFC 5227 — researched); forgot-to-set-static → APIPA → harmlessly doesn't join.
+- **Decoy gateway (Jim's "sneaky"):** Win10s point at the conventional empty `.1` (dead-end, airgap holds), only the Win11 knows the real oddball gateway (e.g. `.218`). It's a CURTAIN (anti-casual-tamper — a human pokes `.1`-`.5`, not `.218`; no scanner-attacker is in scope on an all-trusted LAN), NOT the wall — back it with per-box firewall default-deny-outbound + a router WAN-ACL that only lets the Win11 reach the WAN. Honest downside: `.1` is the most likely address a reset/replacement router grabs → could silently re-live every Win10; an oddball dead-end resists that better.
+- **"Dirty file on my Win10" safety (Jim's live worry) — two switches guarantee it:** (1) RDP **drive redirection OFF** (the only built-in channel to the Win10's disk), (2) Win10 stays a **pure terminal** (runs/holds nothing). A dirty file has no road onto it and nothing to run it even if it landed; "Save to local" in an RDP session lands on the **Win11** (the front-man that eats the risk), not the Win10; use a Win11-hosted read-only AV-watched share as the hand-off slot.
+- **Stock RDP = TAKEOVER, not "busy":** same shared account → silent session-steal + first box kicked to its button (the desired roaming); different accounts → a "kick them off?" prompt. No true "wait your turn" without the (moot-for-single-user) gatekeeper.
+- **Settled facts so a fresh Claude doesn't re-derive:** a port is NOT one-device-at-a-time (RDP's "one at a time" is a Windows *session* limit); the clone is 2 ports/box (multicast in, input out); offline box needs a hand-set clock a few times a year (matters only for RDP's TLS cert-date check).
+
 **★★ SIMPLICITY REFRAME — the SINGLE-USER CLONE (Jim, 2026-12-09 eve — "the Claude moment I've been
-waiting for. Simplicity unveiled. Bank it!"). Full design: `10-11 Buddy System.md` §6B.** The real use
+waiting for. Simplicity unveiled. Bank it!"). Full design: `10-11 Buddy System.md` §6B.** *(Context: this was the morning's reframe; the evening then landed on the all-stock single-RDP Take-Over above as the demo winner — the clone stays a real tier, just not the stock one. Read both.)* The real use
 case, finally named: a **SINGLE user who wants to clone his own computer to several locations around the
 house** — play a video/album and walk room to room with it showing on every screen, sit at any location
 to drive it. Naming "single user" collapses almost all the complexity we'd been designing:
@@ -915,4 +922,18 @@ probe API if needed → handler → real sample → prove headless → commit �
   form a regular person can paste to their AI and say "tear this apart." The whole session was the dress
   rehearsal (Jim built it, Claude analyzed it, the red-teams attacked it, the honest parts held) — the
   tagline just invites everyone else to run the same play, in the open, nothing hidden.
+- **★ "Frozen in time — blissfully ignorant that updates even exist — and good until it naturally fails
+  from age." (Jim, 2026-12-09).** The frozen-offline-box poetry that doubles as the Take-Over demo's
+  headline. The turn that makes it a *pitch*, not just a fact: off the wire, the inability to update is
+  the **feature** — an update is the one thing that reboots your known-good box, swaps a driver, and
+  leaves it on a login screen at 3am instead of your kiosk. The same dead-end gateway that keeps
+  attackers out keeps updates out and keeps the box deterministic: one wall, three effects (can't be
+  reached, can't be patched, can't be "helpfully" broken). And "until it naturally fails from age" is
+  the e-waste reframe in six words — these machines were condemned by a *date*, not by *failure*; the
+  demo severs Microsoft's support calendar from the hardware's real lifespan. Pairs with the all-stock
+  Take-Over (§6C) and the "Don't trust me, have your own AI analyze it" headline.
+- **"In theory I am a butterfly dreaming he is a man." (Jim, 2026-12-09) — a light one.** Zhuangzi,
+  riffed onto the airgap: the security lives in the *structure*, not in certainty, so the butterfly
+  needn't settle which it is — "no road in is no road in, awake or asleep." A playful way to say the
+  dead-end gateway holds regardless of what you believe about the box.
 
