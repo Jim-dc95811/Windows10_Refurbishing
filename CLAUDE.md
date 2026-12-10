@@ -774,4 +774,21 @@ probe API if needed → handler → real sample → prove headless → commit �
   kicker: if the family ever gets wormed, forensics points at the frontman every time — the trash-rescue
   boxes have an airtight alibi (never online). This is the smear + its rebuttal in one scene; dramatizes
   the security thesis + the anatomy-of-the-smear (both in `10-11 Buddy System.md` §6A).
+- **★ HEADLINE TAGLINE — "Don't trust me, have your own AI analyze it." (Jim, 2026-12-09).** The top-line
+  pitch for the whole project; the honest inversion of the taint/authority problem. The smear is an
+  AUTHORITY problem (*who are you to argue with Microsoft?*) — this line doesn't fight that, it **deletes
+  the need to trust Jim at all**: he's not asking anyone to take his word, he's handing them the keys to
+  check it. A con man never says "verify me independently"; only the truth invites the audit. Why it's a
+  **2026-only** tagline: "have it analyzed" used to mean "hire a sysadmin you can't afford" — now it means
+  "paste it into the thing in your pocket, free." It's the portable-skill-set shift turned into the pitch
+  (you don't become an expert, you borrow one). Why it's not a bluff: the red-teams already ran (this
+  session), found real things (IPv6, the video seat), and the airtight tier survived while the weak parts
+  got labeled — so the invitation is confident, not reckless (any flaw a reader's AI finds is either one
+  already named = proof of honesty, or a real one worth finding). It also kills the "what's the catch"
+  reflex: hand the suspicious person a capable tool and the invitation-to-verify IS the answer to the
+  suspicion. **OBLIGATION it creates:** the public deliverable must be AI-analyzable — the architecture
+  diagram, the firewall ruleset, the honest tradeoffs, and the red-team findings published together, in a
+  form a regular person can paste to their AI and say "tear this apart." The whole session was the dress
+  rehearsal (Jim built it, Claude analyzed it, the red-teams attacked it, the honest parts held) — the
+  tagline just invites everyone else to run the same play, in the open, nothing hidden.
 
