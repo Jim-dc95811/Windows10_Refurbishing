@@ -470,6 +470,48 @@ user reconnecting**, so stock RDP **moves** the live session to the new seat and
 **drops back to its idle "Take Over" button on its own.** Walk up to any seat, take the box; the seat
 you left goes dark by itself. That hand-off behavior is native — nothing to build.
 
+**6A-GK — THE GATEKEEPER (controlled hand-off, design concept, Jim 2026-12-09; NOT built — run past the
+red-team before building).** Native RDP gives one-at-a-time but only *last-connector-wins* — rude: any
+seat can yank the live session out from under whoever's using it, with no decider. The **gatekeeper**
+replaces "whoever grabs it" with "whoever's *granted* it," and makes the hand-off an auditable,
+arbitrated event instead of a race.
+- **Mechanism = port translation (dynamic DNAT), Jim's design.** Each Win10 comes in on **its own
+  distinct port**; the gatekeeper keeps **exactly one of those ports translated through to the host's
+  real RDP port**, and the rest **dead-end**. Hand control to another box = flip which incoming port
+  gets translated. (Equivalent in result to an "allow only one source IP at a time" firewall gate, but
+  tidier — see the trade below.)
+- **Why port-translation is the elegant form:** (1) **identity-by-port, not by IP** — a kiosk only ever
+  knows *its own* port on the gatekeeper and **never learns the host's real RDP endpoint**; (2) the
+  non-chosen kiosks have **no network path at all** (their port dead-ends — they don't lose a race, they
+  can't reach the host); (3) the **RDP session roams for free** — all live connections land on the
+  *same* host account, so flipping the translation to kiosk B makes B reconnect as that user and RDP
+  hands it the existing session ("**your desktop follows you around the house**").
+- **Event-driven, two channels:** the gatekeeper is idle until a request. The **Take Over button IS the
+  request** — press it at a new seat → that kiosk signals the gatekeeper on a **small LAN-only control
+  channel** (stdlib socket/http) → the gatekeeper **flips the translation** (its own `nft`/`uci` DNAT
+  rule, via subprocess) and **logs** the hand-off. So it holds (a) a control-channel listener for
+  grant-requests and (b) the translation key it flips.
+- **Policy is trivial in this model:** one trusted operator roaming = **"latest request wins, bump the
+  previous"** (the previous holder is just you, a room ago). No queue/priority needed — that only
+  matters if two different people could grab at once, which the all-trusted/one-at-a-time network rules
+  out.
+- **Home = a small stdlib Python service ON the GL router (Jim).** The GL/OpenWrt router is already the
+  LAN chokepoint AND already runs Python in this family's proven pattern, so it becomes **one device =
+  decider + enforcer**, on a box the kiosks can't bypass. Built the known way: `opkg install python3`,
+  push the `.py` over SSH, flip `nft`/`uci` rules by subprocess, **procd init script for
+  boot-survival**. Load is a rounding error (a socket listen + a rule flip — nothing like decode work).
+- **Guardrails:** the control listener is **LAN-only and acts only on the known kiosks**; the gatekeeper
+  is strictly **layered ON TOP of** the base lockdown (dead-end gateway / no-WAN / IPv6-off unchanged) —
+  it only ever arbitrates the **one RDP door**, never touches the walls that make the box airtight.
+- **Honest trade vs. the firewall-allow-one-IP gate:** same security result (one live path at a time),
+  different implementation. Port-translation has a few more moving parts (listen on N ports, maintain
+  the live mapping) in exchange for the kiosks being blind to the host's real endpoint. It is **not a
+  new wall** — it's a tidier way to implement the one gate; don't oversell it as added security over the
+  airtight base.
+- **Status:** design concept only (2026-12-09 brainstorm). The PoC proves the *lockdown* first; the
+  gatekeeper is the arbitration layer that comes after. **Sent to the red-team 2026-12-09 — fold its
+  verdict in here before building.**
+
 **How open is RDP's internal code? Fully.** It is a **published open spec** — Microsoft documents the
 whole thing as [`MS-RDPBCGR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/)
 (Basic Connectivity and Graphics Remoting) plus a family of extension docs (`MS-RDPEGFX` graphics,

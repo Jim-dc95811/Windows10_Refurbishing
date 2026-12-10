@@ -377,6 +377,18 @@ seat-handoff fall-back; prove on real boxes (he has a Win10 on the LAN). **The v
 (below) is still open in parallel** (Win10 airgap half); the Take Over kiosk is a *different*, simpler
 Buddy tier (lend the whole box) than the scoped cabinet/distill tiers.
 
+**★ THE GATEKEEPER — controlled seat hand-off (design concept, Jim 2026-12-09; NOT built, sent to the
+red-team).** Native RDP is one-at-a-time but last-connector-wins (rude session-stealing). The gatekeeper
+makes it arbitrated: **port translation (dynamic DNAT)** — each Win10 comes in on its own port; the
+gatekeeper keeps exactly ONE port translated through to the host's real RDP port, the rest dead-end;
+flip the live port = hand the seat over. Properties: identity-by-port (kiosks never learn the host's
+real endpoint), non-chosen kiosks have NO path at all, and the session roams for free ("desktop follows
+you around the house"). Event-driven: the Take Over button is the request → a small LAN-only control
+channel → the gatekeeper flips its own `nft`/`uci` rule + logs it. **Home = a stdlib Python service on
+the GL router** (the proven Lookout pattern: opkg python3, SSH-push, procd boot-survival) = one device,
+decider + enforcer, unbypassable. Strictly layered ON TOP of the base lockdown (dead-end gw / no-WAN /
+IPv6-off unchanged). **Full design + the honest "not a new wall" trade: `10-11 Buddy System.md` §6A-GK.**
+
 ---
 
 ## Current state (2026-12-08)
