@@ -1153,6 +1153,14 @@ graphics-acceleration-off in the terminal's browser profile** so the remote desk
 of the box. (Diagnosis rule for next time: native-app text crisp + web text bad = browser GPU, not
 Windows DPI.)
 
+**HIDE THE RDP CONNECTION BAR (the blue top bar).** Windows gives no *width/size* control for it — it
+can't be shrunk. Two real moves: for interactive use, **click the pushpin** on the bar's left end to
+un-pin it so it auto-hides (slides up, drops back only when the mouse touches top-center). For the
+boot-to-Take-Over **kiosk**, add **`displayconnectionbar:i:0`** to the `.rdp` file so there's **no bar
+at all** on connect (crews can't touch it; disconnect from the host side or Ctrl+Alt+Break). Bake
+`displayconnectionbar:i:0` into the kiosk `.rdp` alongside the graphics-acceleration-off browser
+profile.
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
