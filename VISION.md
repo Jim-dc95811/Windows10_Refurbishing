@@ -16,6 +16,13 @@ A dead-ended Windows 10 laptop becomes a dependable little appliance. The web br
 phone becomes the screen. The thing that makes it all work is one piece of software that can *show
 anything* without reaching the network — the Universal Display Engine.
 
+> **Scope note (read before you take this as the whole story).** This document tells the **offline /
+> Solo** arc — the box that goes dark and renders everything itself. That is **one of two flavors.**
+> The other is the **Buddy / proxy-out** branch: a Win10 that *keeps* the internet but reaches it only
+> *through* a protected Win11 front-man, never directly (doc `10-11 Buddy System.md`). For the full
+> lineage and the mental model that separates them, read **THE SPINE** and **The two flavors** in
+> `CLAUDE.md` first. Don't mistake "offline forever" for the entire project — it's half of it.
+
 ---
 
 ## 1. The problem — the Slow Club

@@ -65,6 +65,10 @@ got stranded on end-of-life Windows 10. Not slow, not broken; they just can't ru
 — a **"Claude broadcaster":** its own Wi-Fi hotspot serving info to any phone by QR, with no app,
 no internet, no cloud, no fees.
 
+That offline kiosk is only **one of two shapes** this repo takes. The next two sections — **THE
+SPINE** (where the project came from) and **The two flavors** (the core mental model) — are the
+fastest way to know what you're working on; read them before any network or build work.
+
 ## Where this came from — THE SPINE (read this; it prevents the #1 drift)
 
 *(Banked 2026-12-09 after a resuming Claude re-opened a settled topology question and had to be
@@ -106,6 +110,25 @@ be policed; (2) **per-PC Windows Defender is the real lateral wall** — the "th
 is honestly one hard wall + two that only cover egress on a shared segment; (3) the proof strip
 tests egress but **NOT Win10↔Win10, NOT IPv6-really-off, NOT the ARP-gateway-spoof path** — add
 those three tests before "nothing crosses" is proven on real hardware.
+
+## The two flavors — the core mental model (know which one your task is)
+
+Every stranded Win10 in this repo is handled one of two ways. They share **nothing** but the
+slow-club premise; figure out which flavor your task is before you touch anything.
+
+- **SOLO flavor** — a Win10 **alone** that must render everything **itself, offline**. This is the
+  **Universal Display Engine** (folder `Universal Display Engine/`, hoard `Universal Display
+  Engine.md`): one offline web runtime that opens any file + two box deep-zoom lanes, no internet
+  ever. Closest to the parent Appliance's offline ethos. *Borrow nothing, do it all yourself.*
+  → the big open item here is **packaging** (one obvious `.bat` + `System Files/`); the engine works.
+- **BUDDY flavor** — a Win10 that **hides behind a Win11 front-man** and **proxies the internet out
+  through it** (doc `10-11 Buddy System.md`). Keeps the internet, never touches it directly. Its top
+  tier is the **"Take Over" kiosk** (boot to one button → RDP into the Win11). → the open item here
+  is the **PoC**: prove the lateral-isolation lockdown on real gear (see THE SPINE above + the
+  current-state block below). Diagram: `graphics/buddy_security_architecture.html`.
+
+**One line to carry:** Solo = *do it all yourself, offline*. Buddy = *borrow the front-man, proxy
+the web out*. A task is one or the other — don't blend them.
 
 ## ⚠ Framing rules (Jim, 2026-12-07)
 
