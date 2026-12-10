@@ -902,6 +902,21 @@ that can be locked to near-perfection; foundation for the whole claim.
 - **Pending from Jim:** which router (dedicated GL-MT3000/MT6000 preferred over the main LAN), then build
   **live, one step at a time** (exact command/action each, wait for a screenshot before the next). The
   exact `uci`/nftables rules get written during the live build, not guessed here.
+- **★ THE ONE-CLICK IS THE PRODUCT (Jim, 2026-12-09) — "most of it revolves on a script that sets all
+  this with as close to 1 click as we can."** Without the one-click provisioner this is a lab
+  experiment, not something a non-coder deploys. **Proven pattern: the Lookout Manager** (SSHes a GL
+  router + provisions it end-to-end, plus one-click `.bat`s for endpoints) — adapt that engine. What
+  scripts cleanly: **(router firewall = the MOST automatable part, not the hardest)** every rule is a
+  `uci` command → a script SSHes in, writes the whole ruleset (WAN-deny, 3389-only egress, deny-DNS,
+  inter-client isolation, IPv6 mirrors, tripwire) and reloads; **(Win10)** a `.bat`/PowerShell: static IP
+  + dead-end gateway + DNS-none + IPv6-off + Take-Over kiosk autostart; **(Win11 host)** enable RDP + lock
+  redirection + limited account + firewall. **Honest shape:** "one obvious click PER BOX," not one-click-
+  for-the-whole-fleet (each physical box runs its own setup — you can't set a Windows box's static IP from
+  the router) → a **"Take-Over Manager"** app like Lookout Manager (Set up the router / Set up this Win10 /
+  Set up the host); limits = one UAC approve per box + manual wiring. **ORDER (prove-then-automate, his
+  rule):** build the PoC BY HAND first — the live build captures the exact `uci`+`netsh` commands that work
+  on his gear — THEN wrap the *proven* commands into the one-click. Never script a step not watched
+  working. The PoC isn't a detour from the script; it writes the script's contents.
 
 ---
 
