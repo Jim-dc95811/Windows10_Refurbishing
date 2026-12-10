@@ -802,6 +802,20 @@ default). Findings, ranked by blast radius:
   IPv6 with a live egress test. **Honest tradeoff vs the airgapped-kiosk tiers: VDI buys concurrency +
   disposability but reopens real attack surface (the host, the online VMs) — it is more capable and less
   airtight than the Take-Over / Solo-UDE model.**
+- **Does a dedicated hardware firewall help? (Jim's Q, 2026-12-09) — yes, for ONE axis; no for the worst
+  findings.** A pfSense/OPNsense-class appliance (IDS/IPS + DNS filtering + outbound allowlisting + real
+  logging) is a strong add for the **online side**: it's the **egress chokepoint** that attacks F3 (a
+  compromised VM calling home), upgrades the tripwire to real detection (catches the beacon rollback
+  can't prevent), is an independent enforcer backstopping the router-silent-fail risk, and blocks a lot
+  of commodity drive-by/exploit-kit traffic in front of the internet-facing host (F2). **But it is BLIND
+  to the worst findings** — F1 (video-seat → host → SYSTEM) is host-internal RDP+priv-esc, and F4
+  (VM↔VM / VM→host-mgmt) happens on the vSwitch/LAN and never leaves to the WAN; a WAN-edge firewall
+  never sees either. So it's a **complement to the host-internal fixes, not a replacement.** Placement:
+  make it the **egress chokepoint for the online guest VLAN** (ideally the WAN edge, ISP box bridged),
+  not just inline on one link, or the guests route around it. Caveat: the OpenWrt/GL.iNet box is already
+  a real firewall — the add is worth it only for what it does *better* (IDS/IPS + outbound allowlisting +
+  logging = an OPNsense-class box, NOT a second consumer router). It hardens where this design is weakest
+  (online host + VMs) and adds little where it's already strong (the airgapped clients have no route out).
 
 ---
 
