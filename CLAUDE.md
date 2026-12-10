@@ -336,6 +336,32 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 ## Current state (2026-12-09) — LATEST (read this first)
 
+**★★ SIMPLICITY REFRAME — the SINGLE-USER CLONE (Jim, 2026-12-09 eve — "the Claude moment I've been
+waiting for. Simplicity unveiled. Bank it!"). Full design: `10-11 Buddy System.md` §6B.** The real use
+case, finally named: a **SINGLE user who wants to clone his own computer to several locations around the
+house** — play a video/album and walk room to room with it showing on every screen, sit at any location
+to drive it. Naming "single user" collapses almost all the complexity we'd been designing:
+- **RDP is the WRONG tool here.** RDP is a **1:1 stateful** session — you **cannot split/fan it to N
+  screens**, and *stripping its encryption does NOT change that* (it's the statefulness, not the crypto —
+  Jim's "custom unencrypted RDP to split the feed" instinct was right about wanting a split, wrong that
+  RDP could be it). RDP also **locks the Win11 console**, so a console broadcast would blank on every
+  other screen the instant anyone RDPs.
+- **The native splitter = MULTICAST.** Multicast the Win11's screen+audio → every location gets the
+  identical continuous stream, one send/all receive, zero per-screen cost. Source = a **hardware HDMI
+  encoder** (zero PC load) or a **software screen+audio multicast** off the strong Win11.
+- **Control is trivial — the GATEKEEPER is MOOT here.** Arbitration solved a *multi-user contention*
+  problem that doesn't exist for a single user (always him, different room). Control = the keyboard/mouse
+  at whatever seat he's at drive the Win11 (software input relay or hardware KVM/USB-over-IP). Keep the
+  Win11 at its **console** (never RDP it) so the one screen stays live and broadcast.
+- **The control loop (Jim's words):** the Win10 is a pure display, **no local cursor** — you see your
+  mouse/keyboard actions only *as they land at the Win11 end*, through the multicast; the pointer on
+  screen **is the Win11's single cursor** (everyone watching sees it move while you drive — fine for one
+  user who's "everywhere at once").
+- **Honest latency:** control feedback runs through the multicast, so view-lag = the encoder's latency —
+  a non-issue for media/casual control; a **low-latency encoder** (SRT/NDI/low-buffer H.264) not a cheap
+  seconds-behind HLS box if precise remote work is wanted. **No RDP, no encryption to strip, no
+  gatekeeper.** Status: design concept, not built — the simplest tier, and the one Jim most wants.
+
 **★ NEXT BUILD (Jim decided, 2026-12-09 eve): a PROOF OF CONCEPT — single real RDP Take-Over + full
 router lockdown.** Prove the AIRTIGHT tier (single-RDP Take-Over, NOT the VDI tier) on real gear first —
 it becomes proof-pile leg #1 (the "packet capture, nothing crosses" demonstration). Plan banked in
@@ -388,6 +414,9 @@ channel → the gatekeeper flips its own `nft`/`uci` rule + logs it. **Home = a 
 the GL router** (the proven Lookout pattern: opkg python3, SSH-push, procd boot-survival) = one device,
 decider + enforcer, unbypassable. Strictly layered ON TOP of the base lockdown (dead-end gw / no-WAN /
 IPv6-off unchanged). **Full design + the honest "not a new wall" trade: `10-11 Buddy System.md` §6A-GK.**
+**★ MOOT for the single-user CLONE (the ★★ reframe above):** the gatekeeper only solves *multi-user*
+seat contention; for one user walking the house it is unneeded — it applies only to a true multi-user
+Take-Over tier, not the clone.
 
 ---
 

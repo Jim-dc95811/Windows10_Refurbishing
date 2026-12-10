@@ -758,6 +758,60 @@ Mac included — so it's not a mark against this setup specifically). Keep two a
      inversion: the usual question is whether a box can keep an AI *in*; this asks whether a box can keep
      an AI's escape attempt *from reaching the net* — same containment math, flipped.)
 
+## 6B. The single-user CLONE — whole-home display, the SIMPLICITY REFRAME (Jim, 2026-12-09 — "the Claude moment I've been waiting for; simplicity unveiled")
+
+**The real use case, finally named: a SINGLE user who wants to clone his own computer to several
+locations around the house.** Play a video or a music album and walk room to room with it showing/playing
+on every screen; sit at any location to drive it. The Win11 is the one real computer; the Win10s are thin
+**clone-terminals** (display + input) scattered around the house. This is a **different purpose** from the
+proxy-out Take-Over of §6A (that borrows the front-man's internet, one user at a time, airgap is the
+point) — here the point is **my own computer, mirrored everywhere, for my own convenience.** Naming "single
+user" collapses almost all the complexity we'd been designing.
+
+**Why RDP is the WRONG tool here — and the encryption honest-fact.** RDP is a **1:1 stateful interactive
+session**: each client does its own handshake and holds its own bitmap caches + update-acks, and the
+server tailors the stream to that one client. **You cannot split/fan an RDP session out to N screens** — a
+second screen never did the handshake and has different state. **Stripping RDP's encryption does NOT
+enable the split** — it is the protocol's *statefulness*, not the crypto, that prevents it (a "custom
+unencrypted RDP" still could not fan out). Jim's "split the feed" instinct was right; RDP is just not the
+vehicle. Second strike: **RDP locks the Win11's physical console**, so a console-sourced broadcast would
+blank on every other screen the instant anyone RDPs — the opposite of "playing on all of them."
+
+**The native splitter = MULTICAST.** Multicast the Win11's screen+audio and **every** location receives
+the identical stream — one send, all receive, continuous, cleartext, zero per-screen cost. That IS "the
+album plays on all of them," built into the transport. Source it from a **hardware HDMI encoder** (zero PC
+load — the Win11 just outputs HDMI as usual) or a **software screen+audio multicast** off the Win11 (the
+strong box can afford the encode).
+
+**Control is trivial — the gatekeeper is MOOT here.** The §6A-GK arbitration ("which of several users gets
+the seat") solved a multi-user contention problem that **does not exist for a single user** — it's always
+him, in a different room. So control = **the keyboard/mouse at whatever seat he's sitting at drive the
+Win11** (a small software input relay, or a hardware KVM/USB-over-IP). Keep the Win11 at its **console**
+(never RDP it) so the one screen is always live and always broadcast.
+
+**The control loop, as Jim put it:** the Win10 is a pure display — there is **no local cursor.** You see
+your own mouse/keyboard actions only **as they land at the Win11 end**, rendered back through the
+multicast. The pointer on screen **is the Win11's single cursor**, so everyone on the broadcast sees it
+move while you drive (one shared pointer — perfectly fine for a single user who is everywhere at once).
+
+**The clean shape (simplicity unveiled):**
+> Win11 sits at its console, **multicasting screen+sound to every location continuously**; walk anywhere →
+> that screen **shows and plays the computer** → the **keyboard & mouse there drive it**, and you watch
+> your own actions come back on the display. Album everywhere, control from wherever you sit. **No RDP, no
+> encryption to strip, no gatekeeper.**
+
+**Honest latency note.** The control feedback runs through the multicast (move the mouse → input to the
+Win11 → redraw → the multicast carries it back), so the *view* lag = the encoder's latency. For media /
+walking-around / casual control (pause, next, switch video) that is a non-issue; for precise interactive
+work at a remote seat you'd want a **low-latency encoder** (SRT / NDI / low-buffer H.264, ~sub-100-200 ms),
+**not** a cheap seconds-behind HLS box. The stated use case is media + casual control, so "low-latency
+enough" is fine.
+
+**Status:** design concept (2026-12-09), not built — the simplest tier, and the one Jim most wants: a
+whole-home "follow-me" clone of one computer.
+
+---
+
 **6A-VDI — THE SCALE-UP TIER: the base as a VM server (Jim, 2026-12-09).** The Take-Over tiers above
 share ONE Win11 desktop one-at-a-time. The scale-up for a *busy* fleet (several people using boxes at
 once): make the Win11 base a **hypervisor host** and give each Win10 its **own simultaneous VM** — this
