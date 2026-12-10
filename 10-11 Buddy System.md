@@ -917,6 +917,22 @@ that can be locked to near-perfection; foundation for the whole claim.
   rule):** build the PoC BY HAND first — the live build captures the exact `uci`+`netsh` commands that work
   on his gear — THEN wrap the *proven* commands into the one-click. Never script a step not watched
   working. The PoC isn't a detour from the script; it writes the script's contents.
+- **★ THIRD LAYER — the Windows Defender Firewall ON EACH PC, scripted too (Jim, 2026-12-09).** The
+  lockdown is enforced in THREE independent places: **router (network) + Windows firewall (host-OS) +
+  dead-end gateway (routing).** All scriptable; the Windows side via `netsh advfirewall` / PowerShell
+  `New-NetFirewallRule` + `Set-NetFirewallProfile` in the per-box `.bat`. Rules:
+  - **Win10 kiosk — the key move:** Windows Defender Firewall **defaults to allow-ALL-outbound** (only
+    inbound is default-deny), so the real lockdown **sets the OUTBOUND default action to BLOCK** on the
+    active profile + ONE allow rule `TCP 3389 → host IP`; inbound block-all. Now the box's own OS refuses
+    to send anything but 3389-to-host even if the router rule vanished — the router egress rule mirrored
+    at the endpoint. This is what makes "exactly one thing" true at every layer.
+  - **Win11 host:** scope the RDP inbound allow rule to the **kiosk's source IP only** (not "Any") — RDP
+    reachable only from that one Win10, refused from all else on the LAN.
+  - **Honest note (from Jim's live Win11 firewall screenshot):** a daily-driver box carries a pile of app
+    allow rules (python, opencpn, Teams, NordVPN, MapTiler, btvs…) — normal, but exactly why a
+    **dedicated** Take-Over host is cleaner (a fresh box has none of that; the script writes only the few
+    rules it needs). On a shared box the script still scopes RDP tight + sets the lockdown but can't vouch
+    for the pre-existing clutter. Another vote for a dedicated box in the real deployment.
 
 ---
 
