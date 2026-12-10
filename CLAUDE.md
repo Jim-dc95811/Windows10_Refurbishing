@@ -111,6 +111,24 @@ is honestly one hard wall + two that only cover egress on a shared segment; (3) 
 tests egress but **NOT Win10↔Win10, NOT IPv6-really-off, NOT the ARP-gateway-spoof path** — add
 those three tests before "nothing crosses" is proven on real hardware.
 
+**External-ingress verdict (2026-12-09, same red-team re-run with the REAL threat model — a random
+public-internet attacker behind their own Zyxel-class NAT; NO insider, NO user-click, NO
+port-forwarding/UPnP/DMZ — because it's all Jim's gear, all trusted):** the attacker **cannot reach a
+box, and the red-team conceded it.** From the internet the site is one WAN IP; the PCs are RFC-1918
+with no inbound mapping, so unsolicited IPv4 is dropped at the router before it ever reaches a PC's
+stack (the per-box Windows default-deny is a second wall it never even tests). The **only** crack was
+inbound IPv6 (NAT doesn't cover v6) — **closed by turning ALL IPv6 off** (Jim's call): every box NIC
+via `DisabledComponents = 0xFF` (the adapter-properties checkbox is NOT enough), **and** at the router
+(no WAN v6 / refuse the delegated prefix / deny inbound v6). The one residual external path is the
+commodity ISP router's **own** firmware / WAN-admin surface — the **universal** home-network baseline
+this design neither creates nor owns (mitigate with a dedicated locked router: WAN admin off, current
+firmware, no cloud daemon; even if it fell, the attacker is only at the LAN edge, still facing per-PC
+default-deny + nothing-listening). Everything else needs the excluded click or insider. **So the
+post-foothold lateral findings above only matter AFTER a foothold this threat model cannot obtain —
+do NOT present the kiosks as internet-exposed; the front door was never openable from the street.**
+PoC verify (one check): from an outside host, scan the WAN IPv4 + any public IPv6 and confirm zero
+inbound reaches a PC (IPv4 near-certain; the v6 scan proves the shutoff took).
+
 ## The two flavors — the core mental model (know which one your task is)
 
 Every stranded Win10 in this repo is handled one of two ways. They share **nothing** but the
