@@ -253,6 +253,20 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 ## Current state (2026-12-09) — LATEST (read this first)
 
+**★ NEXT BUILD (Jim decided, 2026-12-09 eve): a PROOF OF CONCEPT — single real RDP Take-Over + full
+router lockdown.** Prove the AIRTIGHT tier (single-RDP Take-Over, NOT the VDI tier) on real gear first —
+it becomes proof-pile leg #1 (the "packet capture, nothing crosses" demonstration). Plan banked in
+`10-11 Buddy System.md` §6A ("PROOF OF CONCEPT"). Topology: dedicated GL.iNet/OpenWrt router WAN-connected;
+Win11 Pro host `.137.11` (real gw `.137.2`, has internet, RDP host); Win10 kiosk static `.137.10`, dead-end
+gw `.137.233`, IPv6 off, boots→Take Over→RDP `.137.11`. **The lockdown: the Win10 may do EXACTLY one thing**
+— outbound default-DROP + a single ACCEPT (Win10→Win11 TCP 3389), zero inbound to the Win10, both IP
+families (or v6 off), no router-admin, no DNS; two independent enforcers (dead-end gw + router rule);
+tripwire logs denied attempts. **Proof from the Win10:** RDP to host ✓; ping 8.8.8.8 / ping -6 / browser ✗;
+ping router ✗; ping/SMB host ✗ (only 3389); router log + WAN capture show zero Win10 egress. **Pending from
+Jim:** which router (dedicated GL-MT3000/MT6000 preferred), then build LIVE one-step-at-a-time on his
+keyboard. This session was a long architecture+security design arc (below) that produced the two red-teams,
+the proof pile, the security thesis, the smear anatomy, and the "Family Meeting" pitch scene — all banked.
+
 **TWO FLAVORS OF THE PROJECT, named (Jim) + the "Take Over" kiosk banked.** Jim framed the whole
 slow-club rescue as two parallel flavors, split by whether the box has a buddy: **(1) Buddy flavor** —
 a Win10 that hides behind a Win11 (`10-11 Buddy System.md`); it renders nothing itself, it borrows the

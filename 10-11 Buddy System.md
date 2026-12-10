@@ -877,6 +877,32 @@ parts is how you take it apart:
   you to buy**, because when it falls it falls carrying nothing and wired to nothing. You take the smear's
   one true kernel and turn it against the verdict it was smuggling.
 
+**★ PROOF OF CONCEPT — single real RDP Take-Over + full router lockdown (Jim's call, 2026-12-09; NEXT
+BUILD).** Prove the **airtight tier first** (single-RDP Take-Over, not VDI) on real gear — it becomes
+**proof-pile leg #1** (structural demonstration: the packet capture shows nothing crosses). Simplest case
+that can be locked to near-perfection; foundation for the whole claim.
+- **Topology (the proven `.137` pattern):** a dedicated GL.iNet/OpenWrt router, **WAN connected** (must
+  have real internet, else "can't reach the internet" is a trivial test). **Win11 Pro host** = `.137.11`,
+  real gateway `.137.2`, has internet, is the RDP host. **Win10 kiosk** = static `.137.10`, **dead-end
+  gateway `.137.233`**, **IPv6 disabled on the NIC**, boots → Take Over → RDP into `.137.11`.
+- **The lockdown — the Win10 may do EXACTLY one thing:**
+  - **Outbound: default DROP** + one single ACCEPT: `Win10 → Win11 (.137.11) TCP 3389`. Nothing else —
+    not WAN, not the router, not DNS, not any other LAN host, not the Win11 on any other port.
+  - **Inbound to the Win10: DROP all** (pure client; it initiates the RDP outbound, nothing connects
+    *to* it → zero inbound surface).
+  - **Both IP families** (or IPv6 fully off on the segment — no RA/DHCPv6), so v6 can't bypass the v4
+    rules. **No router-admin** access from the Win10; **no DNS** (it resolves nothing, talks to one static
+    IP). **Two independent enforcers:** dead-end gateway (host) + the router rule (network). **Tripwire:**
+    log + rate-limit any denied Win10→anything-but-3389 (proof-of-containment + alarm).
+- **The proof (demonstrate + capture), from the locked-down Win10:** RDP to `.137.11` → ✓; `ping 8.8.8.8`
+  → ✗, `ping -6 ipv6.google.com` → ✗, browser → ✗; `ping .137.2` (router) → ✗; `ping`/SMB to `.137.11` →
+  ✗ (only TCP 3389, not even ICMP); router log shows the denied attempts; WAN packet capture shows **zero
+  Win10-origin egress.** Result = *the Win10 can do exactly one thing and nothing else, in or out, both
+  families* = the airtight tier proven on real gear (put a camera on it).
+- **Pending from Jim:** which router (dedicated GL-MT3000/MT6000 preferred over the main LAN), then build
+  **live, one step at a time** (exact command/action each, wait for a screenshot before the next). The
+  exact `uci`/nftables rules get written during the live build, not guessed here.
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
