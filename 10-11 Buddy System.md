@@ -816,6 +816,18 @@ default). Findings, ranked by blast radius:
   a real firewall — the add is worth it only for what it does *better* (IDS/IPS + outbound allowlisting +
   logging = an OPNsense-class box, NOT a second consumer router). It hardens where this design is weakest
   (online host + VMs) and adds little where it's already strong (the airgapped clients have no route out).
+- **Is the worst case an INSIDE attack? (Jim's Q, 2026-12-09) — not an *insider*; it's a two-stage attack
+  with an OUTSIDE entry.** The red-team ranked by consequence, not by likelihood of initial breach. The
+  worst case is: **stage 1** = an *outside* toehold the ordinary way (commodity web compromise of an
+  online VM, a malicious doc opened in the host/video-seat session, or a bad file crossing the slot/USB)
+  → **stage 2** = host-internal escalation (F1 video-seat→host→SYSTEM→all VMs; F4 VM→host-mgmt on flat
+  Hyper-V networking). "Inside" = *inside the perimeter after an external breach*, NOT a malicious human
+  with access (that tier stays scoped out). **The corollary:** this stage-1 door exists ONLY because the
+  VDI tier put things online — the airgapped-kiosk tiers (Take-Over, Solo-UDE) have no online surface on
+  the protected boxes, so there's no toehold to get; the worst case is a **VDI-tier-specific property**,
+  not a property of the whole architecture. This is why the fixes read "shrink the online surface + break
+  the host's four-roles-in-one," and why the airtight tiers stay airtight (they never open the stage-1
+  door).
 
 ---
 
