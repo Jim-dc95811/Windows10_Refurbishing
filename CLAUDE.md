@@ -65,6 +65,48 @@ got stranded on end-of-life Windows 10. Not slow, not broken; they just can't ru
 — a **"Claude broadcaster":** its own Wi-Fi hotspot serving info to any phone by QR, with no app,
 no internet, no cloud, no fees.
 
+## Where this came from — THE SPINE (read this; it prevents the #1 drift)
+
+*(Banked 2026-12-09 after a resuming Claude re-opened a settled topology question and had to be
+corrected twice. This is the conceptual origin the facts-only notes lacked — hold it before you
+reason about the network design at all.)*
+
+**Lineage:** this project was **born inside the Appliance repo** (the P25 appliance) and soon spun
+out into its own standalone repo. The split is the whole key:
+
+- **The parent (Appliance) is built around being PERMANENTLY OFFLINE** — it turns a computer into a
+  *directed device* (one job, frozen, no internet). Offline is its entire premise. The **`.137`
+  dead-end-gateway airgap was born and PROVEN there** (one box; internet egress sealed by a
+  dead-end gateway — host-enforced, so the box has no route off its own subnet). **This repo
+  inherited that egress mechanism intact and settled — it is NOT an open question.**
+- **This repo is the BRANCH for the Win10s that would NOT give up the internet.** Instead of going
+  dark like the parent, they keep using it — but **proxied OUT through a protected front-man (the
+  Win11)**, never touching the web directly.
+
+**So the Buddy flavor's goal is NOT "offline."** It is **"online only through the front-man — never
+direct, and sealed from being reached back."** Take-Over / RDP is one realization: the Win10 drives
+the Win11, renders nothing from the web itself, and the front-man eats the web's risk on its behalf.
+The dead-end gateway + RDP-only exists **to force all internet use through the proxy path** — not to
+kill the internet, but to make the front-man the only door to it.
+
+**THE GUARDRAIL (what the drift was):** the shared-router-LAN + dead-end-gateway topology is the
+**DECIDED** layout — the egress mechanism inherited from the proven parent. **Do NOT re-open it**
+(VLANs, point-to-point, "replace the LAN") as if it were undecided; a resuming Claude did exactly
+that. Split it cleanly:
+- **Inherited-and-proven** = the internet-*egress* airgap (the parent already solved this).
+- **Native-new to this repo and still UNPROVEN** = the **multi-box shape** — several Win10 kiosks +
+  a dirty internet-facing Win11 all on one shared segment → **lateral isolation**, which the
+  appliance never faced because it had no neighbors on its wire. **That lateral question is the real
+  open item the PoC must prove** — not the egress airgap.
+
+**Red-team keepers (2026-12-09, for the PoC proof design — don't re-derive these):** (1) on one
+shared L2 segment the router's "inter-client isolation" only bites if **every box plugs into the
+router's OWN ports** — splice in a dumb switch and Win10↔Win10 traffic never reaches the router to
+be policed; (2) **per-PC Windows Defender is the real lateral wall** — the "three independent walls"
+is honestly one hard wall + two that only cover egress on a shared segment; (3) the proof strip
+tests egress but **NOT Win10↔Win10, NOT IPv6-really-off, NOT the ARP-gateway-spoof path** — add
+those three tests before "nothing crosses" is proven on real hardware.
+
 ## ⚠ Framing rules (Jim, 2026-12-07)
 
 - **Avoid the word "refurbish."** It means the whole used-PC market — which includes Win11-capable
