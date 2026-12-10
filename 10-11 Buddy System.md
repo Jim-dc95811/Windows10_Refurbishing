@@ -829,6 +829,28 @@ default). Findings, ranked by blast radius:
   the host's four-roles-in-one," and why the airtight tiers stay airtight (they never open the stage-1
   door).
 
+**★ THE SECURITY THESIS — "assume the click; make the clicked box expendable" (Jim + Claude, 2026-12-09;
+this is the pitch's beating heart).** The honest premise, stated bluntly (Jim): *you go to the wrong
+websites, you click the wrong things, nothing will protect you.* True — and universal: **nothing
+protects the machine that got clicked**, on ANY computer (a factory Win11 or a Mac included); no AV /
+firewall / patch reliably stops a willing human click, and the whole security industry has spent
+decades selling "prevent the click" and losing, because humans click. So this design **does not try to
+protect the clicked machine** — it concedes the clicked box is a lost cause and makes it **expendable
+instead of defended:** the airgapped Win10 gets infected like anything, but the infection is **inert**
+(can't call home, can't spread, can't be monetized, nothing worth stealing); the VM gets infected, but
+you **roll back the snapshot.** Nothing *protected* those boxes — they got hit; it just didn't matter.
+**"Nothing will protect you" and "this protects you" are both true — about different *you*s:** nothing
+protects the *clicked box*; the architecture protects **YOU** (your data, network, other machines) by
+confining the blast to a box you were ready to trash anyway (it literally *is* a trash-rescue box —
+worst case it goes back where it came from). Pitch line: **"You will click the wrong thing. Everyone
+does. The only question is whether it can reach anything — and on these boxes, it can't."** No normal PC
+can say that sentence (on a normal PC the clicked machine *is* everything you have). **The honest
+precision:** the airgap/snapshot doesn't prevent *infection* — it **defangs** it (makes it inert or
+disposable). And this is the exact line between the tiers: on the airgapped tiers the sacrifice is
+perfect (inert, carries nothing); the VDI tier put a few clicks back in play (online VMs / internet-
+facing host *can* reach out), which is the whole reason it needs the host-internal fixes before it earns
+the same sentence.
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
