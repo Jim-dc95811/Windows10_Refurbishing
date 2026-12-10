@@ -1140,6 +1140,19 @@ a *wildly* wrong clock (years off, e.g. after a dead CMOS battery) can make the 
 with a cert-date complaint; minutes/hours of skew are fine. GPS-time is the offline hands-off option if
 ever wanted (gilding).
 
+**TERMINAL BROWSER RENDERING — bake "graphics acceleration OFF" into the kiosk (PROVEN 2026-12-10).**
+In the live Take-Over, **native-app text was crisp but web-page text rendered unevenly bold/thin** —
+letters within a word at mismatched weights. Cause = the **browser's GPU hardware acceleration** being
+scaled/recompressed over the RDP link; Notepad (plain GDI, no GPU) stayed clean, which is what isolated
+it to the browser rather than a Windows DPI problem. **Fix (proven, Jim: "that solved the issue"):
+browser → Settings → System → turn OFF "Use graphics acceleration when available" → restart the
+browser** (Edge `edge://settings/system`; same in Chrome). Dead ends already ruled out — don't
+re-chase: RDP font smoothing, 32-bit color, LAN experience, and `desktopscalefactor:i:100` made no
+difference, and DPI virtualization was NOT it. **For the boot-to-Take-Over kiosk, set
+graphics-acceleration-off in the terminal's browser profile** so the remote desktop reads cleanly out
+of the box. (Diagnosis rule for next time: native-app text crisp + web text bad = browser GPU, not
+Windows DPI.)
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
