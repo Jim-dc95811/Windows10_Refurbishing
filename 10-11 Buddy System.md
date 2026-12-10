@@ -749,6 +749,60 @@ is **VDI (Virtual Desktop Infrastructure), self-hosted.** Drawing: `graphics/vdi
   spin up 2 VMs, RDP in from a Win10, proof of concept this afternoon. Grown-up fleet server =
   **Proxmox VE** on a dedicated beefy box (the self-hoster's standard).
 
+**RED-TEAM REVIEW of the VDI tier (2026-12-09 — findings banked, fixes NOT yet built; this REVISES the
+`vdi_architecture.html` drawing).** Verdict: the Win10 **clients are the strong part** (safer than a
+normal home PC); the **base box is the problem** — four roles that should never share a machine were
+collapsed onto one (internet edge + hypervisor + user desktop + RDP server), and the video-seat-into-the-
+host is the specific soft spot. **Key recalibration: the top risks are NOT the exotic architecture-aware
+tier — they are *default* RDP/Hyper-V behavior exploitable from a single foothold** (so on the VDI tier,
+unlike the airgapped-kiosk tiers, attacker intelligence *does* buy something; the doors are open by
+default). Findings, ranked by blast radius:
+- **F1 (biggest) — the video seat is a pre-authenticated door into the hypervisor.** RDPing into the
+  bare HOST desktop means that Win10 holds a live authenticated session *on the box that owns every VM's
+  disk+memory*. Compromise it → already logged into the host → near-commodity local priv-esc to SYSTEM →
+  reads/modifies every `.vhdx` + saved-memory checkpoint offline; the "disposable VM" property is revoked
+  by the host. Force-multipliers need no CVE: bidirectional RDP clipboard/drive redirection (reverse-RDP,
+  reaches even the Hyper-V console) + `tscon` session hijack. **FIX (the single highest-value change):
+  do NOT RDP into the bare host — build a thin video VM, give it the GPU via Hyper-V GPU-Partitioning
+  (GPU-P) or Discrete Device Assignment (DDA), RDP into THAT.** ⚠ **This supersedes the drawing's video
+  seat** (currently drawn into the host desktop) → it must become a thin GPU-VM. Fallback if the bare
+  host is ever used: dedicated non-admin account, disable redirection (`fDisableClip/fDisableCdm/...`),
+  RemoteApp (just a player) not a full desktop, Credential Guard + LSA protection + VBS/HVCI.
+- **F2 — the hypervisor is the internet edge.** The box holding the whole fleet's disks eats every
+  drive-by a normal PC faces; enterprise VDI never makes the hypervisor internet-facing or a daily
+  desktop. **Fix:** let the router be the edge; give the host management OS its own isolated NIC (unbind
+  from the external vSwitch: "allow management OS to share this adapter" = OFF); host gets no inbound but
+  RDP-from-clients, minimal outbound (guests get internet, the parent partition shouldn't need it);
+  patch Hyper-V on cadence (recurring RCE/EoP line).
+- **F3 — the VMs are ONLINE, so "can't call home" is a CLIENT property, not a guest one** (the honesty
+  gap). A compromised VM beacons/exfils/pivots/mines freely, looking like normal browsing; snapshot buys
+  *recovery*, not confidentiality-during-compromise (cookie/session theft bypasses MFA regardless of a
+  later rollback). **Fix:** non-persistent revert-on-logoff pools; egress-filter the guests (DNS filter +
+  block guest→client-subnet and guest→host-mgmt-IP); no long-lived creds in disposable VMs.
+- **F4 — Hyper-V networking is flat by default.** On an external vSwitch a compromised VM can reach
+  sibling VMs + the host management IP's SMB/WinRM/RDP → hit the hypervisor with **no escape CVE, just
+  exposed services + password reuse** (more likely than a true escape). **Fix:** isolate the host mgmt
+  vNIC (F2's NIC split); microsegment guests (private vSwitch / extended port ACLs, deny VM↔VM and
+  VM→host-mgmt by default); unique strong host creds, enforce NLA.
+- **F5/F6/F8 (shorter):** host compromise reads every guest's disk+memory offline, and the **gold/template
+  image is a fleet-wide infection vector** (BitLocker the VM store, control + rebuild + integrity-check
+  the image); N online guests = N internet-facing PCs to patch (automate on the template); Hyper-V applies
+  **no resource caps by default** → a runaway/hostile VM can DoS the whole fleet (per-VM CPU/RAM/Storage
+  QoS + checkpoint limits + disk-free alerting).
+- **Per-layer verdict:** clients **safer** than a normal home PC · browsing VMs **≈ equal** while running
+  (recoverability, not reduced exposure; *worse* if persistent + flat) · the host **riskier** and far
+  riskier than it looks (SPOF, bigger surface, one compromise = everything) · vs enterprise VDI **riskier
+  on architecture** (they isolate the hypervisor, never edge/desktop it) but the single-owner/trusted-LAN
+  removes a whole threat class → lands between a hardened home network and real VDI, except the host's
+  trust concentration is worse than either.
+- **FIX SHORT LIST (by payoff):** (1) kill the host-desktop video seat → thin GPU-VM; (2) hypervisor off
+  the internet edge + isolated mgmt NIC; (3) egress-filter + microsegment the guests; (4) non-persistent
+  pools + patched controlled gold image; (5) disable RDP redirection + least-priv + Credential Guard;
+  (6) BitLocker the VM store + per-VM resource caps + patch Hyper-V; (7) re-verify the client airgap vs
+  IPv6 with a live egress test. **Honest tradeoff vs the airgapped-kiosk tiers: VDI buys concurrency +
+  disposability but reopens real attack surface (the host, the online VMs) — it is more capable and less
+  airtight than the Take-Over / Solo-UDE model.**
+
 ---
 
 ## 7. The governing principle — one fixed cabinet, all intelligence server-side
