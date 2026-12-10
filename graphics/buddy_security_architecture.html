@@ -38,10 +38,10 @@
 
 <div class="wrap">
   <h1>The &ldquo;Take Over&rdquo; Architecture &amp; Firewall Lockdown</h1>
-  <p class="sub">One internet-facing Win&nbsp;11&nbsp;Pro box, airgapped Win&nbsp;10 kiosks, and the exact router firewall ruleset that lets a kiosk do <strong>exactly one thing</strong> &mdash; RDP to the host, nothing else, in or out, both IP families.</p>
+  <p class="sub">One internet-facing Win&nbsp;11&nbsp;Pro box, airgapped Win&nbsp;10 kiosks, and the exact firewall lockdown &mdash; at the router <em>and</em> on each PC &mdash; that lets a kiosk do <strong>exactly one thing</strong>: RDP to the host. Nothing else, in or out, both IP families, enforced three independent ways.</p>
 
   <figure>
-    <svg viewBox="0 0 960 1180" role="img" aria-label="Network security diagram and firewall ruleset: the public internet connects through an OpenWrt/GL.iNet router to one internet-facing Windows 11 Pro host; airgapped Windows 10 kiosks on an isolated LAN may reach only the host over RDP port 3389; the kiosks have a dead-end gateway and are blocked from the internet by both the host and the router. Below, a firewall-rules panel lists the Win10 outbound rules (default DROP, allow only TCP 3389 to the host), Win10 inbound (DROP everything), and the host and WAN edge rules (no port-forward, UPnP off, tripwire logging).">
+    <svg viewBox="0 0 960 1612" role="img" aria-label="Network security diagram and firewall ruleset: the public internet connects through an OpenWrt/GL.iNet router to one internet-facing Windows 11 Pro host; airgapped Windows 10 kiosks on an isolated LAN may reach only the host over RDP port 3389; the kiosks have a dead-end gateway and are blocked from the internet by both the host and the router. A router-firewall panel lists the Win10 outbound rules (default DROP, allow only TCP 3389 to the host), Win10 inbound (DROP everything), and the host and WAN edge rules (no port-forward, UPnP off, tripwire logging). A second panel gives the per-PC Windows Defender Firewall rules: the Win10 kiosk sets outbound default Block with a single allow to the host on 3389 and runs a Public untrusted profile with IPv6 off; the Win11 host allows inbound 3389 only from the kiosk and blocks SMB. A bottom proof strip shows RDP to the host succeeds while all internet and lateral access fails.">
       <defs>
         <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
@@ -113,7 +113,7 @@
         <line x1="658" y1="486" x2="642" y2="514" stroke="var(--danger)" stroke-width="3"/>
         <text x="750" y="496" fill="var(--danger)" font-size="12" font-weight="700">INTERNET</text>
         <text x="750" y="512" fill="var(--muted)" font-size="11">no route out</text>
-        <text x="560" y="478" fill="var(--muted)" font-size="10.5">blocked twice: host gateway + router WAN-deny</text>
+        <text x="560" y="478" fill="var(--muted)" font-size="10.5">blocked 3 ways: dead-end gateway · router WAN-deny · Windows firewall</text>
       </g>
 
       <!-- three-sides-boxed callout -->
@@ -126,9 +126,9 @@
 
       <!-- ===================== FIREWALL RULES PANEL ===================== -->
       <g>
-        <rect x="20" y="704" width="920" height="446" rx="14" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.4"/>
-        <text x="40" y="732" font-weight="700" fill="var(--fg)" font-size="15.5">ROUTER FIREWALL — the Win 10 may do EXACTLY one thing</text>
-        <text x="40" y="750" fill="var(--muted)" font-size="11.5">default policy DROP · every rule written for BOTH IPv4 and IPv6 · enforced in two independent places (dead-end gateway + these rules)</text>
+        <rect x="20" y="704" width="920" height="378" rx="14" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.4"/>
+        <text x="40" y="732" font-weight="700" fill="var(--fg)" font-size="15.5">ROUTER FIREWALL — the Win 10 may do EXACTLY one thing  <tspan fill="var(--muted)" font-weight="400" font-size="11.5">(wall 2 of 3 — the network level)</tspan></text>
+        <text x="40" y="750" fill="var(--muted)" font-size="11.5">default policy DROP · every rule written for BOTH IPv4 and IPv6 · the network-level enforcer, below the dead-end gateway and above the per-PC firewall</text>
 
         <!-- Col 1: Win10 OUTBOUND -->
         <rect x="32" y="764" width="288" height="306" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
@@ -172,14 +172,64 @@
         <text x="656" y="1010" fill="var(--muted)" font-size="10.5">log + rate-limit every denied</text>
         <text x="656" y="1026" fill="var(--muted)" font-size="10.5">Win10 egress = proof + alarm</text>
 
-        <!-- proof strip -->
-        <rect x="32" y="1086" width="896" height="46" rx="10" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="48" y="1106" fill="var(--fg)" font-size="11.5" font-weight="700">PROOF from the locked Win10:</text>
-        <text x="48" y="1123" font-size="11"><tspan fill="var(--accent-ink)" font-weight="600">RDP→host ✓</tspan><tspan fill="var(--muted)">   ·   </tspan><tspan fill="var(--danger)">ping 8.8.8.8 ✗ · ping -6 ✗ · browser ✗ · ping router ✗ · ping/SMB host ✗</tspan><tspan fill="var(--muted)">   ·   WAN capture = zero Win10 egress</tspan></text>
+        <!-- (proof strip moved to the very bottom — it proves the whole lockdown) -->
+      </g>
+
+      <!-- ===================== PC FIREWALL PANEL ===================== -->
+      <g>
+        <rect x="20" y="1102" width="920" height="426" rx="14" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.4"/>
+        <text x="40" y="1130" font-weight="700" fill="var(--fg)" font-size="15.5">PC FIREWALL — Windows Defender on every box  <tspan fill="var(--muted)" font-weight="400" font-size="11.5">(wall 3 of 3 — the host level)</tspan></text>
+        <text x="40" y="1148" fill="var(--muted)" font-size="11.5">set per machine with PowerShell · holds even if the router is swapped out · both profiles · IPv4 + IPv6</text>
+
+        <!-- Col A: WIN 10 kiosk -->
+        <rect x="32" y="1162" width="440" height="272" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
+        <text x="48" y="1186" font-weight="700" fill="var(--fg)" font-size="12.5">WIN 10 KIOSK — Defender</text>
+        <text x="360" y="1186" fill="var(--danger)" font-size="10.5" font-weight="700">outbound → BLOCK</text>
+
+        <text x="48" y="1216" font-size="12.5"><tspan fill="var(--accent)" font-weight="700">✓ ALLOW</tspan><tspan fill="var(--fg)">  → out · TCP 3389 → .137.11</tspan></text>
+        <text x="64" y="1232" fill="var(--muted)" font-size="10">the one outbound rule — RDP to the host</text>
+        <text x="48" y="1260" font-size="12.5"><tspan fill="var(--danger)" font-weight="700">✗ BLOCK</tspan><tspan fill="var(--fg)">  → all other outbound</tspan></text>
+        <text x="64" y="1276" fill="var(--muted)" font-size="10">DefaultOutboundAction = Block (Windows ships ALLOW-all)</text>
+        <text x="48" y="1304" font-size="12.5"><tspan fill="var(--danger)" font-weight="700">✗ BLOCK</tspan><tspan fill="var(--fg)">  → inbound (default)</tspan></text>
+        <text x="64" y="1320" fill="var(--muted)" font-size="10">pure client — not one inbound rule</text>
+        <text x="48" y="1348" font-size="12.5"><tspan fill="var(--accent-ink)" font-weight="700">● profile</tspan><tspan fill="var(--fg)"> = Public / untrusted</tspan></text>
+        <text x="64" y="1364" fill="var(--muted)" font-size="10">no discovery · no file &amp; printer sharing</text>
+        <text x="48" y="1392" font-size="12.5"><tspan fill="var(--accent-ink)" font-weight="700">● IPv6</tspan><tspan fill="var(--fg)"> disabled on the NIC</tspan></text>
+        <text x="64" y="1408" fill="var(--muted)" font-size="10">so v6 can't skirt the v4 dead-end gateway</text>
+
+        <!-- Col B: WIN 11 host -->
+        <rect x="488" y="1162" width="440" height="272" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
+        <text x="504" y="1186" font-weight="700" fill="var(--fg)" font-size="12.5">WIN 11 HOST — Defender</text>
+        <text x="802" y="1186" fill="var(--accent)" font-size="10.5" font-weight="700">outbound → normal</text>
+
+        <text x="504" y="1216" font-size="12.5"><tspan fill="var(--accent-ink)" font-weight="700">● link</tspan><tspan fill="var(--fg)"> = Public / untrusted (the Win10 side)</tspan></text>
+        <text x="520" y="1232" fill="var(--muted)" font-size="10">the host treats its own kiosk as a stranger</text>
+        <text x="504" y="1260" font-size="12.5"><tspan fill="var(--accent)" font-weight="700">✓ ALLOW</tspan><tspan fill="var(--fg)">  → in · TCP 3389 from .137.10</tspan></text>
+        <text x="520" y="1276" fill="var(--muted)" font-size="10">scoped to the kiosk IP — only RDP, only from it</text>
+        <text x="504" y="1304" font-size="12.5"><tspan fill="var(--danger)" font-weight="700">✗ BLOCK</tspan><tspan fill="var(--fg)">  → in · SMB 445 / File &amp; Print</tspan></text>
+        <text x="520" y="1320" fill="var(--muted)" font-size="10">no lateral move into the host</text>
+        <text x="504" y="1348" font-size="12.5"><tspan fill="var(--accent)" font-weight="700">✓ OUT</tspan><tspan fill="var(--fg)">   → the web (normal)</tspan></text>
+        <text x="520" y="1364" fill="var(--muted)" font-size="10">it IS the dirty box — the only one that reaches out</text>
+        <text x="504" y="1392" font-size="12.5"><tspan fill="var(--danger)" font-weight="700">✗ BLOCK</tspan><tspan fill="var(--fg)">  → inbound (default)</tspan></text>
+        <text x="520" y="1408" fill="var(--muted)" font-size="10">only the one 3389 rule opens a port</text>
+
+        <!-- the commands -->
+        <rect x="32" y="1446" width="896" height="74" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
+        <text x="48" y="1465" fill="var(--fg)" font-size="11" font-weight="700">the commands that set it — PowerShell (Run as administrator):</text>
+        <text x="48" y="1483" fill="var(--muted)" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"><tspan fill="var(--fg)" font-weight="700">Win10  </tspan>Set-NetFirewallProfile -All -DefaultInboundAction Block -DefaultOutboundAction Block</text>
+        <text x="48" y="1499" fill="var(--muted)" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"><tspan fill="var(--fg)" font-weight="700">Win10  </tspan>New-NetFirewallRule -Direction Outbound -Action Allow -Protocol TCP -RemotePort 3389 -RemoteAddress 192.168.137.11</text>
+        <text x="48" y="1515" fill="var(--muted)" font-size="10" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"><tspan fill="var(--fg)" font-weight="700">Win11  </tspan>New-NetFirewallRule -Direction Inbound  -Action Allow -Protocol TCP -LocalPort 3389  -RemoteAddress 192.168.137.10</text>
+      </g>
+
+      <!-- ===================== PROOF STRIP (whole lockdown) ===================== -->
+      <g>
+        <rect x="20" y="1544" width="920" height="46" rx="10" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.4"/>
+        <text x="40" y="1564" fill="var(--fg)" font-size="11.5" font-weight="700">PROOF from the locked Win10:</text>
+        <text x="40" y="1581" font-size="11"><tspan fill="var(--accent-ink)" font-weight="600">RDP→host ✓</tspan><tspan fill="var(--muted)">   ·   </tspan><tspan fill="var(--danger)">ping 8.8.8.8 ✗ · ping -6 ✗ · browser ✗ · ping router ✗ · ping/SMB host ✗</tspan><tspan fill="var(--muted)">   ·   WAN capture = zero Win10 egress</tspan></text>
       </g>
     </svg>
 
-    <figcaption>The Win&nbsp;10 kiosk never touches the web &mdash; it speaks RDP (3389) to the single internet-facing Win&nbsp;11&nbsp;Pro host, which does all the risky work. The firewall panel is the exact lockdown: outbound is <strong>default-DROP</strong> with a single ALLOW (host:3389); inbound is DROP-everything (it&rsquo;s a pure client); the host edge takes no WAN forward and runs with UPnP off. Every wall is enforced twice &mdash; a host setting (dead-end gateway) <em>and</em> a router rule &mdash; and every rule is written for IPv4 <em>and</em> IPv6.</figcaption>
+    <figcaption>The Win&nbsp;10 kiosk never touches the web &mdash; it speaks RDP (3389) to the single internet-facing Win&nbsp;11&nbsp;Pro host, which does all the risky work. The firewall panel is the exact lockdown: outbound is <strong>default-DROP</strong> with a single ALLOW (host:3389); inbound is DROP-everything (it&rsquo;s a pure client); the host edge takes no WAN forward and runs with UPnP off. Every wall is enforced <strong>three independent ways</strong> &mdash; the Win&nbsp;10&rsquo;s dead-end gateway, a router firewall rule, <em>and</em> Windows Defender Firewall on each PC &mdash; so pulling any one layer still leaves the kiosk sealed. Every rule is written for IPv4 <em>and</em> IPv6.</figcaption>
   </figure>
 
   <div class="legend">
