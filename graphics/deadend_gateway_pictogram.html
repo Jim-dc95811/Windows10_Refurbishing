@@ -1,0 +1,137 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Dead-End Gateway</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --line:#9aa6bd;
+    --accent:#1f7a46; --accent-ink:#0c3f22; --danger:#c0392b; --danger-ink:#7f241a;
+    --zone:#eef1f6; --zone-line:#c3ccde; --chip:#eaf3ee; --chipr:#f7e7e4; --sky:#e7eefb; --sky-line:#9cb6e6;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --chipr:#2c1714; --sky:#121d33; --sky-line:#36507d; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --chipr:#2c1714; --sky:#121d33; --sky-line:#36507d; color-scheme:dark;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{padding-block:26px;
+    padding-left:max(18px,env(safe-area-inset-left,0px));
+    padding-right:max(18px,env(safe-area-inset-right,0px));
+    max-width:940px;margin:0 auto;}
+  h1{font:600 23px/1.2 "Space Grotesk","Inter",system-ui,sans-serif;margin:0 0 3px;text-wrap:balance;}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:13.5px;}
+  figure{margin:0;background:var(--panel);border:1px solid var(--zone-line);border-radius:14px;padding:12px;overflow-x:auto;}
+  svg{display:block;max-width:100%;height:auto;min-width:720px;}
+  .rows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0 0;}
+  @media(max-width:700px){.rows{grid-template-columns:1fr;}}
+  .chip{border-radius:12px;padding:12px 14px;font-size:12.8px;border:1px solid var(--zone-line);background:var(--panel);}
+  .chip.g{border-left:4px solid var(--accent);}
+  .chip.r{border-left:4px solid var(--danger);}
+  .chip h3{margin:0 0 4px;font:600 13.5px/1.25 "Inter",sans-serif;}
+  .chip p{margin:0;color:var(--muted);}
+  .why{margin:14px 0 0;background:var(--panel);border:1px solid var(--zone-line);border-radius:12px;padding:13px 16px;font-size:13px;}
+  .why b{color:var(--fg);} .why span{color:var(--muted);}
+  @page{size:Letter;margin:12mm;}
+  figure,.rows,.chip,.why{break-inside:avoid;}
+</style>
+
+<div class="wrap">
+  <h1>How a dead-end gateway locks a PC to the LAN</h1>
+  <p class="sub">A PC&rsquo;s <b>gateway</b> is the only road off its own street. Leave it <b>blank</b> (or point it at a dead end) and the PC can still talk to its neighbors on the street &mdash; but there is no road to the internet, in <em>or</em> out.</p>
+
+  <figure>
+    <svg viewBox="0 0 900 560" role="img" aria-label="Diagram: the internet is a cloud at the top. Below it is 'your LAN', one street. On the street are two PCs. The left PC has a gateway set to 192.168.2.1, so there is an open road up through the gateway to the internet — it can reach the internet. The right PC has a blank gateway, so where the road would leave the street there is a brick wall and a red X — it has no road to the internet, and the internet has no road back to it. A green two-way arrow between the two PCs shows they can still talk to each other on the same street. The point: no gateway means no route off the local subnet, dropped by the PC's own network stack before any firewall.">
+      <defs>
+        <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+        <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--danger)"/></marker>
+      </defs>
+
+      <!-- INTERNET cloud -->
+      <g>
+        <rect x="320" y="14" width="260" height="60" rx="30" fill="var(--sky)" stroke="var(--sky-line)" stroke-width="1.6"/>
+        <text x="450" y="40" text-anchor="middle" font-weight="700" fill="var(--fg)" font-size="15">THE INTERNET</text>
+        <text x="450" y="59" text-anchor="middle" fill="var(--muted)" font-size="11.5">everywhere else &mdash; and everyone out there</text>
+      </g>
+
+      <!-- LAN zone (the street) -->
+      <g>
+        <rect x="40" y="150" width="820" height="360" rx="16" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.6" stroke-dasharray="2 6"/>
+        <text x="60" y="178" fill="var(--muted)" font-size="12.5" font-weight="700" letter-spacing=".04em">YOUR LAN &mdash; one street</text>
+        <!-- the street line -->
+        <rect x="40" y="446" width="820" height="2" fill="var(--line)"/>
+        <text x="450" y="470" text-anchor="middle" fill="var(--muted)" font-size="11">the street = everyone whose address starts 192.168.2.&hellip; (reached directly, no gateway needed)</text>
+      </g>
+
+      <!-- ================= LEFT: PC WITH A GATEWAY (open road) ================= -->
+      <!-- open gate in the zone wall -->
+      <g>
+        <rect x="196" y="140" width="128" height="22" rx="6" fill="var(--chip)" stroke="var(--accent)" stroke-width="1.4"/>
+        <text x="260" y="155" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="700">GATEWAY (open road)</text>
+      </g>
+      <!-- green road up to the internet -->
+      <path d="M260 300 L260 162" fill="none" stroke="var(--accent)" stroke-width="3" marker-end="url(#ag)"/>
+      <path d="M260 140 L260 76" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="1 0" marker-end="url(#ag)"/>
+      <text x="274" y="120" fill="var(--accent-ink)" font-size="11" font-weight="600">in &amp; out ✓</text>
+      <!-- PC card -->
+      <g>
+        <rect x="150" y="300" width="220" height="120" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+        <text x="170" y="326" font-weight="700" fill="var(--fg)" font-size="14.5">A normal PC</text>
+        <text x="170" y="349" fill="var(--fg)" font-size="12.5">gateway = <tspan font-weight="700" fill="var(--accent-ink)">192.168.2.1</tspan></text>
+        <text x="170" y="369" fill="var(--muted)" font-size="11.5">&ldquo;for anything off my street,</text>
+        <text x="170" y="385" fill="var(--muted)" font-size="11.5">hand it to the gateway.&rdquo;</text>
+        <text x="170" y="408" fill="var(--accent-ink)" font-size="12" font-weight="700">→ has a road to the internet</text>
+      </g>
+
+      <!-- ================= RIGHT: PC WITH NO GATEWAY (dead end) ================= -->
+      <!-- brick wall where the road would leave -->
+      <g>
+        <rect x="576" y="140" width="128" height="22" rx="4" fill="var(--chipr)" stroke="var(--danger)" stroke-width="1.6"/>
+        <text x="640" y="155" text-anchor="middle" fill="var(--danger-ink)" font-size="11" font-weight="700">DEAD END &mdash; no road</text>
+        <!-- brick hatch -->
+        <line x1="588" y1="151" x2="692" y2="151" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+        <line x1="610" y1="140" x2="610" y2="162" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+        <line x1="640" y1="140" x2="640" y2="162" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+        <line x1="670" y1="140" x2="670" y2="162" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+      </g>
+      <!-- red road hits the wall -->
+      <path d="M640 300 L640 168" fill="none" stroke="var(--danger)" stroke-width="3" stroke-dasharray="7 5"/>
+      <line x1="626" y1="196" x2="654" y2="210" stroke="var(--danger)" stroke-width="3.4"/>
+      <line x1="654" y1="196" x2="626" y2="210" stroke="var(--danger)" stroke-width="3.4"/>
+      <text x="664" y="188" fill="var(--danger-ink)" font-size="11" font-weight="700">blocked</text>
+      <!-- no road from internet back down either -->
+      <text x="664" y="116" fill="var(--muted)" font-size="10.5">no road back from the internet,</text>
+      <text x="664" y="130" fill="var(--muted)" font-size="10.5">so nothing out there can reach it</text>
+      <!-- PC card -->
+      <g>
+        <rect x="530" y="300" width="220" height="120" rx="12" fill="var(--panel)" stroke="var(--danger)" stroke-width="2"/>
+        <text x="550" y="326" font-weight="700" fill="var(--fg)" font-size="14.5">A locked PC</text>
+        <text x="550" y="349" fill="var(--fg)" font-size="12.5">gateway = <tspan font-weight="700" fill="var(--danger-ink)">(blank)</tspan></text>
+        <text x="550" y="369" fill="var(--muted)" font-size="11.5">&ldquo;off my street? I have</text>
+        <text x="550" y="385" fill="var(--muted)" font-size="11.5">nowhere to send it.&rdquo; → dropped</text>
+        <text x="550" y="408" fill="var(--danger-ink)" font-size="12" font-weight="700">→ no road out, no road in</text>
+      </g>
+
+      <!-- neighbor-to-neighbor on the street: still works -->
+      <path d="M372 400 L528 400" fill="none" stroke="var(--accent)" stroke-width="2.4" marker-start="url(#ag)" marker-end="url(#ag)"/>
+      <rect x="396" y="388" width="108" height="24" rx="12" fill="var(--chip)" stroke="var(--accent)" stroke-width="1"/>
+      <text x="450" y="404" text-anchor="middle" fill="var(--accent-ink)" font-size="10.8" font-weight="700">same street → still talk</text>
+      <text x="450" y="432" text-anchor="middle" fill="var(--muted)" font-size="10.5">(this is how a seat still reaches the host)</text>
+    </svg>
+
+    <figcaption style="color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.55;">A PC reaches any address <strong>on its own street</strong> (its subnet) directly. For <em>anything else</em>, it hands the packet to its <strong>gateway</strong>. Give it no gateway and it has nowhere to send off-street traffic &mdash; its own network stack drops it, <strong>before any firewall is even consulted</strong>. So the locked PC can&rsquo;t call out (no beacons, no downloads, no leaks) and nothing from the internet can be routed back to it &mdash; yet it still talks freely to its neighbors on the same street.</figcaption>
+  </figure>
+
+  <div class="rows">
+    <div class="chip r"><h3>✗ Can&rsquo;t get out</h3><p>No road off the street &mdash; the PC can&rsquo;t reach the internet, so it can&rsquo;t phone home, download, or leak anything.</p></div>
+    <div class="chip r"><h3>✗ Can&rsquo;t be reached from out</h3><p>With no return road, the internet has no way to route a reply back to it &mdash; it&rsquo;s invisible to the outside.</p></div>
+    <div class="chip g"><h3>✓ Still works on the LAN</h3><p>Same-street neighbors are reached directly, no gateway needed &mdash; so the seat still opens the host&rsquo;s map/screen.</p></div>
+  </div>
+
+  <div class="why">
+    <b>Why it&rsquo;s strong:</b> <span>this is enforced by the PC&rsquo;s own routing table, not by a rule you have to trust &mdash; a box with no gateway simply has no route off its subnet. It needs no firewall, no software, and no cloud. Make it <b>static</b> (DHCP off) and the address can&rsquo;t be quietly handed a gateway later. That is the whole airgap: the PC is on the network, and off the internet, at the same time.</span>
+  </div>
+</div>
