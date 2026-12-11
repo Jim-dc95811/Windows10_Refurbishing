@@ -1,0 +1,519 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Shield 11 Technical Reference</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --faint:#8893a8; --line:#9aa6bd;
+    --accent:#1f7a46; --accent-ink:#0c3f22; --danger:#c0392b; --danger-ink:#7f241a;
+    --warn:#b06a00; --warn-ink:#7a4a00; --ink2:#2b3a57;
+    --zone:#eef1f6; --zone-line:#c3ccde; --chip:#eaf3ee; --sky:#e7eefb; --sky-line:#9cb6e6;
+    --code-bg:#0f1626; --code-fg:#dbe6f5;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --faint:#73839f; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6; --ink2:#aebfe0;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --sky:#121d33; --sky-line:#36507d;
+    --code-bg:#0b1120; --code-fg:#cfe0f5; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --faint:#73839f; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6; --ink2:#aebfe0;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --sky:#121d33; --sky-line:#36507d;
+    --code-bg:#0b1120; --code-fg:#cfe0f5; color-scheme:dark;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14.5px/1.62 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{max-width:820px;margin:0 auto;
+    padding-left:max(22px,env(safe-area-inset-left,0px));
+    padding-right:max(22px,env(safe-area-inset-right,0px));
+    padding-block:30px;}
+  h1{font:600 30px/1.15 "Space Grotesk","Inter",sans-serif;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em;}
+  h2{font:600 20px/1.2 "Space Grotesk","Inter",sans-serif;margin:0 0 10px;color:var(--fg);
+     padding-bottom:7px;border-bottom:2px solid var(--accent);}
+  h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;}
+  h3{font:600 15px/1.3 "Inter",sans-serif;margin:20px 0 5px;color:var(--ink2);}
+  p{margin:9px 0;}
+  .lead{color:var(--muted);font-size:15px;}
+  section{margin:0 0 6px;}
+  .sec{break-before:page;padding-top:4px;}
+  ul,ol{margin:8px 0;padding-left:22px;}
+  li{margin:4px 0;}
+  b,strong{color:var(--fg);}
+  code{font:13px/1.5 "SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+    background:var(--zone);border:1px solid var(--zone-line);border-radius:5px;padding:1px 5px;color:var(--ink2);}
+  pre{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:13px 15px;overflow-x:auto;
+    font:12.5px/1.6 "SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;margin:10px 0;border:1px solid #223;}
+  pre code{background:none;border:0;padding:0;color:inherit;}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px;}
+  th,td{border:1px solid var(--zone-line);padding:7px 10px;text-align:left;vertical-align:top;}
+  th{background:var(--zone);font-weight:600;color:var(--ink2);}
+  td code{font-size:12px;}
+  figure{margin:16px 0;}
+  svg{display:block;max-width:100%;height:auto;}
+  figcaption{color:var(--faint);font-size:12px;margin-top:6px;text-align:center;}
+  .box{background:var(--panel);border:1px solid var(--zone-line);border-left:4px solid var(--accent);
+    border-radius:10px;padding:12px 15px;margin:13px 0;font-size:13.5px;}
+  .box.warn{border-left-color:var(--warn);}
+  .box.danger{border-left-color:var(--danger);}
+  .box b{color:var(--fg);}
+  .box .t{font:600 13px/1.3 "Inter",sans-serif;color:var(--ink2);margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;}
+  .cover{min-height:94vh;display:flex;flex-direction:column;justify-content:center;}
+  .eyebrow{font:600 12px/1 "Inter",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;}
+  .cover h1{font-size:46px;line-height:1.02;margin:0 0 4px;}
+  .cover .st{font:500 21px/1.3 "Space Grotesk","Inter",sans-serif;color:var(--muted);margin:0 0 22px;}
+  .cover .one{font-size:16px;color:var(--fg);max-width:620px;margin:0 0 26px;}
+  .meta{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--muted);border-top:1px solid var(--zone-line);padding-top:16px;}
+  .meta b{color:var(--ink2);}
+  .toc{margin-top:30px;border-top:1px solid var(--zone-line);padding-top:16px;}
+  .toc .t{font:600 11.5px/1 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
+  .toc ol{columns:2;column-gap:36px;margin:0;padding-left:18px;font-size:13.5px;}
+  .toc li{margin:3px 0;color:var(--ink2);}
+  .kv{font-size:13px;color:var(--muted);}
+  .kv b{color:var(--ink2);}
+  .foot{margin-top:26px;border-top:1px solid var(--zone-line);padding-top:12px;color:var(--faint);font-size:11.5px;}
+  @page{size:Letter;margin:16mm 15mm;}
+  @media print{
+    .wrap{padding:0;max-width:none;}
+    p,li,.box,.kv{break-inside:avoid;}
+    figure,table,pre{break-inside:avoid;}
+    h2,h3{break-after:avoid;}
+  }
+</style>
+
+<div class="wrap">
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <p class="eyebrow">Technical Reference Manual</p>
+  <h1>Shield&nbsp;11</h1>
+  <p class="st">Live screen, sound and controls to any browser &mdash; nothing installed on the seat.</p>
+  <p class="one">A strong Windows&nbsp;11 host stays logged in at its own console and broadcasts its live desktop &mdash; picture, audio and keyboard/mouse &mdash; to any number of browser &ldquo;seats&rdquo; on the local network. A seat installs nothing and gives up nothing: it opens a browser and keeps its own operating system and every program intact. This manual explains, from the ground up, exactly how each piece works.</p>
+  <div class="meta">
+    <span><b>Edition</b><br>Built for <code>party_pc.py</code> v8</span>
+    <span><b>Services</b><br>:8090 video &middot; :8091 audio &middot; :8092 control</span>
+    <span><b>Host</b><br>Windows&nbsp;11 + Python&nbsp;3 + FFmpeg</span>
+    <span><b>Seat</b><br>Any device with a browser</span>
+  </div>
+  <div class="toc">
+    <p class="t">Contents</p>
+    <ol>
+      <li>Theory of Operation</li>
+      <li>Function One &mdash; Video</li>
+      <li>Function Two &mdash; Audio</li>
+      <li>Function Three &mdash; Mouse &amp; Keyboard</li>
+      <li>Security</li>
+      <li>Prior Art &amp; What&rsquo;s New</li>
+      <li>Software Documentation</li>
+      <li>Troubleshooting</li>
+      <li>Glossary</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== 1. THEORY ============================== -->
+<section class="sec">
+  <h2><span class="n">1.</span>&nbsp; Theory of Operation</h2>
+
+  <p class="lead">Shield&nbsp;11 turns one capable computer into a screen, a speaker and a keyboard that any other screen on the network can borrow &mdash; through nothing but a web browser.</p>
+
+  <h3>What it is</h3>
+  <p>One strong Windows&nbsp;11 machine is the <b>host</b>. It stays signed in and running at its own physical console &mdash; its real monitor keeps showing the real desktop. Shield&nbsp;11 captures that live console and serves it to any number of <b>seats</b>: other computers, tablets or phones, each running only a web browser. A seat watches the host&rsquo;s screen, hears its sound, and &mdash; when the viewer chooses &mdash; drives its keyboard and mouse. Nothing is installed on a seat, and nothing on the seat is wiped or changed. The seat keeps its own operating system and every program; it simply points a browser at the host&rsquo;s address and gains a second computer.</p>
+
+  <h3>Why the host stays at its own console (and is never remoted into)</h3>
+  <p>A remote-desktop session (RDP) does the opposite job: it <b>relocates</b> the one interactive desktop to whoever connects, and <b>locks</b> the physical console behind a sign-in screen. If Shield&nbsp;11 worked that way, the instant one seat connected, the host&rsquo;s monitor &mdash; and every other seat&rsquo;s view &mdash; would go dark. So Shield&nbsp;11 does not take the desktop; it <b>mirrors</b> the console that is already live. The host is never RDP&rsquo;d into. Everyone watches the same real screen at once, and whoever is driving moves the one real cursor. This is why Shield&nbsp;11 is a <i>console mirror</i>, not a remote session.</p>
+
+  <h3>The three services</h3>
+  <p>The host runs one small program (<code>party_pc.py</code>) that stands up three independent network services, each on its own TCP port and its own thread. They share no state with one another.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 300" role="img" aria-label="Architecture diagram. On the left, the Windows 11 host runs three services: an HTTP server on port 8090 that serves one web page and the MJPEG video stream, fed by FFmpeg capturing the desktop; a WebSocket on port 8091 carrying raw PCM audio captured by WASAPI loopback; and a WebSocket on port 8092 that receives keyboard and mouse events and injects them with Win32 SendInput. On the right, a seat's browser shows the page: the video in an image element, audio played by the Web Audio API, and the browser's own keyboard and mouse events sent back over port 8092.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--sky-line)"/></marker>
+      </defs>
+      <!-- host panel -->
+      <rect x="8" y="12" width="300" height="276" rx="12" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.5"/>
+      <text x="24" y="34" font-weight="700" font-size="13" fill="var(--fg)">WINDOWS 11 HOST &mdash; the console</text>
+      <!-- capture sources -->
+      <rect x="24" y="48" width="126" height="40" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="87" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">FFmpeg gdigrab</text>
+      <text x="87" y="80" text-anchor="middle" font-size="10" fill="var(--muted)">grabs the screen</text>
+      <rect x="166" y="48" width="126" height="40" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="229" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">WASAPI loopback</text>
+      <text x="229" y="80" text-anchor="middle" font-size="10" fill="var(--muted)">taps the sound</text>
+      <!-- services -->
+      <rect x="24" y="108" width="268" height="40" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="36" y="126" font-size="11.5" font-weight="700" fill="var(--fg)">:8090 HTTP</text>
+      <text x="36" y="140" font-size="10" fill="var(--muted)">the page + MJPEG video stream</text>
+      <rect x="24" y="156" width="268" height="40" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/>
+      <text x="36" y="174" font-size="11.5" font-weight="700" fill="var(--fg)">:8091 WebSocket</text>
+      <text x="36" y="188" font-size="10" fill="var(--muted)">raw PCM audio, out to the seat</text>
+      <rect x="24" y="204" width="268" height="40" rx="8" fill="var(--panel)" stroke="var(--sky-line)" stroke-width="1.5"/>
+      <text x="36" y="222" font-size="11.5" font-weight="700" fill="var(--fg)">:8092 WebSocket</text>
+      <text x="36" y="236" font-size="10" fill="var(--muted)">keyboard/mouse in &rarr; Win32 SendInput</text>
+      <text x="24" y="268" font-size="10.5" fill="var(--faint)">three ports, three threads, no shared state</text>
+      <!-- seat panel -->
+      <rect x="452" y="12" width="300" height="276" rx="12" fill="var(--sky)" stroke="var(--sky-line)" stroke-width="1.5"/>
+      <text x="468" y="34" font-weight="700" font-size="13" fill="var(--fg)">SEAT &mdash; a browser, nothing installed</text>
+      <rect x="468" y="108" width="268" height="40" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="480" y="126" font-size="11.5" font-weight="700" fill="var(--fg)">&lt;img&gt; video</text>
+      <text x="480" y="140" font-size="10" fill="var(--muted)">native motion-JPEG, no plugin</text>
+      <rect x="468" y="156" width="268" height="40" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="480" y="174" font-size="11.5" font-weight="700" fill="var(--fg)">Web Audio API</text>
+      <text x="480" y="188" font-size="10" fill="var(--muted)">plays the PCM, gapless</text>
+      <rect x="468" y="204" width="268" height="40" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+      <text x="480" y="222" font-size="11.5" font-weight="700" fill="var(--fg)">browser input events</text>
+      <text x="480" y="236" font-size="10" fill="var(--muted)">mouse + keyboard &rarr; back to :8092</text>
+      <!-- arrows -->
+      <path d="M292 128 L468 128" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#a1)"/>
+      <path d="M292 176 L468 176" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#a1)"/>
+      <path d="M468 224 L292 224" fill="none" stroke="var(--sky-line)" stroke-width="2" marker-end="url(#a2)"/>
+      <!-- capture to service -->
+      <path d="M87 88 L87 108" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a1)"/>
+      <path d="M229 88 L160 156" fill="none" stroke="var(--line)" stroke-width="1.5" marker-end="url(#a1)"/>
+    </svg>
+    <figcaption>The whole machine on one page: two capture sources, three one-way services, a browser that needs no software.</figcaption>
+  </figure>
+
+  <h3>Four design principles</h3>
+  <ul>
+    <li><b>Nothing on the seat.</b> A browser is the one program every device already has. The seat needs no app, no client, no driver &mdash; so any phone, tablet or stranded PC qualifies, and the seat keeps everything it already had.</li>
+    <li><b>Self-contained host.</b> The capability is one standard-library Python script plus two common tools (FFmpeg, one audio library). There is no VNC server, no gateway, no container, no cloud account and no licence.</li>
+    <li><b>Isolation by design.</b> Video, audio and control are three separate services on three ports. Audio turning on, off, or failing never touches the picture or the controls. One service can die and be restarted without disturbing the others.</li>
+    <li><b>Local-network trust.</b> Shield&nbsp;11 is built for one trusted LAN. That single assumption is what lets the services stay simple; the <a>Security</a> section states exactly what that does and does not cover.</li>
+  </ul>
+
+  <h3>Where it sits</h3>
+  <p>The <i>mechanism</i> &mdash; sending a screen, sound and input to a browser &mdash; is not new; mature tools do it (see <b>Prior Art</b>). What is uncommon is the <i>assembly</i>: a local, self-contained, single-script console mirror that costs nothing, installs nothing on the seat, and wipes nothing &mdash; aimed squarely at giving capable-but-stranded computers a second job without taking away their first. Shield&nbsp;11 is a novel packaging of well-understood parts, and this manual is written so that anyone &mdash; or any AI they hand it to &mdash; can verify that claim.</p>
+</section>
+
+<!-- ============================== 2. VIDEO ============================== -->
+<section class="sec">
+  <h2><span class="n">2.</span>&nbsp; Function One &mdash; Video</h2>
+  <p class="lead">Goal: the host&rsquo;s live screen inside an ordinary <code>&lt;img&gt;</code> tag &mdash; no browser plugin, no video player, no JavaScript decoder.</p>
+
+  <h3>The idea: Motion JPEG</h3>
+  <p>A web browser has, since the earliest days, understood one trick for live video with no plugin: a single HTTP response that never ends and keeps replacing its own body with a fresh JPEG. The content type is <code>multipart/x-mixed-replace</code>. Point an <code>&lt;img&gt;</code> at such a response and the browser swaps the picture every time a new JPEG arrives. That is &ldquo;Motion JPEG&rdquo; (MJPEG). Shield&nbsp;11 uses it because it needs nothing on the seat but a browser, and no decoding code of our own.</p>
+
+  <h3>Capturing the screen with FFmpeg</h3>
+  <p>FFmpeg&rsquo;s <code>gdigrab</code> input grabs the Windows desktop and encodes a continuous stream of JPEG frames to its standard output:</p>
+  <pre><code>ffmpeg -loglevel error -f gdigrab -draw_mouse 0 \
+       -framerate 24 -i desktop \
+       -vf scale=1600:-2 \
+       -f image2pipe -vcodec mjpeg -q:v 7 -flush_packets 1 pipe:1</code></pre>
+  <table>
+    <tr><th>Flag</th><th>What it does</th></tr>
+    <tr><td><code>-f gdigrab -i desktop</code></td><td>Capture the whole Windows desktop (the live console) as video.</td></tr>
+    <tr><td><code>-draw_mouse 0</code></td><td>Do <b>not</b> paint the host&rsquo;s cursor into the frame. The seat sees its own local pointer instead &mdash; see &ldquo;The cursor&rdquo; below.</td></tr>
+    <tr><td><code>-framerate 24</code></td><td>Capture 24 frames per second. Tunable 10&ndash;30 via the <code>FPS</code> constant: higher is smoother, more bandwidth.</td></tr>
+    <tr><td><code>-vf scale=1600:-2</code></td><td>Scale the width to 1600&nbsp;px, height kept in proportion (the <code>-2</code> keeps it an even number the encoder accepts).</td></tr>
+    <tr><td><code>-vcodec mjpeg -q:v 7</code></td><td>Encode each frame as a JPEG at quality 7 (2 = best &hellip; 31 = worst).</td></tr>
+    <tr><td><code>-f image2pipe -flush_packets 1 pipe:1</code></td><td>Write the JPEGs to standard output as they are made, flushing each one immediately so none sit in a buffer adding latency.</td></tr>
+  </table>
+
+  <h3>Framing the stream in Python</h3>
+  <p>The Python program reads FFmpeg&rsquo;s output in 64&nbsp;KB chunks and cuts it into whole JPEGs. Every JPEG begins with the two bytes <code>FF D8</code> (Start Of Image) and ends with <code>FF D9</code> (End Of Image); the code buffers bytes until it has a complete <code>D8&hellip;D9</code> run, emits that as one frame, and keeps the remainder for the next. The newest frame is stored in a single shared variable guarded by a condition variable, with a sequence counter so each viewer can tell when a new frame is ready.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 92" role="img" aria-label="Video pipeline: FFmpeg gdigrab produces JPEG frames, Python splits them on start- and end-of-image markers into a shared latest-frame buffer, the HTTP server wraps each in a multipart boundary, and the browser's image element displays it.">
+      <defs><marker id="v1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+      <g font-size="11" font-weight="600" fill="var(--fg)">
+        <rect x="4" y="22" width="150" height="48" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="79" y="44" text-anchor="middle">FFmpeg gdigrab</text><text x="79" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">JPEG frames</text>
+        <rect x="192" y="22" width="150" height="48" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="267" y="44" text-anchor="middle">split D8&hellip;D9</text><text x="267" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">latest-frame buffer</text>
+        <rect x="380" y="22" width="150" height="48" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="455" y="44" text-anchor="middle">:8090 multipart</text><text x="455" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">x-mixed-replace</text>
+        <rect x="568" y="22" width="150" height="48" rx="9" fill="var(--sky)" stroke="var(--sky-line)"/><text x="643" y="44" text-anchor="middle">&lt;img&gt;</text><text x="643" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">native display</text>
+      </g>
+      <g stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#v1)">
+        <path d="M154 46 L192 46"/><path d="M342 46 L380 46"/><path d="M530 46 L568 46"/>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>Serving it &mdash; the fan-out</h3>
+  <p>The HTTP service at <code>:8090</code> answers <code>/stream.mjpg</code> with the never-ending multipart response. For each viewer it loops: wait for a new frame, then write one part &mdash;</p>
+  <pre><code>--frameboundary
+Content-Type: image/jpeg
+Content-Length: &lt;N&gt;
+
+&lt;the JPEG bytes&gt;
+</code></pre>
+  <p>&mdash; and flushes it. Because every viewer reads from the <b>same</b> shared latest-frame buffer, capture happens once no matter how many seats are watching; the host does not re-encode per viewer. If FFmpeg ever stops, the capture loop restarts it after two seconds without disturbing the audio or control services.</p>
+
+  <h3>The cursor &mdash; a hard-won detail</h3>
+  <div class="box">
+    <p class="t">Lesson learned</p>
+    <p>With the host cursor painted into the frame, a seat sees <b>two</b> pointers (its own, plus the captured one) and, because the captured one lags behind by the video latency, the operator chases the delayed dot and the motion turns &ldquo;drunken.&rdquo; The fix is <b>not</b> to hide the local pointer &mdash; that makes the chase worse. The fix is <code>-draw_mouse 0</code>: drop the host cursor from the capture entirely and let the browser show the viewer&rsquo;s own, zero-latency pointer. One pointer, no lag, no wobble.</p>
+  </div>
+
+  <h3>Full-screen and latency</h3>
+  <p>The page sizes the <code>&lt;img&gt;</code> to the whole window with <code>object-fit:&nbsp;contain</code>, so the picture fills the seat with letterbox bars if the shapes differ. For a true edge-to-edge image, set both machines to the <b>same display resolution</b> (the host first, then the seat). Latency is kept low by disabling Nagle&rsquo;s algorithm (<code>TCP_NODELAY</code>) on the connection, FFmpeg&rsquo;s <code>-flush_packets&nbsp;1</code>, and flushing each frame to the socket the moment it is written.</p>
+
+  <h3>Why MJPEG, and its one honest limit</h3>
+  <p>MJPEG wins on <b>simplicity</b>: every browser supports it with no player, no codec setup and no JavaScript, which is exactly the &ldquo;nothing on the seat&rdquo; promise. Its cost is <b>bandwidth</b> &mdash; each frame is a full JPEG, so it uses far more network than a modern video codec would. On a wired or 5&nbsp;GHz LAN this is a non-issue for a handful of seats; if many seats or thinner Wi-Fi ever strain it, the planned upgrade is H.264 (hardware-encoded) decoded in the browser by WebCodecs &mdash; roughly half the latency and a fifth to a tenth of the bandwidth &mdash; while keeping the three services independent. That is a future enhancement, not a dependency.</p>
+</section>
+
+<!-- ============================== 3. AUDIO ============================== -->
+<section class="sec">
+  <h2><span class="n">3.</span>&nbsp; Function Two &mdash; Audio</h2>
+  <p class="lead">Goal: the host&rsquo;s sound in the seat&rsquo;s browser, in step with the picture &mdash; and, as with video, no codec and nothing installed.</p>
+
+  <h3>Tapping the sound: WASAPI loopback</h3>
+  <p>Windows mixes everything an application plays into a single <b>output endpoint</b> (the speakers or headphones you hear). WASAPI <i>loopback</i> is the official way to read that mixed output back as a recording stream &mdash; it is what screen recorders and OBS use. It taps the default output endpoint <b>directly</b>, so it is independent of the machine&rsquo;s particular sound card or drivers.</p>
+  <div class="box warn">
+    <p class="t">Dead end &mdash; don&rsquo;t re-chase it</p>
+    <p>An earlier attempt captured desktop audio through FFmpeg&rsquo;s <code>dshow</code> &ldquo;Stereo&nbsp;Mix&rdquo; device. It opened and ran but recorded near-silence, because Stereo&nbsp;Mix is endpoint- and driver-specific and records nothing when audio is routed elsewhere. FFmpeg also cannot do WASAPI loopback reliably on Windows. The working path is the <b>PyAudioWPatch</b> library &mdash; a fork of PortAudio that exposes WASAPI loopback &mdash; which installs cleanly on current Python.</p>
+  </div>
+
+  <h3>Reading and fanning out the PCM</h3>
+  <p>At start-up the program probes the default output&rsquo;s loopback device and reads its native <b>sample rate</b> and <b>channel count</b> (commonly 48&nbsp;kHz, 2 channels). It opens that stream as 16-bit samples (falling back to 32-bit float, converted to 16-bit, if the card insists) in roughly 100&nbsp;ms blocks. Each block of raw, interleaved PCM is handed to every connected audio seat through its own small queue; if a seat falls behind, its oldest block is dropped so a slow viewer can never stall the others.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 92" role="img" aria-label="Audio pipeline: WASAPI loopback captures PCM, Python fans it to each audio client over a WebSocket on port 8091, and the browser's Web Audio API schedules it gaplessly for playback.">
+      <defs><marker id="au1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+      <g font-size="11" font-weight="600" fill="var(--fg)">
+        <rect x="4" y="22" width="168" height="48" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="88" y="44" text-anchor="middle">WASAPI loopback</text><text x="88" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">16-bit PCM, ~100 ms</text>
+        <rect x="214" y="22" width="168" height="48" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="298" y="44" text-anchor="middle">:8091 WebSocket</text><text x="298" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">raw PCM, per-client queue</text>
+        <rect x="424" y="22" width="168" height="48" rx="9" fill="var(--sky)" stroke="var(--sky-line)"/><text x="508" y="44" text-anchor="middle">Web Audio API</text><text x="508" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">gapless playhead</text>
+        <rect x="634" y="22" width="122" height="48" rx="9" fill="var(--sky)" stroke="var(--sky-line)"/><text x="695" y="48" text-anchor="middle">speakers</text>
+      </g>
+      <g stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#au1)">
+        <path d="M172 46 L214 46"/><path d="M382 46 L424 46"/><path d="M592 46 L634 46"/>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>The transport: a hand-rolled WebSocket</h3>
+  <p>Audio travels over a WebSocket on <code>:8091</code>, written in plain Python with no library. The handshake follows the WebSocket standard: take the browser&rsquo;s <code>Sec-WebSocket-Key</code>, append the fixed GUID <code>258EAFA5-E914-47DA-95CA-C5AB0DC85B11</code>, SHA-1 hash it, Base64 the result, and return it as <code>Sec-WebSocket-Accept</code>. After that, each audio block is sent as one binary frame (opcode <code>0x82</code>) with the standard 7-, 16- or 64-bit length prefix. The server only sends; it never needs to read from the audio seat.</p>
+
+  <h3>Playing it in the browser &mdash; and keeping sync</h3>
+  <p>The seat uses the browser&rsquo;s <b>Web Audio API</b>. For each arriving block it reads the 16-bit samples, de-interleaves them into the channel count the page was told at load, converts to the float samples Web Audio wants, and schedules the block on a running <b>playhead</b> so the pieces play back-to-back with no gaps or clicks. The playhead starts a set distance ahead of &ldquo;now&rdquo; &mdash; the <code>AUDIO_LAG_MS</code> constant, default 150&nbsp;ms &mdash; which is the one knob for audio/video sync.</p>
+  <div class="box">
+    <p class="t">Tuning A/V sync</p>
+    <p>MJPEG video arrives a little behind the audio, so if sound and picture drift, you <b>raise</b> <code>AUDIO_LAG_MS</code> to hold the audio back to match the picture &mdash; never lower it, which widens the gap. Raw PCM is deliberate: on a LAN a codec buys nothing and costs CPU and latency, so the audio is sent uncompressed and the host&rsquo;s work is a byte-copy, not an encode.</p>
+  </div>
+</section>
+
+<!-- ============================== 4. CONTROL ============================== -->
+<section class="sec">
+  <h2><span class="n">4.</span>&nbsp; Function Three &mdash; Mouse &amp; Keyboard</h2>
+  <p class="lead">Goal: let a seat drive the host &mdash; move the mouse, click, scroll and type &mdash; with real shortcuts working, from inside the browser.</p>
+
+  <h3>Capturing input in the browser</h3>
+  <p>When control is switched on, the page listens for the viewer&rsquo;s mouse and keyboard events and forwards each one over a WebSocket on <code>:8092</code> as a short JSON message. Pointer moves are throttled to about 60 per second so the channel never floods.</p>
+  <table>
+    <tr><th>Event</th><th>Message</th><th>Notes</th></tr>
+    <tr><td>mouse move</td><td><code>{t:'m', x, y}</code></td><td><code>x,y</code> = position as a fraction 0&ndash;1 of the picture</td></tr>
+    <tr><td>button down / up</td><td><code>{t:'d'|'u', b, x, y}</code></td><td><code>b</code> = 0 left, 1 middle, 2 right</td></tr>
+    <tr><td>wheel</td><td><code>{t:'w', d}</code></td><td><code>d</code> = scroll amount</td></tr>
+    <tr><td>key down / up</td><td><code>{t:'kd'|'ku', c}</code></td><td><code>c</code> = the physical key code (e.g. <code>KeyA</code>)</td></tr>
+  </table>
+
+  <h3>From screen position to the host &mdash; the coordinate map</h3>
+  <p>Because the picture is letterboxed inside the window, a raw click position is not the position on the host&rsquo;s screen. The page first works out the actual drawn image rectangle (accounting for the <code>object-fit:&nbsp;contain</code> bars), then expresses the click as a <b>fraction 0&ndash;1</b> across and down that rectangle. Sending a fraction &mdash; not pixels &mdash; means the host needs to know nothing about either machine&rsquo;s resolution.</p>
+
+  <h3>Injecting it on the host &mdash; Win32 SendInput</h3>
+  <p>The Python side turns each message into a real Windows input event with the <code>SendInput</code> system call (reached through <code>ctypes</code>, no extra library). The mouse fraction 0&ndash;1 is scaled to the 0&ndash;65535 range Windows expects and sent as an <b>absolute</b> move across the whole <b>virtual desktop</b> &mdash; so it works across any monitor layout with no resolution knowledge. Keys are mapped from the browser&rsquo;s physical key code to a Windows virtual-key code and sent as separate down and up events, which is what makes real combinations (Ctrl+C, Alt+Tab) work.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 92" role="img" aria-label="Control pipeline: the browser captures mouse and keyboard events, maps a click to a 0-to-1 fraction, sends JSON over the port 8092 WebSocket to the host, which injects it with Win32 SendInput into the live desktop.">
+      <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--sky-line)"/></marker></defs>
+      <g font-size="11" font-weight="600" fill="var(--fg)">
+        <rect x="4" y="22" width="172" height="48" rx="9" fill="var(--sky)" stroke="var(--sky-line)"/><text x="90" y="44" text-anchor="middle">browser events</text><text x="90" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">map click &rarr; 0&ndash;1</text>
+        <rect x="218" y="22" width="172" height="48" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="304" y="44" text-anchor="middle">:8092 WebSocket</text><text x="304" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">JSON messages in</text>
+        <rect x="432" y="22" width="172" height="48" rx="9" fill="var(--panel)" stroke="var(--line)"/><text x="518" y="44" text-anchor="middle">Win32 SendInput</text><text x="518" y="60" text-anchor="middle" font-size="9.5" font-weight="400" fill="var(--muted)">absolute / virtual desk</text>
+        <rect x="646" y="22" width="110" height="48" rx="9" fill="var(--zone)" stroke="var(--zone-line)"/><text x="701" y="48" text-anchor="middle">the desktop</text>
+      </g>
+      <g stroke="var(--sky-line)" stroke-width="2" fill="none" marker-end="url(#c1)">
+        <path d="M176 46 L218 46"/><path d="M390 46 L432 46"/><path d="M604 46 L646 46"/>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>Reaching elevated windows &mdash; UIPI and UAC</h3>
+  <p>Windows protects higher-privilege windows from synthetic input sent by a lower-privilege program &mdash; a safeguard called <b>UIPI</b> (User Interface Privilege Isolation). If Shield&nbsp;11 ran normally, the mouse would simply stop the instant an administrator window (Task&nbsp;Manager, Registry Editor) took focus. So the launcher runs the program <b>elevated</b> (it asks for administrator rights through the standard UAC prompt at start-up), and the injected input then reaches those windows.</p>
+  <div class="box danger">
+    <p class="t">The one thing nothing can drive</p>
+    <p>The <b>UAC consent prompt</b> itself &mdash; the dimmed &ldquo;Do you want to allow this app to make changes?&rdquo; screen &mdash; runs on Windows&rsquo; isolated <b>secure desktop</b>, which no injected input can reach, by design. A person at the host must answer that one prompt. Everything else is drivable.</p>
+  </div>
+
+  <h3>The control gate</h3>
+  <p>Control is off until the viewer presses the on-screen Control button. Off, the seat is a passive viewer &mdash; its keystrokes and clicks act on its own browser, not the host. On, its mouse and keyboard drive the host. This keeps a watching seat from accidentally typing into the host.</p>
+
+  <h3>Safety when a seat vanishes (v8)</h3>
+  <div class="box">
+    <p class="t">Stuck-input release</p>
+    <p>If a seat drops mid-action &mdash; it loses Wi-Fi, powers off, or walks out of range while a key or mouse button is held &mdash; the host must not be left with that input stuck down. The control service tracks exactly which keys and buttons a seat currently holds and <b>releases them</b> the moment the connection ends. To notice an ungraceful drop (no close handshake), the socket uses <b>TCP keepalive</b> tuned so a vanished seat is detected within about 15 seconds and its held inputs are lifted. Control sockets also reconnect on their own after a brief network blip, so a seat you carry around the house re-attaches without a second click.</p>
+  </div>
+</section>
+
+<!-- ============================== 5. SECURITY ============================== -->
+<section class="sec">
+  <h2><span class="n">5.</span>&nbsp; Security</h2>
+  <p class="lead">Stated plainly, so anyone &mdash; or any AI they hand this to &mdash; can check it: what Shield&nbsp;11 is safe against, and the one thing to do before it is ever made public.</p>
+
+  <h3>The trust model</h3>
+  <p>Shield&nbsp;11 is designed for <b>one trusted local network</b> &mdash; your own gear, in your own space. Within that LAN there is no attacker assumed and no man-in-the-middle. The security question that matters for a home or small-office setup is therefore narrow and concrete: <b>can someone on the public internet, coming in through the ISP router, reach a box?</b></p>
+
+  <h3>The verdict: airtight from the street</h3>
+  <p>No. From the public internet your site is a single address (one WAN IP). Every PC behind the router holds a private (RFC&nbsp;1918) address with <b>no inbound mapping</b>, so an unsolicited connection from outside is dropped by the router&rsquo;s stateful firewall and NAT before it ever reaches a PC&rsquo;s network stack. With IPv6 turned off (so there is no second, un-NAT&rsquo;d path), there is simply no route from the street to a box. Two independent cold security reviews reached the same conclusion: <b>no inbound path, the wall holds.</b> Shield&nbsp;11&rsquo;s three services listen on all interfaces but are, in practice, reachable only from the LAN.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 210" role="img" aria-label="Trust boundary diagram. The internet reaches the ISP router, which with NAT and a stateful firewall drops all unsolicited inbound traffic, so nothing from the street reaches the trusted LAN where the host and seats run Shield 11. A separate note marks the one before-publish item: once the tool's port and protocol are public and the host browses the web, a drive-by page could reach the control service, closed by validating Origin and Host headers plus a token.">
+      <defs><marker id="s1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--danger)"/></marker></defs>
+      <rect x="8" y="16" width="150" height="54" rx="10" fill="var(--sky)" stroke="var(--sky-line)"/><text x="83" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">THE INTERNET</text><text x="83" y="56" text-anchor="middle" font-size="10" fill="var(--muted)">everyone out there</text>
+      <path d="M158 43 L236 43" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-dasharray="7 5"/>
+      <rect x="236" y="16" width="168" height="54" rx="10" fill="var(--panel)" stroke="var(--line)"/><text x="320" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">ISP ROUTER</text><text x="320" y="55" text-anchor="middle" font-size="10" fill="var(--muted)">NAT + stateful firewall</text>
+      <line x1="430" y1="22" x2="458" y2="64" stroke="var(--danger)" stroke-width="3.2"/><line x1="458" y1="22" x2="430" y2="64" stroke="var(--danger)" stroke-width="3.2"/>
+      <text x="486" y="47" font-size="10.5" fill="var(--danger-ink)" font-weight="700">unsolicited inbound dropped</text>
+      <rect x="236" y="104" width="516" height="92" rx="12" fill="var(--zone)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3 5"/>
+      <text x="252" y="126" font-size="12" font-weight="700" fill="var(--accent-ink)">TRUSTED LAN</text>
+      <rect x="252" y="136" width="150" height="48" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="327" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">HOST</text><text x="327" y="171" text-anchor="middle" font-size="9.5" fill="var(--muted)">:8090 / :8091 / :8092</text>
+      <rect x="418" y="136" width="150" height="48" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="493" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">SEATS</text><text x="493" y="171" text-anchor="middle" font-size="9.5" fill="var(--muted)">browsers</text>
+      <path d="M320 70 L320 104" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+      <text x="600" y="162" font-size="10.5" fill="var(--muted)">reachable only</text><text x="600" y="176" font-size="10.5" fill="var(--muted)">from inside the LAN</text>
+    </svg>
+  </figure>
+
+  <h3>What the services do and don&rsquo;t assume</h3>
+  <p>The three services are <b>unauthenticated</b>, and the control service injects input while running <b>elevated</b>. On a private, trusted LAN that is a deliberate, acceptable simplification: anyone who can reach the LAN is already trusted, and the payoff is a tool with no accounts, no passwords and no setup. Binding to the LAN address instead of all interfaces is hygiene, not a defence &mdash; it would not change the picture below.</p>
+
+  <div class="box warn">
+    <p class="t">The one before-publish item</p>
+    <p>The moment Shield&nbsp;11&rsquo;s <b>port and protocol become public knowledge</b> (i.e. it is published), a new path opens &mdash; not through the router, but through the host&rsquo;s <b>own web browsing</b>. A malicious web page the host merely visits could run script that opens a connection to the control service and drives the elevated host (the &ldquo;cross-site WebSocket&rdquo; and &ldquo;DNS-rebinding&rdquo; classes). Network hardening does not help, because the attack rides the host&rsquo;s own outbound browsing, not an inbound knock. The fix is small and server-side, applied to all three services&rsquo; handshake: <b>(1)</b> check the <code>Origin</code> header (a browser cannot forge it, so a foreign page is refused); <b>(2)</b> check the <code>Host</code> header against the host&rsquo;s own address (this defeats DNS rebinding); <b>(3)</b> add a per-session token baked into the served page. This is <b>not</b> needed for private, unpublished use &mdash; it is the single gate between &ldquo;fine on my LAN&rdquo; and &ldquo;safe to release.&rdquo;</p>
+  </div>
+
+  <h3>The honest bottom line</h3>
+  <p>Going to one trusted LAN does not make a machine invulnerable; it makes the <b>remote</b> attack surface disappear and moves the only real remaining risk to what the host itself reaches out to. For private use, Shield&nbsp;11 is airtight from the street today. Before any public release, add the three-check handshake lock above. Stated this way on purpose: don&rsquo;t take it on trust &mdash; hand this section to your own AI and have it tear it apart.</p>
+</section>
+
+<!-- ============================== 6. PRIOR ART ============================== -->
+<section class="sec">
+  <h2><span class="n">6.</span>&nbsp; Prior Art &amp; What&rsquo;s New</h2>
+  <p class="lead">An honest map of the landscape, so the novelty claim is specific and checkable &mdash; not inflated.</p>
+
+  <h3>What already exists (so Shield&nbsp;11 does not claim it)</h3>
+  <ul>
+    <li><b>Browser-based remote desktop</b> &mdash; screen, and sometimes audio and input, to a browser with nothing installed on the client &mdash; is a mature, crowded field: noVNC, Apache&nbsp;Guacamole, neko, Myrtille, ThinVNC, NoMachine&rsquo;s web player, Parallels&nbsp;RAS&rsquo;s HTML5 client, and more. The <i>mechanism</i> is not new.</li>
+    <li><b>&ldquo;Keep your old PC, open a browser into a strong machine&rdquo;</b> also exists &mdash; as paid <b>cloud VDI / DaaS</b>: you rent a remote desktop and reach it from a browser.</li>
+    <li><b>&ldquo;Repurpose an old Windows&nbsp;10 PC&rdquo;</b> is widely documented &mdash; but the published route is <b>thin-client conversion</b>: wipe the drive and strip Windows off, reflashing the box as a thin-client OS or Linux. That keeps the metal and <i>discards</i> Windows and every program on it.</li>
+  </ul>
+
+  <h3>What Shield&nbsp;11 does differently</h3>
+  <p>No single documented tool combines all of the following, which together are the point:</p>
+  <ul>
+    <li><b>Zero-sacrifice.</b> The seat keeps its own operating system and every program &mdash; nothing is wiped, nothing is installed. It gains a capability by opening a browser; it loses nothing. The documented &ldquo;old-PC rescue&rdquo; routes all demand that you give the box&rsquo;s software up.</li>
+    <li><b>Local and free.</b> Your own strong machine on your own LAN &mdash; not a rented cloud desktop, no account, no monthly fee.</li>
+    <li><b>Self-contained.</b> One standard-library script plus two common tools &mdash; no VNC server, no gateway, no container, no Electron app, no licence server.</li>
+    <li><b>A console mirror, not a session.</b> The host stays live at its own screen and everyone sees that one real desktop &mdash; different from a per-user VDI or RDP session, which relocates and locks the desktop.</li>
+    <li><b>Aimed at the stranded cohort.</b> Built specifically to give a capable-but-left-behind computer a second job without costing it its first.</li>
+  </ul>
+
+  <div class="box">
+    <p class="t">The claim, stated carefully</p>
+    <p>Shield&nbsp;11 is a <b>novel packaging of well-understood parts</b>, not a new mechanism and not a &ldquo;world first.&rdquo; The honest, defensible seam is the <i>assembly</i>: a local, self-contained, single-script, zero-cost, zero-sacrifice console mirror pointed at reclaiming stranded machines. Every ingredient can be checked against the sources below.</p>
+  </div>
+
+  <h3>Sources</h3>
+  <p class="kv">noVNC &mdash; <code>github.com/novnc/noVNC</code> &middot; Apache&nbsp;Guacamole &middot; neko (<code>github.com/m1k1o/neko</code>) &middot; NoMachine web player &middot; Parallels&nbsp;RAS HTML5 &middot; Deskreen (closest second-screen tool; view-only, app-on-host) &middot; Virtualization&nbsp;Review, &ldquo;Repurposing an Obsolete Windows&nbsp;10 Laptop into a Thin Client&rdquo; (Dec&nbsp;2025) &middot; multiseat/VDI references. Windows&nbsp;10 end of support: 14&nbsp;October&nbsp;2025 (Microsoft).</p>
+</section>
+
+<!-- ============================== 7. SOFTWARE DOC ============================== -->
+<section class="sec">
+  <h2><span class="n">7.</span>&nbsp; Software Documentation</h2>
+  <p class="lead">What ships, what it needs, and every knob &mdash; so a cold reader can run, verify or rebuild it.</p>
+
+  <h3>Package layout</h3>
+  <p>Shield&nbsp;11 is delivered as one folder with a single file to double-click and everything else tucked away:</p>
+  <pre><code>Party PC (Win11)\
+  Start the Party PC.bat     &larr; the one thing you run
+  System Files\
+    party_pc.py              &larr; the whole program (v8)</code></pre>
+  <p class="kv">(Product name: <b>Shield&nbsp;11</b>. The program file is <code>party_pc.py</code>; the window, browser tab and console banner all read the running version so you can confirm which build is live.)</p>
+
+  <h3>Ports</h3>
+  <table>
+    <tr><th>Port</th><th>Protocol</th><th>Purpose</th></tr>
+    <tr><td><code>8090</code></td><td>HTTP</td><td>Serves the one web page and the MJPEG video stream (<code>/stream.mjpg</code>).</td></tr>
+    <tr><td><code>8091</code></td><td>WebSocket</td><td>Raw PCM audio out to the seat.</td></tr>
+    <tr><td><code>8092</code></td><td>WebSocket</td><td>Keyboard and mouse events in from the seat.</td></tr>
+  </table>
+
+  <h3>Dependencies</h3>
+  <table>
+    <tr><th>Needs</th><th>How</th><th>For</th></tr>
+    <tr><td>Python&nbsp;3</td><td>From python.org (tick &ldquo;Add to PATH&rdquo;)</td><td>Runs the program.</td></tr>
+    <tr><td>FFmpeg</td><td><code>winget install Gyan.FFmpeg</code> (or on PATH)</td><td>Screen capture &amp; JPEG encoding.</td></tr>
+    <tr><td>PyAudioWPatch</td><td><code>pip install PyAudioWPatch</code> &mdash; the launcher does this automatically, once</td><td>WASAPI loopback audio. Absent &rarr; video + control still work, no sound.</td></tr>
+    <tr><td>SendInput</td><td>Built into Windows, reached via <code>ctypes</code></td><td>Injecting mouse/keyboard. No install.</td></tr>
+  </table>
+
+  <h3>Constants &mdash; the knobs</h3>
+  <p>All near the top of <code>party_pc.py</code>:</p>
+  <table>
+    <tr><th>Constant</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code>FPS</code></td><td>24</td><td>Video frame rate. Tunable 10&ndash;30 &mdash; drop it if bandwidth gets tight with many seats.</td></tr>
+    <tr><td><code>WIDTH</code></td><td>1600</td><td>Scaled video width in pixels (height follows).</td></tr>
+    <tr><td><code>QUALITY</code></td><td>7</td><td>JPEG quality, 2 (best) &ndash; 31 (worst).</td></tr>
+    <tr><td><code>AUDIO_LAG_MS</code></td><td>150</td><td>Audio playhead offset. Raise if sound leads the picture.</td></tr>
+    <tr><td><code>HTTP_PORT / AUDIO_PORT / CTRL_PORT</code></td><td>8090 / 8091 / 8092</td><td>The three service ports.</td></tr>
+  </table>
+
+  <h3>The launcher (<code>.bat</code>)</h3>
+  <p>The one file you double-click does four things, in order: <b>(1)</b> re-launches itself <b>elevated</b> through the UAC prompt (so control can reach administrator windows); <b>(2)</b> finds Python (<code>py&nbsp;-3</code>, else <code>python</code>); <b>(3)</b> installs PyAudioWPatch once if it is missing; <b>(4)</b> runs <code>party_pc.py</code>.</p>
+
+  <h3>Threading model</h3>
+  <p>The program runs these threads, all independent: the <b>video</b> capture/frame loop; the <b>audio</b> capture loop and its WebSocket listener; the <b>control</b> WebSocket listener (one handler thread per connected seat); and the main <b>HTTP</b> server (one thread per viewer of the video stream). A failure in any one is caught and, where it makes sense, restarted, without touching the others.</p>
+
+  <h3>Running it</h3>
+  <ol>
+    <li>On the host, double-click <b>Start the Party PC</b> and approve the UAC prompt. A console window prints the address to open.</li>
+    <li>On any seat, open a browser to <code>http://&lt;host-LAN-IP&gt;:8090/</code>.</li>
+    <li>The screen appears at once. The <b>sound</b> button starts audio; the <b>control</b> button hands that seat the keyboard and mouse.</li>
+    <li>For edge-to-edge full screen, set both machines to the same display resolution (host first).</li>
+  </ol>
+</section>
+
+<!-- ============================== 8. TROUBLESHOOTING ============================== -->
+<section class="sec">
+  <h2><span class="n">8.</span>&nbsp; Troubleshooting</h2>
+  <table>
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td>&ldquo;ffmpeg was not found&rdquo; on start</td><td>FFmpeg isn&rsquo;t installed or on PATH</td><td><code>winget install Gyan.FFmpeg</code>, then re-run.</td></tr>
+    <tr><td>Screen shows, but no sound</td><td>PyAudioWPatch not installed, or no default output device</td><td>Let the launcher install it (needs internet once); the console prints the audio source or &ldquo;NONE.&rdquo;</td></tr>
+    <tr><td>A seat&rsquo;s browser can&rsquo;t reach the host</td><td>Windows Firewall blocking the ports</td><td>Allow inbound TCP 8090/8091/8092 on the host (or approve the first-run firewall prompt).</td></tr>
+    <tr><td>Mouse dies when an admin window opens</td><td>The program isn&rsquo;t elevated (UIPI blocks it)</td><td>Run via the <code>.bat</code> and approve UAC &mdash; it elevates on purpose.</td></tr>
+    <tr><td>The UAC &ldquo;allow changes?&rdquo; prompt won&rsquo;t respond to a seat</td><td>By design &mdash; secure desktop</td><td>Someone at the host answers that one prompt; everything else is drivable.</td></tr>
+    <tr><td>Two cursors / &ldquo;drunken&rdquo; mouse</td><td>Host cursor captured into the frame</td><td>Already fixed by <code>-draw_mouse&nbsp;0</code>; confirm you&rsquo;re on v8.</td></tr>
+    <tr><td>A key stays stuck down after a seat dropped</td><td>Older build without release-on-disconnect</td><td>Use v8 &mdash; it releases held inputs and keepalive detects a vanished seat in ~15&nbsp;s.</td></tr>
+    <tr><td>Sound and picture out of sync</td><td>Video lags audio slightly</td><td>Raise <code>AUDIO_LAG_MS</code> (never lower it).</td></tr>
+    <tr><td>Picture isn&rsquo;t edge-to-edge</td><td>Host and seat resolutions differ</td><td>Set both to the same resolution, host first.</td></tr>
+    <tr><td>Choppy video with several seats</td><td>Bandwidth</td><td>Lower <code>FPS</code> or <code>WIDTH</code>; prefer wired or 5&nbsp;GHz Wi-Fi.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== 9. GLOSSARY ============================== -->
+<section class="sec">
+  <h2><span class="n">9.</span>&nbsp; Glossary</h2>
+  <table>
+    <tr><td><b>gdigrab</b></td><td>FFmpeg&rsquo;s Windows input that captures the desktop as video.</td></tr>
+    <tr><td><b>MJPEG</b></td><td>Motion JPEG &mdash; &ldquo;video&rdquo; as a rapid sequence of whole JPEG images.</td></tr>
+    <tr><td><b>multipart/x-mixed-replace</b></td><td>An HTTP response that keeps replacing its own body; the browser swaps an <code>&lt;img&gt;</code> on each new part. How MJPEG reaches a browser with no plugin.</td></tr>
+    <tr><td><b>WASAPI loopback</b></td><td>The Windows audio interface that lets a program record whatever is being played on the default output.</td></tr>
+    <tr><td><b>PCM</b></td><td>Raw, uncompressed audio samples &mdash; what Shield&nbsp;11 sends, with no codec.</td></tr>
+    <tr><td><b>WebSocket</b></td><td>A two-way message channel over one long-lived connection, which browsers speak natively. Used here for audio (out) and control (in).</td></tr>
+    <tr><td><b>Web Audio API</b></td><td>The browser&rsquo;s built-in audio engine; Shield&nbsp;11 uses it to play the incoming PCM gaplessly.</td></tr>
+    <tr><td><b>SendInput</b></td><td>The Windows system call that injects real mouse and keyboard events.</td></tr>
+    <tr><td><b>UIPI</b></td><td>User Interface Privilege Isolation &mdash; Windows blocks synthetic input from a lower-privilege program to a higher one, which is why Shield&nbsp;11 runs elevated.</td></tr>
+    <tr><td><b>UAC secure desktop</b></td><td>The isolated screen the &ldquo;allow changes?&rdquo; prompt runs on; no injected input can reach it.</td></tr>
+    <tr><td><b>TCP_NODELAY</b></td><td>Turns off a networking delay (Nagle&rsquo;s algorithm) so small messages go out immediately &mdash; lowers latency.</td></tr>
+    <tr><td><b>NAT / RFC&nbsp;1918</b></td><td>The router&rsquo;s address translation and the private-address ranges that make inside machines unreachable from the internet without a deliberate forward.</td></tr>
+    <tr><td><b>Cross-site WebSocket / DNS rebinding</b></td><td>Two ways a malicious web page could reach a local service from a browser &mdash; the before-publish risk the Security section closes with header checks.</td></tr>
+  </table>
+
+  <div class="foot">
+    Shield&nbsp;11 Technical Reference Manual &middot; built for <code>party_pc.py</code> v8 &middot; part of the Windows&nbsp;10 &ldquo;Slow&nbsp;Club&rdquo; project. &nbsp;Public-safe. &nbsp;Built by Jim with Claude. &nbsp;Don&rsquo;t take it on trust &mdash; hand it to your own AI and have it checked.
+  </div>
+</section>
+
+</div>
