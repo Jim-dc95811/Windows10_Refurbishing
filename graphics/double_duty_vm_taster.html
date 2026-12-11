@@ -1,0 +1,163 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Double-Duty VM Taster</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --faint:#8893a8; --line:#9aa6bd;
+    --accent:#1f7a46; --accent-ink:#0c3f22; --danger:#c0392b; --danger-ink:#7f241a;
+    --warn:#b06a00; --warn-ink:#7a4a00; --ink2:#2b3a57;
+    --zone:#eef1f6; --zone-line:#c3ccde; --chip:#eaf3ee; --sky:#e7eefb; --sky-line:#9cb6e6;
+    --mac:#10261b; --mac-bd:#3f9a63; --mac-fg:#5fe0a0; --vm:#fbf2e2; --vm-line:#d9b26a;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --faint:#73839f; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6; --ink2:#aebfe0;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --sky:#121d33; --sky-line:#36507d;
+    --mac:#15271d; --mac-bd:#49d487; --mac-fg:#bff6d6; --vm:#241d10; --vm-line:#6b5327; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --faint:#73839f; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6; --ink2:#aebfe0;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --sky:#121d33; --sky-line:#36507d;
+    --mac:#15271d; --mac-bd:#49d487; --mac-fg:#bff6d6; --vm:#241d10; --vm-line:#6b5327; color-scheme:dark;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14.5px/1.6 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{max-width:960px;margin:0 auto;
+    padding-left:max(22px,env(safe-area-inset-left,0px));
+    padding-right:max(22px,env(safe-area-inset-right,0px));
+    padding-block:28px;}
+  h1{font:600 27px/1.15 "Space Grotesk","Inter",sans-serif;margin:0 0 4px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 18px;}
+  p{margin:8px 0;}
+  b,strong{color:var(--fg);}
+  code{font:12.5px/1.5 "SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+    background:var(--zone);border:1px solid var(--zone-line);border-radius:5px;padding:1px 5px;color:var(--ink2);}
+  .law{background:var(--chip);border:1px solid var(--mac-bd);border-left:5px solid var(--accent);
+    border-radius:11px;padding:14px 18px;margin:16px 0 4px;}
+  .law .t{font:600 11px/1 "Inter",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;}
+  .law p{margin:4px 0;font-size:14px;}
+  figure{margin:16px 0 6px;}
+  svg{display:block;max-width:100%;height:auto;}
+  figcaption{color:var(--faint);font-size:12px;margin-top:7px;text-align:center;}
+  .note{background:var(--panel);border:1px solid var(--zone-line);border-left:4px solid var(--accent);
+    border-radius:10px;padding:12px 16px;margin:14px 0;font-size:13.5px;}
+  .note.warn{border-left-color:var(--warn);}
+  .note .t{font:600 11px/1 "Inter",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 5px;}
+  .note.warn .t{color:var(--warn-ink);}
+  .note ol{margin:6px 0 2px;padding-left:20px;} .note li{margin:4px 0;}
+  .foot{margin-top:24px;border-top:1px solid var(--zone-line);padding-top:12px;color:var(--faint);font-size:11.5px;}
+  @page{size:Letter landscape;margin:12mm;}
+  @media print{ .wrap{max-width:none;padding:0;} figure,.law,.note{break-inside:avoid;} }
+</style>
+
+<div class="wrap">
+
+<h1>The Double-Duty VM Taster &mdash; Dad &amp; the Kids</h1>
+<p class="sub">One capable Windows&nbsp;11 box, two walled worlds, one ISP feed.</p>
+
+<div class="law">
+  <p class="t">The idea, one line</p>
+  <p>A single capable <b>Windows&nbsp;11 box does double duty</b>: its owner uses it normally (<b>Dad editing a PDF</b> with full real tools), while a <b>bridged VM running on the same box serves the stranded Win10 LAN</b> their everyday web (<b>the kids on YouTube</b>) &mdash; borrowing the <b>same ISP feed</b>, quietly, in the shadows. Two risk domains that can&rsquo;t contaminate each other, sharing one machine and one connection.</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 940 582" role="img" aria-label="Architecture of the double-duty VM taster. At top center, THE INTERNET, one ISP feed, reached over a WAN link by a HOME ROUTER (LAN 192.168.1.1, Wi-Fi plus switch). On the left is ONE PHYSICAL WINDOWS 11 BOX, Dad's, that does double duty. Inside it, an upper HOST region is Dad's Windows 11 at IP .10 with a gateway to the internet, editing a PDF with full real tools, his own workstation. A dashed HYPERVISOR BOUNDARY, a VM-grade wall, separates it from a lower TASTER VM region, the kids' front-man, bridged with its own IP .50 and own MAC, a patched disposable browser that can be snapshot-reverted, also with a gateway to the internet on the same feed; it meets the web first and serves the kids. A single bridged cable from the box's NIC carries both .10 and .50 to the router. On the right is THE KIDS' WIN10 LAN, three Windows 10 boxes, each a kid surfing YouTube through the VM, connected to the router over the LAN. Below: flow 1, Dad's host goes to the router and out to the internet directly; flow 2, each kid's Win10 goes to the router, to the VM .50, back to the router and out to the internet, their YouTube through the taster on the same feed; the two never cross.">
+  <defs>
+    <marker id="plug" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7"><rect x="1" y="1" width="6" height="6" rx="1" fill="var(--line)"/></marker>
+  </defs>
+
+  <!-- internet -->
+  <rect x="402" y="18" width="136" height="48" rx="22" fill="var(--sky)" stroke="var(--sky-line)" stroke-width="1.5"/>
+  <text x="470" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">THE INTERNET</text>
+  <text x="470" y="55" text-anchor="middle" font-size="9.5" fill="var(--muted)">one ISP feed</text>
+
+  <!-- router -->
+  <rect x="402" y="132" width="136" height="80" rx="11" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+  <text x="470" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">HOME ROUTER</text>
+  <text x="470" y="173" text-anchor="middle" font-size="9.5" fill="var(--muted)">ISP feed &middot; LAN 192.168.1.1</text>
+  <text x="470" y="188" text-anchor="middle" font-size="9.5" fill="var(--muted)">Wi-Fi + switch</text>
+  <!-- WAN -->
+  <path d="M470 132 L470 66" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="7 5"/>
+  <text x="478" y="102" font-size="9.5" fill="var(--danger-ink)" font-weight="600">WAN</text>
+
+  <!-- ===== Win11 physical box ===== -->
+  <rect x="36" y="150" width="338" height="404" rx="13" fill="var(--zone)" stroke="var(--accent)" stroke-width="1.8"/>
+  <text x="54" y="175" font-size="12.5" font-weight="700" fill="var(--fg)">ONE PHYSICAL WINDOWS 11 BOX</text>
+  <text x="54" y="191" font-size="9.5" fill="var(--muted)">Dad&rsquo;s &middot; does double duty</text>
+
+  <!-- host -->
+  <rect x="54" y="202" width="302" height="146" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
+  <text x="68" y="224" font-size="11.5" font-weight="700" fill="var(--fg)">HOST &mdash; Dad&rsquo;s Windows 11</text>
+  <text x="68" y="243" font-size="9.5" fill="var(--muted)">&#9998;&nbsp; editing a PDF &middot; full real tools</text>
+  <text x="68" y="268" font-size="10" fill="var(--ink2)">IP 192.168.1.10 &middot; GW .1 <tspan fill="var(--accent)" font-weight="700">&#10003; internet</tspan></text>
+  <text x="68" y="290" font-size="9.5" font-style="italic" fill="var(--faint)">his own workstation &mdash; normal use</text>
+  <text x="68" y="326" font-size="9.5" fill="var(--muted)">unconstrained &middot; patched &middot; his own browsing is his own risk</text>
+
+  <!-- hypervisor boundary -->
+  <line x1="54" y1="366" x2="356" y2="366" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 4"/>
+  <text x="205" y="361" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="var(--muted)">HYPERVISOR BOUNDARY &middot; a VM-grade wall</text>
+
+  <!-- taster VM -->
+  <rect x="54" y="376" width="302" height="162" rx="10" fill="var(--vm)" stroke="var(--vm-line)" stroke-width="1.7"/>
+  <text x="68" y="398" font-size="11.5" font-weight="700" fill="var(--fg)">TASTER VM &mdash; the kids&rsquo; front-man</text>
+  <text x="68" y="417" font-size="9.5" fill="var(--muted)">bridged &middot; IP 192.168.1.50 &middot; own MAC</text>
+  <text x="68" y="433" font-size="9.5" fill="var(--muted)">a browser &middot; patched &middot; disposable</text>
+  <text x="68" y="449" font-size="9.5" fill="var(--muted)">snapshot &mdash; revert after a bad day</text>
+  <text x="68" y="474" font-size="10" fill="var(--ink2)">GW .1 <tspan fill="var(--accent)" font-weight="700">&#10003; internet</tspan> &mdash; same feed</text>
+  <text x="68" y="496" font-size="9.5" font-style="italic" fill="var(--warn-ink)">meets the web first &middot; serves the kids</text>
+
+  <!-- NIC -->
+  <rect x="360" y="250" width="22" height="46" rx="4" fill="var(--mac)" stroke="var(--mac-bd)" stroke-width="1.2"/>
+  <text x="371" y="277" text-anchor="middle" font-size="8" font-weight="700" fill="var(--mac-fg)">NIC</text>
+
+  <!-- bridged cable Win11 -> router -->
+  <path d="M382 273 L392 273 L392 180 L402 180" fill="none" stroke="var(--line)" stroke-width="2" marker-start="url(#plug)" marker-end="url(#plug)"/>
+  <text x="397" y="238" font-size="8.5" fill="var(--faint)">one bridged cable</text>
+  <text x="397" y="250" font-size="8.5" fill="var(--faint)">carries .10 AND .50</text>
+
+  <!-- ===== kids ===== -->
+  <text x="762" y="170" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">THE KIDS&rsquo; WIN10 LAN</text>
+  <rect x="648" y="182" width="232" height="52" rx="9" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
+  <rect x="648" y="250" width="232" height="52" rx="9" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
+  <rect x="648" y="318" width="232" height="52" rx="9" fill="var(--panel)" stroke="var(--line)" stroke-width="1.4"/>
+  <text x="764" y="205" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">Win10 &mdash; a kid &middot; .21</text>
+  <text x="764" y="222" text-anchor="middle" font-size="9" fill="var(--muted)">surfs YouTube through the VM</text>
+  <text x="764" y="273" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">Win10 &mdash; a kid &middot; .22</text>
+  <text x="764" y="290" text-anchor="middle" font-size="9" fill="var(--muted)">surfs YouTube through the VM</text>
+  <text x="764" y="341" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--fg)">Win10 &mdash; a kid &middot; .23</text>
+  <text x="764" y="358" text-anchor="middle" font-size="9" fill="var(--muted)">surfs YouTube through the VM</text>
+
+  <!-- kids LAN -> router -->
+  <path d="M648 276 L600 276 L600 180 L538 180" fill="none" stroke="var(--line)" stroke-width="2" marker-start="url(#plug)" marker-end="url(#plug)"/>
+  <text x="604" y="238" font-size="8.5" fill="var(--faint)">LAN</text>
+  <text x="604" y="250" font-size="8.5" fill="var(--faint)">Wi-Fi / Ethernet</text>
+
+  <!-- summary (centered in the open area; flows are detailed in the note below) -->
+  <text x="508" y="464" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">two walled worlds</text>
+  <text x="508" y="481" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">one box &middot; one ISP</text>
+  <text x="508" y="500" text-anchor="middle" font-size="9" fill="var(--muted)">&mdash; they never cross &mdash;</text>
+</svg>
+<figcaption>Dad&rsquo;s world (the host) and the kids&rsquo; world (the VM) share the physical box and the ISP feed and nothing else; the bridged VM is just another device on the LAN with its own address.</figcaption>
+</figure>
+
+<div class="note">
+  <p class="t">The three flows (what rides what)</p>
+  <ol>
+    <li><b>Dad</b> &mdash; host <code>.10</code> &rarr; router &rarr; internet, directly. His own work, his own browsing, on his patched Win11.</li>
+    <li><b>The kids</b> &mdash; each Win10 &rarr; router &rarr; the <b>VM <code>.50</code></b> &rarr; router &rarr; internet. Their YouTube reaches the web <i>through the taster VM</i>, borrowing the same feed.</li>
+    <li><b>The wall</b> &mdash; the kids&rsquo; mess (ads, sketchy pages, whatever they click) lands in the <b>VM</b>, not on Dad&rsquo;s box; and the VM is <b>disposable</b> &mdash; snapshot-revert after a bad day. Dad&rsquo;s work never touches the kids.</li>
+  </ol>
+</div>
+
+<div class="note warn">
+  <p class="t">Honest security tier &mdash; what this is, and is not</p>
+  <p>Serving each kid their <i>own</i> YouTube means the Win10s <b>render the web themselves</b>, routed through the VM &mdash; so this is the <b>proxy-out / front-man</b> tier: the VM shields the kids from the <b>network</b> (no direct ISP exposure, inbound blocked, a patched disposable front-man) but <b>not from content</b> (a malicious page or ad still renders in a kid&rsquo;s own browser). It is <i>&ldquo;a patched, disposable Win11 VM as the LAN&rsquo;s safe front-man&rdquo;</i> &mdash; a real, proportionate win against the everyday <b>commodity wolf</b>, <b>not</b> the stricter &ldquo;they only ever see pixels&rdquo; airgap (that tier is for the document side, where one taster renders and streams). Isolation between Dad&rsquo;s world and the kids&rsquo; world is <b>VM-grade</b>: rock-solid against the family/commodity threat; a hypervisor escape (sharing Dad&rsquo;s box) is APT-tier &mdash; the ghost we don&rsquo;t arm against.</p>
+</div>
+
+<div class="foot">
+  Double-Duty VM Taster &mdash; Dad &amp; the Kids &middot; the project&rsquo;s prime architecture &middot; addresses are illustrative and locally-administered &middot; public-safe &middot; built by Jim with Claude.
+</div>
+
+</div>
