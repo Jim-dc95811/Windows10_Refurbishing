@@ -1,0 +1,173 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Shield 11 System Diagram</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --faint:#8893a8; --line:#9aa6bd;
+    --accent:#1f7a46; --accent-ink:#0c3f22; --danger:#c0392b; --danger-ink:#7f241a;
+    --warn:#b06a00; --warn-ink:#7a4a00; --ink2:#2b3a57;
+    --zone:#eef1f6; --zone-line:#c3ccde; --chip:#eaf3ee; --sky:#e7eefb; --sky-line:#9cb6e6;
+    --mac:#10261b; --mac-bd:#3f9a63; --mac-fg:#5fe0a0;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --faint:#73839f; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6; --ink2:#aebfe0;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --sky:#121d33; --sky-line:#36507d;
+    --mac:#15271d; --mac-bd:#49d487; --mac-fg:#bff6d6; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --faint:#73839f; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6; --ink2:#aebfe0;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --sky:#121d33; --sky-line:#36507d;
+    --mac:#15271d; --mac-bd:#49d487; --mac-fg:#bff6d6; color-scheme:dark;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14.5px/1.6 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{max-width:900px;margin:0 auto;
+    padding-left:max(22px,env(safe-area-inset-left,0px));
+    padding-right:max(22px,env(safe-area-inset-right,0px));
+    padding-block:28px;}
+  h1{font:600 27px/1.15 "Space Grotesk","Inter",sans-serif;margin:0 0 4px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 18px;}
+  h2{font:600 18px/1.2 "Space Grotesk","Inter",sans-serif;margin:26px 0 4px;color:var(--fg);}
+  .tag{font:600 11px/1 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;}
+  p{margin:8px 0;}
+  b,strong{color:var(--fg);}
+  code{font:12.5px/1.5 "SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+    background:var(--zone);border:1px solid var(--zone-line);border-radius:5px;padding:1px 5px;color:var(--ink2);}
+  .law{background:var(--chip);border:1px solid var(--mac-bd);border-left:5px solid var(--accent);
+    border-radius:11px;padding:14px 18px;margin:16px 0 4px;}
+  .law .t{font:600 11px/1 "Inter",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;}
+  .law p{margin:4px 0;font-size:14px;}
+  figure{margin:14px 0 6px;}
+  svg{display:block;max-width:100%;height:auto;}
+  figcaption{color:var(--faint);font-size:12px;margin-top:7px;text-align:center;}
+  ol.plan{margin:8px 0;padding-left:20px;}
+  ol.plan li{margin:5px 0;}
+  ol.plan b{color:var(--ink2);}
+  .note{background:var(--panel);border:1px solid var(--zone-line);border-left:4px solid var(--warn);
+    border-radius:10px;padding:11px 15px;margin:14px 0;font-size:13.5px;}
+  .note .t{font:600 11px/1 "Inter",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--warn-ink);margin:0 0 4px;}
+  .foot{margin-top:24px;border-top:1px solid var(--zone-line);padding-top:12px;color:var(--faint);font-size:11.5px;}
+  @page{size:Letter landscape;margin:12mm;}
+  @media print{ .wrap{max-width:none;padding:0;} figure,.law{break-inside:avoid;} h2{break-after:avoid;} }
+</style>
+
+<div class="wrap">
+
+<h1>Shield&nbsp;11 &mdash; System &amp; Signal-Flow Diagrams</h1>
+<p class="sub">One skeleton, stamped many times &mdash; each panel lights up a different conversation on the same real wires.</p>
+
+<div class="law">
+  <p class="t">The one law &mdash; read this before any panel</p>
+  <p>A computer never puts a packet on the wire addressed to an <i>IP</i>. Every frame is addressed to a <b>MAC address</b> &mdash; the burned-in number on the other device&rsquo;s network card. So before two devices can talk, the sender must <b>learn the other&rsquo;s MAC</b>. It does that by <b>shouting</b> (an <b>ARP</b> broadcast: &ldquo;who has 192.168.1.10? tell me&rdquo;) to the one address every card on the wire listens to; the owner answers with its MAC; from then on they speak <b>directly</b> (unicast). <b>No MAC, no conversation.</b></p>
+  <p>And here is the whole security model in one line: to reach anything <i>off</i> your own subnet &mdash; the internet &mdash; the only MAC you&rsquo;re allowed to hand the frame to is your <b>gateway&rsquo;s</b>. A box with <b>no gateway</b> has no one to hand the internet to. The packet never leaves. That is the airgap, and it is physics, not a setting.</p>
+</div>
+
+<h2>Panel&nbsp;1 &mdash; The skeleton <span style="font-weight:400;color:var(--faint);font-size:14px">(the template every other panel is drawn on)</span></h2>
+
+<figure>
+<svg viewBox="0 0 912 430" role="img" aria-label="Physical skeleton of a Shield 11 network. The internet connects over the WAN to an ISP router that does NAT, a stateful firewall, DHCP and acts as switch and Wi-Fi access point, with LAN address 192.168.1.1/24 and a LAN MAC. Two Ethernet cables run from the router to a Windows 11 host called THE SHIELD at 192.168.1.10/24 with gateway .1, which listens on ports 8090 video, 8091 audio and 8092 control and is the only box online; and to a Windows 10 seat, QUARANTINED, at 192.168.1.20/24 with no gateway, which runs only a browser as a client and has no listening ports.">
+  <defs>
+    <marker id="plug" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7"><rect x="1" y="1" width="6" height="6" rx="1" fill="var(--line)"/></marker>
+  </defs>
+
+  <!-- ===== internet cloud ===== -->
+  <path d="M28 150 q-14 0 -14 16 q-16 2 -12 18 q-6 10 8 14 q2 12 18 10 q10 10 24 2 q14 8 24 -2 q16 2 18 -10 q14 -4 8 -14 q4 -16 -12 -18 q0 -16 -14 -16 q-10 -10 -24 -2 q-14 -8 -24 2 z"
+        transform="translate(6,-70) scale(1.15)" fill="var(--sky)" stroke="var(--sky-line)" stroke-width="1.5"/>
+  <text x="78" y="86" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fg)">THE INTERNET</text>
+  <text x="78" y="102" text-anchor="middle" font-size="10" fill="var(--muted)">the street</text>
+
+  <!-- WAN link -->
+  <path d="M78 118 L78 150 L198 150" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="7 5"/>
+  <text x="138" y="142" text-anchor="middle" font-size="10" fill="var(--danger-ink)" font-weight="600">WAN</text>
+  <text x="138" y="166" text-anchor="middle" font-size="9" fill="var(--muted)">coax / fibre / Starlink</text>
+
+  <!-- ===== ISP router ===== -->
+  <rect x="198" y="96" width="196" height="150" rx="11" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+  <text x="214" y="120" font-size="12.5" font-weight="700" fill="var(--fg)">ISP ROUTER / GATEWAY</text>
+  <text x="214" y="137" font-size="9.5" fill="var(--muted)">NAT &middot; stateful firewall</text>
+  <text x="214" y="151" font-size="9.5" fill="var(--muted)">DHCP &middot; switch &middot; Wi-Fi AP</text>
+  <line x1="214" y1="160" x2="378" y2="160" stroke="var(--zone-line)"/>
+  <text x="214" y="178" font-size="10" fill="var(--faint)">WAN</text>
+  <text x="246" y="178" font-size="10" fill="var(--ink2)">pub IP 203.0.113.7</text>
+  <text x="214" y="197" font-size="10" fill="var(--faint)">LAN</text>
+  <text x="246" y="197" font-size="10" fill="var(--ink2)">192.168.1.1 &middot; /24</text>
+  <!-- router MAC chip -->
+  <rect x="214" y="208" width="166" height="24" rx="6" fill="var(--mac)" stroke="var(--mac-bd)" stroke-width="1.2"/>
+  <text x="222" y="224" font-size="9" fill="var(--mac-fg)" font-weight="700">MAC</text>
+  <text x="252" y="224" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="var(--mac-fg)">02:B0:D0:1A:22:01</text>
+  <!-- router LAN ports -->
+  <rect x="388" y="130" width="10" height="12" rx="2" fill="var(--zone)" stroke="var(--line)"/>
+  <rect x="388" y="196" width="10" height="12" rx="2" fill="var(--zone)" stroke="var(--line)"/>
+
+  <!-- ===== Win11 host ===== -->
+  <rect x="486" y="30" width="412" height="150" rx="11" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.8"/>
+  <text x="502" y="54" font-size="13" font-weight="700" fill="var(--fg)">WINDOWS 11 HOST</text>
+  <rect x="636" y="42" width="78" height="18" rx="9" fill="var(--chip)" stroke="var(--mac-bd)"/>
+  <text x="675" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent-ink)">THE SHIELD</text>
+  <text x="502" y="71" font-size="9.5" fill="var(--muted)">runs Shield&nbsp;11 &middot; the only box allowed online</text>
+  <line x1="502" y1="80" x2="882" y2="80" stroke="var(--zone-line)"/>
+  <!-- host left column -->
+  <rect x="502" y="90" width="196" height="24" rx="6" fill="var(--mac)" stroke="var(--mac-bd)" stroke-width="1.2"/>
+  <text x="510" y="106" font-size="9" fill="var(--mac-fg)" font-weight="700">MAC</text>
+  <text x="540" y="106" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="var(--mac-fg)">02:11:4A:C7:10:10</text>
+  <text x="502" y="131" font-size="10.5" fill="var(--ink2)">IP&nbsp;&nbsp;192.168.1.10 &middot; /24</text>
+  <text x="502" y="149" font-size="10.5" fill="var(--ink2)">GW&nbsp;&nbsp;192.168.1.1 &nbsp;<tspan fill="var(--accent)" font-weight="700">&#10003; internet</tspan></text>
+  <text x="502" y="167" font-size="10.5" fill="var(--muted)">link: Ethernet</text>
+  <!-- host right column: listens -->
+  <text x="724" y="104" font-size="9.5" fill="var(--faint)" font-weight="700">LISTENS (server)</text>
+  <text x="724" y="124" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="var(--fg)"><tspan font-weight="700">:8090</tspan> video</text>
+  <text x="724" y="143" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="var(--fg)"><tspan font-weight="700">:8091</tspan> audio</text>
+  <text x="724" y="162" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="var(--fg)"><tspan font-weight="700">:8092</tspan> control</text>
+
+  <!-- ===== Win10 seat ===== -->
+  <rect x="486" y="250" width="412" height="150" rx="11" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+  <text x="502" y="274" font-size="13" font-weight="700" fill="var(--fg)">WINDOWS 10 SEAT</text>
+  <rect x="628" y="262" width="92" height="18" rx="9" fill="var(--panel)" stroke="var(--danger)"/>
+  <text x="674" y="275" text-anchor="middle" font-size="10" font-weight="700" fill="var(--danger-ink)">QUARANTINED</text>
+  <text x="502" y="291" font-size="9.5" fill="var(--muted)">keeps its own irreplaceable software &middot; opens a browser</text>
+  <line x1="502" y1="300" x2="882" y2="300" stroke="var(--zone-line)"/>
+  <!-- seat left column -->
+  <rect x="502" y="310" width="196" height="24" rx="6" fill="var(--mac)" stroke="var(--mac-bd)" stroke-width="1.2"/>
+  <text x="510" y="326" font-size="9" fill="var(--mac-fg)" font-weight="700">MAC</text>
+  <text x="540" y="326" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="var(--mac-fg)">02:22:9B:3E:20:20</text>
+  <text x="502" y="351" font-size="10.5" fill="var(--ink2)">IP&nbsp;&nbsp;192.168.1.20 &middot; /24</text>
+  <text x="502" y="369" font-size="10.5" fill="var(--ink2)">GW&nbsp;&nbsp;<tspan fill="var(--danger)" font-weight="700">&mdash; none &#10007; (the airgap)</tspan></text>
+  <text x="502" y="387" font-size="10.5" fill="var(--muted)">link: Ethernet / Wi-Fi</text>
+  <!-- seat right column: opens -->
+  <text x="724" y="324" font-size="9.5" fill="var(--faint)" font-weight="700">OPENS (client only)</text>
+  <text x="724" y="344" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="var(--fg)">&rarr; host :8090/1/2</text>
+  <text x="724" y="363" font-size="10.5" fill="var(--muted)">no listening ports</text>
+  <text x="724" y="382" font-size="10.5" fill="var(--muted)">a browser, nothing more</text>
+
+  <!-- ===== cables ===== -->
+  <path d="M398 136 L442 136 L442 105 L486 105" fill="none" stroke="var(--line)" stroke-width="2" marker-start="url(#plug)" marker-end="url(#plug)"/>
+  <text x="442" y="98" text-anchor="middle" font-size="9" fill="var(--faint)">Ethernet</text>
+  <path d="M398 202 L442 202 L442 325 L486 325" fill="none" stroke="var(--line)" stroke-width="2" marker-start="url(#plug)" marker-end="url(#plug)"/>
+  <text x="430" y="238" text-anchor="middle" font-size="9" fill="var(--faint)">Ethernet</text>
+</svg>
+<figcaption>Panel 1 &mdash; every box with its real MAC, IP, gateway, listening ports and physical cable. No traffic drawn yet; the flow panels add that, one conversation at a time, on top of this exact picture.</figcaption>
+</figure>
+
+<div class="note">
+  <p class="t">What this panel establishes (and the later panels rely on)</p>
+  <p>Two PCs and a router on one wire, each with a <b>MAC</b> (the thing that actually gets addressed), an <b>IP</b> (the thing you configure), and &mdash; the deciding detail &mdash; a <b>gateway</b> or not. The <b>shield has one</b> (it can reach the street); the <b>seat has none</b> (it cannot). The seat is a pure <b>client</b>: it opens connections out to the host&rsquo;s three ports and listens for nothing itself.</p>
+</div>
+
+<h2>The panels we&rsquo;ll stamp from it</h2>
+<ol class="plan">
+  <li><b>ARP &mdash; the first hello.</b> The seat wants the host but doesn&rsquo;t know its MAC; it broadcasts &ldquo;who has .10?&rdquo;; the host answers; now they can talk. <i>The fundamental lesson, shown first.</i></li>
+  <li><b>Video &middot; :8090</b> &mdash; seat&nbsp;MAC &rarr; host&nbsp;MAC, the MJPEG screen flowing back.</li>
+  <li><b>Audio &middot; :8091</b> &mdash; same pair of MACs, the sound stream.</li>
+  <li><b>Control &middot; :8092</b> &mdash; the one flow that goes seat &rarr; host: keyboard and mouse.</li>
+  <li><b>The shield online</b> &mdash; the host hands internet-bound frames to the <b>gateway&rsquo;s MAC</b> and out the WAN.</li>
+  <li><b>The airgap</b> &mdash; the seat tries the same thing, has <b>no gateway MAC</b> to hand it to, and the frame dies on the box. <i>The punchline.</i></li>
+</ol>
+
+<div class="foot">
+  Shield&nbsp;11 System Diagram &middot; skeleton template (panel 1 of a set) &middot; addresses are illustrative and locally-administered &middot; public-safe &middot; built by Jim with Claude.
+</div>
+
+</div>

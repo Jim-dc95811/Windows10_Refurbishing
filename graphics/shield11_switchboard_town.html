@@ -1,0 +1,185 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Switchboard Town</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#ffffff; --fg:#17202e; --muted:#55627c; --faint:#8893a8; --line:#8a97b0;
+    --accent:#1f7a46; --accent-ink:#0c3f22; --danger:#c0392b; --danger-ink:#7f241a;
+    --warn:#b06a00; --warn-ink:#7a4a00; --ink2:#2b3a57;
+    --zone:#eef1f6; --zone-line:#c3ccde; --chip:#eaf3ee; --sky:#e7eefb; --sky-line:#9cb6e6;
+    --mac:#10261b; --mac-bd:#3f9a63; --mac-fg:#5fe0a0; --cord:#b06a00;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14px/1.6 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{max-width:1640px;margin:0 auto;padding:26px 26px 40px;}
+  h1{font:600 30px/1.1 "Space Grotesk","Inter",sans-serif;margin:0 0 4px;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:16px;margin:0 0 16px;}
+  .law{background:var(--chip);border:1px solid var(--mac-bd);border-left:6px solid var(--accent);
+    border-radius:12px;padding:14px 20px;margin:0 0 20px;font-size:15px;}
+  .law .t{font:600 11px/1 "Inter",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;}
+  .law b{color:var(--fg);}
+  svg{display:block;width:100%;height:auto;}
+  .cap{color:var(--faint);font-size:12.5px;margin:8px 2px 0;}
+  .foot{margin-top:22px;border-top:1px solid var(--zone-line);padding-top:14px;color:var(--muted);font-size:13.5px;}
+  .foot b{color:var(--fg);}
+</style>
+
+<div class="wrap">
+
+<h1>Switchboard&nbsp;Town &mdash; how your network really talks</h1>
+<p class="sub">Your real computers, drawn as a 1950s telephone exchange. Every box carries its true numbers; the operators carry the lesson.</p>
+
+<div class="law">
+  <p class="t">The one law &mdash; everything on this sheet obeys it</p>
+  <p>A computer never puts a call on the wire addressed to a <b>name</b> or even an <b>IP</b>. Every frame is handed over by <b>MAC address</b> &mdash; the burned-in number on the other machine&rsquo;s network card, i.e. <i>which cord you physically plug into.</i> So two machines can only talk once the sender has <b>learned the other&rsquo;s cord</b> (that&rsquo;s <b>ARP</b> &mdash; shouting &ldquo;who has 192.168.1.10?&rdquo; down the wire; the owner answers with its MAC). And to reach anyone <i>outside your own wire</i>, the only cord you&rsquo;re allowed to hand the call to is your <b>gateway&rsquo;s</b>. No gateway, no cord out, no world.</p>
+</div>
+
+<!-- ==================== THE SWITCHBOARD TOWN ==================== -->
+<figure style="margin:0">
+<svg viewBox="0 0 1600 860" role="img" aria-label="Switchboard Town. Inside a building labelled the LAN 192.168.1.0/24 sit two desks and an operator. The Windows 11 host, THE SHIELD, at 192.168.1.10/24 with MAC 02:11:4A:C7:10:10, gateway pointing to Mabel, answering on ports 8090, 8091 and 8092. The Windows 10 seat, QUARANTINED, at 192.168.1.20/24 with MAC 02:22:9B:3E:20:20 and NO gateway. In the centre, Mabel the gateway and router at 192.168.1.1 with MAC 02:B0:D0:1A:22:01 runs the switchboard: she patches desk to desk on the local wire, holds the one trunk to the world, and rings the DNS directory for numbers she does not know. Her trunk leaves the building to Betty at the ISP, the next hop, who reaches the wider world, including yahoo.com and an overseas attacker server, both of which are real routable numbers, plus the DNS directory out in the world.">
+  <defs>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+    <marker id="aC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--cord)"/></marker>
+    <marker id="aD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--sky-line)"/></marker>
+  </defs>
+
+  <!-- ===== the building / LAN ===== -->
+  <rect x="24" y="104" width="930" height="712" rx="16" fill="#fbfcfe" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 6"/>
+  <text x="48" y="134" font-size="14" font-weight="700" fill="var(--accent-ink)">YOUR BUILDING &mdash; your own local wire (the LAN)</text>
+  <text x="48" y="152" font-size="11.5" fill="var(--muted)">192.168.1.0 / 24 &mdash; everyone in here can shout to everyone else (ARP) and plug straight in</text>
+
+  <!-- ===== SHIELD desk ===== -->
+  <rect x="52" y="176" width="330" height="214" rx="11" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.8"/>
+  <rect x="52" y="176" width="330" height="30" rx="11" fill="var(--chip)"/>
+  <rect x="52" y="192" width="330" height="14" fill="var(--chip)"/>
+  <text x="68" y="196" font-size="13" font-weight="700" fill="var(--accent-ink)">WINDOWS 11 &mdash; THE SHIELD</text>
+  <!-- phone glyph -->
+  <g transform="translate(338,218)"><rect x="-2" y="6" width="34" height="20" rx="4" fill="var(--zone)" stroke="var(--line)"/><path d="M2 10 q13 -12 26 0" fill="none" stroke="var(--fg)" stroke-width="3.2" stroke-linecap="round"/></g>
+  <text x="68" y="232" font-size="11.5" fill="var(--muted)">the strong machine &mdash; does the real work</text>
+  <text x="68" y="256" font-size="11.5" fill="var(--ink2)">its number (IP)&nbsp;&nbsp;<tspan font-weight="700" fill="var(--fg)">192.168.1.10 / 24</tspan></text>
+  <rect x="68" y="266" width="252" height="24" rx="6" fill="var(--mac)" stroke="var(--mac-bd)" stroke-width="1.2"/>
+  <text x="76" y="282" font-size="9" font-weight="700" fill="var(--mac-fg)">CORD · MAC</text>
+  <text x="150" y="282" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="var(--mac-fg)">02:11:4A:C7:10:10</text>
+  <text x="68" y="312" font-size="11.5" fill="var(--ink2)">friend (gateway)&nbsp;&nbsp;&rarr; Mabel&nbsp;<tspan fill="var(--accent)" font-weight="700">&#10003;</tspan></text>
+  <text x="68" y="334" font-size="11.5" fill="var(--ink2)">answers on&nbsp;&nbsp;<tspan font-family="ui-monospace,Consolas,monospace" font-weight="700">:8090 :8091 :8092</tspan></text>
+  <text x="68" y="356" font-size="10.5" fill="var(--muted)">(Shield&nbsp;11: video · audio · control)</text>
+  <text x="68" y="378" font-size="10.5" fill="var(--accent-ink)" font-style="italic">the only desk with an outside line</text>
+
+  <!-- ===== SEAT desk ===== -->
+  <rect x="52" y="562" width="330" height="214" rx="11" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+  <rect x="52" y="562" width="330" height="30" rx="11" fill="var(--zone)"/>
+  <rect x="52" y="578" width="330" height="14" fill="var(--zone)"/>
+  <text x="68" y="582" font-size="13" font-weight="700" fill="var(--fg)">WINDOWS 10 &mdash; THE SEAT</text>
+  <rect x="286" y="568" width="90" height="18" rx="9" fill="var(--panel)" stroke="var(--danger)"/>
+  <text x="331" y="581" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--danger-ink)">QUARANTINED</text>
+  <g transform="translate(338,604)"><rect x="-2" y="6" width="34" height="20" rx="4" fill="var(--zone)" stroke="var(--line)"/><path d="M2 10 q13 -12 26 0" fill="none" stroke="var(--fg)" stroke-width="3.2" stroke-linecap="round"/></g>
+  <text x="68" y="618" font-size="11.5" fill="var(--muted)">the old box &mdash; keeps its own irreplaceable software</text>
+  <text x="68" y="642" font-size="11.5" fill="var(--ink2)">its number (IP)&nbsp;&nbsp;<tspan font-weight="700" fill="var(--fg)">192.168.1.20 / 24</tspan></text>
+  <rect x="68" y="652" width="252" height="24" rx="6" fill="var(--mac)" stroke="var(--mac-bd)" stroke-width="1.2"/>
+  <text x="76" y="668" font-size="9" font-weight="700" fill="var(--mac-fg)">CORD · MAC</text>
+  <text x="150" y="668" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="var(--mac-fg)">02:22:9B:3E:20:20</text>
+  <text x="68" y="698" font-size="11.5" fill="var(--ink2)">friend (gateway)&nbsp;&nbsp;<tspan fill="var(--danger)" font-weight="700">&mdash; none &#10007; (the airgap)</tspan></text>
+  <text x="68" y="720" font-size="11.5" fill="var(--ink2)">just opens a browser &mdash; a pure caller</text>
+  <text x="68" y="742" font-size="10.5" fill="var(--danger-ink)" font-style="italic">can buzz the desks in here &mdash; and no one beyond</text>
+
+  <!-- ===== cords desk -> Mabel ===== -->
+  <path d="M382 283 L430 283 L430 360 L470 360" fill="none" stroke="var(--cord)" stroke-width="2.4" marker-end="url(#aC)"/>
+  <path d="M382 669 L430 669 L430 470 L470 470" fill="none" stroke="var(--cord)" stroke-width="2.4" marker-end="url(#aC)"/>
+  <text x="430" y="347" text-anchor="middle" font-size="9.5" fill="var(--cord)">patch cord</text>
+  <text x="430" y="486" text-anchor="middle" font-size="9.5" fill="var(--cord)">patch cord</text>
+
+  <!-- ===== MABEL (gateway) ===== -->
+  <rect x="470" y="236" width="458" height="360" rx="13" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+  <rect x="470" y="236" width="458" height="32" rx="13" fill="var(--accent)"/>
+  <rect x="470" y="252" width="458" height="16" fill="var(--accent)"/>
+  <text x="488" y="258" font-size="14" font-weight="700" fill="#ffffff">MABEL &mdash; your gateway / router&nbsp;&nbsp;(192.168.1.1)</text>
+  <!-- switchboard panel -->
+  <rect x="490" y="286" width="196" height="150" rx="8" fill="var(--zone)" stroke="var(--line)"/>
+  <text x="500" y="302" font-size="9.5" font-weight="700" fill="var(--muted)">THE SWITCHBOARD</text>
+  <!-- lamp/jack grid -->
+  <g fill="var(--panel)" stroke="var(--line)" stroke-width="1">
+    <circle cx="508" cy="318" r="5"/><circle cx="532" cy="318" r="5"/><circle cx="556" cy="318" r="5"/><circle cx="580" cy="318" r="5"/><circle cx="604" cy="318" r="5"/><circle cx="628" cy="318" r="5"/><circle cx="652" cy="318" r="5"/>
+    <circle cx="508" cy="342" r="5"/><circle cx="532" cy="342" r="5"/><circle cx="556" cy="342" r="5"/><circle cx="580" cy="342" r="5"/><circle cx="604" cy="342" r="5"/><circle cx="628" cy="342" r="5"/><circle cx="652" cy="342" r="5"/>
+    <circle cx="508" cy="366" r="5"/><circle cx="532" cy="366" r="5"/><circle cx="556" cy="366" r="5"/><circle cx="580" cy="366" r="5"/><circle cx="604" cy="366" r="5"/><circle cx="628" cy="366" r="5"/><circle cx="652" cy="366" r="5"/>
+  </g>
+  <!-- a couple of patch cords plugged -->
+  <path d="M508 318 C 520 400, 616 400, 628 342" fill="none" stroke="var(--cord)" stroke-width="2.4"/>
+  <path d="M556 366 C 570 410, 636 410, 652 318" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+  <rect x="504" y="314" width="8" height="8" rx="1.5" fill="var(--cord)"/><rect x="624" y="338" width="8" height="8" rx="1.5" fill="var(--cord)"/>
+  <rect x="552" y="362" width="8" height="8" rx="1.5" fill="var(--accent)"/><rect x="648" y="314" width="8" height="8" rx="1.5" fill="var(--accent)"/>
+  <!-- operator Mabel -->
+  <g transform="translate(726,300)">
+    <ellipse cx="40" cy="120" rx="52" ry="20" fill="var(--zone)" stroke="var(--line)"/>
+    <path d="M8 112 q32 -40 64 0 Z" fill="var(--sky)" stroke="var(--line)" stroke-width="1.4"/>
+    <circle cx="40" cy="72" r="18" fill="#f2d9c0" stroke="var(--line)" stroke-width="1.2"/>
+    <path d="M22 70 q18 -26 36 0" fill="none" stroke="var(--warn-ink)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M28 96 q12 10 24 0" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <text x="40" y="150" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">MABEL</text>
+  </g>
+  <!-- Mabel MAC + duties -->
+  <rect x="490" y="448" width="230" height="24" rx="6" fill="var(--mac)" stroke="var(--mac-bd)" stroke-width="1.2"/>
+  <text x="498" y="464" font-size="9" font-weight="700" fill="var(--mac-fg)">HER CORD · MAC</text>
+  <text x="596" y="464" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="var(--mac-fg)">02:B0:D0:1A:22:01</text>
+  <text x="490" y="494" font-size="11.5" fill="var(--ink2)">&bull;&nbsp;patches desk &harr; desk on your wire</text>
+  <text x="490" y="514" font-size="11.5" fill="var(--ink2)">&bull;&nbsp;holds the <tspan font-weight="700" fill="var(--fg)">one trunk</tspan> out to the world</text>
+  <text x="490" y="534" font-size="11.5" fill="var(--ink2)">&bull;&nbsp;your front desk for the <tspan font-weight="700" fill="var(--fg)">directory</tspan> &mdash;</text>
+  <text x="504" y="552" font-size="11.5" fill="var(--ink2)">rings the DNS dudes for numbers she</text>
+  <text x="504" y="570" font-size="11.5" fill="var(--ink2)">doesn&rsquo;t already know</text>
+
+  <!-- ===== trunk out of the building ===== -->
+  <path d="M928 400 L1000 400" fill="none" stroke="var(--cord)" stroke-width="3" marker-end="url(#aC)"/>
+  <text x="964" y="392" text-anchor="middle" font-size="10" font-weight="700" fill="var(--cord)">the one</text>
+  <text x="964" y="418" text-anchor="middle" font-size="10" fill="var(--muted)">trunk out</text>
+
+  <!-- ===== BETTY (ISP) ===== -->
+  <rect x="1000" y="236" width="300" height="214" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="1.8"/>
+  <rect x="1000" y="236" width="300" height="30" rx="12" fill="var(--zone)"/>
+  <rect x="1000" y="252" width="300" height="14" fill="var(--zone)"/>
+  <text x="1016" y="256" font-size="13" font-weight="700" fill="var(--fg)">BETTY &mdash; the ISP</text>
+  <text x="1210" y="256" font-size="10.5" fill="var(--muted)">your next hop</text>
+  <!-- operator Betty -->
+  <g transform="translate(1016,282)">
+    <ellipse cx="38" cy="112" rx="48" ry="18" fill="var(--zone)" stroke="var(--line)"/>
+    <path d="M8 104 q30 -36 60 0 Z" fill="var(--sky)" stroke="var(--line)" stroke-width="1.4"/>
+    <circle cx="38" cy="68" r="16" fill="#f2d9c0" stroke="var(--line)" stroke-width="1.2"/>
+    <path d="M22 66 q16 -22 32 0" fill="none" stroke="#6b4a2a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="1120" y="320" font-size="11.5" fill="var(--ink2)">a switchboard the size</text>
+  <text x="1120" y="338" font-size="11.5" fill="var(--ink2)">of a city &mdash; many trunks</text>
+  <text x="1120" y="356" font-size="11.5" fill="var(--ink2)">to the whole world</text>
+  <text x="1016" y="400" font-size="11" fill="var(--danger-ink)" font-weight="600">She confirms a number is <tspan font-style="italic">reachable</tspan> &mdash;</text>
+  <text x="1016" y="418" font-size="11" fill="var(--danger-ink)" font-weight="600">never <tspan font-style="italic">who&rsquo;s calling</tspan> or <tspan font-style="italic">why.</tspan></text>
+
+  <!-- ===== the world ===== -->
+  <rect x="1340" y="236" width="236" height="70" rx="10" fill="#eef8f1" stroke="var(--accent)" stroke-width="1.6"/>
+  <text x="1356" y="264" font-size="12.5" font-weight="700" fill="var(--accent-ink)">yahoo.com</text>
+  <text x="1356" y="284" font-size="10" fill="var(--muted)">a real number, a real path</text>
+
+  <rect x="1340" y="320" width="236" height="70" rx="10" fill="#fcecea" stroke="var(--danger)" stroke-width="1.6"/>
+  <text x="1356" y="348" font-size="12.5" font-weight="700" fill="var(--danger-ink)">attacker&rsquo;s server (overseas)</text>
+  <text x="1356" y="368" font-size="10" fill="var(--muted)">ALSO a real, routable number</text>
+
+  <rect x="1340" y="412" width="236" height="78" rx="10" fill="var(--panel)" stroke="var(--sky-line)" stroke-width="1.6"/>
+  <text x="1356" y="438" font-size="12.5" font-weight="700" fill="var(--ink2)">DNS &mdash; the directory</text>
+  <text x="1356" y="457" font-size="10" fill="var(--muted)">&ldquo;directory assistance&rdquo;: names&rarr;numbers</text>
+  <text x="1356" y="474" font-size="10" fill="var(--muted)">(out in the world &mdash; Mabel rings it)</text>
+
+  <!-- Betty -> world trunks -->
+  <path d="M1300 300 L1320 300 L1320 271 L1340 271" fill="none" stroke="var(--line)" stroke-width="2" marker-end="url(#aC)"/>
+  <path d="M1300 360 L1320 360 L1320 355 L1340 355" fill="none" stroke="var(--line)" stroke-width="2" marker-end="url(#aC)"/>
+  <!-- Mabel's directory query, dashed, riding the trunk up to DNS -->
+  <path d="M820 470 L820 540 L1120 540 L1120 451 L1335 451" fill="none" stroke="var(--sky-line)" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#aD)"/>
+  <text x="980" y="534" font-size="10" fill="var(--sky-line)" font-weight="600">&ldquo;what&rsquo;s yahoo&rsquo;s number?&rdquo; &rarr; DNS</text>
+
+  <!-- ===== bottom law banner ===== -->
+  <rect x="24" y="792" width="1552" height="52" rx="10" fill="var(--chip)" stroke="var(--mac-bd)"/>
+  <text x="44" y="814" font-size="12.5" fill="var(--fg)"><tspan font-weight="700">IP</tspan> = the number you&rsquo;re calling &mdash; rides end to end, unchanged.&nbsp;&nbsp;&bull;&nbsp;&nbsp;<tspan font-weight="700">MAC</tspan> = the cord you physically hand over &mdash; re-plugged at every operator.</text>
+  <text x="44" y="832" font-size="12.5" fill="var(--fg)"><tspan font-weight="700">ARP</tspan> = shouting &ldquo;who has this number?&rdquo; on your own wire to learn a neighbour&rsquo;s cord.&nbsp;&nbsp;&bull;&nbsp;&nbsp;<tspan font-weight="700">DNS</tspan> = the directory out in the world; your gateway rings it for you.</text>
+</svg>
+<p class="cap">Hero panel &mdash; the system as an exchange. Next, the cartoon beats stamp onto this same town: the worm conning Mabel out to China, and the quarantined seat&rsquo;s dead, lit switchboard.</p>
+</figure>
+
+<div class="foot">
+  <b>The point of the whole sheet:</b> the operators only ever complete calls &mdash; they check a number is reachable, never who&rsquo;s calling or why. So the only place a bad call can be stopped is at <b>your own end</b>: <b>fire Mabel</b> (the airgap &mdash; no gateway, no cord out) or <b>leash Mabel</b> (let her connect you to nothing but the shield&rsquo;s three ports). Everything else: refused, however legit it looks.
+</div>
+
+</div>
