@@ -1,0 +1,198 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Party PC Security Shield</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --line:#9aa6bd;
+    --accent:#1f7a46; --accent-ink:#0c3f22;      /* allowed / safe */
+    --danger:#c0392b;                            /* blocked / crack */
+    --warn:#b9770e;                              /* honest caveat */
+    --zone:#eef1f6; --zone-line:#c3ccde; --chip:#eaf3ee; --chipw:#fbf1dd;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --warn:#f0b24a;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --chipw:#2a2213; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --warn:#f0b24a;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --chipw:#2a2213; color-scheme:dark;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14px/1.55 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{padding-block:30px;
+    padding-left:max(18px,env(safe-area-inset-left,0px));
+    padding-right:max(18px,env(safe-area-inset-right,0px));
+    max-width:1000px;margin:0 auto;}
+  h1{font:600 23px/1.22 "Space Grotesk","Inter",system-ui,sans-serif;margin:0 0 3px;text-wrap:balance;}
+  h2{font:600 16.5px/1.3 "Space Grotesk","Inter",system-ui,sans-serif;margin:30px 0 10px;}
+  .sub{color:var(--muted);margin:0 0 6px;font-size:13.5px;}
+  .scope{background:var(--chipw);border:1px solid var(--warn);border-radius:11px;
+    padding:11px 14px;margin:16px 0 4px;font-size:12.8px;color:var(--fg);}
+  .scope b{color:var(--warn);}
+  figure{margin:20px 0 0;background:var(--panel);border:1px solid var(--zone-line);border-radius:14px;
+    padding:14px;overflow-x:auto;}
+  svg{display:block;max-width:100%;height:auto;min-width:720px;}
+  figcaption{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.55;}
+  .legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:14px 2px 0;font-size:12.3px;color:var(--muted);}
+  .legend b{color:var(--fg);font-weight:600;}
+  .k{display:inline-flex;align-items:center;gap:7px;}
+  .sw{width:22px;height:0;border-top-width:3px;border-top-style:solid;display:inline-block;}
+  table{width:100%;border-collapse:collapse;margin:4px 0;font-size:12.8px;
+    background:var(--panel);border:1px solid var(--zone-line);border-radius:12px;overflow:hidden;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--zone-line);vertical-align:top;}
+  th{background:var(--zone);font-weight:600;font-size:12px;color:var(--muted);}
+  tr:last-child td{border-bottom:0;}
+  code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:var(--zone);padding:1px 5px;border-radius:4px;}
+  .no{color:var(--danger);font-weight:700;}
+  .yes{color:var(--accent);font-weight:700;}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0;}
+  @media(max-width:680px){.cards{grid-template-columns:1fr;}}
+  .card{background:var(--panel);border:1px solid var(--zone-line);border-radius:12px;padding:13px 15px;}
+  .card.wall{border-left:4px solid var(--accent);}
+  .card.crack{border-left:4px solid var(--danger);}
+  .card.resid{border-left:4px solid var(--warn);}
+  .card h3{margin:0 0 5px;font:600 13.5px/1.3 "Inter",sans-serif;}
+  .card p{margin:0;font-size:12.6px;color:var(--muted);}
+  .card p .fg{color:var(--fg);font-weight:600;}
+  .proof{background:var(--panel);border:1px solid var(--accent);border-radius:12px;
+    padding:12px 15px;margin:6px 0 2px;font-size:12.8px;}
+  .proof b{color:var(--fg);}
+  .foot{margin:26px 0 0;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;
+    font-size:12.8px;color:var(--muted);background:var(--panel);}
+  .foot b{color:var(--fg);}
+  @page{size:Letter;margin:14mm 12mm;}
+  h2{break-after:avoid;}
+  figure,table,.scope,.card,.proof,.foot,.legend{break-inside:avoid;}
+  .cards{break-inside:avoid;}
+</style>
+
+<div class="wrap">
+  <h1>The &ldquo;Party PC&rdquo; &mdash; Security Shield</h1>
+  <p class="sub">One strong Windows&nbsp;11 drives cheap Windows&nbsp;10 display-seats through a plain browser &mdash; screen, sound, keyboard and mouse, with <strong>nothing installed</strong> on the seats. This is the security view of that setup.</p>
+
+  <div class="scope">
+    <b>Scope of this shield (by design):</b> it&rsquo;s all <b>one trusted LAN</b>, all the owner&rsquo;s own gear. We are <b>not</b> defending against an insider, a rogue device, or a man-in-the-middle on the wire &mdash; those aren&rsquo;t in the threat model. The <b>one</b> question here is: <b>can an attacker on the public internet get in through the ISP router/modem?</b> Everything below is scored against that single door.
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 960 620" role="img" aria-label="Security diagram of the Party PC configuration. The public internet connects through an ISP router/modem that does NAT with no port-forwards, no UPnP, no DMZ, and IPv6 turned off. An unsolicited inbound attack from the internet is dropped at the router before it reaches any PC. Inside one trusted LAN with all-static IP addresses: a Windows 11 host has a real gateway and is the only box that reaches the internet; it serves a live screen, audio, and control on three LAN-only ports 8090, 8091, 8092. Several Windows 10 party-seats have a BLANK gateway, so they have no route off the LAN and no way to the internet; they run only a browser with zero listening ports, and open connections outward to the Win11 host. The seats reach only the host; the host reaches the internet through the router.">
+      <defs>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+        <marker id="arwA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+      </defs>
+
+      <!-- INTERNET -->
+      <g text-anchor="middle">
+        <rect x="350" y="14" width="260" height="46" rx="23" fill="none" stroke="var(--danger)" stroke-width="1.6"/>
+        <text x="480" y="36" font-weight="600" fill="var(--fg)" font-size="14">PUBLIC INTERNET</text>
+        <text x="480" y="52" fill="var(--muted)" font-size="11.5">any attacker · hostile by default</text>
+      </g>
+      <!-- blocked inbound attack -->
+      <path d="M480 60 L480 96" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-dasharray="7 5"/>
+      <line x1="466" y1="74" x2="494" y2="86" stroke="var(--danger)" stroke-width="3.4"/>
+      <line x1="494" y1="74" x2="466" y2="86" stroke="var(--danger)" stroke-width="3.4"/>
+      <text x="636" y="82" fill="var(--danger)" font-size="11" font-weight="700" text-anchor="middle">unsolicited inbound = DROPPED here</text>
+
+      <!-- ROUTER -->
+      <g>
+        <rect x="150" y="98" width="660" height="80" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="172" y="124" font-weight="600" fill="var(--fg)" font-size="14">ISP ROUTER / MODEM <tspan fill="var(--muted)" font-weight="400" font-size="11.5">— the one and only door from the outside</tspan></text>
+        <text x="172" y="146" fill="var(--muted)" font-size="12">• NAT: nothing from the WAN maps to a PC   • no port-forward   • no DMZ   • UPnP OFF</text>
+        <text x="172" y="165" fill="var(--muted)" font-size="12">• <tspan fill="var(--fg)" font-weight="600">IPv6 OFF</tspan> at the WAN (the one path NAT would miss)   • current firmware · WAN admin off</text>
+      </g>
+      <line x1="300" y1="178" x2="300" y2="214" stroke="var(--accent)" stroke-width="2.2" marker-start="url(#arwA)" marker-end="url(#arwA)"/>
+      <text x="312" y="200" fill="var(--accent-ink)" font-size="11" font-weight="600">host&rsquo;s own web (outbound)</text>
+
+      <!-- TRUSTED LAN ZONE -->
+      <g>
+        <rect x="150" y="214" width="660" height="384" rx="14" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.4" stroke-dasharray="2 5"/>
+        <text x="172" y="238" fill="var(--muted)" font-size="12" font-weight="600" letter-spacing=".04em">ONE TRUSTED LAN — all static IPs, DHCP off</text>
+      </g>
+
+      <!-- WIN11 host -->
+      <g>
+        <rect x="178" y="256" width="310" height="120" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+        <text x="198" y="281" font-weight="700" fill="var(--fg)" font-size="15">WIN 11 — the host</text>
+        <text x="198" y="301" fill="var(--fg)" font-size="12"><tspan font-weight="600">STATIC</tspan> 192.168.2.43 · gw <tspan font-weight="600">.1 (real)</tspan></text>
+        <text x="198" y="319" fill="var(--muted)" font-size="11">the one box that reaches the internet (it&rsquo;s the real PC)</text>
+        <text x="198" y="340" fill="var(--fg)" font-size="12">serves on <tspan font-weight="600">LAN only</tspan>:</text>
+        <text x="198" y="357" fill="var(--muted)" font-size="11.5">8090 screen · 8091 sound · <tspan fill="var(--danger)" font-weight="600">8092 control</tspan> (unauth, elevated)</text>
+        <text x="198" y="372" fill="var(--muted)" font-size="10.5">Windows Firewall scopes these three to the LAN subnet</text>
+      </g>
+
+      <!-- the 3 LAN ports path -->
+      <path d="M520 316 L488 316" fill="none" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#arwA)"/>
+      <rect x="520" y="305" width="150" height="22" rx="11" fill="var(--chip)" stroke="var(--accent)" stroke-width="1"/>
+      <text x="595" y="320" text-anchor="middle" fill="var(--accent-ink)" font-size="10.5" font-weight="700">browser → host (LAN)</text>
+
+      <!-- WIN10 seats -->
+      <g>
+        <rect x="520" y="344" width="268" height="150" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+        <text x="540" y="368" font-weight="700" fill="var(--fg)" font-size="15">WIN 10 — party-seats ×N</text>
+        <text x="540" y="388" fill="var(--fg)" font-size="12"><tspan font-weight="600">STATIC</tspan> .50 / .51 / .52 … · gw <tspan class="x" fill="var(--danger)" font-weight="700">BLANK</tspan></text>
+        <text x="540" y="405" fill="var(--muted)" font-size="11">blank gateway = <tspan fill="var(--fg)" font-weight="600">no route off the LAN</tspan>, ever</text>
+        <text x="540" y="425" fill="var(--fg)" font-size="12">a browser tab — <tspan font-weight="600">nothing installed</tspan></text>
+        <text x="540" y="442" fill="var(--accent-ink)" font-size="11.5" font-weight="700">ZERO listening ports → zero inbound surface</text>
+        <text x="540" y="462" fill="var(--muted)" font-size="11">connects <tspan fill="var(--fg)" font-weight="600">outward</tspan> to the host; nothing connects to it</text>
+        <text x="540" y="480" fill="var(--muted)" font-size="11">can&rsquo;t reach the internet even if it wanted to</text>
+      </g>
+
+      <!-- seat -> internet blocked -->
+      <g>
+        <path d="M654 494 L654 540" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="7 5"/>
+        <line x1="640" y1="510" x2="668" y2="524" stroke="var(--danger)" stroke-width="3"/>
+        <line x1="668" y1="510" x2="640" y2="524" stroke="var(--danger)" stroke-width="3"/>
+        <text x="654" y="556" fill="var(--danger)" font-size="11" font-weight="700" text-anchor="middle">no internet (blank gateway)</text>
+      </g>
+
+      <!-- host -> router (allowed, the one online box) -->
+      <path d="M300 256 L300 214" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
+    </svg>
+
+    <figcaption>From the street there is exactly one door &mdash; the <strong>ISP router/modem</strong> &mdash; and it does NAT with no port-forward, no DMZ, UPnP off, and <strong>IPv6 shut off</strong>. Unsolicited inbound traffic is dropped there before it ever reaches a PC. Inside, every machine is on a <strong>static IP</strong>: the Win&nbsp;11 host has a real gateway and is the <em>only</em> box that reaches the internet; the Win&nbsp;10 seats have a <strong>blank gateway</strong> (no route off the LAN) and run only a browser with <strong>zero listening ports</strong>. The three serving ports (8090/8091/8092) live on the host and are firewalled to the LAN subnet &mdash; never forwarded to the WAN.</figcaption>
+  </figure>
+
+  <div class="legend">
+    <span class="k"><span class="sw" style="border-top-color:var(--accent)"></span><b>allowed path</b></span>
+    <span class="k"><span class="sw" style="border-top-color:var(--danger);border-top-style:dashed"></span>blocked / dropped</span>
+    <span class="k"><b>BLANK gateway</b> = the seat&rsquo;s airgap (no road off the LAN)</span>
+  </div>
+
+  <h2>The network — all static, no gateway on the seats</h2>
+  <table>
+    <tr><th>Machine</th><th>IP (static)</th><th>Gateway</th><th>Reaches internet?</th><th>Listening ports</th></tr>
+    <tr><td><b>ISP router / modem</b></td><td><code>192.168.2.1</code></td><td>—</td><td>it IS the door (NAT)</td><td>WAN: none inbound (no forwards)</td></tr>
+    <tr><td><b>Win 11 host</b></td><td><code>192.168.2.43</code></td><td><code>.1</code> (real)</td><td class="yes">yes — the only one</td><td>8090 / 8091 / 8092 <b>LAN-only</b></td></tr>
+    <tr><td><b>Win 10 seat A</b></td><td><code>192.168.2.50</code></td><td class="no">blank</td><td class="no">no route off-LAN</td><td class="yes">none (browser only)</td></tr>
+    <tr><td><b>Win 10 seat B…N</b></td><td><code>192.168.2.51 …</code></td><td class="no">blank</td><td class="no">no route off-LAN</td><td class="yes">none (browser only)</td></tr>
+  </table>
+  <p class="sub" style="margin-top:8px">DHCP is <b>off</b> — every address is typed in by hand, so there is no DHCP client on the seats for anything to answer or fool. The seats&rsquo; <b>blank gateway</b> is the airgap: a box with no gateway has no route to any address outside its own subnet, so it cannot reach the internet and the internet cannot route a reply back to it. IPv6 is disabled on every NIC (<code>DisabledComponents = 0xFF</code>) so it can&rsquo;t slip around the IPv4 blank-gateway.</p>
+
+  <h2>The walls against outside penetration</h2>
+  <div class="cards">
+    <div class="card wall"><h3>① NAT at the router</h3><p>The PCs are private (RFC-1918) addresses. An attacker on the internet sees <span class="fg">one WAN IP</span>, not the PCs. Unsolicited inbound is dropped at the router — <span class="fg">no port-forward, no DMZ, UPnP off</span>, so nothing maps a WAN port to a PC.</p></div>
+    <div class="card wall"><h3>② IPv6 shut off</h3><p>The one thing NAT doesn&rsquo;t cover: a global IPv6 address is directly routable (no NAT). Killed <span class="fg">both ways</span> — per-NIC <code>DisabledComponents=0xFF</code> on every box <em>and</em> no WAN v6 / deny-inbound-v6 at the router.</p></div>
+    <div class="card wall"><h3>③ Seats have zero inbound surface</h3><p>A party-seat is a browser tab. It runs <span class="fg">no server, no listening port</span>, and opens its connection <span class="fg">outward</span> to the host. Even standing on the LAN, there is nothing on a seat to connect to.</p></div>
+    <div class="card wall"><h3>④ Seats can&rsquo;t call out</h3><p><span class="fg">Blank gateway</span> = no route off the LAN. A seat can&rsquo;t reach the internet, so it can&rsquo;t be a beacon, a download client, or an exfil path — nothing to recruit even if one were somehow touched.</p></div>
+    <div class="card wall"><h3>⑤ The serving ports stay on the LAN</h3><p>8090/8091/8092 live on the host and are <span class="fg">firewalled to the LAN subnet</span>. With no WAN forward, NAT already hides them; the firewall rule is the belt to that suspenders.</p></div>
+    <div class="card wall"><h3>⑥ The host is a normal patched PC</h3><p>The Win&nbsp;11 is the only box online — but it&rsquo;s a current, patched machine browsing the web like any other. Enabling it to <em>serve</em> on the LAN adds <span class="fg">no new inbound path from the internet</span> (NAT still has no forward).</p></div>
+  </div>
+
+  <h2>The honest cracks — published, not hidden</h2>
+  <div class="cards">
+    <div class="card crack"><h3>The control port is unauthenticated + elevated</h3><p>:8092 lets <em>anyone who can reach it</em> drive the host with <span class="fg">admin-level</span> input. On the trusted LAN that&rsquo;s the whole point. <span class="fg">It must never be port-forwarded or bridged to a hostile network</span> — expose it and it&rsquo;s instant takeover. It lives and dies on the LAN.</p></div>
+    <div class="card crack"><h3>Everything is cleartext</h3><p>Screen, sound and input are unencrypted. Fine on a trusted wire; <span class="fg">unsafe over any hostile or shared network</span>. This design assumes the LAN is the owner&rsquo;s own.</p></div>
+    <div class="card resid"><h3>Residual: the router&rsquo;s own skin</h3><p>The last external surface is the <span class="fg">ISP router/modem&rsquo;s own firmware / WAN-admin page</span> — the universal home-network baseline this design neither creates nor owns. Mitigate: current firmware, WAN admin off, no cloud daemon, strong admin password. Even if it fell, the attacker is only at the LAN edge — still facing seats with nothing listening and host ports scoped to the LAN.</p></div>
+    <div class="card resid"><h3>Residual: a brought-in device</h3><p>Out of scope by the owner&rsquo;s call (trusted LAN) — but worth stating: a laptop plugged into this LAN <em>could</em> reach :8092. The defense is physical/social (it&rsquo;s the owner&rsquo;s network), not technical. Add a password to :8092 if that assumption ever weakens.</p></div>
+  </div>
+
+  <div class="proof">
+    <b>The one test that proves it:</b> from an outside host, scan the WAN IPv4 <em>and</em> any public IPv6 and confirm <b>zero inbound reaches a PC</b>. <span class="yes">IPv4 ✓</span> (NAT, no forwards) · <span class="yes">IPv6 ✓</span> (shut off, both ends). On a seat: <span class="no">ping 8.8.8.8 ✗ · browser ✗</span> (blank gateway) — it&rsquo;s a pure LAN consumer.
+  </div>
+
+  <div class="foot">
+    <b>Don&rsquo;t take our word for it — have your own AI tear this apart.</b> This page is the whole design: the network table, the walls, and the honest cracks, together. Paste it into any assistant and ask it to find the hole. If it names one we already labeled, that&rsquo;s the honesty working; if it finds a new one, that&rsquo;s worth knowing. Scope it the way we did: one trusted LAN, outside penetration through the ISP router/modem only.
+  </div>
+</div>
