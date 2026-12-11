@@ -312,6 +312,97 @@ the GIS lineage is what makes those tools unusually powerful for *any* document,
 
 ---
 
+### B11. The King's Taster, worked all the way through (2026-12-11)
+
+**The mission, one line (Jim):** *give a forgotten LAN of Win10 devices a Win11 (VM) taster to
+safely get back out there.* That's the Buddy flavor's whole pitch — a stranded, offline LAN doesn't
+have to stay dark; it gets one modern, patched, disposable Win11 that meets the world on its behalf,
+so no Win10 ever touches the wolves directly.
+
+**First, the strength bar (it governs everything below).** Build to beat the **commodity wolf** — a
+poisoned download, a drive-by, ransomware in a doc — **not the phantom ghost** (a nation-state 0-day
+chained to a hypervisor escape). Match the armor to the wolf. This is why the elaborate alarm gear
+below is explicitly *ornament*, not wall: it defends an edge the structural wall already holds.
+
+**The wall vs the alarms — the split that keeps us honest.** The **wall** is three structural facts,
+nearly free because they're architecture not features: the royal ingests **only pixels** (no format
+parser to exploit), its **network is locked** (nothing inbound; it only *pulls* the sausage), and
+**capture happens on the sacrificial taster**. Together they mean **the royal survives a fully-owned
+taster** — its safety does not depend on the taster being clean. Everything else is **alarms**: they
+tell a human "reimage the taster," they never make the royal safer, and (the recurring rule) they can
+only ever **add** caution — never vouch for safety, because a fully-rooted taster won't sound its own
+alarm.
+
+**The poison trace — "how a royal can't be poisoned," gate by gate.** Follow one poisoned file (say a
+PDF carrying a parser exploit):
+1. **It lands on the taster. Expected.** Browsed-to or dropped in, poison arriving here is the taster
+   doing its job. Anything that detonates, detonates on the disposable box.
+2. **The tasting = rasterize, on the taster. This is the kill.** Poison is active *structure* — a
+   malformed object, a macro, a script, a crafted font. Rendering the file fires the exploit (if any)
+   against the *taster's* parser, and what comes out is a **bitmap**: color values, no objects, no
+   scripts, no parser to attack. The structure that carried the poison is discarded; only the
+   appearance survives. **The remake IS the sanitization.**
+3. **Only the sausage crosses — pixels + overlay/coord JSON. The file does not.** There's no poisoned
+   dish on the royal's plate at all; just a photograph of a safe-looking meal.
+4. **The royal has no parser to turn against it.** Poison is *leverage* — a tiny malformed input that
+   tricks a big complex parser. The royal's viewer speaks exactly one grammar, ours, so the big PDF/
+   DOCX/HTML/font parsers the poison needs aren't on the royal at all. You can't get leverage against
+   a parser that isn't there.
+
+**The honest floor (where it is NOT zero).** The royal still has to **decode the image** and read our
+tiny JSON — an image decoder is itself a parser of untrusted bytes. So the one irreducible surface is
+a compromised taster crafting a malicious *tile* to hit the royal's image decoder. We've shrunk the
+royal from "every format parser that exists" to "one image decoder + a validator for our own schema"
+— the smallest, most-fuzzed surface there is — but not to nothing. Against the commodity wolf that's a
+decisive, proportionate win; the remade pixels are the guarantee that doesn't care whether the taster
+is lying.
+
+**The alarm tier (ornament — the "reimage the taster" signals), as an escalation ladder:**
+- **Quiet flag** — on any taster-side anomaly (scanner hit, a render that throws/times-out/spawns a
+  child/reaches the network), the Python drops a red-alert **sentinel** on the shared folder; the
+  royal polls it and fails closed. It's a **flag in our own grammar (a known filename + a one-line
+  schema-checked JSON), never a document** — or the alarm would reintroduce the exact parser we threw
+  away, as a poison vector. The alarm can't be the attack.
+- **Loud push** — because the Python **owns the video/audio servers** to the royals (the Shield-11
+  live channel), it can slam a full-screen image + an alert tone onto every royal at once: *mama
+  ship's been boarded, hands off.* It rides the channel the royal already decodes (image + sound), so
+  it's in-grammar too.
+- **Dead-man's switch** — the AV **heartbeats** the Python (a killed AV is malware's first move, and a
+  dead AV looks identical to a clean one, so **silence = the alarm**), and the Python posts a fresh
+  "all live" token the royal watches; any stale link fails the royal closed on its own. Make the beat
+  a **challenge-response** (Python issues a nonce, the AV echoes it signed) so a replayed "I'm fine"
+  fails. **Honest ceiling:** a full kernel root can forge any software beat — watchdogs catch the loud
+  and the lazy, never the patient root. That's why this stays ornament; the wall is the guarantee.
+
+Two signals, two failure modes: the **red-alert/klaxon** catches "I found poison and shouted"; the
+**dead-man's switch** catches "something silenced me." A positive signal is demanded for both; silence
+is trusted in neither.
+
+**Taster hardening — two moves only** (the taster is the box that actually meets the wolves; we harden
+it for *its own* sake — lost work, ransomware on its own files, a LAN foothold — since the royals are
+already safe by construction):
+1. **Shrink what the wolf can reach** (attack surface) — see B2's lockdown logic applied to the
+   taster's exposed services.
+2. **Shrink what it can do if it gets in** (blast radius) — and the single highest-value application
+   is the **browser in a disposable VM**. The browser is where drive-bys and exploit kits land; put it
+   in **Windows Sandbox** (built into Win11 Pro, free, *wipes clean on close*) and a browser pwn owns
+   the throwaway VM, not the taster's real OS. This **nests the taster one level deeper**: browser-VM
+   tastes the raw **web** → taster host tastes the **files** / makes the sausage → royals eat pixels.
+   A taster for the taster. The browser-VM is the "taste the world" layer only; a caught file is
+   handed **out** to the shared/capture folder (the sandbox wipes on close, so pulling the catch out
+   deliberately is the natural motion — and it drops straight into our pipeline). Residual = a browser
+   0-day chained to a VM escape = the phantom ghost we're not gold-plating against.
+
+**The Win11 taster can itself be a VM — with one honest caveat.** A VM taster is cheap, disposable,
+and snapshot-revertible (no second physical box needed), which is the whole "give the LAN a Win11 VM"
+pitch. The caveat, stated plainly: **VM isolation < physical isolation.** It's clean when the
+taster-VM runs on its own/dedicated host or purely for disposability; it gets sharp only if the VM is
+hosted *on a royal* — then a guest escape shares fate with that royal's host OS, softening "the royal
+never meets the wolves." Proportionate to the commodity wolf either way; just not the physical airgap.
+Where it runs is the deployment call.
+
+---
+
 ## PART C — Prior art (so we adopt-or-learn, not reinvent)
 
 The **mechanism** (content-disarm-and-reconstruct + an airgap with a sanitized crossing) is a

@@ -1,5 +1,5 @@
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Shield 11 System Diagram</title>
+<title>Shield 11 System and Security Diagram</title>
 <style>
   :root{
     --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --faint:#8893a8; --line:#9aa6bd;
@@ -56,7 +56,7 @@
 
 <div class="wrap">
 
-<h1>Shield&nbsp;11 &mdash; System &amp; Signal-Flow Diagrams</h1>
+<h1>Shield&nbsp;11 &mdash; System &amp; Security Diagrams</h1>
 <p class="sub">One skeleton, stamped many times &mdash; each panel lights up a different conversation on the same real wires.</p>
 
 <div class="law">
@@ -166,8 +166,100 @@
   <li><b>The airgap</b> &mdash; the seat tries the same thing, has <b>no gateway MAC</b> to hand it to, and the frame dies on the box. <i>The punchline.</i></li>
 </ol>
 
+<h2>The King&rsquo;s Taster &mdash; the security model <span style="font-weight:400;color:var(--faint);font-size:14px">(why the royals can&rsquo;t be poisoned)</span></h2>
+
+<div class="law">
+  <p class="t">The mission, one line</p>
+  <p>Give a <b>forgotten LAN of Win10 devices</b> a <b>Win11 (VM) taster</b> to safely get back out there. The Win11 meets the internet and every file <i>first</i>; the Win10s &mdash; the <b>royal family</b> &mdash; only ever eat what the taster has already turned into safe pixels.</p>
+  <p><b>How strong:</b> built to beat the <b>commodity wolf</b> (a poisoned download, a drive-by, ransomware in a doc) &mdash; not the <b>phantom ghost</b> (a nation-state 0-day chained to a VM escape). Match the armor to the wolf.</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 912 300" role="img" aria-label="The King's Taster trust flow. On the left, THE WORLD (the internet and hostile files, the wolves). A hostile-content arrow runs into THE TASTER, a disposable Windows 11 that may itself be a VM, which contains a BROWSER VM (Windows Sandbox, wipes on close, tastes the world) and a TASTER HOST (rasterize to pixels, AV plus heartbeat, red-alert on trouble, tastes the food). Hostile structure reaches the taster and stops there: poison dies at the remake. From the taster only a sausage of pixels crosses a narrow SHARED FOLDER gate, and only pixels flow on to THE ROYAL FAMILY, a stack of Windows 10 boxes that eat only pixels, run no parser, and sit on a locked network.">
+  <defs>
+    <marker id="ahR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--danger)"/></marker>
+    <marker id="ahG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+    <marker id="ahN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--line)"/></marker>
+  </defs>
+
+  <!-- THE WORLD -->
+  <rect x="14" y="96" width="120" height="104" rx="11" fill="var(--sky)" stroke="var(--danger)" stroke-width="1.6"/>
+  <text x="74" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fg)">THE WORLD</text>
+  <text x="74" y="145" text-anchor="middle" font-size="9.5" fill="var(--muted)">internet &middot; files</text>
+  <text x="74" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--danger-ink)">the wolves</text>
+
+  <!-- TASTER zone -->
+  <rect x="158" y="64" width="366" height="176" rx="13" fill="var(--zone)" stroke="var(--zone-line)" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <text x="341" y="81" text-anchor="middle" font-size="10.5" fill="var(--muted)">THE TASTER &middot; Windows&nbsp;11, disposable (may itself be a VM)</text>
+
+  <!-- browser VM -->
+  <rect x="176" y="96" width="150" height="128" rx="10" fill="var(--panel)" stroke="var(--warn)" stroke-width="1.6"/>
+  <text x="251" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">BROWSER VM</text>
+  <text x="251" y="140" text-anchor="middle" font-size="9.5" fill="var(--muted)">Windows Sandbox</text>
+  <text x="251" y="155" text-anchor="middle" font-size="9.5" fill="var(--muted)">wipes on close</text>
+  <text x="251" y="196" text-anchor="middle" font-size="9.5" font-style="italic" fill="var(--warn-ink)">tastes the world</text>
+
+  <!-- taster host -->
+  <rect x="352" y="96" width="154" height="128" rx="10" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.8"/>
+  <text x="429" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">TASTER HOST</text>
+  <text x="429" y="138" text-anchor="middle" font-size="9.5" fill="var(--muted)">rasterize &rarr; pixels</text>
+  <text x="429" y="153" text-anchor="middle" font-size="9.5" fill="var(--muted)">AV + heartbeat</text>
+  <text x="429" y="168" text-anchor="middle" font-size="9.5" fill="var(--muted)">red-alert on trouble</text>
+  <text x="429" y="196" text-anchor="middle" font-size="9.5" font-style="italic" fill="var(--accent-ink)">tastes the food</text>
+
+  <!-- gate -->
+  <rect x="548" y="96" width="66" height="128" rx="8" fill="var(--chip)" stroke="var(--accent)" stroke-width="1.6"/>
+  <text x="581" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">SHARED</text>
+  <text x="581" y="154" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fg)">FOLDER</text>
+  <text x="581" y="172" text-anchor="middle" font-size="8.5" fill="var(--muted)">only pixels</text>
+
+  <!-- royals -->
+  <text x="762" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">THE ROYAL FAMILY &middot; Win10 &times;N</text>
+  <rect x="664" y="92" width="196" height="38" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="664" y="138" width="196" height="38" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.4"/>
+  <rect x="664" y="184" width="196" height="38" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.4"/>
+  <text x="762" y="115" text-anchor="middle" font-size="10" fill="var(--ink2)">Win10 &mdash; eats only pixels</text>
+  <text x="762" y="161" text-anchor="middle" font-size="10" fill="var(--ink2)">no parser &middot; locked network</text>
+  <text x="762" y="207" text-anchor="middle" font-size="10" fill="var(--ink2)">irreplaceable &mdash; the jewels</text>
+
+  <!-- flows -->
+  <!-- hostile content into the taster, stops there -->
+  <path d="M134 148 L172 148" fill="none" stroke="var(--danger)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ahR)"/>
+  <text x="153" y="140" text-anchor="middle" font-size="8" fill="var(--danger-ink)" font-weight="600">hostile</text>
+  <!-- browser caught file handed to host -->
+  <path d="M326 148 L350 148" fill="none" stroke="var(--line)" stroke-width="1.8" marker-end="url(#ahN)"/>
+  <!-- sausage out of host to gate -->
+  <path d="M506 148 L544 148" fill="none" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#ahG)"/>
+  <!-- gate to royals -->
+  <path d="M614 140 L660 128" fill="none" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#ahG)"/>
+  <text x="640" y="116" text-anchor="middle" font-size="8.5" fill="var(--accent-ink)" font-weight="600">pixels only</text>
+
+  <!-- the punchline caption -->
+  <text x="429" y="262" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger-ink)">&#10007;&nbsp; poison dies at the remake &mdash; structure discarded, only the look survives</text>
+  <text x="581" y="240" text-anchor="middle" font-size="9" fill="var(--faint)">the one narrow crossing</text>
+</svg>
+<figcaption>The King&rsquo;s Taster trust flow &mdash; hostile content reaches the <b>taster</b> and stops there; only remade <b>pixels</b> (the sausage) cross to the royals, who own no parser for anything else.</figcaption>
+</figure>
+
+<div class="note">
+  <p class="t">The wall (load-bearing) vs the alarms (ornament)</p>
+  <p>The <b>wall</b> is three structural facts, nearly free because they are architecture, not features: the royal ingests <b>only pixels</b> (no format parser to exploit), its <b>network is locked</b> (nothing inbound; it only <i>pulls</i> the sausage), and <b>capture happens on the sacrificial taster</b>. Together they mean <b>the royal survives a fully-owned taster</b> &mdash; its safety does not depend on the taster being clean. Everything below is <b>alarms</b>: they tell a human &ldquo;reimage the taster,&rdquo; they never make the royal safer, and they can only ever <b>add</b> caution &mdash; never vouch for safety, because a fully-rooted taster won&rsquo;t sound its own alarm.</p>
+</div>
+
+<h2 style="font-size:16px;margin-top:20px">The alarm ladder <span style="font-weight:400;color:var(--faint);font-size:13px">(ornament &mdash; &ldquo;reimage the taster&rdquo; signals)</span></h2>
+<ol class="plan">
+  <li><b>Quiet flag</b> &mdash; on any taster-side anomaly the Python drops a red-alert <b>sentinel</b> on the shared folder; the royal polls it and fails closed. A <b>flag in our own grammar</b> (a known filename + a one-line schema-checked JSON), never a document &mdash; or the alarm would re-introduce the very parser we threw away.</li>
+  <li><b>Loud push</b> &mdash; the taster owns the video/audio servers, so it slams a full-screen image + an alert tone onto every royal at once: <i>mama ship&rsquo;s been boarded, hands off.</i> In-grammar too (the royal already decodes image + sound).</li>
+  <li><b>Dead-man&rsquo;s switch</b> &mdash; the AV <b>heartbeats</b> the Python (a killed AV looks identical to a clean one, so <b>silence is the alarm</b>) via a challenge-response, and the Python posts a fresh &ldquo;all live&rdquo; token the royal watches; any stale link fails the royal closed on its own. <i>Honest ceiling: a full kernel root can forge a software beat &mdash; watchdogs catch the loud and the lazy, never the patient root. That is why this is ornament; the wall is the guarantee.</i></li>
+</ol>
+
+<div class="note">
+  <p class="t">The honest floor &mdash; where it is NOT zero</p>
+  <p>The royal still has to <b>decode an image</b> and read our tiny JSON &mdash; an image decoder is itself a parser of untrusted bytes. So the one irreducible surface is a compromised taster crafting a malicious <i>tile</i> to hit the royal&rsquo;s image decoder. We have shrunk the royal from &ldquo;every format parser that exists&rdquo; down to &ldquo;one image decoder + a validator for our own schema&rdquo; &mdash; the smallest, most-fuzzed surface there is &mdash; but not to nothing. Against the commodity wolf that is a decisive, proportionate win; the remade pixels are the guarantee that does not care whether the taster is lying.</p>
+</div>
+
 <div class="foot">
-  Shield&nbsp;11 System Diagram &middot; skeleton template (panel 1 of a set) &middot; addresses are illustrative and locally-administered &middot; public-safe &middot; built by Jim with Claude.
+  Shield&nbsp;11 &mdash; System &amp; Security Diagram &middot; networking skeleton (panel&nbsp;1) + the King&rsquo;s Taster security model &middot; addresses are illustrative and locally-administered &middot; public-safe &middot; built by Jim with Claude.
 </div>
 
 </div>

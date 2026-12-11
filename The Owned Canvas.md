@@ -21,6 +21,19 @@ mission — not a product. The "you-to-you" design below (our own format, our ow
 standard) isn't about walling anyone out of a market; there's no market. It's about keeping a free
 thing *simple*. Our hands are golden precisely because we're not selling anything.
 
+**Honest scope — who actually uses this, and how little it takes (Jim, 2026-12-11).** Be clear-eyed
+about the real user: for ~97% of people a reborn box is ordinary consumer web — video
+(YouTube/TikTok), shopping Amazon, casual browsing — *not* a document workbench. That's by design,
+not a miss: the everyday job is **safe browsing + native video** (motion played native, never owned),
+and the Owned Canvas edit tools are a **bonus the few will love and the rest ignore at zero cost** —
+so weight polish toward the browse path and keep the workbench lean. Deployment is nearly free too:
+**most people already have a router**, so turning an ordinary-LAN Win10 into a royal takes **one
+gateway intervention** — static IP, no (or dead-end) gateway, IPv6 off — and no new gear. Keep the
+two halves distinct (don't conflate them): the gw-intervention is the **isolation** half (dead
+simple); *getting back out there* still rides a **taster** (a Win11 on the same LAN, or, for a lone
+box, the box's own browser-VM at VM-grade isolation). The real win was never power features — it's
+**access restored**: the kid who gets his computer back.
+
 ---
 
 ## 1. The organizing idea (everything hangs on this one split)
