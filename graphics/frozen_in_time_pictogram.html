@@ -1,0 +1,140 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Frozen in Time</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --line:#9aa6bd;
+    --accent:#1f7a46; --accent-ink:#0c3f22; --danger:#c0392b; --danger-ink:#7f241a;
+    --warn:#b06a00; --warn-ink:#7a4a00;
+    --zone:#eef1f6; --zone-line:#c3ccde; --chip:#eaf3ee; --chipr:#f7e7e4; --chipw:#faf1e2;
+    --sky:#e7eefb; --sky-line:#9cb6e6; --frost:#e4f0fb; --frost-line:#8fb4e0;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --chipr:#2c1714; --chipw:#2b2110;
+    --sky:#121d33; --sky-line:#36507d; --frost:#10233b; --frost-line:#2f5680; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --panel:#161d2b; --fg:#e7ecf5; --muted:#9fb0cc; --line:#51607c;
+    --accent:#49d487; --accent-ink:#bff6d6; --danger:#ff6b5e; --danger-ink:#ffc9c2;
+    --warn:#f0a93a; --warn-ink:#ffdca6;
+    --zone:#121a28; --zone-line:#2b3952; --chip:#15271d; --chipr:#2c1714; --chipw:#2b2110;
+    --sky:#121d33; --sky-line:#36507d; --frost:#10233b; --frost-line:#2f5680; color-scheme:dark;
+  }
+  body{background:var(--bg);color:var(--fg);margin:0;
+    font:14px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  .wrap{padding-block:26px;
+    padding-left:max(18px,env(safe-area-inset-left,0px));
+    padding-right:max(18px,env(safe-area-inset-right,0px));
+    max-width:960px;margin:0 auto;}
+  h1{font:600 23px/1.2 "Space Grotesk","Inter",system-ui,sans-serif;margin:0 0 3px;text-wrap:balance;}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:13.5px;}
+  figure{margin:0;background:var(--panel);border:1px solid var(--zone-line);border-radius:14px;padding:12px;overflow-x:auto;}
+  svg{display:block;max-width:100%;height:auto;min-width:760px;}
+  .rows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0 0;}
+  @media(max-width:720px){.rows{grid-template-columns:1fr;}}
+  .chip{border-radius:12px;padding:12px 14px;font-size:12.8px;border:1px solid var(--zone-line);background:var(--panel);}
+  .chip.g{border-left:4px solid var(--accent);}
+  .chip.w{border-left:4px solid var(--warn);}
+  .chip.b{border-left:4px solid var(--sky-line);}
+  .chip h3{margin:0 0 5px;font:600 13.5px/1.25 "Inter",sans-serif;}
+  .chip ul{margin:0;padding-left:16px;color:var(--muted);}
+  .chip li{margin:2px 0;}
+  .why{margin:14px 0 0;background:var(--panel);border:1px solid var(--zone-line);border-radius:12px;padding:13px 16px;font-size:13px;}
+  .why b{color:var(--fg);} .why span{color:var(--muted);}
+  @page{size:Letter;margin:12mm;}
+</style>
+
+<div class="wrap">
+  <h1>Frozen in time: a Windows&nbsp;10 box taken off the internet</h1>
+  <p class="sub">Windows&nbsp;10 support ended <b>October&nbsp;14,&nbsp;2025</b> &mdash; no more routine security patches. Pull the box <b>off the internet</b> and that stops mattering: it can&rsquo;t be reached, so it can&rsquo;t be attacked, and it never changes under you. What it still needs &mdash; app updates, installers, files &mdash; the <b>Windows&nbsp;11 front-man</b> fetches and drops in a shared folder.</p>
+
+  <figure>
+    <svg viewBox="0 0 920 540" role="img" aria-label="Diagram. At the top is the live internet. One path from it goes down toward a frozen Windows 10 box and is blocked by a wall with a red X — the live web, its forced updates, malware and telemetry cannot reach the box. A second path goes from the internet into a Windows 11 front-man, which is online, patched and scans downloads, then into a shared folder on the LAN; from there a green arrow carries chosen files to the frozen Windows 10 box. So the box is sealed off from the live internet but still fed a vetted, hand-picked supply of files.">
+      <defs>
+        <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+      </defs>
+
+      <!-- INTERNET cloud -->
+      <rect x="330" y="12" width="260" height="58" rx="29" fill="var(--sky)" stroke="var(--sky-line)" stroke-width="1.6"/>
+      <text x="460" y="38" text-anchor="middle" font-weight="700" fill="var(--fg)" font-size="15">THE LIVE INTERNET</text>
+      <text x="460" y="57" text-anchor="middle" fill="var(--muted)" font-size="11">forced updates &middot; malware &middot; telemetry &middot; nag screens</text>
+
+      <!-- ===== LEFT: the live link is BLOCKED ===== -->
+      <!-- red path from cloud down toward the box, hitting a wall -->
+      <path d="M392 70 L300 150" fill="none" stroke="var(--danger)" stroke-width="3" stroke-dasharray="7 5"/>
+      <!-- the wall -->
+      <rect x="150" y="150" width="300" height="20" rx="4" fill="var(--chipr)" stroke="var(--danger)" stroke-width="1.6"/>
+      <line x1="180" y1="160" x2="420" y2="160" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+      <line x1="225" y1="150" x2="225" y2="170" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+      <line x1="300" y1="150" x2="300" y2="170" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+      <line x1="375" y1="150" x2="375" y2="170" stroke="var(--danger)" stroke-width="0.8" opacity=".5"/>
+      <text x="300" y="164" text-anchor="middle" fill="var(--danger-ink)" font-size="11" font-weight="700">NO LIVE LINK IN OR OUT</text>
+      <!-- red X on the path -->
+      <line x1="332" y1="100" x2="360" y2="118" stroke="var(--danger)" stroke-width="3.4"/>
+      <line x1="360" y1="100" x2="332" y2="118" stroke="var(--danger)" stroke-width="3.4"/>
+      <text x="300" y="196" text-anchor="middle" fill="var(--muted)" font-size="10.5">the web can&rsquo;t reach it &mdash; nothing to attack, nothing to change it</text>
+
+      <!-- ===== RIGHT: the Win11 front-man supply line ===== -->
+      <!-- green path from cloud into Win11 -->
+      <path d="M560 70 L648 126" fill="none" stroke="var(--accent)" stroke-width="3" marker-end="url(#ag)"/>
+      <!-- Win11 front-man box -->
+      <rect x="648" y="120" width="238" height="96" rx="12" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+      <text x="767" y="146" text-anchor="middle" font-weight="700" fill="var(--fg)" font-size="14">WINDOWS&nbsp;11 FRONT-MAN</text>
+      <text x="767" y="167" text-anchor="middle" fill="var(--muted)" font-size="11">online &middot; patched &middot; built to face the web</text>
+      <text x="767" y="186" text-anchor="middle" fill="var(--accent-ink)" font-size="11" font-weight="700">downloads the file &rarr; scans it</text>
+      <text x="767" y="204" text-anchor="middle" fill="var(--muted)" font-size="10.5">updates, installers, drivers, documents</text>
+      <!-- arrow down to shared folder -->
+      <path d="M767 216 L767 258" fill="none" stroke="var(--accent)" stroke-width="3" marker-end="url(#ag)"/>
+      <!-- Shared folder box -->
+      <rect x="648" y="260" width="238" height="60" rx="10" fill="var(--chip)" stroke="var(--accent)" stroke-width="1.6"/>
+      <text x="767" y="285" text-anchor="middle" font-weight="700" fill="var(--fg)" font-size="13">SHARED FOLDER</text>
+      <text x="767" y="304" text-anchor="middle" fill="var(--muted)" font-size="10.8">on the LAN &mdash; a drop box, not a pipe</text>
+
+      <!-- ===== the FROZEN Win10 box (bottom-left of center) ===== -->
+      <!-- frost bubble -->
+      <rect x="120" y="360" width="470" height="168" rx="18" fill="var(--frost)" stroke="var(--frost-line)" stroke-width="1.6" stroke-dasharray="3 5"/>
+      <text x="140" y="386" fill="var(--frost-line)" font-size="12.5" font-weight="700" letter-spacing=".04em">&#10052; FROZEN IN TIME &mdash; offline, unchanging</text>
+      <!-- Win10 box -->
+      <rect x="150" y="402" width="300" height="104" rx="12" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+      <text x="170" y="430" font-weight="700" fill="var(--fg)" font-size="15">The Windows&nbsp;10 box</text>
+      <text x="170" y="453" fill="var(--muted)" font-size="11.5">keeps its OS and every program &mdash; wipes nothing,</text>
+      <text x="170" y="469" fill="var(--muted)" font-size="11.5">installs nothing. Same state, every boot.</text>
+      <text x="170" y="493" fill="var(--accent-ink)" font-size="12" font-weight="700">&rarr; safe because it&rsquo;s unreachable</text>
+
+      <!-- green supply arrow: shared folder -> frozen box -->
+      <path d="M648 300 Q560 330 512 416" fill="none" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#ag)"/>
+      <rect x="470" y="332" width="176" height="24" rx="12" fill="var(--chip)" stroke="var(--accent)" stroke-width="1"/>
+      <text x="558" y="348" text-anchor="middle" fill="var(--accent-ink)" font-size="10.6" font-weight="700">you pick up what you need</text>
+    </svg>
+
+    <figcaption style="color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.55;">An end-of-life OS is dangerous <em>on a network</em> &mdash; worms, ransomware and drive-by attacks all need a path to reach it. Cut the path and the danger goes with it: a frozen box can&rsquo;t be reached, can&rsquo;t be force-updated into a broken state, and can&rsquo;t phone home. It simply does the same job today it did a year ago. It still can&rsquo;t fetch anything for itself &mdash; so the <strong>Windows&nbsp;11 front-man</strong>, the box that&rsquo;s patched and built to face the web, forages the file, scans it, and leaves it in a shared LAN folder. The Win&nbsp;10 box picks up only what a person deliberately hands it. Fed, never exposed.</figcaption>
+  </figure>
+
+  <div class="rows">
+    <div class="chip g"><h3>&#10003; What freezing stops</h3>
+      <ul>
+        <li>No remote attack surface &mdash; &ldquo;no more patches&rdquo; stops mattering when nothing can reach it</li>
+        <li>No forced updates &mdash; no 3&nbsp;a.m. reboots, no update that breaks a driver or changes the UI</li>
+        <li>No telemetry, ads or account nags &mdash; it stops phoning home</li>
+        <li>Deterministic &mdash; boots to the same known-good state, every time</li>
+      </ul></div>
+    <div class="chip w"><h3>&#9888; What it gives up</h3>
+      <ul>
+        <li>Can&rsquo;t fetch its own app updates, installers or drivers</li>
+        <li>Can&rsquo;t pull down new files or browse the live web</li>
+        <li>Frozen cuts both ways &mdash; the good changes are blocked too</li>
+      </ul></div>
+    <div class="chip b"><h3>&#8626; How the front-man feeds it</h3>
+      <ul>
+        <li>The Win&nbsp;11 (online, patched) downloads the file and scans it</li>
+        <li>Drops it in a shared LAN folder &mdash; a drop box, not a live pipe</li>
+        <li>The Win&nbsp;10 installs only what a person chooses to carry over</li>
+      </ul></div>
+  </div>
+
+  <div class="why">
+    <b>The one real risk, named honestly:</b> <span>going offline doesn&rsquo;t make a box invulnerable &mdash; it moves the only remaining door from the network to the <b>supply line</b> (what you carry in). A bad installer run on the Win&nbsp;10 is still a way in. That&rsquo;s exactly why the <b>patched</b> front-man is the one that touches the web and vets the file before it lands, and the frozen box runs only what&rsquo;s deliberately handed over. No live hose, no unbidden arrivals &mdash; a curated drip instead of an open connection.</span>
+  </div>
+</div>
