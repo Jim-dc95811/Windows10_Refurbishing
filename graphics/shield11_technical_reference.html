@@ -378,6 +378,45 @@ Content-Length: &lt;N&gt;
   <h3>What the services do and don&rsquo;t assume</h3>
   <p>The three services are <b>unauthenticated</b>, and the control service injects input while running <b>elevated</b>. On a private, trusted LAN that is a deliberate, acceptable simplification: anyone who can reach the LAN is already trusted, and the payoff is a tool with no accounts, no passwords and no setup. Binding to the LAN address instead of all interfaces is hygiene, not a defence &mdash; it would not change the picture below.</p>
 
+  <h3>Locking the box to Shield&nbsp;11, and nothing else &mdash; the firewall rules</h3>
+  <p>The trusted-LAN assumption can be <b>reinforced</b>, cheaply, so that a box is physically able to carry Shield&nbsp;11&rsquo;s traffic and <b>nothing more</b>. Set each machine&rsquo;s firewall to <b>default-deny</b> and add only the handful of rules Shield&nbsp;11 actually needs, aimed at the one peer it talks to. This layers on top of the static-IP, no-gateway airgap: a box with no gateway already cannot route off its own network, and a box whose firewall allows only three ports cannot even be <i>used</i> on that network for anything but Shield&nbsp;11.</p>
+  <p>Shield&nbsp;11 carries exactly three flows, so the allow-list is exactly three rules. At the <b>seat</b> (the Win&nbsp;10 box) two are inbound &mdash; the video on <code>8090</code> and the audio on <code>8091</code> that the host sends it &mdash; and one is outbound, the control on <code>8092</code> it sends back; everything else is denied. At the <b>router</b> the same three are applied <b>per IP address</b> and mirror the seat: for that seat&rsquo;s address, one inbound (<code>8092</code>) and two outbound (<code>8090</code>, <code>8091</code>). Two independent enforcers &mdash; the box&rsquo;s own firewall and the router&rsquo;s &mdash; pin the traffic the same way, so neither is trusted alone.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 236" role="img" aria-label="Firewall lockdown. The Win 10 seat's firewall is default-deny and allows only three Shield 11 ports: video on 8090 and audio on 8091 inbound, control on 8092 outbound, to the one host; the seat has a static IP and no gateway. The router applies the mirror per IP address for that seat: 8092 inbound, 8090 and 8091 outbound. Everything else is blocked at both ends.">
+      <defs>
+        <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker>
+        <marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--sky-line)"/></marker>
+      </defs>
+      <!-- seat -->
+      <text x="40" y="24" font-size="11.5" font-weight="700" fill="var(--ink2)">SEAT &middot; Windows Firewall</text>
+      <text x="40" y="40" font-size="10.5" fill="var(--muted)">allow 2 in (8090, 8091) + 1 out (8092) &middot; deny the rest</text>
+      <rect x="40" y="52" width="230" height="150" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+      <text x="58" y="82" font-size="13" font-weight="700" fill="var(--fg)">WIN 10 SEAT</text>
+      <text x="58" y="112" font-size="12" fill="var(--fg)"><tspan font-weight="700">8090</tspan>&nbsp;&nbsp;video</text>
+      <text x="58" y="146" font-size="12" fill="var(--fg)"><tspan font-weight="700">8091</tspan>&nbsp;&nbsp;audio</text>
+      <text x="58" y="180" font-size="12" fill="var(--fg)"><tspan font-weight="700">8092</tspan>&nbsp;&nbsp;control</text>
+      <text x="40" y="224" font-size="10.5" fill="var(--muted)">static IP &middot; no gateway &mdash; the airgap</text>
+      <!-- router -->
+      <text x="490" y="24" font-size="11.5" font-weight="700" fill="var(--ink2)">ROUTER &middot; per IP address</text>
+      <text x="490" y="40" font-size="10.5" fill="var(--muted)">allow 1 in (8092) + 2 out (8090, 8091)</text>
+      <rect x="490" y="52" width="230" height="150" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+      <text x="508" y="82" font-size="13" font-weight="700" fill="var(--fg)">ROUTER</text>
+      <text x="508" y="112" font-size="12" font-weight="700" fill="var(--fg)">8090</text>
+      <text x="508" y="146" font-size="12" font-weight="700" fill="var(--fg)">8091</text>
+      <text x="508" y="180" font-size="12" font-weight="700" fill="var(--fg)">8092</text>
+      <!-- arrows: video/audio flow left into the seat; control flows right out -->
+      <path d="M470 108 L300 108" fill="none" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#fl)"/>
+      <path d="M470 142 L300 142" fill="none" stroke="var(--accent)" stroke-width="2.4" marker-end="url(#fl)"/>
+      <path d="M300 176 L470 176" fill="none" stroke="var(--sky-line)" stroke-width="2.4" marker-end="url(#fr)"/>
+      <text x="385" y="100" text-anchor="middle" font-size="9.5" fill="var(--faint)">in</text>
+      <text x="385" y="168" text-anchor="middle" font-size="9.5" fill="var(--faint)">out</text>
+    </svg>
+    <figcaption>Each box carries only the three Shield 11 ports, in their flow directions, to the one peer &mdash; default-deny everything else, enforced twice.</figcaption>
+  </figure>
+
+  <p>On a trusted LAN this is defence-in-depth, not a strict requirement &mdash; the no-gateway airgap and the trust assumption already carry the day &mdash; but it is nearly free, it is exactly what a <b>dedicated seat</b> wants, and it caps the blast radius: even if something else on the network misbehaved, a Shield&nbsp;11 box could only ever be reached, or reach out, on those three ports to that one peer. (In practice the seat <i>opens</i> all three connections to the host, so on Windows these are written as outbound allows to the host&rsquo;s address with default-deny; the diagram labels each port by the direction its data flows, as it reads on the wire.)</p>
+
   <div class="box warn">
     <p class="t">The one before-publish item</p>
     <p>The moment Shield&nbsp;11&rsquo;s <b>port and protocol become public knowledge</b> (i.e. it is published), a new path opens &mdash; not through the router, but through the host&rsquo;s <b>own web browsing</b>. A malicious web page the host merely visits could run script that opens a connection to the control service and drives the elevated host (the &ldquo;cross-site WebSocket&rdquo; and &ldquo;DNS-rebinding&rdquo; classes). Network hardening does not help, because the attack rides the host&rsquo;s own outbound browsing, not an inbound knock. The fix is small and server-side, applied to all three services&rsquo; handshake: <b>(1)</b> check the <code>Origin</code> header (a browser cannot forge it, so a foreign page is refused); <b>(2)</b> check the <code>Host</code> header against the host&rsquo;s own address (this defeats DNS rebinding); <b>(3)</b> add a per-session token baked into the served page. This is <b>not</b> needed for private, unpublished use &mdash; it is the single gate between &ldquo;fine on my LAN&rdquo; and &ldquo;safe to release.&rdquo;</p>
