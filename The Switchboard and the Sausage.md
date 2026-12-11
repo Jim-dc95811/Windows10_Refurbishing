@@ -135,7 +135,17 @@ flow panels. Both are uncommitted-on-disk as of this banking (committed with it)
 
 ## PART B — THE FORTRESS (the architecture the course explains)
 
-### B1. The value inversion — the jewel and the shield
+### B1. The value inversion — the jewel and the shield (the King's Taster program)
+
+**The name (Jim, 2026-12-11): the King's Taster.** The **Win11 is the taster** — it eats first,
+facing the internet and every incoming file. The **Win10s are the royal family** — many of them,
+who only ever eat what the taster already proved safe. Poisoned dish → the taster dies and is
+replaced (reimage the throwaway Win11); the royals are never exposed. One sharpening in our favor:
+a real taster and the king eat the *same* dish, but here the royal never eats the original at all —
+the taster eats the file, the royal eats a **remade copy** (the sausage: pixels, not structure), so
+the poison is never even plated at the royal table. And the taster tastes two things, which unifies
+both halves of the project: it tastes the **world** (browsing the internet on the royals' behalf =
+the proxy-out door) *and* the **food** (every incoming file = the customs pipeline).
 
 The instinct is backwards. People fear losing the new Win11; the truth:
 
