@@ -116,8 +116,10 @@ Two independent ceilings. Teach yourself these; don't lecture the user.
 
 - **RAM is the hard ceiling — it decides how many VMs can EXIST.** Each running VM reserves its memory
   whether busy or idle. Budget **~6 GB per VM** as a safe baseline, and leave the host itself ~4–8 GB.
-  So a 16 GB host ≈ 1 VM comfortably; 32 GB ≈ 3; 64 GB ≈ ~8. If the VMs don't fit in RAM the host swaps to
-  disk and everything crawls — this is a cliff, not a slope.
+  So a 16 GB host ≈ 1 VM comfortably; 32 GB ≈ 3; 64 GB ≈ ~8. **This is a cliff, not a slope.** If the VMs
+  don't fit in physical RAM, the host doesn't "run slower" — it swaps to disk and grinds to *unusable.*
+  There is no limping along on short RAM: either the memory is there and it works, or it isn't and it
+  doesn't. **RAM is the one spec you cannot cheap out on** — size it right up front, before anything else.
 - **CPU is the soft ceiling — it decides how many can STREAM VIDEO AT ONCE.** VMs share the CPU, and a
   VM playing video is the heavy case (there's no graphics card passed into a VM, so video is done in
   software). One video stream ≈ **one third of a modern entry CPU** (measured on an Intel i3-13100). So
@@ -126,8 +128,31 @@ Two independent ceilings. Teach yourself these; don't lecture the user.
 - **Disk:** ~40 GB per VM for a full copy; far less if you use **linked clones** (all seats share one base
   image — the normal way to make many seats).
 
+**THE RAM CHECK — run it every time; it makes or breaks the build.** Take the number of seats they want,
+multiply by ~6 GB, add ~4–8 GB for the host itself, and compare the total to the host's installed RAM
+from 1c. If it fits, you're clear to build. If it doesn't, **stop and tell them plainly: the host needs
+more memory first — it won't "run slower," it won't run** (RAM is a cliff, not a slope). Then reassure
+them: it's an easy ~10-minute upgrade, not a reason to drop the plan. **Never build VMs onto a host that
+can't hold them.**
+
 **The pitch that lands:** *"You were told to replace five to ten computers. You replace none — you add
 one capable box, and it serves the rest."*
+
+**Scaling seats is usually just a RAM upgrade — and that's easy.** Because RAM is the ceiling on how many
+VMs can run, adding seats is most often a matter of adding memory to the host, not buying anything new. A
+desktop RAM upgrade has a scary reputation and doesn't deserve it — it's one of the simplest hardware
+jobs: power off, unplug, press the power button to drain, open the side panel, push the old sticks' end
+clips open, snap the new ones in until they click, close up. About ten minutes, no special tools. (Proven
+on the exact host class this project uses — an HP Pro Tower 290 G9: a 16 GB → 32 GB swap took minutes and
+doubled the seat headroom.) When you're guiding someone who wants more seats, reassure them this is the
+easy, cheap path compared to replacing machines — another fearsome-reputation task that's actually simple.
+*(Honest note on cost: in late 2026 RAM prices are elevated — a 32 GB kit runs more than it did a year or
+two ago — but it's still a fraction of the cost of new PCs.)*
+
+![What to buy — host sizing by number of seats, with a one-box option and the replace-one-vs-replace-all cost comparison](images/win10_fleet_buying_chart.png)
+
+*The buying chart: how much RAM / disk / CPU the host needs per number of seats, and the "buy one box for
+the whole fleet" summary. RAM scales with seats; CPU only scales when many seats stream video at once.*
 
 ### 1e · What you hand back
 
@@ -201,7 +226,14 @@ reachable = Part 1 done correctly.
 ## 3 · Part 2 — Build the Windows 11 Pro VM(s) on the host
 
 This is the "Taster VM." Full illustrated step-by-step with screenshots is in **Taster VM – Build
-Guide** (Part A). The essentials you must get right:
+Guide** (Part A).
+
+> **VMs are a RAM game.** Before any of the steps below, make sure the host has the memory for the number
+> of VMs it needs to run (see the seat math in 1d). This is the one requirement you cannot work around —
+> short RAM doesn't give you slower VMs, it gives you a box that grinds. Get the RAM right first;
+> everything else here is detail.
+
+The essentials you must get right:
 
 - **Hypervisor: VirtualBox** (free). Install it on the host; accept the defaults.
 - **The VM must be Windows 11 PRO.** During the VirtualBox "New VM" wizard, when the Windows 11 ISO is
