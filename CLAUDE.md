@@ -151,6 +151,46 @@ Old Win10 PC - With Your AI", "Have Your AI Read This First") actually sit in it
 point at the folder. The Google Drive **"Windows 10 Refurbishing"** folder is the deliverables home.
 Track 2's multi-seat (one VM per Win10 via VirtualBox **linked clones**) is being proven on the bench.
 
+## WHO THIS IS FOR — the target market  ·  LOCKED (Jim, 2026-12-13)
+
+**This is our target.** The decisive read, agreed with Jim. The key insight: the system has **two
+different people** in it — who *benefits* (has stranded machines + no budget) and who has the *skill*
+to stand it up. They are usually **not** the same person, and that gap **is** the go-to-market: sell to
+the skill-holder, who serves the beneficiaries.
+
+**PRIMARY TARGET — the small-shop deployer.** Computer-repair shops and small local "IT guy" MSPs. They
+already have the skills (VMs, networking, imaging), they already serve small business + schools +
+nonprofits, and the Win10/Win11-reject glut is literally their cheap back-room inventory. They are both
+the channel and the operator — they stand it up and sell it to the beneficiaries below. (Grounded: the
+Win10 end-of-support date, Oct 14 2025, has MSPs scrambling, with refurbished PCs pitched as the bridge;
+old-PC-to-thin-client is a long-known MSP play.)
+
+**THE BENEFICIARIES (the deployer's customers), ranked by fit:**
+- **Small business / small office (5–20 seats)** — strongest fit. Stranded by Win10 EOL, can't afford a
+  whole new fleet; the exact "cheap reject terminals + one badass host → RDP Win11 Pro sessions" case.
+  Live, hot market right now.
+- **Schools / classrooms / training labs** — the decades-proven old-PC-to-thin-client segment (districts
+  converting netbooks, one case saving $136k, vendors long pushing classroom VDI). Many identical cheap
+  seats, no budget, one admin.
+- **Nonprofits / churches / libraries / community centers** — same shape: donated old machines, zero
+  budget, a handful of seats.
+
+**SECONDARY TARGET — the capable DIY self-deployer.** The homelab / YouTube crowd (Jim's own audience),
+and the budget-starved internal champion inside an organization whose IT won't resource the work (this
+project's own origin story). A market of ones, but real — and exactly who the project's "hand it to your
+AI and build it together" approach is written for.
+
+**OUT OF SCOPE — households.** Wrong need (they don't own ~10 PCs, don't need a farm) and wrong skill. A
+rare homelab hobbyist is the only exception.
+
+**THE LEVER that decides how wide this goes:** the **skill barrier is the gate** — standing up a VM host
++ networking + imaging has kept this a pro-only move for 15 years. The project's "build it WITH your AI"
+approach aims straight at lowering that gate, which is what could widen the target from "only MSPs"
+toward "any semi-capable person willing to work at it with an AI." **That lowered barrier — not the tech
+— is the real differentiator.**
+
+---
+
 ## Where this came from — THE NETWORK SPINE (read this; it prevents the #1 drift)
 
 > **⚠ Earlier framing — read the TWO-TRACK STRUCTURE above first.** This section frames Track 2 as
@@ -364,6 +404,29 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
   when a tool "should" work, **diff the working input/config against the broken one — the
   difference is the one variable.** When stuck, actually READ sources (fetch the pages), don't cite
   a link unread.
+- **⛔ THE RESEARCH GATE (Jim, 2026-12-13 — the failure he had to call out for DAYS: guessing what
+  *feels* right instead of researching documented solutions, and when you DO search, stopping on the
+  FIRST hit then floundering. His words: "a flat refusal to do research for real life documented
+  solutions… you just want to use me as a guinea pig for you to guess stuff that feels right." A
+  verbal "I'll do better" is worthless — it dies at the next compaction — so the fix lives HERE, as a
+  hard rule a fresh you inherits, NOT advisory):**
+  1. **If the answer is DOCUMENTED — a protocol, tool, API, OS/app setting, spec, hardware fact — do
+     NOT answer from memory or feel.** Say "this is documented, sourcing it" and go to the source
+     FIRST, before offering any answer. The tell you're drifting: you're about to state a
+     setting/behavior and the basis is "I'm pretty sure." Stop there.
+  2. **"Researched" is NOT one hit.** Fetch and READ the actual pages (not the search snippet), from
+     2+ authoritative sources — prefer the vendor's OWN current docs — and keep going until they
+     converge or you can quote the specific line. First-hit-and-stop is the banned pattern; so is
+     reading a snippet and extrapolating.
+  3. **If you search and can't find it, SAY "I couldn't find it" / "I'm not sure."** A guess dressed
+     as a fact is the banned move. Jim would rather hear "I don't know" — he literally offered the out
+     ("if you are too tired just let me know"). Admitting the gap IS the correct answer, not a failure.
+  4. **Jim is NOT your guinea pig.** Never ship an untested feel-answer to his real bench/machine;
+     verify it in docs or in isolation first (the verify-each-step rule, applied to claims).
+  The default is self-triggered — don't make Jim police it (he hates being turned into "a task manager
+  asshole"). His backstop if you ever slip: he says **"source it"** and you stop and produce the
+  documentation or admit you don't have it — no feel-answers accepted. This is the sharp, teeth-having
+  version of the older "search-first" preference.
 - **PDFs render from an HTML source** via a small Playwright `page.pdf` script (house style, Letter)
   — pass **absolute** in/out paths (a relative path can't be expressed as a file URI). Keep the
   editable HTML source in the repo; the PDF is the hand-around artifact.

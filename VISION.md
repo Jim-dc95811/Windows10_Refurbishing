@@ -148,7 +148,37 @@ this is a focused, honest run at it.
 
 ---
 
-## 7. The honest line
+## 7. Who this is for — the target market
+
+Locked with Jim (2026-12-13). The decisive read: the system has **two different people** in it — who
+*benefits* (stranded machines, no budget) and who has the *skill* to stand it up. They are usually not
+the same person, and that gap is the strategy — you sell to the skill-holder, who serves the beneficiaries.
+
+**Primary target — the small-shop deployer:** computer-repair shops and small local "IT guy" MSPs. They
+already have the skills (VMs, networking, imaging), they already serve small business, schools and
+nonprofits, and the reject glut is literally their cheap back-room inventory. They are both the channel
+and the operator.
+
+**The beneficiaries they serve, by fit:** small business / small office (5–20 seats, stranded by Win10
+end-of-life, can't afford a new fleet — the strongest fit); schools, classrooms and training labs (the
+decades-proven old-PC-to-thin-client segment); and nonprofits, churches, libraries and community centers
+(donated machines, no budget, a few seats).
+
+**Secondary target — the capable DIY self-deployer:** the homelab / YouTube crowd, and the budget-starved
+internal champion inside an organization whose IT won't resource the work (this project's own origin
+story). A market of ones, but real — and exactly who the "hand it to your AI and build it together"
+approach is written for.
+
+**Out of scope — households:** wrong need (they don't own ten PCs or need a farm) and wrong skill.
+
+**The lever:** the skill barrier is the gate — standing up a VM host, the networking and the imaging has
+kept this a pro-only move for fifteen years. Lowering that gate with an AI partner is what could widen the
+target from "only MSPs" toward anyone willing to work at it. That lowered barrier, not the tech, is the
+real differentiator.
+
+---
+
+## 8. The honest line
 
 **Proven today:** the Universal Display Engine renders the native tier, Word/Excel/PowerPoint/Markdown/
 code/TIFF/EPUB/3D-meshes, and the TPKX-map and gigapixel-image deep-zoom lanes — all verified rendering
