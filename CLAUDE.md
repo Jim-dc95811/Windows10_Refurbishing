@@ -137,11 +137,19 @@ resuming Claude lose the thread:
 - **Shared, proven infrastructure:** the **dead-end-gateway airgap** (static IP / blank gateway / IPv6
   off) underpins BOTH tracks' "frozen / safe" claim.
 
-**Current build focus (2026-12-12):** both tracks now have an AI-assist **anchor guide**; a public
-**two-track GitHub Pages site** is being built (into `docs/`, styled like the P25 site, served static
-from `/docs` — Jim sets Pages Source after it's pushed); the Google Drive **"Windows 10 Refurbishing"**
-folder is the deliverables home. Track 2's multi-seat (one VM per Win10 via VirtualBox **linked
-clones**) is being proven on the bench right now.
+**Current build focus (2026-12-12):** both tracks now have an AI-assist **anchor guide**; the public
+**two-track GitHub Pages site is BUILT + PUSHED** (`docs/index.html`, commit 7ed56f6; styled like the P25
+site — dark navy, Poppins/Inter, cyan/gold/green; two-track hero → fate-of-the-drive split → Track 1
+(wipe) + Track 2 (keep, with the 3 committed images: airgap / double-duty / buying-chart) → Drive download
+cards → GitHub-source footer; render-checked desktop+phone, no h-scroll, images load, honest Track-2 claim
+= "can't get permanently infected," NOT phishing-proof). Download buttons point to the Drive folder
+`https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv` (currently UNLISTED =
+anyone-with-link). **OPEN (Jim's hands, not code):** (1) flip GitHub **Pages → Source = Deploy from a
+branch → main → /docs** (the connector can't change repo settings, so the site isn't live until he does);
+(2) confirm that Drive folder is shared "Anyone with link" AND that BOTH anchor-guide PDFs ("Repurpose an
+Old Win10 PC - With Your AI", "Have Your AI Read This First") actually sit in it, since both track buttons
+point at the folder. The Google Drive **"Windows 10 Refurbishing"** folder is the deliverables home.
+Track 2's multi-seat (one VM per Win10 via VirtualBox **linked clones**) is being proven on the bench.
 
 ## Where this came from — THE NETWORK SPINE (read this; it prevents the #1 drift)
 
