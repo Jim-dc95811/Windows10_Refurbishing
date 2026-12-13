@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Windows 10 Slow Club</title>
+<meta name="description" content="Up to 240 million working PCs were stranded by Windows 11 over one hardware checkbox. They're not junk. Two ways to give one a safe second life.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#080d14; --panel:#0e1623; --panel2:#111c2b; --ink:#e8eef6; --mut:#9fb0c4;
+    --cyan:#49c7ff; --gold:#e6b43c; --green:#39d98a; --red:#ff6b6b; --line:#1e2b3d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter",-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1060px; margin:0 auto; padding-left:max(18px,env(safe-area-inset-left)); padding-right:max(18px,env(safe-area-inset-right))}
+  h1,h2,h3{font-family:"Poppins",sans-serif; line-height:1.15; margin:0}
+  a{color:var(--cyan); text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%; height:auto; display:block}
+
+  /* hero */
+  header{padding:66px 0 40px; background:
+    radial-gradient(1100px 500px at 72% -10%, rgba(73,199,255,.14), transparent 60%),
+    radial-gradient(900px 500px at 10% 0%, rgba(230,180,60,.10), transparent 55%);
+    border-bottom:1px solid var(--line)}
+  .eyebrow{display:inline-block; font-family:"Poppins"; font-weight:600; font-size:12.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:#0a0f16; background:var(--gold); padding:6px 13px; border-radius:999px}
+  h1{font-size:clamp(34px,6vw,58px); font-weight:800; margin:20px 0 0; letter-spacing:-.02em; text-wrap:balance}
+  h1 .accent{color:var(--cyan)}
+  .lede{font-size:clamp(17px,2.4vw,21px); color:var(--mut); max-width:720px; margin:20px 0 0}
+  .lede b{color:var(--ink); font-weight:600}
+  .cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:30px}
+  .btn{font-family:"Poppins"; font-weight:600; font-size:15px; padding:14px 22px; border-radius:11px;
+    display:inline-flex; align-items:center; gap:9px; border:1px solid transparent; cursor:pointer}
+  .btn.primary{background:var(--cyan); color:#05121c} .btn.primary:hover{background:#6fd3ff; text-decoration:none}
+  .btn.gold{background:var(--gold); color:#160f02} .btn.gold:hover{background:#f1c75a; text-decoration:none}
+  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)} .btn.ghost:hover{border-color:var(--cyan); text-decoration:none}
+
+  /* problem band */
+  .band{border-bottom:1px solid var(--line); padding:50px 0}
+  .kicker{font-family:"Poppins"; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:12.5px; color:var(--cyan)}
+  .band h2{font-size:clamp(24px,3.6vw,34px); font-weight:700; margin:12px 0 0; max-width:780px; text-wrap:balance}
+  .band p{color:var(--mut); max-width:760px; margin:16px 0 0}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:30px}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px}
+  .stat .n{font-family:"Poppins"; font-weight:800; font-size:clamp(26px,4vw,34px); color:var(--gold)}
+  .stat .l{color:var(--mut); font-size:14px; margin-top:4px}
+  .twist{margin-top:26px; padding:18px 20px; border-left:3px solid var(--green); background:rgba(57,217,138,.07); border-radius:0 12px 12px 0}
+  .twist b{color:var(--green)}
+
+  /* two tracks */
+  #tracks{padding:58px 0}
+  .axis{text-align:center; margin-bottom:34px}
+  .axis .kicker{color:var(--gold)}
+  .axis h2{font-size:clamp(26px,4vw,38px); font-weight:800; margin:10px 0 0}
+  .axis p{color:var(--mut); margin:12px auto 0; max-width:620px}
+  .axis .fate{color:var(--ink); font-weight:600}
+  .tracks{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  .track{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px; display:flex; flex-direction:column}
+  .track.t1{border-top:3px solid var(--gold)}
+  .track.t2{border-top:3px solid var(--cyan)}
+  .track .tag{font-family:"Poppins"; font-weight:700; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase}
+  .t1 .tag{color:var(--gold)} .t2 .tag{color:var(--cyan)}
+  .track h3{font-size:23px; font-weight:700; margin:8px 0 0}
+  .track .one{color:var(--ink); font-weight:600; margin:14px 0 0}
+  .track ul{list-style:none; padding:0; margin:16px 0 0}
+  .track li{color:var(--mut); padding:7px 0 7px 26px; position:relative; font-size:15px}
+  .track li::before{content:"→"; position:absolute; left:0; top:7px}
+  .t1 li::before{color:var(--gold)} .t2 li::before{color:var(--cyan)}
+  .track .foot{margin-top:auto; padding-top:22px}
+
+  /* detail sections */
+  .detail{padding:52px 0; border-top:1px solid var(--line)}
+  .detail .kicker.g{color:var(--gold)}
+  .detail h2{font-size:clamp(23px,3.4vw,32px); font-weight:700; margin:10px 0 0; max-width:760px}
+  .detail p{color:var(--mut); max-width:720px; margin:16px 0 0}
+  figure{margin:30px 0 0; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px}
+  figure img{border-radius:9px}
+  figcaption{color:var(--mut); font-size:13.5px; margin-top:12px; text-align:center}
+  .honest{margin-top:22px; padding:16px 18px; border:1px dashed var(--line); border-radius:12px; color:var(--mut); font-size:14.5px}
+  .honest b{color:var(--ink)}
+
+  /* downloads */
+  #get{padding:56px 0; border-top:1px solid var(--line);
+    background:radial-gradient(800px 360px at 50% 120%, rgba(73,199,255,.10), transparent 60%)}
+  #get h2{font-size:clamp(24px,3.6vw,32px); font-weight:800; text-align:center}
+  #get p{color:var(--mut); text-align:center; max-width:620px; margin:12px auto 0}
+  .getcards{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:30px}
+  .getcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px}
+  .getcard h3{font-size:18px; font-weight:700}
+  .getcard .tag{font-size:12px; font-family:"Poppins"; font-weight:700; letter-spacing:.09em; text-transform:uppercase}
+  .getcard.c1 .tag{color:var(--gold)} .getcard.c2 .tag{color:var(--cyan)}
+  .getcard p{color:var(--mut); text-align:left; margin:8px 0 18px; font-size:14.5px}
+  .verify{text-align:center; margin-top:34px; color:var(--mut); font-size:14.5px}
+  .verify b{color:var(--ink)}
+
+  footer{border-top:1px solid var(--line); padding:38px 0; color:var(--mut); font-size:13.5px}
+  footer .row{display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; align-items:center}
+  .fine{margin-top:16px; font-size:12.5px; opacity:.8; max-width:760px}
+
+  @media (max-width:760px){
+    .tracks,.stats,.getcards{grid-template-columns:1fr}
+    header{padding:48px 0 34px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="eyebrow">Windows 10 · end of support Oct 14 2025</span>
+    <h1>Your Windows 10 PC <span class="accent">isn't junk.</span></h1>
+    <p class="lede">Up to <b>240 million</b> working computers were stranded by Windows 11 — not because they're slow, but because they failed <b>one hardware checkbox</b> (no TPM 2.0, or a CPU older than Intel's 8th generation). They run the whole stack idling. Here are <b>two ways</b> to give one a safe second life.</p>
+    <div class="cta-row">
+      <a class="btn gold" href="#track1">Repurpose it &rarr;</a>
+      <a class="btn primary" href="#track2">Keep it, safely online &rarr;</a>
+      <a class="btn ghost" href="#get">Downloads</a>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <div class="kicker">The setup</div>
+    <h2>Condemned by a date, not a failure.</h2>
+    <p>Windows 10 support ended October 14, 2025. The machines it left behind are fine — a full live stack (radio decode, offline mapping, GPS) measures about <b>17% of a modest fanless chip</b>. They were retired by a support calendar, not by hardware.</p>
+    <div class="stats">
+      <div class="stat"><div class="n">~240M</div><div class="l">PCs that can't meet Windows 11's requirements (Canalys)</div></div>
+      <div class="stat"><div class="n">1</div><div class="l">compatibility checkbox — TPM 2.0 / the 8th-gen CPU line — is the whole villain</div></div>
+      <div class="stat"><div class="n">~480M kg</div><div class="l">of e-waste if they're scrapped — the weight of 320,000 cars (Reuters)</div></div>
+    </div>
+    <div class="twist"><b>The twist:</b> an end-of-life Windows 10 box is only dangerous <b>on a network</b>. Take it offline — or wall it off behind a disposable front-man — and the one thing that makes unpatched Windows risky is designed out.</div>
+  </div>
+</section>
+
+<section id="tracks">
+  <div class="wrap">
+    <div class="axis">
+      <div class="kicker">The whole idea, in one split</div>
+      <h2>Two tracks. Pick by the fate of the drive.</h2>
+      <p>Decide one thing: do you want to <span class="fate">start the machine over</span>, or <span class="fate">keep it exactly as it is</span>? Everything else follows.</p>
+    </div>
+
+    <div class="tracks">
+      <div class="track t1" id="track1">
+        <div class="tag">Track 1 · wipe the drive</div>
+        <h3>Repurpose it</h3>
+        <p class="one">Erase Windows 10, clean-install, freeze it offline, and give the machine one purpose-built job.</p>
+        <ul>
+          <li>A map appliance, info kiosk, signage/display box, or a dedicated tool</li>
+          <li>Offline and frozen — no updates to break it, nothing for an attacker to reach</li>
+          <li>The old setup is gone; the hardware gets a fresh single-job life</li>
+          <li>Guided start-to-finish: reset-trap ladder, clean install, your license survives the wipe</li>
+        </ul>
+        <div class="foot">
+          <a class="btn gold" href="#track1-detail">How it works &rarr;</a>
+        </div>
+      </div>
+
+      <div class="track t2" id="track2">
+        <div class="tag">Track 2 · don't wipe</div>
+        <h3>Keep it, safely online</h3>
+        <p class="one">Preserve the Win10 exactly as-is — every program and file — and put a disposable Win11 VM in front of it for safe internet.</p>
+        <ul>
+          <li>The Win10 keeps all its Windows-only programs and its old job</li>
+          <li>It's air-gapped — it never touches the internet; the VM takes all the risk</li>
+          <li>You drive the VM from the Win10 by Remote Desktop — a plain terminal, nothing installed</li>
+          <li>No "time capsule" — it's a living machine that goes online daily, not a box in a drawer</li>
+        </ul>
+        <div class="foot">
+          <a class="btn primary" href="#track2-detail">How it works &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="detail" id="track1-detail">
+  <div class="wrap">
+    <div class="kicker g">Track 1 — Repurpose</div>
+    <h2>Wipe it clean, give it one job, freeze it offline.</h2>
+    <p>The hard part isn't the new job — it's getting a tired old box back to a clean Windows. The built-in Reset usually <b>fails</b> on old hardware, so the guide walks the whole path: the reset-trap ladder, a bulletproof USB clean install, and the order that matters — do every internet-once step <b>before</b> you freeze it. The digital license is tied to the hardware, so a clean install reactivates on its own; nobody loses Windows by wiping.</p>
+    <div class="honest"><b>What a repurposed box can become</b> is a payload you choose once: an offline Wi-Fi info kiosk that serves a phone by QR with no app and no cloud, a map or signage appliance, or any single dedicated tool. One box, one job, no internet.</div>
+  </div>
+</section>
+
+<section class="detail" id="track2-detail">
+  <div class="wrap">
+    <div class="kicker">Track 2 — Keep frozen behind a Win11 VM</div>
+    <h2>The Win10 never touches the internet. A disposable VM does.</h2>
+    <p>The Win10 gets a static address with a <b>dead-end gateway</b> and IPv6 off — host-enforced, so it has no road to the internet at all. A Windows 11 VM on the same network <b>does</b> have internet, and you reach it from the Win10 over Remote Desktop. The Win10 renders nothing from the web itself; the VM eats the web's risk and can be rolled back any time.</p>
+    <figure>
+      <img src="images/airgap_diagram.png" alt="Network diagram: the internet reaches a router and disposable Win11 VM shields, which connect over Remote Desktop to air-gapped Windows 10 terminals with a blank gateway and IPv6 off.">
+      <figcaption>The air-gap: the internet only reaches the disposable VMs. The Windows 10 boxes drive them over Remote Desktop and never route to the internet themselves.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/double_duty.png" alt="Double-duty concept: one capable Windows 11 box runs its owner's work on the host while a bridged VM serves the stranded Windows 10 machines their everyday web.">
+      <figcaption>Double duty: one capable box can do its owner's work <em>and</em> be the safe front-man for a small fleet of Windows 10 machines on the same connection.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/buying_chart.png" alt="Fleet sizing chart: RAM, SSD and CPU needed to run 1 to 10 virtual-machine seats, with a single capable box recommendation.">
+      <figcaption>Buy <b>one</b> capable box and rescue the whole fleet you were told to replace — the sizing, seat by seat.</figcaption>
+    </figure>
+    <div class="honest"><b>The honest claim:</b> this keeps your <b>Windows 10 from getting permanently infected</b> — the box the web can reach is the disposable VM, not your machine. It is not a shield against phishing or handing over a password; those live wherever you type them. We'd rather tell you exactly what it does than oversell it.</div>
+  </div>
+</section>
+
+<section id="get">
+  <div class="wrap">
+    <h2>Get the guides</h2>
+    <p>Each track has a plain-language guide written to be read <b>with your own AI</b> — hand it the guide and work through it together, step by step.</p>
+    <div class="getcards">
+      <div class="getcard c1">
+        <div class="tag">Track 1</div>
+        <h3>Repurpose an Old Win10 PC — With Your AI</h3>
+        <p>The wipe / clean-install playbook: the reset-trap ladder, a proven USB clean install, the license-survives-the-wipe facts, and the hand-off to a purpose-built build.</p>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv" target="_blank" rel="noopener">Download from Google Drive &rarr;</a>
+      </div>
+      <div class="getcard c2">
+        <div class="tag">Track 2</div>
+        <h3>Have Your AI Read This First</h3>
+        <p>The VM / Remote-Desktop build manual for a no-IT shop: assess the network read-only, lock the Win10 down, stand up the Win11 VM(s), and wire the Remote Desktop links.</p>
+        <a class="btn primary" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv" target="_blank" rel="noopener">Download from Google Drive &rarr;</a>
+      </div>
+    </div>
+    <p class="verify"><b>Don't take our word for it.</b> Paste any of this to your own AI and have it checked — the guides, the diagram, the tradeoffs. The honest version is the one that invites the audit.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>The Windows 10 Slow Club — too slow for Eleven, overkill for us.</div>
+      <div><a href="https://github.com/Jim-dc95811/Windows10_Refurbishing" target="_blank" rel="noopener">Source on GitHub &rarr;</a></div>
+    </div>
+    <p class="fine">A free, open, non-commercial project. Figures (240M PCs, e-waste estimates, the Windows 11 requirement line) are drawn from public reporting — verify any of them before you rely on it. "Windows" is a trademark of Microsoft; this project is not affiliated with or endorsed by Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>
