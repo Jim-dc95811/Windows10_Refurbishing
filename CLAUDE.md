@@ -65,9 +65,80 @@ got stranded on end-of-life Windows 10. Not slow, not broken; they just can't ru
 — a **"Claude broadcaster":** its own Wi-Fi hotspot serving info to any phone by QR, with no app,
 no internet, no cloud, no fees.
 
-That offline kiosk is only **one of two shapes** this repo takes. The next two sections — **THE
-SPINE** (where the project came from) and **The two flavors** (the core mental model) — are the
-fastest way to know what you're working on; read them before any network or build work.
+That offline kiosk is only **one of two TRACKS** this project runs. **Read the TWO-TRACK STRUCTURE
+immediately below first** — it is the project's spine and it organizes everything else, including the
+older **THE SPINE** (network lineage) and **two flavors** sections that follow (those are earlier
+framings of the same idea; the two tracks are the current, authoritative one).
+
+## ⭐ THE TWO-TRACK STRUCTURE — the project's spine (orient here FIRST)
+
+*(Jim, 2026-12-12 — the frame that solidifies everything. The project's ideas kept leapfrogging each
+other and a resuming Claude couldn't tell current from historical. This section fixes that. It
+supersedes and organizes the older "two flavors" / SPINE sections below — read it before them.)*
+
+**The whole project is TWO TRACKS, split by one clean axis: the fate of the drive.** A person with a
+stranded Win10 PC picks ONE, by what they want to do with the machine:
+
+- **TRACK 1 — REPURPOSE (wipe the drive).** Erase Windows 10, clean-install, freeze it offline, and
+  give the machine ONE purpose-built job — a map appliance, an info kiosk, a signage/display box, a
+  dedicated tool. The old setup is gone; the hardware gets a fresh single-job life, safe because it's
+  offline and frozen. **Anchor guide: `Repurpose an Old Win10 PC - With Your AI`** (the wipe /
+  clean-install playbook — reset-trap ladder, Rufus clean install, license-survives-the-wipe, then hand
+  off to a generic purpose-built build). *This is the old "SOLO flavor" — and every "what a repurposed
+  box can BE" idea (the UDE, the Claude broadcaster, kiosks) is a Track 1 **payload**, not a separate
+  project.*
+
+- **TRACK 2 — KEEP FROZEN, BEHIND A WIN11 (don't wipe).** Preserve the Win10 **exactly as-is** — all
+  its programs and data untouched — and wall it off behind a **disposable Win11 VM it reaches by RDP**
+  for safe internet. The machine keeps its old job AND gets safe web; the Win10 is airgapped (static IP
+  / dead-end gateway / IPv6 off) and never touches the internet, while the disposable VM takes all the
+  risk. **Anchor guide: `Have Your AI Read This First`** (the VM/RDP build manual) + the Taster build
+  guide, buying chart, airgap diagram. *This is the old "BUDDY flavor," now concretely realized as
+  **RDP into a bridged Win11 VM** — a stock `mstsc` client, no custom broadcast software.*
+
+**One line to carry:** Track 1 = *start the machine over for one new job (wipe)*. Track 2 = *keep the
+machine exactly as it is, make its internet safe (don't wipe)*. The owner picks by intent —
+discard-and-repurpose, or keep-and-shield.
+
+### The lineage — why this was confusing (and now isn't)
+
+The ideas here leapfrogged each other, each bigger than the last — which is exactly what made a
+resuming Claude lose the thread:
+
+1. **A simple idea in another repo.** It started as refurb/clean-install notes inside the **PC P25
+   Appliance** repo — "how to wipe a tired old Win10 laptop clean so it can become the appliance."
+2. **Grew into its own repo.** That became **Windows10_Refurbishing ("the Slow Club")** — repurposing
+   the ~240M Win11-rejected machines into cheap offline appliances.
+3. **Then the ideas kept leapfrogging.** Inside the repo each idea got jumped by a bigger one: the
+   **Claude broadcaster** (Wi-Fi/QR kiosk) → the **UDE / Universal Display Engine** (a browser that
+   renders any file offline — a big build that got far) → and then the UDE itself got **leapfrogged**
+   by the *keep-it-online-safely* ideas: the **Buddy System**, the **Owned Canvas / Screen Whisperer /
+   Switchboard-and-Sausage** security architecture, **Shield 11 / Party PC** browser-broadcast, the
+   **Double-Duty VM Taster**, and finally **RDP into a Win11 VM** (which superseded the whole
+   go2rtc/broadcast grind).
+4. **Now: collapsed into the two tracks.** All of it sorts cleanly under Track 1 or Track 2. Hold the
+   two tracks; don't get lost in the leapfrog pile.
+
+### Where the older big-idea docs now sit (so you don't mistake historical for current)
+
+- **Track 1 payloads** (what a repurposed/offline box can *be* — real, but secondary to the track
+  frame): `Universal Display Engine.md` + the `Universal Display Engine/` build (the UDE — the
+  most-built of these), `Win 10 App Ideas.md` (the broadcaster/kiosk catalog), the appliance/kiosk
+  concepts. A Track 1 box runs **one** of these as its single job.
+- **Track 2's current form = RDP into a bridged Win11 VM.** The earlier Track-2 explorations —
+  proxy-out, the "Take Over" kiosk, `10-11 Buddy System.md`, `The Switchboard and the Sausage.md`,
+  `The Owned Canvas.md`, `middleman.md`, Shield 11 / Party PC browser-broadcast — were the *road* to
+  it and hold useful security reasoning, but the **delivery mechanism is now plain RDP** (Microsoft
+  already solved the hard video+audio+input problem; don't rebuild it). Treat those docs as
+  reasoning/history, not the current build.
+- **Shared, proven infrastructure:** the **dead-end-gateway airgap** (static IP / blank gateway / IPv6
+  off) underpins BOTH tracks' "frozen / safe" claim.
+
+**Current build focus (2026-12-12):** both tracks now have an AI-assist **anchor guide**; a public
+**two-track GitHub Pages site** is being built (into `docs/`, styled like the P25 site, served static
+from `/docs` — Jim sets Pages Source after it's pushed); the Google Drive **"Windows 10 Refurbishing"**
+folder is the deliverables home. Track 2's multi-seat (one VM per Win10 via VirtualBox **linked
+clones**) is being proven on the bench right now.
 
 ## Where this came from — THE SPINE (read this; it prevents the #1 drift)
 
@@ -130,6 +201,12 @@ PoC verify (one check): from an outside host, scan the WAN IPv4 + any public IPv
 inbound reaches a PC (IPv4 near-certain; the v6 scan proves the shutoff took).
 
 ## The two flavors — the core mental model (know which one your task is)
+
+> **⚠ This is the EARLIER framing of the two tracks above — read the TWO-TRACK STRUCTURE first.**
+> "Solo flavor" ≈ **Track 1** (a repurposed box renders its own single job offline — the UDE is its
+> payload). "Buddy flavor" ≈ **Track 2**, but its *current* form is **RDP into a Win11 VM**, not the
+> proxy-out/broadcast described below (that was the road to it, now superseded). Kept here for the
+> UDE/Buddy detail; the two tracks are the authoritative frame.
 
 Every stranded Win10 in this repo is handled one of two ways. They share **nothing** but the
 slow-club premise; figure out which flavor your task is before you touch anything.
@@ -335,6 +412,8 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 - **README.md** — the public front page.
 
 ## Current state (2026-12-12) — LATEST (read this first)
+
+**★ TWO-TRACK STRUCTURE SOLIDIFIED as the project's spine (Jim) — see the ⭐ section at the top of this file.** The leapfrogging ideas (simple P25-repo refurb note → own repo → UDE → Buddy/Owned-Canvas/Switchboard/Shield-11/Double-Duty → RDP-into-VM) now sort cleanly under **Track 1 (wipe & repurpose)** or **Track 2 (keep frozen behind a Win11 VM via RDP)**. The confusing pile is history organized by the two tracks; the two tracks are what a resuming Claude holds. **Both tracks now have an AI-assist anchor guide:** Track 1 = `Repurpose an Old Win10 PC - With Your AI` (built this session by de-P25-ing the P25 refurb guide — reset-trap ladder, Rufus clean install, license-survives-the-wipe, generic purpose-built handoff; .md + 10pp PDF, committed); Track 2 = `Have Your AI Read This First` (the VM/RDP build manual). **NEXT (Jim "stopped" the HTML build to lock the structure first — do NOT resume it until he says go):** build the public **two-track GitHub Pages site** into `docs/` (styled on the PC-P25 site, served static from `/docs`; site images already committed), then Jim flips Pages Source to main/`/docs`.
 
 **★ RAM UPGRADE DONE — the multi-seat bench gate is CLEARED.** The host (HP Pro Tower 290 G9, i3-13100, 2 DIMM slots) went 16 GB → **32 GB** (2×16 DDR4-3200, a full swap of the 2×8). Proven live: Settings → About reads **32.0 GB (31.7 usable), 3200 MT/s** — both sticks seated, dual-channel at full speed. ~10-minute, no-tools swap. This unblocks running a second VM concurrently.
 
