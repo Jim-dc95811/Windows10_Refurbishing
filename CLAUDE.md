@@ -29,8 +29,11 @@ over-weights whatever the last session was doing and will hand you the framing b
 pain across all his projects is a resuming Claude who acts bold on half a memory. **Slow is
 correct.** Three moves, in order, before you write or publish anything:
 
-1. **Read the real sources, in full** — this whole CLAUDE.md (not a skim), then **Win 10 App
-   Ideas.md**, then the field-guide PDF. The summary is not a substitute for them.
+1. **Read the real sources, in full** — this whole CLAUDE.md (not a skim), then the **TWO-TRACK
+   STRUCTURE** section just below and the **two anchor guides** it names (`Repurpose an Old Win10 PC
+   - With Your AI` for Track 1, `Have Your AI Read This First` for Track 2). Read deeper docs
+   (`Win 10 App Ideas.md`, the field-guide PDF) only for the track your task is on. The summary is
+   not a substitute for any of them.
 2. **Trust the live repo over the summary.** The files on disk + this file win over any recap,
    every time.
 3. **Honor the framing rules below before you phrase anything** — above all, **avoid the word
@@ -67,14 +70,14 @@ no internet, no cloud, no fees.
 
 That offline kiosk is only **one of two TRACKS** this project runs. **Read the TWO-TRACK STRUCTURE
 immediately below first** — it is the project's spine and it organizes everything else, including the
-older **THE SPINE** (network lineage) and **two flavors** sections that follow (those are earlier
+older **THE NETWORK SPINE** (network lineage) and **two flavors** sections that follow (those are earlier
 framings of the same idea; the two tracks are the current, authoritative one).
 
 ## ⭐ THE TWO-TRACK STRUCTURE — the project's spine (orient here FIRST)
 
 *(Jim, 2026-12-12 — the frame that solidifies everything. The project's ideas kept leapfrogging each
 other and a resuming Claude couldn't tell current from historical. This section fixes that. It
-supersedes and organizes the older "two flavors" / SPINE sections below — read it before them.)*
+supersedes and organizes the older "two flavors" / NETWORK SPINE sections below — read it before them.)*
 
 **The whole project is TWO TRACKS, split by one clean axis: the fate of the drive.** A person with a
 stranded Win10 PC picks ONE, by what they want to do with the machine:
@@ -140,7 +143,14 @@ from `/docs` — Jim sets Pages Source after it's pushed); the Google Drive **"W
 folder is the deliverables home. Track 2's multi-seat (one VM per Win10 via VirtualBox **linked
 clones**) is being proven on the bench right now.
 
-## Where this came from — THE SPINE (read this; it prevents the #1 drift)
+## Where this came from — THE NETWORK SPINE (read this; it prevents the #1 drift)
+
+> **⚠ Earlier framing — read the TWO-TRACK STRUCTURE above first.** This section frames Track 2 as
+> "proxy the web OUT through the Win11 front-man." That was the ROAD to the current design; the
+> current Track 2 is **RDP into a bridged Win11 VM** (the Win10 renders nothing itself, is airgapped,
+> and drives the disposable VM). Read the network/airgap reasoning here as valid and load-bearing —
+> the dead-end-gateway egress wall underpins both tracks — but map "proxy-out / front-man / Take-Over"
+> onto "RDP into a VM," not onto a live proxy to build.
 
 *(Banked 2026-12-09 after a resuming Claude re-opened a settled topology question and had to be
 corrected twice. This is the conceptual origin the facts-only notes lacked — hold it before you
@@ -219,7 +229,7 @@ slow-club premise; figure out which flavor your task is before you touch anythin
 - **BUDDY flavor** — a Win10 that **hides behind a Win11 front-man** and **proxies the internet out
   through it** (doc `10-11 Buddy System.md`). Keeps the internet, never touches it directly. Its top
   tier is the **"Take Over" kiosk** (boot to one button → RDP into the Win11). → the open item here
-  is the **PoC**: prove the lateral-isolation lockdown on real gear (see THE SPINE above + the
+  is the **PoC**: prove the lateral-isolation lockdown on real gear (see THE NETWORK SPINE above + the
   current-state block below). Diagram: `graphics/buddy_security_architecture.html`.
 
 **One line to carry:** Solo = *do it all yourself, offline*. Buddy = *borrow the front-man, proxy
@@ -471,7 +481,7 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 
 **★ THE TESTING STRUCTURE (Jim's hand drawing 2026-12-11, confirmed + two precision notes he accepted).** Topology: **win11 VM = the server** (serves **8090 video out + 8091 audio out**, takes **8092 control in** → per Win10 IP: "1 in, 2 out") → a **router** in the middle (per-IP rules) → **three Win10 PCs = receivers** (video+audio in, control out → "2 in, 1 out"), each **static IP / NO gateway** = the airgap (reach the VM on the LAN, no road to the internet). VM = the internet-facing taster. The data-flow model is sound. **Two mechanism points to hold when writing the ACTUAL rules (both are how-it-works, not design flaws):**
   1. **Windows firewall rules are written by who OPENS the connection, not by payload direction.** In the browser model the Win10's browser opens **all three** connections **outbound** to the VM (even the video/audio it receives — it dials out, the VM answers on that same pipe). So the real Win10 rule set = **"allow outbound to VM-IP on 8090/8091/8092, block all other outbound; no inbound rule needed"** (nothing listens on the Win10). The VM side = **inbound-allow 8090/8091/8092** from the known Win10 IPs. Same picture Jim drew — just that on the box it's 3-outbound-to-one-IP, not "2 in / 1 out."
-  2. **On a flat LAN, Win10↔VM traffic goes DIRECTLY — the router is an L2 switch for it, not a hop.** So the router's per-IP firewall really governs **internet egress**; the Win10's own **no-gateway + its own firewall** is what actually walls it box-to-box. For the router to be the true choke point between Win10 and VM, the boxes must sit on the router's **own ports** with **client-isolation on** (a GL/OpenWrt-class router, not a basic home router). This is the exact lateral-isolation question THE SPINE flags as the thing the real proof must nail.
+  2. **On a flat LAN, Win10↔VM traffic goes DIRECTLY — the router is an L2 switch for it, not a hop.** So the router's per-IP firewall really governs **internet egress**; the Win10's own **no-gateway + its own firewall** is what actually walls it box-to-box. For the router to be the true choke point between Win10 and VM, the boxes must sit on the router's **own ports** with **client-isolation on** (a GL/OpenWrt-class router, not a basic home router). This is the exact lateral-isolation question THE NETWORK SPINE flags as the thing the real proof must nail.
   - **FIRST TEST NEEDS NO FIREWALL RULES.** Prove the three feeds work VM→Win10 on the LAN (video plays, audio plays, a Win10 keyboard/mouse drives the VM) FIRST; the lockdown firewall is the hardening pass after. Don't invert the directions or front-load the rules.
 
 **★★ LITE BUILD PROVEN LIVE END-TO-END (2026-12-11 ~19:40). The Taster VM broadcasts screen + audio + control to a no-install browser over the bridged LAN — exactly Jim's stated scope.** Party PC v8 (= Shield 11), unchanged, running INSIDE the **Taster VM** (Win11 Pro, user `vboxuser`; 6144 MB / 4 CPU / 80 GB / TPM+EFI+SecureBoot / Intel HD Audio). Proven: the **host's own Edge** at `http://192.168.2.194:8090/` showed the VM desktop (video out, MJPEG); clicking the browser's faint **controller icon (bottom-left)** drove the VM back — minimized a window from the browser (control, :8092); audio played (:8091, HD Audio **loopback 44100 Hz/2 ch**). All three services came up from one click of `Start the Party PC.bat` (self-elevates via UAC). **The "audio clipping" was NOT a stream defect (Jim diagnosed it):** on this ONE physical box the VM's own audio AND the host-browser-decoded copy both play out the SAME speakers ~150 ms apart = double-playback garble. On a real separate Win10 receiver (its own speakers) there's no overlap — non-issue by design. **To release browser control:** click the red controller icon again.
@@ -558,7 +568,7 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 - **Gotcha:** the Win10 was **missing `mstsc.exe` from System32** (he reinstalled it). A sign that box was stripped/debloated → for the real kiosk, a clean **Rufus install** (per the Win10-knowledge section) gives a known-good box with the RDP client present.
 - **AIRGAP HALF ALSO PROVEN (same session, same normal LAN):** Jim blanked the Win10's IPv4 gateway → `ping 8.8.8.8` = **"transmit failed, general failure"** (internet dead) while **RDP to .43 still connected** — the whole demo in two commands: **no internet + full control of the front-man**, live on his bench. **Jim's refinement — a BLANK gateway beats a dead-end address:** same airtight egress block, but it **fails instantly with NO constant ARP-for-a-phantom** noise (a dead-end addr ARPs forever). Tradeoff (honest): blank **loses the decoy-curtain** (an empty gateway field looks obviously-deliberate to a snoop, vs `.1` looking "normal") — **moot on a trusted LAN**, so blank is the cleaner default here. ⚠ **HONEST GAP this did NOT close:** it killed **IPv4 only** — **IPv6 may still route out** (the red-team keeper); confirm IPv6 is dead (`ping -6`, then disable it) before calling a box truly airtight. Also still **unenforced** by a blanked gateway alone: Win10→Win11-**:3389-only** and can't-reach-the-router — those need the **per-box firewall default-deny-outbound + the router ACL**, not just a missing gateway.
 - **★ RDP TEXT-RENDERING FIX — PROVEN 2026-12-10 (Jim: "that solved the issue"). The uneven/bold web text in the Take-Over session.** Symptom: in the RDP session, **native-app text (Notepad / GDI) was crisp, but WEB-PAGE text was bad** — individual letters within a word unevenly bold/thin. Cause = the **browser's GPU hardware acceleration** getting scaled/recompressed over the RDP link (Notepad skips the GPU, so it stayed clean — which is exactly what isolated it to the browser, not a global DPI problem). **FIX: in the terminal's browser → Settings → System → turn OFF "Use graphics acceleration when available" → close and reopen the browser.** (Edge: `edge://settings/system`; same toggle/path in Chrome.) **Dead ends ruled out first — do NOT re-chase:** font smoothing ON + 32-bit color + LAN experience = no help; `desktopscalefactor:i:100` = no help; DPI virtualization was NOT it (Notepad being crisp disproved a global bitmap-scale). Diagnosis move that cracked it: **compare a native app vs a browser in the session** — native crisp + web bad = browser GPU, not Windows DPI. **Kiosk implication:** bake "graphics acceleration OFF" into the terminal's browser profile so a boot-to-Take-Over desktop renders web text cleanly out of the box.
-- **Win11 EXPOSURE IS UNCHANGED (Jim, 2026-12-10):** enabling the RDP host adds **nothing** to the Win11's internet exposure — it already browses and holds files, that risk pre-exists the kiosk. The kiosk RDPs *into* the Win11, so it gives it no new outbound path and no new inbound-from-web. The only true delta is a **LAN-side RDP listener (3389, NLA on)**, and from the internet that sits behind the ISP NAT with no inbound forward = unreachable from the street; its only exposure is Jim's own trusted LAN (same as RDP-ing into any of his own PCs). Net new internet exposure = zero. Lines up with the external-ingress red-team verdict in THE SPINE (the front door was never openable from outside).
+- **Win11 EXPOSURE IS UNCHANGED (Jim, 2026-12-10):** enabling the RDP host adds **nothing** to the Win11's internet exposure — it already browses and holds files, that risk pre-exists the kiosk. The kiosk RDPs *into* the Win11, so it gives it no new outbound path and no new inbound-from-web. The only true delta is a **LAN-side RDP listener (3389, NLA on)**, and from the internet that sits behind the ISP NAT with no inbound forward = unreachable from the street; its only exposure is Jim's own trusted LAN (same as RDP-ing into any of his own PCs). Net new internet exposure = zero. Lines up with the external-ingress red-team verdict in THE NETWORK SPINE (the front door was never openable from outside).
 - **STILL OPEN = the actual PoC (the airtight part):** the **travel-router airgap + lockdown** (all-static/DHCP-off, dead-end gateway, Win10→Win11 **:3389-only**, no internet/DNS/router-admin), the **three isolation tests** (Win10↔Win10, IPv6-really-off, ARP-gateway-spoof) + a **packet capture proving "nothing crosses,"** and the **boot-to-Take-Over kiosk packaging** (`.rdp` + Task Scheduler/Assigned Access). Pending from Jim: which travel router.
 
 **★★ CURRENT DIRECTION, settled 2026-12-09 late — the ALL-STOCK single-RDP TAKE-OVER is the WINNER and the KILLER DEMO (= the PoC). Full design: `10-11 Buddy System.md` §6C.** After the clone reframe below, the session landed here: Jim — "the winner of the group is back to a single RDP at a time, and we can do that **stock Windows**." So the live demo target is the **single-RDP Take-Over built from stock Windows + a simple travel router — ZERO third-party software** (Win11 Pro's built-in RDP host + Win10's stock `mstsc`/`.rdp` + Task Scheduler/Assigned Access kiosk + Windows static IP + Windows Firewall + a ~$40 travel router). The multicast CLONE (§6B) stays a valid tier but is NOT the demo — it needs NDI or a KVM box (not stock). The demo's headline is Jim's: **"use the equipment until it naturally fails from age"** — sever the artificial death (support calendar) from the natural death (hardware); un-smearable (all Microsoft/router parts) and auditable (ties the headline tagline). **This demo IS the PoC already set as NEXT BUILD.** Tonight hardened its specifics — all banked in §6C, read it before any Take-Over work:
