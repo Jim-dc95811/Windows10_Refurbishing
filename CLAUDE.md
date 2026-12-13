@@ -370,6 +370,26 @@ reactivates on its own. Don't let anyone think they're losing Windows by wiping.
 - **Lay documents out "human style"** (Jim's rule): keep each subject/section whole on a page and
   break BETWEEN subjects — never split one across a page break; leave the bottom of a page blank if
   needed so the next subject starts at the top. Mind borders and organization.
+- **Diagrams are ENGINEERING, not art (Jim, 2026-12-13 — learned the hard way):** plain rectangles,
+  plain text labels inside them, straight connecting lines (a lightning bolt or plain arrow only for a
+  special hop like the optical/QR air gap). NO icon-heavy, curvy, or decorative drawings — "we are
+  engineers not artists, that takes too much of what we aren't good at." A box holds a lot of text if
+  you size it big and the font small. Build a diagram in TWO passes: (1) a bare SKELETON — just the
+  labeled boxes and the connecting lines — to agree the structure/mechanism FIRST, in words, before
+  any detail; (2) the full version on that same frame with the text filled in. The fatal mistake to
+  avoid: drawing a finished picture before the mechanism is nailed down (a wrong 20-second skeleton is
+  caught; a wrong finished drawing wastes a whole round). **"Our art is screenshots of what we create"**
+  — the visual appeal on a page/doc comes from REAL screenshots of the actual working tool/map/output,
+  not hand-drawn graphics; the plain boxes-and-lines only ever carry the logic.
+  **The look that landed (Jim: "looks like a tech manual, professional, not a spam flier"):** build the
+  diagram as plain boxes + straight lines, then drop in icons from an OPEN MIT symbol set to make it read
+  professional for free — laptop, database (drive), plug-x (offline), map, lock (airgap), world (web),
+  router, server, antenna, etc. Use **Tabler Icons** (MIT, no attribution, ~5,800 outline+filled SVGs);
+  inline each icon's inner SVG as a nested `<svg viewBox="0 0 24 24">` placed in the box, stroke a solid
+  color. (Cisco's topology stencils are NOT open — don't use them.) The in-sandbox CDN/npm fetch of icon
+  packs is BLOCKED, so ask Jim for the Tabler release zip (he downloads github.com/tabler/tabler-icons/
+  releases and sends it); render the finished SVG to PNG with Playwright. Example built this way:
+  the site's two-futures hero.
 - **Track every doc you make** in a simple ledger (what it is, where it lives, its version, and
   where its editable SOURCE is), so none become orphans — add a row the session you create one, bump
   it when you change one.
