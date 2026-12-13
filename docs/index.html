@@ -7,150 +7,290 @@
 <meta name="description" content="Up to 240 million working PCs were stranded by Windows 11 over one hardware checkbox. They're not junk. Two ways to give one a safe second life.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap">
 <style>
   :root{
-    --bg:#080d14; --panel:#0e1623; --panel2:#111c2b; --ink:#e8eef6; --mut:#9fb0c4;
-    --cyan:#49c7ff; --gold:#e6b43c; --green:#39d98a; --red:#ff6b6b; --line:#1e2b3d;
+    --bg:#070b12; --bg2:#0a1120; --panel:#0e1726; --panel2:#13223a; --ink:#eaf1f9; --mut:#9fb2c8;
+    --cyan:#4cc9ff; --gold:#ecb63a; --green:#3ddc91; --red:#ff6b6b; --line:#1d2c44;
+    --cyan2:#2a7fd6; --gold2:#b8841e;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0; background:var(--bg); color:var(--ink);
-    font-family:"Inter",-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6;
+    font-family:"Inter",-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; overflow-x:hidden;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1060px; margin:0 auto; padding-left:max(18px,env(safe-area-inset-left)); padding-right:max(18px,env(safe-area-inset-right))}
-  h1,h2,h3{font-family:"Poppins",sans-serif; line-height:1.15; margin:0}
+  .wrap{max-width:1120px; margin:0 auto; padding-left:max(18px,env(safe-area-inset-left)); padding-right:max(18px,env(safe-area-inset-right))}
+  h1,h2,h3{font-family:"Poppins",sans-serif; line-height:1.1; margin:0}
   a{color:var(--cyan); text-decoration:none}
-  a:hover{text-decoration:underline}
   img{max-width:100%; height:auto; display:block}
 
-  /* hero */
-  header{padding:66px 0 40px; background:
-    radial-gradient(1100px 500px at 72% -10%, rgba(73,199,255,.14), transparent 60%),
-    radial-gradient(900px 500px at 10% 0%, rgba(230,180,60,.10), transparent 55%);
-    border-bottom:1px solid var(--line)}
-  .eyebrow{display:inline-block; font-family:"Poppins"; font-weight:600; font-size:12.5px; letter-spacing:.14em;
-    text-transform:uppercase; color:#0a0f16; background:var(--gold); padding:6px 13px; border-radius:999px}
-  h1{font-size:clamp(34px,6vw,58px); font-weight:800; margin:20px 0 0; letter-spacing:-.02em; text-wrap:balance}
-  h1 .accent{color:var(--cyan)}
-  .lede{font-size:clamp(17px,2.4vw,21px); color:var(--mut); max-width:720px; margin:20px 0 0}
-  .lede b{color:var(--ink); font-weight:600}
-  .cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:30px}
-  .btn{font-family:"Poppins"; font-weight:600; font-size:15px; padding:14px 22px; border-radius:11px;
-    display:inline-flex; align-items:center; gap:9px; border:1px solid transparent; cursor:pointer}
-  .btn.primary{background:var(--cyan); color:#05121c} .btn.primary:hover{background:#6fd3ff; text-decoration:none}
-  .btn.gold{background:var(--gold); color:#160f02} .btn.gold:hover{background:#f1c75a; text-decoration:none}
-  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)} .btn.ghost:hover{border-color:var(--cyan); text-decoration:none}
+  /* reveal on scroll */
+  .rv{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease}
+  .rv.in{opacity:1; transform:none}
+  @media (prefers-reduced-motion:reduce){ .rv{opacity:1;transform:none;transition:none} *{animation:none!important} }
 
-  /* problem band */
-  .band{border-bottom:1px solid var(--line); padding:50px 0}
-  .kicker{font-family:"Poppins"; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:12.5px; color:var(--cyan)}
-  .band h2{font-size:clamp(24px,3.6vw,34px); font-weight:700; margin:12px 0 0; max-width:780px; text-wrap:balance}
-  .band p{color:var(--mut); max-width:760px; margin:16px 0 0}
-  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:30px}
-  .stat{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px}
-  .stat .n{font-family:"Poppins"; font-weight:800; font-size:clamp(26px,4vw,34px); color:var(--gold)}
-  .stat .l{color:var(--mut); font-size:14px; margin-top:4px}
-  .twist{margin-top:26px; padding:18px 20px; border-left:3px solid var(--green); background:rgba(57,217,138,.07); border-radius:0 12px 12px 0}
+  /* sticky nav */
+  nav{position:sticky; top:0; z-index:50; background:rgba(7,11,18,.82); backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:58px}
+  .brand{font-family:"Poppins"; font-weight:800; font-size:15px; letter-spacing:.01em; display:flex; align-items:center; gap:9px}
+  .brand .dot{width:11px;height:11px;border-radius:3px;background:linear-gradient(135deg,var(--gold),var(--cyan));box-shadow:0 0 14px rgba(76,201,255,.6)}
+  .navlinks{display:flex; gap:22px; font-family:"Poppins"; font-weight:600; font-size:14px}
+  .navlinks a{color:var(--mut)} .navlinks a:hover{color:var(--ink)}
+  @media (max-width:640px){ .navlinks{display:none} }
+
+  /* hero */
+  header{position:relative; padding:72px 0 30px; overflow:hidden}
+  header::before{content:""; position:absolute; inset:0; z-index:0; background:
+    radial-gradient(1200px 560px at 78% -8%, rgba(76,201,255,.20), transparent 58%),
+    radial-gradient(1000px 520px at 6% 4%, rgba(236,182,58,.16), transparent 52%)}
+  header .wrap{position:relative; z-index:1}
+  .eyebrow{display:inline-block; font-family:"Poppins"; font-weight:700; font-size:12.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:#0a0f16; background:linear-gradient(135deg,var(--gold),#f4cf6a); padding:7px 15px; border-radius:999px; box-shadow:0 6px 24px rgba(236,182,58,.25)}
+  h1{font-size:clamp(40px,8.5vw,84px); font-weight:900; margin:22px 0 0; letter-spacing:-.03em; text-wrap:balance}
+  h1 .accent{background:linear-gradient(120deg,#8ad8ff,var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lede{font-size:clamp(17px,2.3vw,22px); color:var(--mut); max-width:730px; margin:22px 0 0}
+  .lede b{color:var(--ink); font-weight:600}
+  .cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:32px}
+  .btn{font-family:"Poppins"; font-weight:700; font-size:15px; padding:15px 24px; border-radius:12px;
+    display:inline-flex; align-items:center; gap:9px; border:1px solid transparent; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),#f4cf6a); color:#160f02; box-shadow:0 10px 30px rgba(236,182,58,.28)}
+  .btn.primary{background:linear-gradient(135deg,#5fcfff,var(--cyan)); color:#05121c; box-shadow:0 10px 30px rgba(76,201,255,.28)}
+  .btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)} .btn.ghost:hover{border-color:var(--cyan)}
+
+  /* the fork visual */
+  .forkband{position:relative; z-index:1; margin-top:14px; padding:10px 0 40px}
+  .forkcard{background:linear-gradient(180deg,rgba(19,34,58,.5),rgba(10,17,32,.5)); border:1px solid var(--line); border-radius:20px; padding:20px 10px; overflow:hidden}
+  .forkcard svg{width:100%; height:auto; display:block}
+  .flow{stroke-dasharray:10 14; animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-48}}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+  /* section scaffolding */
+  section{position:relative}
+  .kicker{font-family:"Poppins"; font-weight:700; letter-spacing:.13em; text-transform:uppercase; font-size:12.5px}
+  .band{padding:54px 0; border-top:1px solid var(--line)}
+  .band.tint{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+
+  /* stats */
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; position:relative; overflow:hidden}
+  .stat::after{content:""; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--gold),var(--cyan))}
+  .stat .ic{width:30px;height:30px;color:var(--gold); margin-bottom:12px}
+  .stat .n{font-family:"Poppins"; font-weight:900; font-size:clamp(30px,4.6vw,42px); background:linear-gradient(135deg,#f4cf6a,var(--gold)); -webkit-background-clip:text;background-clip:text;color:transparent; line-height:1}
+  .stat .l{color:var(--mut); font-size:14px; margin-top:8px}
+  .twist{margin-top:24px; padding:20px 22px; border-left:3px solid var(--green); background:rgba(61,220,145,.08); border-radius:0 14px 14px 0; font-size:16px}
   .twist b{color:var(--green)}
 
   /* two tracks */
-  #tracks{padding:58px 0}
   .axis{text-align:center; margin-bottom:34px}
   .axis .kicker{color:var(--gold)}
-  .axis h2{font-size:clamp(26px,4vw,38px); font-weight:800; margin:10px 0 0}
-  .axis p{color:var(--mut); margin:12px auto 0; max-width:620px}
+  .axis h2{font-size:clamp(27px,4.4vw,42px); font-weight:800; margin:10px 0 0; text-wrap:balance}
+  .axis p{color:var(--mut); margin:14px auto 0; max-width:640px; font-size:17px}
   .axis .fate{color:var(--ink); font-weight:600}
-  .tracks{display:grid; grid-template-columns:1fr 1fr; gap:20px}
-  .track{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px; display:flex; flex-direction:column}
-  .track.t1{border-top:3px solid var(--gold)}
-  .track.t2{border-top:3px solid var(--cyan)}
-  .track .tag{font-family:"Poppins"; font-weight:700; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase}
+  .tracks{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+  .track{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:0 30px 30px; display:flex; flex-direction:column; overflow:hidden; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+  .track:hover{transform:translateY(-4px)}
+  .track .cap{margin:0 -30px 0; height:8px}
+  .t1 .cap{background:linear-gradient(90deg,var(--gold2),var(--gold))}
+  .t2 .cap{background:linear-gradient(90deg,var(--cyan2),var(--cyan))}
+  .t1:hover{border-color:rgba(236,182,58,.5); box-shadow:0 18px 50px rgba(236,182,58,.14)}
+  .t2:hover{border-color:rgba(76,201,255,.5); box-shadow:0 18px 50px rgba(76,201,255,.14)}
+  .track .badge{width:60px;height:60px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-top:26px}
+  .t1 .badge{background:rgba(236,182,58,.13); color:var(--gold)}
+  .t2 .badge{background:rgba(76,201,255,.13); color:var(--cyan)}
+  .track .tag{font-family:"Poppins"; font-weight:700; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; margin-top:18px}
   .t1 .tag{color:var(--gold)} .t2 .tag{color:var(--cyan)}
-  .track h3{font-size:23px; font-weight:700; margin:8px 0 0}
-  .track .one{color:var(--ink); font-weight:600; margin:14px 0 0}
-  .track ul{list-style:none; padding:0; margin:16px 0 0}
-  .track li{color:var(--mut); padding:7px 0 7px 26px; position:relative; font-size:15px}
-  .track li::before{content:"→"; position:absolute; left:0; top:7px}
+  .track h3{font-size:26px; font-weight:800; margin:8px 0 0}
+  .track .one{color:var(--ink); font-weight:600; margin:14px 0 0; font-size:16px}
+  .track ul{list-style:none; padding:0; margin:18px 0 0}
+  .track li{color:var(--mut); padding:8px 0 8px 28px; position:relative; font-size:15px}
+  .track li::before{content:"→"; position:absolute; left:0; top:8px; font-weight:700}
   .t1 li::before{color:var(--gold)} .t2 li::before{color:var(--cyan)}
-  .track .foot{margin-top:auto; padding-top:22px}
+  .track .foot{margin-top:auto; padding-top:24px}
 
-  /* detail sections */
-  .detail{padding:52px 0; border-top:1px solid var(--line)}
+  /* detail bands */
   .detail .kicker.g{color:var(--gold)}
-  .detail h2{font-size:clamp(23px,3.4vw,32px); font-weight:700; margin:10px 0 0; max-width:760px}
-  .detail p{color:var(--mut); max-width:720px; margin:16px 0 0}
-  figure{margin:30px 0 0; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px}
-  figure img{border-radius:9px}
-  figcaption{color:var(--mut); font-size:13.5px; margin-top:12px; text-align:center}
-  .honest{margin-top:22px; padding:16px 18px; border:1px dashed var(--line); border-radius:12px; color:var(--mut); font-size:14.5px}
+  .detail .kicker.c{color:var(--cyan)}
+  .detail h2{font-size:clamp(24px,3.6vw,34px); font-weight:800; margin:10px 0 0; max-width:780px; text-wrap:balance}
+  .detail p{color:var(--mut); max-width:730px; margin:16px 0 0; font-size:16px}
+
+  /* step strip (track 1) */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:30px}
+  .step{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; position:relative}
+  .step .num{font-family:"Poppins"; font-weight:900; font-size:14px; width:30px;height:30px;border-radius:9px; display:flex;align-items:center;justify-content:center; background:rgba(236,182,58,.14); color:var(--gold)}
+  .step .ic{width:34px;height:34px;color:var(--gold); margin:14px 0 10px}
+  .step h4{font-family:"Poppins"; font-weight:700; font-size:17px; margin:0}
+  .step p{color:var(--mut); font-size:14px; margin:8px 0 0; max-width:none}
+
+  /* framed "product" figures */
+  figure{margin:28px 0 0}
+  .frame{background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.4); transition:transform .25s ease}
+  .frame:hover{transform:translateY(-3px)}
+  .frame .bar{display:flex; align-items:center; gap:7px; padding:11px 14px; background:var(--panel2); border-bottom:1px solid var(--line)}
+  .frame .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .frame .bar .t{margin-left:10px; font-size:12.5px; color:var(--mut); font-family:"Poppins"}
+  .frame img{width:100%}
+  figcaption{color:var(--mut); font-size:14px; margin-top:12px; text-align:center}
+  figcaption b{color:var(--ink)}
+  .figs2{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:28px}
+  .figs2 figure{margin:0}
+  .honest{margin-top:26px; padding:18px 20px; border:1px dashed var(--line); border-radius:13px; color:var(--mut); font-size:15px}
   .honest b{color:var(--ink)}
 
   /* downloads */
-  #get{padding:56px 0; border-top:1px solid var(--line);
-    background:radial-gradient(800px 360px at 50% 120%, rgba(73,199,255,.10), transparent 60%)}
-  #get h2{font-size:clamp(24px,3.6vw,32px); font-weight:800; text-align:center}
-  #get p{color:var(--mut); text-align:center; max-width:620px; margin:12px auto 0}
-  .getcards{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:30px}
-  .getcard{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px}
-  .getcard h3{font-size:18px; font-weight:700}
+  #get{padding:60px 0; border-top:1px solid var(--line); background:
+    radial-gradient(760px 360px at 50% 120%, rgba(76,201,255,.12), transparent 60%)}
+  #get .kicker{color:var(--green); text-align:center}
+  #get h2{font-size:clamp(26px,4vw,38px); font-weight:800; text-align:center; margin-top:10px}
+  #get .sub{color:var(--mut); text-align:center; max-width:600px; margin:14px auto 0; font-size:17px}
+  .getcards{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:34px}
+  .getcard{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px; transition:transform .2s ease, border-color .2s ease}
+  .getcard:hover{transform:translateY(-4px)}
+  .c1:hover{border-color:rgba(236,182,58,.5)} .c2:hover{border-color:rgba(76,201,255,.5)}
   .getcard .tag{font-size:12px; font-family:"Poppins"; font-weight:700; letter-spacing:.09em; text-transform:uppercase}
   .getcard.c1 .tag{color:var(--gold)} .getcard.c2 .tag{color:var(--cyan)}
-  .getcard p{color:var(--mut); text-align:left; margin:8px 0 18px; font-size:14.5px}
-  .verify{text-align:center; margin-top:34px; color:var(--mut); font-size:14.5px}
-  .verify b{color:var(--ink)}
+  .getcard h3{font-family:"Poppins"; font-size:19px; font-weight:700; margin:8px 0}
+  .getcard p{color:var(--mut); margin:0 0 20px; font-size:14.5px}
 
-  footer{border-top:1px solid var(--line); padding:38px 0; color:var(--mut); font-size:13.5px}
+  /* verify banner */
+  .verify{margin-top:40px; text-align:center; padding:30px 22px; border-radius:18px;
+    background:linear-gradient(135deg,rgba(76,201,255,.12),rgba(61,220,145,.1)); border:1px solid var(--line)}
+  .verify h3{font-family:"Poppins"; font-size:clamp(20px,3vw,27px); font-weight:800}
+  .verify p{color:var(--mut); margin:10px auto 0; max-width:620px; font-size:15px}
+
+  footer{border-top:1px solid var(--line); padding:40px 0; color:var(--mut); font-size:13.5px}
   footer .row{display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; align-items:center}
-  .fine{margin-top:16px; font-size:12.5px; opacity:.8; max-width:760px}
+  .fine{margin-top:16px; font-size:12.5px; opacity:.8; max-width:780px}
 
   @media (max-width:760px){
-    .tracks,.stats,.getcards{grid-template-columns:1fr}
-    header{padding:48px 0 34px}
+    .tracks,.stats,.getcards,.figs2,.steps{grid-template-columns:1fr}
+    header{padding:50px 0 24px}
   }
 </style>
 </head>
 <body>
 
+<nav>
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span>Windows 10 Slow Club</span>
+    <span class="navlinks">
+      <a href="#track1">Repurpose</a>
+      <a href="#track2">Keep it online</a>
+      <a href="#get">Downloads</a>
+    </span>
+  </div>
+</nav>
+
 <header>
   <div class="wrap">
-    <span class="eyebrow">Windows 10 · end of support Oct 14 2025</span>
-    <h1>Your Windows 10 PC <span class="accent">isn't junk.</span></h1>
-    <p class="lede">Up to <b>240 million</b> working computers were stranded by Windows 11 — not because they're slow, but because they failed <b>one hardware checkbox</b> (no TPM 2.0, or a CPU older than Intel's 8th generation). They run the whole stack idling. Here are <b>two ways</b> to give one a safe second life.</p>
-    <div class="cta-row">
+    <span class="eyebrow rv">Windows 10 · end of support Oct 14 2025</span>
+    <h1 class="rv">Your Windows 10 PC <span class="accent">isn't junk.</span></h1>
+    <p class="lede rv">Up to <b>240 million</b> working computers were stranded by Windows 11 — not because they're slow, but because they failed <b>one hardware checkbox</b> (no TPM 2.0, or a CPU older than Intel's 8th generation). They run the whole stack idling. Here are <b>two ways</b> to give one a safe second life.</p>
+    <div class="cta-row rv">
       <a class="btn gold" href="#track1">Repurpose it &rarr;</a>
       <a class="btn primary" href="#track2">Keep it, safely online &rarr;</a>
       <a class="btn ghost" href="#get">Downloads</a>
     </div>
   </div>
+
+  <div class="forkband">
+    <div class="wrap">
+      <div class="forkcard rv">
+        <svg viewBox="0 0 1000 320" role="img" aria-label="One stranded Windows 10 PC forks into two paths: wipe it for a new offline job, or keep it and put it behind a Windows 11 VM for safe internet.">
+          <defs>
+            <linearGradient id="gGold" x1="0" x2="1"><stop offset="0" stop-color="#b8841e"/><stop offset="1" stop-color="#ecb63a"/></linearGradient>
+            <linearGradient id="gCyan" x1="0" x2="1"><stop offset="0" stop-color="#2a7fd6"/><stop offset="1" stop-color="#4cc9ff"/></linearGradient>
+          </defs>
+          <!-- source PC -->
+          <g transform="translate(70,120)">
+            <rect x="0" y="0" width="120" height="78" rx="9" fill="#13223a" stroke="#2b3f5e" stroke-width="2"/>
+            <rect x="12" y="12" width="96" height="48" rx="4" fill="#0a1120"/>
+            <rect x="-14" y="82" width="148" height="10" rx="4" fill="#1d2c44"/>
+            <text x="60" y="42" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="15" fill="#9fb2c8">WIN 10</text>
+          </g>
+          <text x="130" y="238" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="13" fill="#9fb2c8">stranded by 11</text>
+
+          <!-- gold path (wipe) -->
+          <path d="M200,150 C370,150 430,70 620,70" fill="none" stroke="url(#gGold)" stroke-width="3" opacity=".35"/>
+          <path class="flow" d="M200,150 C370,150 430,70 620,70" fill="none" stroke="#ecb63a" stroke-width="3"/>
+          <!-- cyan path (keep) -->
+          <path d="M200,170 C370,170 430,250 620,250" fill="none" stroke="url(#gCyan)" stroke-width="3" opacity=".35"/>
+          <path class="flow" d="M200,170 C370,170 430,250 620,250" fill="none" stroke="#4cc9ff" stroke-width="3"/>
+
+          <!-- fork label -->
+          <circle class="pulse" cx="300" cy="160" r="7" fill="#eaf1f9"/>
+          <text x="300" y="140" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="12" letter-spacing="1.5" fill="#9fb2c8">FATE OF THE DRIVE</text>
+
+          <!-- gold node: fresh appliance / kiosk + QR -->
+          <g transform="translate(628,34)">
+            <rect x="0" y="0" width="300" height="72" rx="12" fill="#141b11" stroke="#6a541b" stroke-width="1.5"/>
+            <g transform="translate(20,16)">
+              <rect x="0" y="0" width="40" height="40" rx="5" fill="#0a1120" stroke="#ecb63a" stroke-width="1.5"/>
+              <rect x="7" y="7" width="9" height="9" fill="#ecb63a"/><rect x="24" y="7" width="9" height="9" fill="#ecb63a"/>
+              <rect x="7" y="24" width="9" height="9" fill="#ecb63a"/><rect x="24" y="24" width="7" height="7" fill="#ecb63a"/>
+            </g>
+            <text x="76" y="31" font-family="Poppins" font-weight="800" font-size="15" fill="#ecb63a">WIPE → one new job</text>
+            <text x="76" y="52" font-family="Inter" font-size="13" fill="#9fb2c8">offline kiosk · map · signage</text>
+          </g>
+
+          <!-- cyan node: shield + VM -->
+          <g transform="translate(628,214)">
+            <rect x="0" y="0" width="300" height="72" rx="12" fill="#0b1a27" stroke="#1f567e" stroke-width="1.5"/>
+            <g transform="translate(22,15)">
+              <path d="M19,2 L36,9 V22 C36,34 28,40 19,43 C10,40 2,34 2,22 V9 Z" fill="#0a1120" stroke="#4cc9ff" stroke-width="1.8"/>
+              <path d="M11,22 l6,6 l11,-13" fill="none" stroke="#4cc9ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <text x="76" y="31" font-family="Poppins" font-weight="800" font-size="15" fill="#4cc9ff">KEEP → safe online</text>
+            <text x="76" y="52" font-family="Inter" font-size="13" fill="#9fb2c8">airgapped, drives a throwaway VM</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
 </header>
 
-<section class="band">
+<section class="band tint">
   <div class="wrap">
-    <div class="kicker">The setup</div>
-    <h2>Condemned by a date, not a failure.</h2>
-    <p>Windows 10 support ended October 14, 2025. The machines it left behind are fine — a full live stack (radio decode, offline mapping, GPS) measures about <b>17% of a modest fanless chip</b>. They were retired by a support calendar, not by hardware.</p>
+    <div class="kicker rv" style="color:var(--cyan)">The setup</div>
+    <h2 class="rv" style="font-family:Poppins;font-weight:800;font-size:clamp(24px,3.6vw,34px);margin:12px 0 0;max-width:780px;text-wrap:balance">Condemned by a date, not a failure.</h2>
+    <p class="rv" style="color:var(--mut);max-width:760px;margin:16px 0 0;font-size:16px">Windows 10 support ended October 14, 2025. The machines it left behind are fine — a full live stack (radio decode, offline mapping, GPS) measures about <b style="color:var(--ink)">17% of a modest fanless chip</b>. They were retired by a support calendar, not by hardware.</p>
     <div class="stats">
-      <div class="stat"><div class="n">~240M</div><div class="l">PCs that can't meet Windows 11's requirements (Canalys)</div></div>
-      <div class="stat"><div class="n">1</div><div class="l">compatibility checkbox — TPM 2.0 / the 8th-gen CPU line — is the whole villain</div></div>
-      <div class="stat"><div class="n">~480M kg</div><div class="l">of e-waste if they're scrapped — the weight of 320,000 cars (Reuters)</div></div>
+      <div class="stat rv">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        <div class="n" data-to="240" data-suffix="M" data-prefix="~">~240M</div>
+        <div class="l">PCs that can't meet Windows 11's requirements <span style="opacity:.7">(Canalys)</span></div>
+      </div>
+      <div class="stat rv">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>
+        <div class="n" data-to="1" data-prefix="">1</div>
+        <div class="l">compatibility checkbox — TPM 2.0 / the 8th-gen CPU line — is the whole villain</div>
+      </div>
+      <div class="stat rv">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        <div class="n" data-to="480" data-suffix="M kg" data-prefix="~">~480M kg</div>
+        <div class="l">of e-waste if they're scrapped — the weight of 320,000 cars <span style="opacity:.7">(Reuters)</span></div>
+      </div>
     </div>
-    <div class="twist"><b>The twist:</b> an end-of-life Windows 10 box is only dangerous <b>on a network</b>. Take it offline — or wall it off behind a disposable front-man — and the one thing that makes unpatched Windows risky is designed out.</div>
+    <div class="twist rv"><b>The twist:</b> an end-of-life Windows 10 box is only dangerous <b style="color:var(--ink)">on a network</b>. Take it offline — or wall it off behind a disposable front-man — and the one thing that makes unpatched Windows risky is designed out.</div>
   </div>
 </section>
 
-<section id="tracks">
+<section class="band">
   <div class="wrap">
-    <div class="axis">
+    <div class="axis rv">
       <div class="kicker">The whole idea, in one split</div>
       <h2>Two tracks. Pick by the fate of the drive.</h2>
       <p>Decide one thing: do you want to <span class="fate">start the machine over</span>, or <span class="fate">keep it exactly as it is</span>? Everything else follows.</p>
     </div>
 
     <div class="tracks">
-      <div class="track t1" id="track1">
+      <div class="track t1 rv" id="track1">
+        <div class="cap"></div>
+        <div class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.5-6.3M3 4v4h4"/></svg></div>
         <div class="tag">Track 1 · wipe the drive</div>
         <h3>Repurpose it</h3>
         <p class="one">Erase Windows 10, clean-install, freeze it offline, and give the machine one purpose-built job.</p>
@@ -160,12 +300,12 @@
           <li>The old setup is gone; the hardware gets a fresh single-job life</li>
           <li>Guided start-to-finish: reset-trap ladder, clean install, your license survives the wipe</li>
         </ul>
-        <div class="foot">
-          <a class="btn gold" href="#track1-detail">How it works &rarr;</a>
-        </div>
+        <div class="foot"><a class="btn gold" href="#track1-detail">How it works &rarr;</a></div>
       </div>
 
-      <div class="track t2" id="track2">
+      <div class="track t2 rv" id="track2">
+        <div class="cap"></div>
+        <div class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3.5v6C20 17 16.5 20.5 12 22 7.5 20.5 4 17 4 11.5v-6L12 2z"/><path d="M8.5 12l2.5 2.5L16 9"/></svg></div>
         <div class="tag">Track 2 · don't wipe</div>
         <h3>Keep it, safely online</h3>
         <p class="one">Preserve the Win10 exactly as-is — every program and file — and put a disposable Win11 VM in front of it for safe internet.</p>
@@ -175,63 +315,96 @@
           <li>You drive the VM from the Win10 by Remote Desktop — a plain terminal, nothing installed</li>
           <li>No "time capsule" — it's a living machine that goes online daily, not a box in a drawer</li>
         </ul>
-        <div class="foot">
-          <a class="btn primary" href="#track2-detail">How it works &rarr;</a>
-        </div>
+        <div class="foot"><a class="btn primary" href="#track2-detail">How it works &rarr;</a></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="detail" id="track1-detail">
+<section class="band tint detail" id="track1-detail">
   <div class="wrap">
-    <div class="kicker g">Track 1 — Repurpose</div>
-    <h2>Wipe it clean, give it one job, freeze it offline.</h2>
-    <p>The hard part isn't the new job — it's getting a tired old box back to a clean Windows. The built-in Reset usually <b>fails</b> on old hardware, so the guide walks the whole path: the reset-trap ladder, a bulletproof USB clean install, and the order that matters — do every internet-once step <b>before</b> you freeze it. The digital license is tied to the hardware, so a clean install reactivates on its own; nobody loses Windows by wiping.</p>
-    <div class="honest"><b>What a repurposed box can become</b> is a payload you choose once: an offline Wi-Fi info kiosk that serves a phone by QR with no app and no cloud, a map or signage appliance, or any single dedicated tool. One box, one job, no internet.</div>
+    <div class="kicker g rv">Track 1 — Repurpose</div>
+    <h2 class="rv">Wipe it clean, give it one job, freeze it offline.</h2>
+    <p class="rv">The hard part isn't the new job — it's getting a tired old box back to a clean Windows. The built-in Reset usually <b style="color:var(--ink)">fails</b> on old hardware, so the guide walks the whole path. The digital license is tied to the hardware, so a clean install reactivates on its own; nobody loses Windows by wiping.</p>
+    <div class="steps">
+      <div class="step rv">
+        <div class="num">1</div>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 7l1.5 13h13L20 7M9 7V4h6v3M10 11v6M14 11v6"/></svg>
+        <h4>Wipe</h4>
+        <p>Clean-install Windows 10 from a USB stick — the guaranteed bypass when Reset won't run. The license reactivates itself.</p>
+      </div>
+      <div class="step rv">
+        <div class="num">2</div>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 11l4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <h4>Set up — once, online</h4>
+        <p>Do every internet-once step in one window: the one job's software, drivers, and its content.</p>
+      </div>
+      <div class="step rv">
+        <div class="num">3</div>
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
+        <h4>Freeze offline</h4>
+        <p>Pull it off the network and lock it down. No updates, no cloud, no attack surface — just the one job, forever.</p>
+      </div>
+    </div>
+    <div class="honest rv"><b>What a repurposed box can become</b> is a payload you choose once: an offline Wi-Fi info kiosk that serves a phone by QR with no app and no cloud, a map or signage appliance, or any single dedicated tool. One box, one job, no internet.</div>
   </div>
 </section>
 
-<section class="detail" id="track2-detail">
+<section class="band detail" id="track2-detail">
   <div class="wrap">
-    <div class="kicker">Track 2 — Keep frozen behind a Win11 VM</div>
-    <h2>The Win10 never touches the internet. A disposable VM does.</h2>
-    <p>The Win10 gets a static address with a <b>dead-end gateway</b> and IPv6 off — host-enforced, so it has no road to the internet at all. A Windows 11 VM on the same network <b>does</b> have internet, and you reach it from the Win10 over Remote Desktop. The Win10 renders nothing from the web itself; the VM eats the web's risk and can be rolled back any time.</p>
-    <figure>
-      <img src="images/airgap_diagram.png" alt="Network diagram: the internet reaches a router and disposable Win11 VM shields, which connect over Remote Desktop to air-gapped Windows 10 terminals with a blank gateway and IPv6 off.">
-      <figcaption>The air-gap: the internet only reaches the disposable VMs. The Windows 10 boxes drive them over Remote Desktop and never route to the internet themselves.</figcaption>
+    <div class="kicker c rv">Track 2 — Keep frozen behind a Win11 VM</div>
+    <h2 class="rv">The Win10 never touches the internet. A disposable VM does.</h2>
+    <p class="rv">The Win10 gets a static address with a <b style="color:var(--ink)">dead-end gateway</b> and IPv6 off — host-enforced, so it has no road to the internet at all. A Windows 11 VM on the same network <b style="color:var(--ink)">does</b> have internet, and you reach it from the Win10 over Remote Desktop. The Win10 renders nothing from the web itself; the VM eats the web's risk and can be rolled back any time.</p>
+    <figure class="rv">
+      <div class="frame">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">the air-gap — how it's wired</span></div>
+        <img src="images/airgap_diagram.png" alt="Network diagram: the internet reaches a router and disposable Win11 VM shields, which connect over Remote Desktop to air-gapped Windows 10 terminals with a blank gateway and IPv6 off.">
+      </div>
+      <figcaption>The internet only reaches the disposable VMs. The Windows 10 boxes drive them over Remote Desktop and never route to the internet themselves.</figcaption>
     </figure>
-    <figure>
-      <img src="images/double_duty.png" alt="Double-duty concept: one capable Windows 11 box runs its owner's work on the host while a bridged VM serves the stranded Windows 10 machines their everyday web.">
-      <figcaption>Double duty: one capable box can do its owner's work <em>and</em> be the safe front-man for a small fleet of Windows 10 machines on the same connection.</figcaption>
-    </figure>
-    <figure>
-      <img src="images/buying_chart.png" alt="Fleet sizing chart: RAM, SSD and CPU needed to run 1 to 10 virtual-machine seats, with a single capable box recommendation.">
-      <figcaption>Buy <b>one</b> capable box and rescue the whole fleet you were told to replace — the sizing, seat by seat.</figcaption>
-    </figure>
-    <div class="honest"><b>The honest claim:</b> this keeps your <b>Windows 10 from getting permanently infected</b> — the box the web can reach is the disposable VM, not your machine. It is not a shield against phishing or handing over a password; those live wherever you type them. We'd rather tell you exactly what it does than oversell it.</div>
+    <div class="figs2">
+      <figure class="rv">
+        <div class="frame">
+          <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">double duty — one box, two worlds</span></div>
+          <img src="images/double_duty.png" alt="Double-duty concept: one capable Windows 11 box runs its owner's work on the host while a bridged VM serves the stranded Windows 10 machines their everyday web.">
+        </div>
+        <figcaption>One capable box can do its owner's work <em>and</em> be the safe front-man for a small fleet.</figcaption>
+      </figure>
+      <figure class="rv">
+        <div class="frame">
+          <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">what to buy — the fleet sizing</span></div>
+          <img src="images/buying_chart.png" alt="Fleet sizing chart: RAM, SSD and CPU needed to run 1 to 10 virtual-machine seats, with a single capable box recommendation.">
+        </div>
+        <figcaption>Buy <b>one</b> capable box and rescue the whole fleet you were told to replace.</figcaption>
+      </figure>
+    </div>
+    <div class="honest rv"><b>The honest claim:</b> this keeps your <b style="color:var(--ink)">Windows 10 from getting permanently infected</b> — the box the web can reach is the disposable VM, not your machine. It is not a shield against phishing or handing over a password; those live wherever you type them. We'd rather tell you exactly what it does than oversell it.</div>
   </div>
 </section>
 
 <section id="get">
   <div class="wrap">
-    <h2>Get the guides</h2>
-    <p>Each track has a plain-language guide written to be read <b>with your own AI</b> — hand it the guide and work through it together, step by step.</p>
+    <div class="kicker rv">Get the guides</div>
+    <h2 class="rv">Hand it to your own AI and build it together.</h2>
+    <p class="sub rv">Each track has a plain-language guide written to be read <b style="color:var(--ink)">with your own AI</b> — walk through it step by step.</p>
     <div class="getcards">
-      <div class="getcard c1">
+      <div class="getcard c1 rv">
         <div class="tag">Track 1</div>
         <h3>Repurpose an Old Win10 PC — With Your AI</h3>
         <p>The wipe / clean-install playbook: the reset-trap ladder, a proven USB clean install, the license-survives-the-wipe facts, and the hand-off to a purpose-built build.</p>
         <a class="btn gold" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv" target="_blank" rel="noopener">Download from Google Drive &rarr;</a>
       </div>
-      <div class="getcard c2">
+      <div class="getcard c2 rv">
         <div class="tag">Track 2</div>
         <h3>Have Your AI Read This First</h3>
         <p>The VM / Remote-Desktop build manual for a no-IT shop: assess the network read-only, lock the Win10 down, stand up the Win11 VM(s), and wire the Remote Desktop links.</p>
         <a class="btn primary" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv" target="_blank" rel="noopener">Download from Google Drive &rarr;</a>
       </div>
     </div>
-    <p class="verify"><b>Don't take our word for it.</b> Paste any of this to your own AI and have it checked — the guides, the diagram, the tradeoffs. The honest version is the one that invites the audit.</p>
+    <div class="verify rv">
+      <h3>Don't take our word for it.</h3>
+      <p>Paste any of this to your own AI and have it checked — the guides, the diagram, the tradeoffs. The honest version is the one that invites the audit.</p>
+    </div>
   </div>
 </section>
 
@@ -245,5 +418,25 @@
   </div>
 </footer>
 
+<script>
+  // reveal on scroll
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  }, {threshold:.12});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+
+  // count-up stats
+  function countUp(el){
+    var to = +el.getAttribute('data-to'), pre = el.getAttribute('data-prefix')||'', suf = el.getAttribute('data-suffix')||'';
+    var t0=null, dur=1100;
+    function tick(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1); var v=Math.round((1-Math.pow(1-p,3))*to);
+      el.textContent = pre + v + suf; if(p<1) requestAnimationFrame(tick); }
+    requestAnimationFrame(tick);
+  }
+  var io2 = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ countUp(e.target); io2.unobserve(e.target);} });
+  }, {threshold:.6});
+  document.querySelectorAll('.n[data-to]').forEach(function(el){ io2.observe(el); });
+</script>
 </body>
 </html>
