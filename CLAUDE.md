@@ -233,7 +233,9 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   "Add to PATH" ticked · WebView2 install. R·C: `ncpa.cpl` IPv4 blank-gateway (+IPv6 untick) · `ping 8.8.8.8`
   "General failure" (proof). S·B: VM Remote Desktop → On · `mstsc` Local Resources seal (Clipboard/Printers/
   Drives/PnP unchecked) · **the VM desktop on the Win10 screen over RDP (money-shot proof)**. S·C: Router 2 WAN
-  Static+blank-gateway. S·D: edge-router MAC-block entry. (Confirmed NOT in the Build Guide or RDP v6 PDFs.)
+  Static+blank-gateway. S·D: edge-router MAC-block entry — ✅ IN HAND 2026-12-14 (`ref_img/mac_block_isp_proof.png`,
+  Jim's Zyxel ISP router MAC-denying the Netgear WNR2000v5, proven working). (Others confirmed NOT in the Build
+  Guide or RDP v6 PDFs.)
 - **HARVEST-AND-WEED:** as each stray Drive file's substance lands in the reference, note it so Jim gets a final
   weed list. Mined so far: `Repurpose an Old Win10 PC…` (→ R·A/R·B/R·C/App A), `Win 10 App Ideas` (→ R·D),
   `RDP Compatibility Settings` (→ S·B/App C), `Have Your AI Read This First` (→ S·A/S·B/S·E — but KEEP: it's the
@@ -309,11 +311,16 @@ remaining step before the multi-seat manual section.
   `Win10_RDP_Airgap Diagram 2 router.jpg` (full-res master). These stray files are exactly what the master
   reference is meant to absorb and replace.
 
-**Genuinely open right now:** (1) **write the master reference body — R3 → R6, all of S1–S11, Appendices
-A–D** (the active front; proof approved, frame locked, harvest the stray docs); (2) as you go, track which
-Drive files get fully absorbed so Jim can weed them at the end; (3) still parked: the 2-simultaneous-seat
-RDP bench proof + the manual's multi-seat section (not blocking the reference). *(Drive-folder sharing
-verified 2026-12-13 `reader / anyone / anyoneWithLink` — closed.)*
+**Genuinely open right now** (the 4-lane master reference body is WRITTEN + polished — 32pp rendered; these
+are what's left): (1) **Jim to name the kit's tested router** for the S·C dashed-gold "Use a verified router"
+box (the one thing not to invent); (2) **the gap screenshots** — Jim supplies them one at a time; **S·D's
+MAC-block failsafe shot is now IN HAND** (`graphics/ref_img/mac_block_isp_proof.png` — his Zyxel ISP router
+denying the Netgear WNR2000v5's WAN MAC, proven working 2026-12-14), leaving 10; wire each in + re-render as
+they land, **but hold wiring-in/re-render until Jim says the rest of a batch is confirmed** (his call
+2026-12-14: "need to confirm the other parts first"); (3) Drive upload + the final "safe to weed" list once
+the shots are in; (4) still parked (not blocking the reference): the 2-simultaneous-seat RDP bench proof +
+the manual's multi-seat section. *(Drive-folder sharing verified 2026-12-13 `reader / anyone /
+anyoneWithLink` — closed.)*
 
 ---
 
