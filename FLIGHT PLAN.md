@@ -32,6 +32,21 @@ sequence of planned steps survives a compaction (this file is that capture).
 - Pressure-test the **reverse-RDP seal** (redirection-off) against a *popped* Shield 11 VM
   attacking back down the session at the Win10 client — is the seal the whole wall or
   just the easy 80%? Resolve before it ships to a crew.
+- **The 2-router "Shield 11 kit" — a product direction worth keeping (2026-12-13, Jim gut-confident, red-team-clean).**
+  Sell router 2 as a **pre-configured group kit** sized by the Win11 host's VM/seat count (4-seat host → 4-seat pod;
+  mirrors the buying chart → one matched SKU). The kit manufactures the whole airgap at the bench so the field install
+  needs zero networking skill — the customer supplies **one** thing: a free **static IP** for the WAN. Baked in: WAN
+  static + **dead/blank gateway** (no road to the internet, but still reaches the main-LAN VMs by ARP — directly-connected
+  routing, confirmed, [networklessons](https://networklessons.com/cisco/ccna-200-301/what-is-a-default-gateway)); **NAT on
+  (the default)** = isolates + hides the fleet (the Win10s have NO presence on the hostile LAN, invisible to a popped edge
+  router — only an active scan finds router 2's WAN, and it's a dead end); DHCP + **WiFi** on the fleet LAN (normal
+  workgroup life for the Win10s — shares/printers/roaming — minus only the internet door); forwarding locked to RDP→VM IPs.
+  **Kit LAN subnet = `10.77.x`** (oddball, never collides with the site network). Router 2 = a **plain retail/OpenWrt box,
+  NOT ISP-managed** (no TR-069 WAN mgmt plane to sweet-talk). **Bench check before any claim:** confirm the chosen model
+  keeps its WAN up + forwards with a static IP and blank gateway (a few cheap firmwares sulk "no gateway = no internet").
+  Why it beats the original per-box airgap: it airgaps the **fleet as one object** — portable pod, plug-and-play, single
+  control point, and it contains an *outbound* breakout too (a compromised Win10 can't call home). Threat model it was
+  judged under: attacker owns the edge router, zero-click, no insiders.
 
 ## JUST FINISHED (trail for a fresh Claude)
 - Built a reusable house-style **Markdown→PDF renderer** `graphics/md_to_pdf.py` (python-markdown →
