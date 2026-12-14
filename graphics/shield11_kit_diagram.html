@@ -124,12 +124,10 @@
   <use href="#i-ban" x="20" y="108" width="22" height="22" style="color:#c0392b"/>
   <text class="small" x="50" y="118" fill="#c0392b" style="font-weight:700">no gateway = no default route = no internet</text>
   <text class="small" x="50" y="138">ARP-reaches the VMs on .2.x, nothing past the LAN</text>
-  <!-- nat / wifi -->
-  <use href="#i-shield" x="20" y="156" width="22" height="22" style="color:#1f7a46"/>
-  <text class="small" x="50" y="166" fill="#16324f" style="font-weight:700">NAT on (the default) = fleet invisible to the edge LAN</text>
-  <use href="#i-wifi" x="20" y="186" width="22" height="22" style="color:#16324f"/>
-  <text class="small" x="50" y="200" fill="#16324f">serves the fleet: DHCP + Wi-Fi</text>
-  <text class="small" x="20" y="226" fill="#1f7a46" style="font-weight:700">Everything else is stock &#8212; this WAN setting is the only change</text>
+  <!-- wifi (stock LAN side) -->
+  <use href="#i-wifi" x="20" y="162" width="22" height="22" style="color:#16324f"/>
+  <text class="small" x="50" y="176" fill="#16324f">serves the fleet: DHCP + Wi-Fi</text>
+  <text class="small" x="20" y="208" fill="#1f7a46" style="font-weight:700">Everything else is stock &#8212; stock NAT even hides the fleet</text>
 </g>
 
 <!-- ===== Router 2 LAN -> fleet: each Win10 is its own link (Wi-Fi star, no shared trunk / no T) ===== -->
