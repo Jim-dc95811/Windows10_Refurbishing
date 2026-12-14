@@ -313,6 +313,13 @@ remaining step before the multi-seat manual section.
   gateway (the bridge) but the *bridge's* blank WAN gateway is the dead end; edge MAC-block = 2nd lock) on
   page 2. Keep them paired. Companion: `graphics/shield11_device_roles.html` (per-device roles; every IP an
   example; the one rule = "provide 1 static IP for the Router 2 WAN").
+- **⭐ THE SYSTEM SUMMARY = THE TRIPLET (Jim, 2026-12-14):** once the device summary is finished, the THREE —
+  (1) the system drawing, (2) the signal-flow trace, (3) the device summary — are **merged into one document
+  known as the "System Summary."** Don't merge until the device summary is done.
+  **Device-summary edits are collected one at a time and applied ALL AT ONCE at the end (Jim's workflow).
+  QUEUED edits (not yet applied):** [1] **The switch** — reframe its role: its purpose is to *split the VMs'
+  incoming/outgoing traffic so the ISP/edge LAN doesn't needlessly route it* (current blurb is close but
+  RDP-framed; use Jim's VM-traffic-split framing).
   **⚠ AIRGAP LIVES AT THE BRIDGE ROUTER'S WAN (blank gateway), NOT on the Win10 box's NIC** — the Win10 boxes
   are plain DHCP behind the bridge. (The "Have Your AI Read This First" keep-file teaches the *older endpoint*
   airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it. Don't conflate.)
