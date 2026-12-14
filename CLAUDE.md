@@ -140,6 +140,16 @@ Delivery is **stock `mstsc` RDP into the VM** — one Microsoft-synchronized str
 there's nothing to re-sync. (The whole go2rtc / MJPEG / Party-PC browser-broadcast approach is **dead** —
 RDP superseded it; see `HISTORY.md` before re-opening it.)
 
+**Where it stands (2026-12-13 night):** the Track-2 architecture is now captured in the **baseline system
+drawing** (below) — the **Shield 11 Kit**, a 2-router pod that drops the Win10 fleet behind **Router 2** on
+its own `10.77.x` LAN. Its genius, and the whole pitch: **all stock gear**, and the entire airgap is **one
+change** — Router 2's WAN set static with a blank gateway (DHCP would hand it a working gateway). Everything
+else — the edge router's DHCP, the VMs' DHCP leases, stock NAT hiding the fleet, Wi-Fi — is factory default.
+This is how the product packages: **pre-configured group kits sized by how many VMs the host can run** (the
+customer gives one static WAN IP → plug-and-play). The mechanism, true wiring, and DHCP-vs-static logic are
+all proofed in the drawing. The bench gate below (prove 2 simultaneous RDP seats) is the remaining step
+before the multi-seat manual section.
+
 - **Bench host:** HP Pro Tower 290 G9, i3-13100 (4c/8t), **now 32 GB RAM** (upgraded from 16 GB → the
   multi-seat gate is cleared). RAM is the hard ceiling (how many VMs can be ON); CPU is the soft ceiling
   (how many can be busy at once). ~5–6 GB per Win11 VM + ~4 GB host.
