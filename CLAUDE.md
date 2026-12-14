@@ -319,7 +319,10 @@ remaining step before the multi-seat manual section.
   **Device-summary edits are collected one at a time and applied ALL AT ONCE at the end (Jim's workflow).
   QUEUED edits (not yet applied):** [1] **The switch** — reframe its role: its purpose is to *split the VMs'
   incoming/outgoing traffic so the ISP/edge LAN doesn't needlessly route it* (current blurb is close but
-  RDP-framed; use Jim's VM-traffic-split framing).
+  RDP-framed; use Jim's VM-traffic-split framing). [2] **The ISP / edge router block** — state that it hands
+  out **separate DHCP assignments to the Win 11 master box AND to each VM** (each VM is Bridged = its own MAC
+  = its own lease); and that **Router 2's WAN static address is derived from the range that DHCP handed the
+  Win 11 host** (read that lease's range → place the WAN static in it).
   **⚠ AIRGAP LIVES AT THE BRIDGE ROUTER'S WAN (blank gateway), NOT on the Win10 box's NIC** — the Win10 boxes
   are plain DHCP behind the bridge. (The "Have Your AI Read This First" keep-file teaches the *older endpoint*
   airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it. Don't conflate.)
