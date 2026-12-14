@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The No-Gateway Airgap and the WAN-to-LAN Rule</title>
+<style>
+  :root{ --navy:#16324f; --ink:#243244; --grey:#5a6680; --green:#1f7a46;
+         --greenbg:#eaf5ee; --greenbd:#bfe0cc; --amber:#8a5a12; --amberbg:#fbf6e9; --amberbd:#e4cf9a;
+         --line:#d7dce4; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
+        color:var(--ink); font-size:11px; line-height:1.5; }
+  .page{ padding:2px 4px; }
+  h1{ font-family:Georgia,"Times New Roman",serif; color:var(--navy);
+      font-size:21px; margin:0 0 2px; letter-spacing:.2px; }
+  .sub{ color:var(--grey); font-size:11.5px; margin:0 0 10px; }
+  .rule{ height:2px; background:var(--navy); opacity:.85; margin:0 0 12px; }
+  h2{ color:var(--navy); font-size:13.5px; margin:14px 0 4px; }
+  h2 .n{ display:inline-block; width:18px; height:18px; line-height:18px; text-align:center;
+         background:var(--navy); color:#fff; border-radius:4px; font-size:11px;
+         font-family:Georgia,serif; margin-right:7px; vertical-align:1px; }
+  p{ margin:4px 0; }
+  ul{ margin:4px 0 4px 0; padding-left:18px; }
+  li{ margin:2px 0; }
+  .lead{ font-size:11.5px; }
+  b.g{ color:var(--green); }
+  b.navy{ color:var(--navy); }
+  code{ font-family:Consolas,"Courier New",monospace; font-size:10.5px;
+        background:#f1f3f7; border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+  .flip{ display:flex; gap:26px; margin:8px 0 2px; }
+  .flip .row{ display:flex; align-items:center; gap:10px; }
+  .pill{ font-family:Consolas,monospace; font-size:10.5px; font-weight:700; color:var(--navy);
+         border:1.5px solid var(--navy); border-radius:5px; padding:4px 9px; white-space:nowrap; }
+  .pill.lan{ color:var(--green); border-color:var(--green); }
+  .arrow{ color:var(--grey); font-size:13px; font-weight:700; }
+  .flip .cap{ font-size:9.5px; color:var(--grey); margin-top:3px; }
+  .callout{ border:1.5px solid var(--greenbd); background:var(--greenbg);
+            border-radius:7px; padding:9px 12px; margin:12px 0 2px; }
+  .callout .k{ color:var(--green); font-weight:700; font-size:12px; }
+  .box{ border:1px solid var(--line); border-radius:7px; padding:8px 12px; margin:6px 0; background:#fbfcfe; }
+  .foot{ margin-top:14px; border-top:1px solid var(--line); padding-top:6px;
+         color:var(--grey); font-size:9.5px; }
+  ol{ margin:4px 0 4px 0; padding-left:20px; }
+  ol li{ margin:3px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>The No-Gateway Airgap &mdash; and the WAN-to-LAN Rule</h1>
+  <p class="sub">Why the Windows&nbsp;10 fleet reaches its VMs but never the internet &mdash; and why its network picks itself.</p>
+  <div class="rule"></div>
+
+  <p class="lead">Two small, stock router behaviors do all the work in the Shield&nbsp;11 Kit. Neither is a
+  special build or a custom script &mdash; they are just how routers behave. Understand these two and the
+  whole design is obvious.</p>
+
+  <h2><span class="n">1</span>The dead-end gateway: sealed off, still connected where it counts</h2>
+  <p>A router delivers a packet one of two ways:</p>
+  <ul>
+    <li><b class="navy">To a network it is directly wired to</b> &mdash; it finds the host by ARP on that
+        wire. <b>No gateway needed.</b></li>
+    <li><b class="navy">To anything else</b> &mdash; it hands the packet to its <b>default gateway</b>, the
+        one road out. No gateway, no road.</li>
+  </ul>
+  <p>Leave the gateway field <b class="navy">blank</b> and the router loses its road out. It can still reach
+  every host on the subnets it is directly connected to, but it has <b>no way to forward a packet to any
+  other network &mdash; the internet included.</b></p>
+  <p>That is the entire isolation, in one empty field. The Win&nbsp;10 fleet keeps a clean path to the
+  Win&nbsp;11 VMs &mdash; those VMs sit on the bridge router's <b>own WAN subnet</b>, which is directly
+  connected, so the router can still reach them with no default route, and the fleet rides that path by RDP.
+  Meanwhile the fleet has <b>literally no route</b> to the outside world. <b class="g">Connected where you
+  want it; dead-ended everywhere else.</b></p>
+
+  <h2><span class="n">2</span>The WAN decides; the LAN follows</h2>
+  <p>On a consumer router the <b class="navy">WAN address is primary.</b> The LAN subnet is not independent
+  &mdash; the router will not let its LAN overlap its WAN. The instant the WAN lands in a given private
+  range, the router <b>automatically renumbers its own LAN</b> to a different range so the two can never
+  collide.</p>
+
+  <div class="flip">
+    <div>
+      <div class="row">
+        <span class="pill">WAN&nbsp;&nbsp;192.168.x</span>
+        <span class="arrow">&rarr;</span>
+        <span class="pill lan">LAN&nbsp;&nbsp;10.x</span>
+      </div>
+      <div class="cap">WAN lands in 192 &rarr; LAN auto-moves to 10</div>
+    </div>
+    <div>
+      <div class="row">
+        <span class="pill">WAN&nbsp;&nbsp;10.x</span>
+        <span class="arrow">&rarr;</span>
+        <span class="pill lan">LAN&nbsp;&nbsp;192.168.x</span>
+      </div>
+      <div class="cap">&hellip; and the same thing in reverse</div>
+    </div>
+  </div>
+
+  <p>Push a WAN address too <i>close</i> to the existing LAN and you will watch the LAN assignments vanish
+  and re-pick themselves &mdash; the router protecting itself from an overlap. <b>You never choose the
+  fleet's addresses; the WAN assignment hands them down.</b></p>
+
+  <h2><span class="n">3</span>What this means on site</h2>
+  <p>Put the two together and the kit arranges itself around whatever network it is dropped into:</p>
+  <div class="box">
+    <ol>
+      <li>Read whatever range the <b class="navy">ISP / edge network</b> already hands your
+          <b class="navy">Win&nbsp;11 host</b> &mdash; say, <code>192.168.x</code>.</li>
+      <li>Give the bridge router's <b class="navy">WAN</b> a static address in <b>that same range</b>, with
+          the <b>gateway left blank</b>.</li>
+      <li>The router then automatically drops the <b class="g">Win&nbsp;10 fleet</b> onto the
+          <b>opposite range</b> (<code>10.x</code>) &mdash; far apart, no overlap, nothing typed.</li>
+    </ol>
+  </div>
+  <p>Whatever the ISP gives you, you take it; the Win&nbsp;10 boxes land on the opposite range on their own.
+  And because that one WAN address carries <b>no gateway</b>, the fleet's whole world is capped at exactly
+  the VM subnet &mdash; it reaches the VMs and nothing beyond.</p>
+
+  <div class="callout">
+    <span class="k">The one setting:</span> a single static WAN IP, chosen to sit in the host's range, with
+    the gateway left blank. From that one field the fleet's network, its separation, and its internet
+    isolation all fall out automatically &mdash; the router simply doing what routers do.
+  </div>
+
+  <div class="foot">Shield&nbsp;11 Kit &mdash; Windows&nbsp;10 kept, internet reached safely through disposable Win&nbsp;11 VMs over RDP. Mechanism reference, one page.</div>
+
+</div>
+</body>
+</html>
