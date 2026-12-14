@@ -322,7 +322,11 @@ remaining step before the multi-seat manual section.
   RDP-framed; use Jim's VM-traffic-split framing). [2] **The ISP / edge router block** — state that it hands
   out **separate DHCP assignments to the Win 11 master box AND to each VM** (each VM is Bridged = its own MAC
   = its own lease); and that **Router 2's WAN static address is derived from the range that DHCP handed the
-  Win 11 host** (read that lease's range → place the WAN static in it).
+  Win 11 host** (read that lease's range → place the WAN static in it). [3] **Tie the VM DHCP addresses to
+  RDP setup** — the device summary should make explicit that **each VM's assigned address must be known to set
+  up the Win 10 RDP sessions** (read it via `ipconfig` in the VM; each Win 10 box's `mstsc` targets its VM's
+  address). OPEN for Jim: whether to pin VMs with a DHCP reservation so the lease can't move and break the
+  saved RDP target.
   **⚠ AIRGAP LIVES AT THE BRIDGE ROUTER'S WAN (blank gateway), NOT on the Win10 box's NIC** — the Win10 boxes
   are plain DHCP behind the bridge. (The "Have Your AI Read This First" keep-file teaches the *older endpoint*
   airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it. Don't conflate.)
