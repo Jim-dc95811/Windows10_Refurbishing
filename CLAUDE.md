@@ -319,7 +319,11 @@ remaining step before the multi-seat manual section.
   (4pp: drawing p1 → signal-flow trace p2 → device roles p3–4, drawing+trace kept adjacent per the twinning,
   closes on the one rule).** The three component sources stay in the repo (`Win10_RDP_Airgap_Diagram_2_router.jpg`,
   `shield11_signal_flow.html`, `shield11_device_roles.html`); the System Summary is the combined deliverable.
-  Sent to Jim for review 2026-12-14.
+  **✅ OFFICIAL SITE STANCE (Jim, 2026-12-14): "That file now stands as the site official stance. All items
+  have been verified and vetted."** On Google Drive at
+  `https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view` (shared deliverables folder,
+  link-accessible/UNLISTED). **Linked live on the site** (`docs/index.html`, Track-2 section under the system
+  diagram — "Read the full System Summary"). Treat it as the canonical, vetted description of the Shield 11 system.
   **Edits 1–5 APPLIED all-at-once 2026-12-14 to `graphics/shield11_device_roles.html` → rendered
   `Shield11_Device_Summary_final.pdf` (sent to Jim), AWAITING his triplet-status call; if approved, the three
   merge into the "System Summary." The edits applied:** [1] **The switch** — reframe its role: its purpose is to *split the VMs'
