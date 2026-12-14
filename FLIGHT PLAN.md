@@ -18,6 +18,20 @@ Build the missing half of the continuity system — capture the *move-queue* so 
 sequence of planned steps survives a compaction (this file is that capture).
 
 ## NEXT MOVES (in order)
+0. **MASTER SYSTEM TECHNICAL REFERENCE PDF (in progress, 2026-12-14)** — modeled on Jim's P25 "Wizard Eyes
+   Only" reference. Source `graphics/win10_technical_reference.html`, rendered Letter via Playwright
+   (`scratchpad/render_ref.py`; Inter/Inter Display + DejaVu mono, navy+gold house style). **Cleanly divided
+   into TWO self-contained routes** (Jim's call + names): thin shared front (cover / how-to-read / contents /
+   acronyms / **Part A · the fork**), then **Section One · Repurpose** and **Section Two · Shield 11**, then
+   shared appendices. **STYLE PROOF delivered** (front matter + Part A + Section One opening) — awaiting Jim's
+   nod on the look. **Then fill:** R1-R6 (Repurpose: clean install/Rufus, before-the-freeze, freeze, UDE +
+   kiosk payloads, landmines) + S1-S11 (Shield 11: the idea, the canonical drawing, static-WAN/blank-gateway,
+   WAN-to-LAN rule, switch offload, MAC-block failsafe, physical tier, VM&RDP build, double-duty, sizing/kit,
+   landmines) + Appendices A-D. **Wrap in the existing drawings** (canonical kit JPG, double-duty, buying
+   chart, vbox shots, dead-end-gateway + frozen-in-time pictograms, WAN-to-LAN flip) + new vector diagrams.
+   Pull real detail from `RDP Compatibility Settings.md`, `VISION.md`, the two anchor guides, `Universal
+   Display Engine.md`. Render → deliver → Jim puts on Drive. *(Note: old `shield11_technical_reference.html`
+   is the DEAD Party-PC/MJPEG approach — do NOT build from it.)*
 1. **Boot Shield11-2** (the VirtualBox linked clone of the golden Shield 11), confirm its own IP, RDP into it
    from a 2nd Win10 → prove two simultaneous seats. *(last bench gate before the
    multi-seat section can be written. Needs Jim's hands on the HP — I guide, he drives.)*

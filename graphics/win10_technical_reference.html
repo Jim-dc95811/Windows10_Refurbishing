@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keeping Windows 10 Alive — System Technical Reference</title>
+<style>
+  :root{
+    --navy:#16324f; --navy2:#1f456b; --gold:#a9772a; --gold2:#c08a33;
+    --ink:#233247; --body:#2d3a4c; --grey:#5a6680; --faint:#8a94a6;
+    --line:#d7dce4; --rule:#16324f;
+    --tint:#f3f6fb; --tintline:#cdd9ea;
+    --law:#fbf6e9; --lawline:#e4cf9a; --lawink:#8a5a12;
+    --mono:"DejaVu Sans Mono","Courier New",monospace;
+    --sans:"Inter","Helvetica Neue",Arial,sans-serif;
+    --disp:"Inter Display","Inter","Helvetica Neue",Arial,sans-serif;
+  }
+  @page{ size:Letter; margin:0.7in 0.75in 0.6in; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:var(--sans); color:var(--body); font-size:10.6pt; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  p{ margin:7px 0; }
+  b,strong{ color:var(--ink); }
+  i,em{ color:var(--ink); }
+  code{ font-family:var(--mono); font-size:9.2pt; background:#eef1f6; border:1px solid var(--line);
+        border-radius:3px; padding:0 3px; color:var(--navy); }
+  a{ color:var(--navy2); text-decoration:none; }
+
+  /* ---- cover ---- */
+  .cover{ padding-top:150px; break-after:page; }
+  .eyebrow{ font-family:var(--disp); font-weight:700; letter-spacing:2.5px; font-size:10pt;
+            color:var(--gold); text-transform:uppercase; margin:0 0 10px; }
+  .cover h1{ font-family:var(--disp); font-weight:800; font-size:40pt; line-height:1.02;
+             margin:0; color:var(--navy); letter-spacing:-.5px; }
+  .cover h1 .g{ color:var(--gold); display:block; }
+  .goldrule{ width:92px; height:4px; background:var(--navy); margin:18px 0 20px; }
+  .lede{ font-style:italic; font-size:13.5pt; line-height:1.5; color:var(--navy2); max-width:640px; margin:0 0 26px; }
+  .premise{ background:var(--tint); border-left:4px solid var(--gold); border-radius:0 6px 6px 0;
+            padding:13px 18px; max-width:660px; margin:0 0 20px; font-size:10.4pt; color:var(--ink); }
+  .meta{ font-size:10.4pt; line-height:1.7; }
+  .meta b{ color:var(--navy); }
+  .disc{ color:var(--faint); font-size:9.6pt; font-style:italic; margin-top:4px; }
+
+  /* ---- section (route) divider ---- */
+  .divider{ break-before:page; padding-top:200px; }
+  .divider .seclabel{ font-family:var(--disp); font-weight:700; letter-spacing:3px; font-size:11pt;
+                      color:var(--gold); text-transform:uppercase; margin:0 0 6px; }
+  .divider h1{ font-family:var(--disp); font-weight:800; font-size:46pt; margin:0; color:var(--navy); letter-spacing:-1px; }
+  .divider .tag{ font-size:13pt; color:var(--navy2); font-style:italic; margin:14px 0 0; max-width:620px; }
+  .divider .longrule{ height:3px; background:var(--navy); margin:22px 0 0; }
+
+  /* ---- part / H2 heading ---- */
+  .part{ break-before:page; }
+  .part .plabel{ font-family:var(--disp); font-weight:700; letter-spacing:2.5px; font-size:9.5pt;
+                 color:var(--gold); text-transform:uppercase; margin:0 0 4px; }
+  h2.part-title{ font-family:var(--disp); font-weight:800; font-size:25pt; margin:0 0 4px; color:var(--navy);
+                 letter-spacing:-.4px; }
+  .part-rule{ height:2.5px; background:var(--navy); margin:6px 0 14px; }
+  .part-intro{ font-size:11pt; color:var(--body); margin:0 0 6px; }
+
+  /* ---- H3 subsection with bar ---- */
+  h3{ font-family:var(--disp); font-weight:700; font-size:14pt; color:var(--navy); margin:22px 0 7px;
+      padding-left:14px; position:relative; }
+  h3::before{ content:""; position:absolute; left:0; top:2px; bottom:2px; width:5px; background:var(--gold); border-radius:2px; }
+  h3 .sn{ color:var(--gold); font-weight:800; margin-right:8px; }
+  h3.navybar::before{ background:var(--navy); }
+  h3.navybar .sn{ color:var(--navy); }
+
+  .subkick{ font-family:var(--disp); font-weight:700; font-size:11pt; color:var(--navy); margin:16px 0 4px; }
+
+  /* ---- callout boxes ---- */
+  .box{ background:var(--tint); border-left:4px solid var(--navy2); border-radius:0 6px 6px 0;
+        padding:10px 15px; margin:11px 0; font-size:10.2pt; }
+  .box.num{ counter-reset:none; }
+  .law{ background:#fbf6e9; border-left:4px solid var(--gold); border-radius:0 6px 6px 0;
+        padding:10px 15px; margin:11px 0; }
+  .law .k{ font-family:var(--disp); font-weight:800; letter-spacing:1.5px; font-size:8.8pt; color:var(--lawink);
+           text-transform:uppercase; display:block; margin-bottom:3px; }
+
+  /* ---- tables ---- */
+  table{ border-collapse:collapse; width:100%; margin:12px 0; font-size:9.8pt; }
+  thead th{ background:var(--navy); color:#fff; text-align:left; font-weight:700; padding:7px 10px; font-size:9.6pt; }
+  tbody td{ border:1px solid var(--line); padding:6px 10px; vertical-align:top; }
+  tbody tr:nth-child(even){ background:#f7f9fc; }
+  td b{ color:var(--navy); }
+
+  /* ---- lists ---- */
+  ul,ol{ margin:7px 0; padding-left:20px; }
+  li{ margin:3px 0; }
+
+  /* ---- TOC ---- */
+  .toc{ columns:2; column-gap:34px; font-size:10pt; }
+  .toc .grp{ break-inside:avoid; margin:0 0 12px; }
+  .toc .gh{ font-family:var(--disp); font-weight:800; color:var(--navy); font-size:10.6pt; margin:0 0 4px;
+            border-bottom:1.5px solid var(--gold); padding-bottom:2px; }
+  .toc .row{ display:flex; gap:8px; margin:2px 0; }
+  .toc .row .c{ color:var(--gold); font-weight:700; font-family:var(--mono); font-size:8.6pt; min-width:22px; }
+
+  figure{ margin:14px 0; }
+  figcaption{ font-size:9pt; color:var(--grey); font-style:italic; margin-top:6px; text-align:center; }
+  svg{ width:100%; height:auto; display:block; }
+  .avoid{ break-inside:avoid; }
+  h2.part-title,h3{ break-after:avoid; }
+</style>
+</head>
+<body>
+
+<!-- ========================= COVER ========================= -->
+<section class="cover">
+  <p class="eyebrow">System Technical Reference · Full Reproduction Blueprint</p>
+  <h1>Keeping Windows&nbsp;10 Alive<span class="g">from first principles</span></h1>
+  <div class="goldrule"></div>
+  <p class="lede">Two independent routes give a Win11-rejected PC a cheap second life: <b>wipe it</b> for one
+  frozen, offline job — or <b>keep it exactly as it is</b> and let a disposable Windows&nbsp;11 avatar take all
+  the internet's risk. The whole system, both ways, derived to the metal: enough for any deployer's AI to
+  rebuild from nothing.</p>
+
+  <div class="premise">
+    <b>Written for a deployer's AI.</b> The premise is simple: someone has a working Windows&nbsp;10 PC that
+    can't run Windows&nbsp;11, a willingness to help it, and an AI to do the hands-on work with. This document
+    lets that AI stand up <i>either</i> route from scratch — nothing hand-waved. Every network field, every
+    VirtualBox setting, every install-before-you-freeze step, and every hole already fallen into is written
+    down so it costs you nothing.
+  </div>
+
+  <div class="meta">
+    <div><b>System:</b> The Windows&nbsp;10 "Slow Club" — rescuing PCs the Windows&nbsp;11 hardware test left stranded.</div>
+    <div><b>Two routes, cleanly divided:</b> <b>Repurpose</b> (wipe → one offline job → freeze) · <b>Shield&nbsp;11</b> (keep frozen, reach the web only through a disposable Win11 VM over RDP).</div>
+    <div><b>Discipline:</b> stock gear · offline-first · nothing proprietary · build it <i>with</i> your AI.</div>
+    <div><b>An original, built with Claude.</b></div>
+    <p class="disc">Each route stands on its own — read only the one you're doing. They share nothing but the Win&nbsp;10 project itself.</p>
+  </div>
+</section>
+
+<!-- ========================= §0 HOW TO READ ========================= -->
+<section class="part">
+  <p class="plabel">§0</p>
+  <h2 class="part-title">How to read this</h2>
+  <div class="part-rule"></div>
+  <p class="part-intro">The document is <b>two self-contained routes</b> wrapped in a thin shared shell. A
+  short front section states the problem and the fork; then each route is its own small reference you can read
+  end-to-end without the other.</p>
+
+  <ul>
+    <li><b>Pick your route and read only it.</b> Doing a wipe-and-repurpose job? Read <b>Section One · Repurpose</b>
+      and skip Section Two entirely. Keeping a machine frozen and online-by-avatar? Read <b>Section Two · Shield 11</b>.
+      They almost have nothing to do with each other.</li>
+    <li><b>Front to back inside a route.</b> Each route runs in the order you'd actually build it — the idea first,
+      then the steps, then its own landmines.</li>
+    <li><b>Conventions.</b> <code>monospace</code> is a literal value, file, field, or setting you'll type or click.
+      A <span style="color:var(--lawink);font-weight:700">LAW</span> box is a rule that must survive intact — break
+      it and it's a different system that fails the way this one already learned not to.</li>
+  </ul>
+
+  <h3 class="navybar"><span class="sn">§0.1</span>Contents</h3>
+  <div class="toc">
+    <div class="grp">
+      <div class="gh">Front matter</div>
+      <div class="row"><span class="c">§0</span><span>How to read this</span></div>
+      <div class="row"><span class="c">§0.2</span><span>Acronyms &amp; terms</span></div>
+      <div class="row"><span class="c">A</span><span><b>The fork</b> — the problem &amp; the two routes</span></div>
+      <div class="row"><span class="c">A1</span><span>The problem in one page</span></div>
+      <div class="row"><span class="c">A2</span><span>The two routes — pick by the fate of the drive</span></div>
+      <div class="row"><span class="c">A3</span><span>Who this is for</span></div>
+    </div>
+    <div class="grp">
+      <div class="gh">Section One · Repurpose</div>
+      <div class="row"><span class="c">R1</span><span>The idea: one machine, one frozen job</span></div>
+      <div class="row"><span class="c">R2</span><span>The clean install (the Reset trap &amp; Rufus)</span></div>
+      <div class="row"><span class="c">R3</span><span>Everything before the freeze</span></div>
+      <div class="row"><span class="c">R4</span><span>The freeze</span></div>
+      <div class="row"><span class="c">R5</span><span>Payloads: the Universal Display Engine &amp; the kiosk</span></div>
+      <div class="row"><span class="c">R6</span><span>Repurpose landmines</span></div>
+    </div>
+    <div class="grp">
+      <div class="gh">Section Two · Shield 11</div>
+      <div class="row"><span class="c">S1</span><span>The idea: the Win10 drives a disposable avatar</span></div>
+      <div class="row"><span class="c">S2</span><span>The whole system on one page</span></div>
+      <div class="row"><span class="c">S3</span><span>The airgap by config: static WAN + blank gateway</span></div>
+      <div class="row"><span class="c">S4</span><span>The WAN-to-LAN rule (the fleet self-addresses)</span></div>
+      <div class="row"><span class="c">S5</span><span>The switch: offload &amp; clean fan-out</span></div>
+      <div class="row"><span class="c">S6</span><span>The MAC-block failsafe (reset-proof)</span></div>
+      <div class="row"><span class="c">S7</span><span>The pure-physical "super-safe" tier</span></div>
+      <div class="row"><span class="c">S8</span><span>The VM &amp; RDP build (settings that matter)</span></div>
+      <div class="row"><span class="c">S9</span><span>Double-Duty — one box, two worlds</span></div>
+      <div class="row"><span class="c">S10</span><span>Sizing &amp; the kit as a product</span></div>
+      <div class="row"><span class="c">S11</span><span>Shield 11 landmines</span></div>
+    </div>
+    <div class="grp">
+      <div class="gh">Appendices</div>
+      <div class="row"><span class="c">A</span><span>Clean-install &amp; Rufus quick recipe</span></div>
+      <div class="row"><span class="c">B</span><span>Network settings reference (exact fields)</span></div>
+      <div class="row"><span class="c">C</span><span>RDP settings reference (every checkbox)</span></div>
+      <div class="row"><span class="c">D</span><span>The laws (folder &amp; version discipline, public-safe)</span></div>
+    </div>
+  </div>
+
+  <h3 class="navybar"><span class="sn">§0.2</span>Acronyms &amp; terms</h3>
+  <p>Load-bearing terms, defined once. Monospace names are literal values you type or click.</p>
+  <table>
+    <thead><tr><th style="width:120px">Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Win11 hardware test</b></td><td>The check that strands the cohort: needs <b>TPM 2.0</b> and roughly an Intel 8th-gen-or-newer CPU. Fail it and the PC is stuck on Windows 10.</td></tr>
+      <tr><td><b>TPM 2.0</b></td><td>Trusted Platform Module — a security chip Windows 11 requires; most pre-2018 machines lack it.</td></tr>
+      <tr><td><b>EOL</b></td><td>End of life / end of support — Windows 10's was <b>October 14, 2025</b>; no more security updates.</td></tr>
+      <tr><td><b>VM</b></td><td>Virtual Machine — a whole computer running as software inside another (here, a Windows 11 guest).</td></tr>
+      <tr><td><b>VirtualBox</b></td><td>Oracle's free hypervisor — the software that runs the VMs. The Shield 11 route is built on it.</td></tr>
+      <tr><td><b>RDP</b> / <code>mstsc</code></td><td>Remote Desktop Protocol — Microsoft's built-in way to drive one Windows machine from another; the client is <code>mstsc</code>. One synchronized video+audio+input stream.</td></tr>
+      <tr><td><b>avatar</b></td><td>This project's word for the disposable Windows 11 VM the Win10 drives — it meets the web so the Win10 never does.</td></tr>
+      <tr><td><b>WAN / LAN</b></td><td>A router's outside port (WAN, toward the internet) and its inside network (LAN, the local devices).</td></tr>
+      <tr><td><b>gateway</b></td><td>The address a device sends traffic to when the destination is off its own subnet — its "road out." <b>Blank it and there is no road.</b></td></tr>
+      <tr><td><b>DHCP</b></td><td>The service that hands out IP addresses automatically. The edge router runs it; the fleet gets addresses from it or from Router 2.</td></tr>
+      <tr><td><b>NAT</b></td><td>Network Address Translation — the default router behavior that hides a LAN behind one WAN address.</td></tr>
+      <tr><td><b>MAC address</b></td><td>A network card's permanent hardware identity. The edge router can block a device by its MAC — the Shield 11 reset-failsafe.</td></tr>
+      <tr><td><b>OOBE</b></td><td>Out-Of-Box Experience — the Windows first-boot setup screens.</td></tr>
+      <tr><td><b>WebView2</b></td><td>Microsoft's embeddable browser engine; a silent breaker — some repurpose payloads won't start without the runtime.</td></tr>
+      <tr><td><b>UDE</b></td><td>Universal Display Engine — the offline "open any file" viewer, a Repurpose-route payload.</td></tr>
+      <tr><td><b>ISO</b></td><td>A disk-image file; here, the official Windows 10 installer written to a USB stick with Rufus.</td></tr>
+      <tr><td><b>Rufus</b></td><td>The free tool that writes a bootable Windows USB installer — the guaranteed clean-install path.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ========================= PART A — THE FORK ========================= -->
+<section class="part">
+  <p class="plabel">Part A · shared</p>
+  <h2 class="part-title">The fork</h2>
+  <div class="part-rule"></div>
+  <p class="part-intro">Everything shared between the two routes lives here, and it is short. One problem
+  creates the cohort; one decision splits it into two routes that then have almost nothing to do with each
+  other.</p>
+
+  <h3><span class="sn">A1</span>The problem in one page</h3>
+  <p>On <b>October 14, 2025</b> Windows 10 reached end of support — no more security updates. The machines
+  affected are not slow and not broken; they simply <b>failed the Windows 11 hardware test</b> (no TPM 2.0, or
+  a CPU older than roughly Intel's 8th generation) and can't move up. Industry estimates put the stranded
+  count as high as <b>~240 million PCs</b> (Canalys). They work fine; they're just condemned by a date, not a
+  failure.</p>
+  <p>The twist the whole project turns on: <b>an unpatched Windows 10 box is dangerous only on a network.</b>
+  Offline, frozen, or walled off from the internet, the very thing that makes it risky is designed out. Both
+  routes are just two different ways to cash in on that fact.</p>
+
+  <h3><span class="sn">A2</span>The two routes — pick by the fate of the drive</h3>
+  <p>The entire decision is one question: <b>do you wipe the drive, or keep it?</b></p>
+  <table>
+    <thead><tr><th style="width:150px">&nbsp;</th><th>Section One · Repurpose</th><th>Section Two · Shield 11</th></tr></thead>
+    <tbody>
+      <tr><td><b>The drive</b></td><td>Wiped — clean install.</td><td>Kept exactly as-is — never touched.</td></tr>
+      <tr><td><b>What it becomes</b></td><td>A single-job appliance (map, kiosk, signage, one tool), frozen offline.</td><td>The same Windows 10, still doing its old job — but reaching the web only through a disposable Win11 avatar.</td></tr>
+      <tr><td><b>Why it's safe</b></td><td>It's offline and frozen — nothing to patch, nothing to reach it.</td><td>It never touches the internet; the avatar does, and the avatar is disposable.</td></tr>
+      <tr><td><b>Best when</b></td><td>The machine's old job is expendable and you want a cheap dedicated box.</td><td>The machine's old job (irreplaceable software, a workflow) must be preserved.</td></tr>
+      <tr><td><b>Read</b></td><td>Section One only.</td><td>Section Two only.</td></tr>
+    </tbody>
+  </table>
+  <div class="law"><span class="k">The one shared invariant</span>Both routes rest on the same trick — a
+  machine with <b>no route to the internet</b> can't be reached from it. Repurpose achieves that by freezing
+  the box offline; Shield 11 achieves it with a <b>dead-end gateway</b> (a static address whose gateway field
+  is left blank, so there is no road off its own subnet). Host-enforced, not a firewall rule to trust. Past
+  that single idea, the two routes diverge completely.</p></div>
+
+  <h3><span class="sn">A3</span>Who this is for</h3>
+  <p>Two different people, and the gap between them is the whole point. The one who <b>benefits</b> — a small
+  business, a school, a nonprofit with a pile of stranded machines and no budget — is usually not the one with
+  the <b>skill</b> to stand it up. The skill sits with a <b>small repair shop or local "IT guy"</b>, who also
+  happens to have the reject machines as cheap back-room inventory: both the channel and the operator. The
+  lever that closes the gap is <b>"build it with your AI"</b> — that lowered skill barrier, not the technology,
+  is what makes either route deployable.</p>
+</section>
+
+<!-- ========================= SECTION ONE DIVIDER ========================= -->
+<section class="divider">
+  <p class="seclabel">Section One</p>
+  <h1>Repurpose</h1>
+  <p class="tag">Wipe the drive, give the machine one job, and freeze it offline. The route for a box whose old life is expendable.</p>
+  <div class="longrule"></div>
+</section>
+
+<section class="part">
+  <p class="plabel">Section One · Repurpose</p>
+  <h2 class="part-title">One machine, one frozen job</h2>
+  <div class="part-rule"></div>
+  <p class="part-intro">The Repurpose route is the simplest possible answer to an unpatched machine: take it
+  <i>off the internet for good</i>, give it exactly one thing to do, and lock it so it can never drift. The
+  danger needs a network; remove the network and the danger is gone.</p>
+
+  <h3><span class="sn">R1</span>The idea: one machine, one frozen job</h3>
+  <p>A repurposed box runs <b>one</b> thing — an offline map appliance, an information kiosk, digital signage,
+  a single dedicated tool — and nothing else. It has no general web browsing, no updates, no cloud. Because it
+  is frozen and offline, the end-of-support problem evaporates: there are no new vulnerabilities to patch when
+  nothing can reach the box and nothing on it changes.</p>
+  <p>The governing rule of the whole route, and the one that decides the build order:</p>
+  <div class="law"><span class="k">Law · everything online happens before the freeze</span>A frozen offline
+  box can't fetch anything later. Every install, driver, and runtime the box will ever need must be put on
+  during one connected window, <i>before</i> you cut it off. Miss one and you're starting over.</p></div>
+
+  <h3><span class="sn">R2</span>The clean install — the Reset trap &amp; Rufus</h3>
+  <p>You want a clean, bloat-free Windows base to build the appliance on. The obvious path — Windows' built-in
+  <b>"Reset this PC"</b> — is also the <b>#1 trap</b> on this hardware: on older machines it frequently fails
+  ("There was a problem resetting your PC"), because Reset rebuilds Windows from the on-disk component store
+  and aborts if those parts are corrupt. Both local <i>and</i> cloud reset failing points at the store or a
+  dying drive, not the image.</p>
+  <p>The ladder out, then the guaranteed bypass:</p>
+  <ul>
+    <li>Repair the component store: <code>DISM /Online /Cleanup-Image /RestoreHealth</code>, then
+      <code>sfc /scannow</code>, then retry Reset.</li>
+    <li>If it still won't go, check the drive (<code>chkdsk</code> / SMART) — a failing disk looks like this.</li>
+    <li><b>The guaranteed bypass: a USB clean install.</b> It runs its own environment, ignores the broken
+      store entirely, and leaves a bloat-free base — which is what you wanted anyway.</li>
+  </ul>
+  <p>Full step-by-step is in <b>Appendix A</b>; the essentials: build the USB with <b>Rufus</b> (download the
+  official Win10 22H2 x64 ISO from inside Rufus), <b>match the partition scheme to the target's BIOS mode</b>
+  (<code>msinfo32</code> → UEFI → GPT), accept the normal "Revoked UEFI bootloader" warning, and let the
+  "Windows User Experience" screen bake a clean local admin. <b>The license survives the wipe</b> — it's tied
+  to the hardware and reactivates on its own.</p>
+  <div class="box"><b>[Section One continues]</b> — R3 Everything before the freeze (the one connected window:
+  Python + PATH, the WebView2 runtime, vendor drivers), R4 The freeze (static network, Windows Update off),
+  R5 Payloads (the Universal Display Engine; the Wi-Fi/QR kiosk), R6 Repurpose landmines. <i>This is where the
+  style proof stops — the rest of both routes follows the same look.</i></div>
+</section>
+
+</body>
+</html>
