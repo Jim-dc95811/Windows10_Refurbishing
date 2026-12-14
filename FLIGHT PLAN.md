@@ -1,0 +1,40 @@
+# FLIGHT PLAN — the move-queue
+
+**What this is:** the running to-do list Claude is holding in its head, written
+DOWN and AHEAD of the work, so a compaction can't erase it. Commits save what got
+*finished*; this file saves what was *about to happen next, and why*. The thing the
+hammer destroys is the plan beyond the next step — so that plan lives here.
+
+**The rule — Claude keeps this fed automatically, without being asked:**
+- Before starting a new chunk of work, write the next moves here FIRST (ahead of doing them).
+- Delete / strike a move the moment it's done; drop it into JUST FINISHED.
+- On resume, READ THIS FILE before working — it's the plan the last Claude was mid-stride on.
+- Keep it rough and current over tidy and stale. A live scratch list wins.
+
+---
+
+## CURRENT OBJECTIVE
+Build the missing half of the continuity system — capture the *move-queue* so the
+sequence of planned steps survives a compaction (this file is that capture).
+
+## NEXT MOVES (in order)
+1. **Boot TasterVM2** (the VirtualBox linked clone), confirm its own IP, RDP into it
+   from a 2nd Win10 → prove two simultaneous seats. *(last bench gate before the
+   multi-seat section can be written.)*
+2. **Confirm the Drive deliverables folder is actually shared "Anyone with link."**
+   *(verify, don't assume — the download buttons depend on it.)*
+3. **Write the multi-seat section of `Have Your AI Read This First`** once move 1 is
+   proven. *(the manual's one known gap.)*
+
+## PARKED / LATER (not next, don't lose)
+- Pressure-test the **reverse-RDP seal** (redirection-off) against a *popped* Taster VM
+  attacking back down the session at the Win10 client — is the seal the whole wall or
+  just the easy 80%? Resolve before it ships to a crew.
+
+## JUST FINISHED (trail for a fresh Claude)
+- Built this FLIGHT PLAN.md and wired it in: ORIENT-FIRST + the resume paste-prompt now
+  read it first, and the SELF-HEAL PROTOCOL now says keep it fed automatically.
+- Shipped the self-healing CLAUDE.md regime: lean front door + HISTORY.md (zero-loss
+  archive) + resume paste-prompt (commit `26dab0d`).
+- Agreed the move-queue fix: an auto-maintained flight plan, written ahead of the work,
+  fed by Claude at each breakpoint (not on Jim's trigger — his timing is lousy, his words).

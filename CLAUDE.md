@@ -24,6 +24,11 @@ files were "re-read" is not the same as you reading them. Three moves, in order:
    *this turn* — or you don't say it. (A resuming Claude once called the Pages flip "open" when the site
    had been live for days, straight from a stale note. Don't.)
 
+Then open **`FLIGHT PLAN.md`** — the move-queue. CLAUDE.md is the *map* (where things are); FLIGHT PLAN
+is the *plan the last in-zone Claude was mid-stride on* (the next moves, and why). Compaction eats that
+plan — this file is where it's kept, so read it before you pick up work, and keep it fed as you go (see
+the SELF-HEAL PROTOCOL).
+
 Jim keeps a paste-prompt (`START HERE - paste on resume.md`) that forces exactly this at the start of a
 session. If he pasted it, do what it says.
 
@@ -47,6 +52,11 @@ superseded," never "append + annotate."** When you finish work that changes the 
    section near the bottom, or to `HISTORY.md` if it's really just backstory — not into Current State.
 4. **If this file feels long, that's the signal to evict,** not a reason to skim. A fresh Claude that
    finds it bloated should move history to `HISTORY.md` *first*, before other work.
+5. **Keep `FLIGHT PLAN.md` fed automatically** — it's the move-queue: the to-do list *beyond the next
+   step* that a compaction destroys. Before starting a new chunk of work, write the next moves into it
+   *ahead* of doing them; strike each one when it's done. Don't wait to be asked and don't rely on Jim
+   to trigger it (his timing is lousy, his words). It's the twin of the Current State block: Current
+   State = where the project *is*; FLIGHT PLAN = where it was *headed*.
 
 Nothing is ever deleted — it moves to `HISTORY.md`, which holds the full verbatim pre-restructure file
 plus every later eviction.

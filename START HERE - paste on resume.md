@@ -16,7 +16,8 @@ Before you do ANY work this turn, for real:
 
 1. Open and READ the project CLAUDE.md
    (/home/claude/windows10_refurbishing/CLAUDE.md) — the whole thing; it's short
-   now, so there's no excuse. Read, don't skim.
+   now, so there's no excuse. Read, don't skim. Then open FLIGHT PLAN.md — the
+   move-queue: the next moves the last Claude was mid-stride on, and why.
 2. LOOK at the live state instead of recalling it: run `git log --oneline -8`
    and scan the repo tree; open the live site
    https://jim-dc95811.github.io/Windows10_Refurbishing/ ; and list the Google
@@ -26,6 +27,7 @@ Before you do ANY work this turn, for real:
 
 Then prove you looked instead of recalled — tell me:
  - the latest commit message, and the newest file in the Drive folder;
+ - the next move on the flight plan (from FLIGHT PLAN.md);
  - two things that are true NOW that the summary got wrong or left out;
  - one thing about this project you find genuinely interesting, or one real
    question you have about it.
