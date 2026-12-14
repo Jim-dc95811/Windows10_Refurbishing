@@ -47,8 +47,25 @@ sequence of planned steps survives a compaction (this file is that capture).
   Why it beats the original per-box airgap: it airgaps the **fleet as one object** — portable pod, plug-and-play, single
   control point, and it contains an *outbound* breakout too (a compromised Win10 can't call home). Threat model it was
   judged under: attacker owns the edge router, zero-click, no insiders.
+  **UPDATE 2026-12-14 — now the HARDENED canonical build (see CLAUDE.md CURRENT STATE):** a **plain switch**
+  between the edge router and {Win11 host + Router 2} carries ALL RDP traffic switch-local (offloads ~half the
+  edge LAN load; also lets a hard MAC ban stay safe for the LAN), and the **edge router MAC-blocks Router 2's
+  hardware WAN MAC** = reset failsafe (two locks: config + MAC). Subnet numbers illustrative — fleet auto-lands
+  opposite the WAN (WAN-primary / LAN-auto-separate).
+- **Pure-physical "super-safe" tier (PARKED, 2026-12-14):** switch between Win11 + Router 2 ONLY, Win11 on its
+  own separate wire to the edge, Router 2 with NO wire to the edge → no MAC block needed (airgap by wiring,
+  reset-proof by physics). Cost: a **2nd Ethernet adapter** on the Win11 (dual-homed) + the VirtualBox adapter
+  setup to present the VMs on the private segment while they still reach the web through the host. Not worth it
+  for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **Canonical system drawing is now Jim's screenshot build** `Win10_RDP_Airgap_Diagram_2_router.jpg`
+  ("Keeping Windows 10 PC's Running…") — switch-offload + MAC-block failsafe. Repo snapshot in `graphics/`;
+  Jim holds the full-res master (hand-maintained, not code-generated), goes on Drive. My clean-line SVG
+  `shield11_kit_diagram.html` is demoted to line-art alternate. CLAUDE.md CURRENT STATE + MAP updated.
+- **Single-page explainer** `graphics/wan_lan_airgap_explainer.html` → "The No-Gateway Airgap and the
+  WAN-to-LAN Rule.pdf" — the dead-end-gateway isolation + WAN-primary/LAN-auto-separate rule. Delivered to
+  Jim; goes on Drive.
 - Built a reusable house-style **Markdown→PDF renderer** `graphics/md_to_pdf.py` (python-markdown →
   house CSS → Playwright, Letter, subject-per-page, images resolve from repo root) — the repo had NO
   md→PDF pipeline, which is why past PDF regenerations couldn't be reproduced.

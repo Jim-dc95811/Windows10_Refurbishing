@@ -140,15 +140,36 @@ Delivery is **stock `mstsc` RDP into the VM** — one Microsoft-synchronized str
 there's nothing to re-sync. (The whole go2rtc / MJPEG / Party-PC browser-broadcast approach is **dead** —
 RDP superseded it; see `HISTORY.md` before re-opening it.)
 
-**Where it stands (2026-12-13 night):** the Track-2 architecture is now captured in the **baseline system
-drawing** (below) — the **Shield 11 Kit**, a 2-router pod that drops the Win10 fleet behind **Router 2** on
-its own `10.77.x` LAN. Its genius, and the whole pitch: **all stock gear**, and the entire airgap is **one
-change** — Router 2's WAN set static with a blank gateway (DHCP would hand it a working gateway). Everything
-else — the edge router's DHCP, the VMs' DHCP leases, stock NAT hiding the fleet, Wi-Fi — is factory default.
-This is how the product packages: **pre-configured group kits sized by how many VMs the host can run** (the
-customer gives one static WAN IP → plug-and-play). The mechanism, true wiring, and DHCP-vs-static logic are
-all proofed in the drawing. The bench gate below (prove 2 simultaneous RDP seats) is the remaining step
-before the multi-seat manual section.
+**Where it stands (2026-12-14):** the Track-2 architecture is captured in the **canonical system drawing**
+(below) — the **Shield 11 Kit**, a 2-router pod that drops the Win10 fleet behind **Router 2** on its own
+auto-assigned LAN. Its genius, and the whole pitch: **all stock gear**, and the entire airgap is **one
+change** — Router 2's WAN set static with a **blank gateway** (DHCP would hand it a working gateway).
+Everything else — the edge router's DHCP, the VMs' DHCP leases, stock NAT hiding the fleet, Wi-Fi — is
+factory default. **Two additions make it the hardened build:**
+- **A plain switch** sits between the edge router and the two devices (Win11 host + Router 2) and **carries
+  all the RDP traffic.** The VM↔fleet stream stays **switch-local** and never climbs to the edge router, so
+  it offloads the heaviest, most redundant leg (roughly *halves* the edge LAN load — web content comes *in*
+  to the VM, then the rendered screen goes *back out* to the fleet; the switch keeps that second pass off
+  the edge). Bonus: it lets the MAC block below be a **hard ban** without breaking the laptops' reach to the
+  VMs, because that local traffic never reaches the box doing the blocking.
+- **MAC-block failsafe:** the edge router is set to **MAC-block Router 2's (hardware) WAN MAC** from the
+  internet. If someone factory-resets Router 2 — which wipes the static/blank-gateway config and reverts its
+  WAN to DHCP — the edge router still refuses it a route out. **Two independent locks (config + MAC); both
+  must fail for the fleet to touch the internet.** (Block the *hardware* MAC, not a cloned one — a reset
+  drops any clone and reverts to hardware MAC.)
+
+**The WAN-to-LAN rule (why the fleet self-addresses):** on a consumer router the **WAN address is primary** —
+the router auto-renumbers its own LAN to a non-overlapping private range. So you set only the static WAN IP
+(in whatever range the ISP already handed the Win11 host) and the fleet **auto-lands on the opposite range**:
+the drawing shows `10.1.1.x`, but the numbers are **illustrative, not a rule** — WAN in 192 → LAN in 10, and
+vice-versa. Captured in `graphics/wan_lan_airgap_explainer.html` → "The No-Gateway Airgap and the WAN-to-LAN
+Rule.pdf". (Pure-physical "super-safe" tier — switch between Win11+Router 2 only, no wire from Router 2 to
+the edge, so no MAC block needed — is PARKED: it needs a **2nd Ethernet adapter** on the Win11, not worth it
+for the standard kit; see FLIGHT PLAN.)
+
+Product packaging unchanged: **pre-configured group kits sized by how many VMs the host can run** (customer
+supplies one static WAN IP → plug-and-play). The bench gate below (prove 2 simultaneous RDP seats) is the
+remaining step before the multi-seat manual section.
 
 - **Bench host:** HP Pro Tower 290 G9, i3-13100 (4c/8t), **now 32 GB RAM** (upgraded from 16 GB → the
   multi-seat gate is cleared). RAM is the hard ceiling (how many VMs can be ON); CPU is the soft ceiling
@@ -169,14 +190,17 @@ before the multi-seat manual section.
   host — we RDP into the guest's own Windows instead; detail in `RDP Compatibility Settings.md`).
 - **Site is LIVE** at <https://jim-dc95811.github.io/Windows10_Refurbishing/> (Pages → main → /docs;
   confirmed 2026-12-13). Source in `docs/`.
-- **⭐ BASELINE SYSTEM DRAWING (canonical, 2026-12-13):** `graphics/shield11_kit_diagram.html` (source) →
-  **`Shield11 Kit Diagram.png`** on Drive (id `1rrumTqX2kl2SquWPYc-y9DUXaiiurrL1`). The Track-2 / Shield 11
-  Kit architecture on one page: all **stock gear**, the Win10 fleet behind **Router 2** on its own
-  `10.77.x` LAN, and the single change that *is* the whole airgap — Router 2's **WAN set STATIC with a
-  blank gateway** (DHCP would hand it a working gateway). The Win11 VMs are **DHCP from the edge router**
-  (so they get a gateway + full web, by design); each Win10 RDPs to its own VM. True per-device wiring
-  (no T-cables), fleet is a Wi-Fi star off Router 2. Regenerate by rendering the `.html` to PNG with
-  Playwright (2×), then re-export and replace it on Drive.
+- **⭐ CANONICAL SYSTEM DRAWING (2026-12-14):** Jim's screenshot-based drawing **"Keeping Windows 10 PC's
+  Running by using Windows 11 Virtual Machine Hosts"** — `Win10_RDP_Airgap_Diagram_2_router.jpg`. Shows the
+  hardened build end to end: INTERNET → edge router → **switch** → {Win11 host (DHCP), Router 2 WAN (static,
+  blank gateway)} → Win10 fleet on an auto-separated LAN (e.g. `10.1.1.x`) RDPing to the VMs; carries the
+  "switch carries all the remote-desktop traffic" note and the "edge router MAC-blocks the bridge router"
+  failsafe. **Jim authors and holds the full-res master** — he maintains this by hand (real VirtualBox/laptop
+  screenshots), so it is **NOT** regenerated from code. A reduced-res reference snapshot is in the repo at
+  `graphics/Win10_RDP_Airgap_Diagram_2_router.jpg` so a fresh Claude can see it; the full-res master goes on
+  Drive. *(Superseded as canonical: my clean-line SVG `graphics/shield11_kit_diagram.html` → `Shield11 Kit
+  Diagram.png` on Drive — earlier cut, `10.77.x`, Wi-Fi star, no switch/MAC-block. Kept only as a tidy
+  line-art alternate.)*
 - **Drive deliverables folder** (`19zilHZU…`, Jim-owned, where the site's download buttons point) holds
   9 files incl. **both anchor guides**, the field guide, the Shield 11 Build Guide v0.1, the Double-Duty
   concept, the airgap + buying-chart PNGs, `RDP Compatibility Settings v6.pdf`, and the **baseline system
@@ -199,9 +223,11 @@ sharing was an open item; verified 2026-12-13 as `reader / anyone / anyoneWithLi
 - **`HISTORY.md`** — dated session logs, dead branches (go2rtc/broadcast/Party PC, Video Cabinet, the
   UDE build log), superseded framings, the pitch jar. Read only when digging.
 - **`START HERE - paste on resume.md`** — the orientation prompt Jim pastes on resume.
-- **Baseline system drawing:** `graphics/shield11_kit_diagram.html` → `Shield11 Kit Diagram.png` (Drive)
-  — the canonical Track-2 / Shield 11 Kit architecture picture; see CURRENT STATE for what it shows and
-  how to regenerate it.
+- **Canonical system drawing:** Jim's `Win10_RDP_Airgap_Diagram_2_router.jpg` (repo snapshot in `graphics/`;
+  full-res master Jim-maintained, goes on Drive) — the hardened Track-2 architecture (switch-offload +
+  MAC-block failsafe); see CURRENT STATE. Plus `graphics/wan_lan_airgap_explainer.html` → "The No-Gateway
+  Airgap and the WAN-to-LAN Rule.pdf" (why the fleet self-addresses). *(Older clean-line cut, superseded:
+  `graphics/shield11_kit_diagram.html`.)*
 - **Live site** (above) · **Drive folder** (above) · the `graphics/` HTML sources + `docs/images/`.
 
 ---
