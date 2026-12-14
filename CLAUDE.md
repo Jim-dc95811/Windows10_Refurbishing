@@ -135,6 +135,18 @@ up — usually not the same person, and that gap **is** the go-to-market.
 
 **⭐ SHIPPED (2026-12-14, Jim: "It looks very nice"): the reference is now delivered as a SINGLE SELF-CONTAINED HTML FILE, not a Playwright-rendered PDF.** Why: the HTML→Chromium print pipeline kept mangling margins (text landed at x=0, "borders gone"); WeasyPrint can't be installed (pypi 403 in the sandbox). The fix Jim steered to — deliver HTML, let any browser render it; **print-to-PDF from Edge** gives a clean PDF because the *browser* owns the margins, not us. Build script `graphics/make_html_reference.py` transforms the paged source `win10_technical_reference.html` → `graphics/Win10_System_Technical_Reference.html`: centered column + real margins, clickable TOC (anchor jumps), all 12 screenshots embedded as base64 (one portable file, no sibling-folder 404s), plus an `@media print` block so Edge's Save-as-PDF paginates cleanly. Verified at desktop + phone width. **On Google Drive:** `https://drive.google.com/file/d/19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno/view` (Jim uploaded). **Linked LIVE on the public site** (`docs/index.html` Downloads section — a featured block "System Technical Reference" with **Open the full reference** + **Read the System Summary** side by side, above the two track cards). The old `render_ref.py` PDF path still exists but is NOT the deliverable; the `@page margin:0` + Playwright landmine below is moot for shipping (kept only if a server-side PDF is ever needed). **Fonts:** uses Inter/Inter Display with Arial/Helvetica fallback — on a machine without Inter it falls back to Arial (clean, slightly less distinctive); offered to embed the fonts (~1 MB) if Jim ever wants pixel-exact type, not done. **The 11 screenshot gaps are unchanged** (still dashed-gold `.needshot` placeholders — this was a format swap, not a content change; all audit fixes carried over).
 
+**🔄 HARVEST PASS IN PROGRESS (2026-12-14) — do not lose this thread.** Jim is going through the Google Drive
+loose files **ONE AT A TIME**, confirming everything of value is captured in the tech reference **before he
+purges the loose files**. **WORKFLOW:** I harvest each file's value into the reference SOURCE
+(`graphics/win10_technical_reference.html`), common-sense-filtered (fold in what a reader would want, skip
+clutter); at the **END of the batch** I regenerate the single HTML (`make_html_reference.py`) and hand it over;
+Jim **print-to-PDFs it in Edge** and uploads a **NEW VERSION to the SAME Drive file** (id
+`19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno`, via *Manage versions*) so the link + the site pointer never change. Each
+file's disposition is logged in the **HARVEST-AND-WEED** line below. Redelivered HTML gets a **distinct dated
+name** each time. **DONE this pass:** `Win10 Fleet Buying Chart.png` (→ **S·E**, inserted as the figure),
+`Shield 11 — Build Guide v0.1` (→ **S·A/S·B**, substance already captured, safe to archive). **CURRENT FILE:**
+`RDP Compatibility Settings v6`. (HTML handoff is HELD until Jim says the batch is done.)
+
 **ACTIVE FRONT (2026-12-14): THE MASTER FILE — "one file, the whole bag" shop manual. VISION LOCKED BY JIM.**
 Build ONE all-encompassing master document that gives a **small computer shop** everything it needs to
 implement either route — install + technical + software inventory in one place — so the pile of stray Drive
