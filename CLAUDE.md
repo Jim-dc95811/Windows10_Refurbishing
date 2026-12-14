@@ -16,7 +16,8 @@ files were "re-read" is not the same as you reading them. Three moves, in order:
 
 1. **READ this whole file.** It's short now — there's no excuse to skim it.
 2. **LOOK at the live state, don't recall it:** `git log --oneline -8` + the repo tree; the live site
-   <https://jim-dc95811.github.io/Windows10_Refurbishing/>; and the Google Drive **"Windows 10
+   <https://jim-dc95811.github.io/Windows10_Refurbishing/> (if the sandbox can't fetch it, the latest
+   `docs/` commit is your proxy); and the Google Drive **"Windows 10
    Refurbishing"** deliverables folder.
 3. **Verify before you state.** Before you call anything "done" or "open," you looked at the live thing
    *this turn* — or you don't say it. (A resuming Claude once called the Pages flip "open" when the site
@@ -132,11 +133,13 @@ RDP superseded it; see `HISTORY.md` before re-opening it.)
   multi-seat section is written.
 - **RDP settings bible banked:** `RDP Compatibility Settings.md` (source) / `RDP Compatibility Settings
   v5.pdf` (Drive). ⚠ **Key landmine — VirtualBox bug #799: a Win11 guest HANGS AT BOOT with exactly 2
-  vCPUs** on a Win11 host in WHPX/NEM mode (Hyper-V/VBS/Core Isolation on, the "green turtle"); 2 and 6
+  vCPUs** on a Win11 host in WHPX/NEM mode (= Windows' own hypervisor is hosting VirtualBox — Hyper-V/VBS/Core Isolation on; VBox flags it with a green-turtle icon); 2 and 6
   hang, 1/3/4/5/7 boot — **use 4.** Also locked there: **5 GB RAM + 4 vCPU per VM**; the reverse-RDP
-  **seal is set in the `mstsc` GUI (Local Resources tab), no `.rdp` files**; guest never sleeps; browser
+  **seal** (clipboard/drive/printer redirection OFF, so a popped VM can't attack the Win10 client back
+  down the session) **is set in the `mstsc` GUI, no `.rdp` files**; guest never sleeps; browser
   graphics-acceleration OFF (the ugly-web-text fix); rename each clone (NetBIOS clash); VRDP stays OFF
-  (it's the lame feature we retired — see the VRDP verdict in memory).
+  (it's VirtualBox's own console-mirror with a broken 22,050 Hz audio channel, NOT a remote-desktop
+  host — we RDP into the guest's own Windows instead; detail in `RDP Compatibility Settings.md`).
 - **Site is LIVE** at <https://jim-dc95811.github.io/Windows10_Refurbishing/> (Pages → main → /docs;
   confirmed 2026-12-13). Source in `docs/`.
 - **Drive deliverables folder** (`19zilHZU…`, Jim-owned, where the site's download buttons point) holds
