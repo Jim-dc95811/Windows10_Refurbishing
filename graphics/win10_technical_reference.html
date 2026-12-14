@@ -615,8 +615,10 @@
     <li><b>Network: Bridged Adapter</b> pointed at the host's active LAN adapter, so the VM gets its own address
       on the same network as the <b>host</b> (the host-side range) — the opposite range from the fleet, which sits
       behind Router 2. (Shut the VM down to change it, then start again.)</li>
-    <li><b>Guest never sleeps</b> (Modern Standby drops the RDP session); <b>browser graphics-acceleration OFF</b>
-      in the VM (the fix for ugly, smeared web text over RDP).</li>
+    <li><b>Guest never sleeps</b> (Modern Standby drops the RDP session — set <b>Power → Screen &amp; sleep</b> both
+      to "Never"; if it still naps, <code>powercfg /x standby-timeout-ac 0</code> and
+      <code>powercfg /x monitor-timeout-ac 0</code>); <b>browser graphics-acceleration OFF</b> in the VM (the fix
+      for ugly, smeared web text over RDP).</li>
     <li><b>Many seats:</b> make a VirtualBox <b>linked clone</b> per seat (they share one base disk), each set
       Bridged with MAC policy <b>"generate new,"</b> and <b>rename each clone</b> (duplicate NetBIOS names
       clash on the network).</li>
@@ -797,6 +799,8 @@
   <ul>
     <li><b>2 vCPUs hang the guest</b> (observed on WHPX/NEM-mode Win11 hosts). Use 4. (6 also hangs; 1/3/4/5/7 are fine.)</li>
     <li><b>The VM must be Pro, not Home</b> — Home can't host Remote Desktop.</li>
+    <li><b>The VM account needs a password</b> — RDP refuses a blank-password local account.</li>
+    <li><b>USB 3.0 (xHCI) without the Extension Pack</b> — the VM can refuse to start; leave USB on the default controller.</li>
     <li><b>The seal is client-side, no <code>.rdp</code> files</b> — set it in the <code>mstsc</code> GUI on the Win10 box.</li>
     <li><b>Guest never sleeps</b> — Modern Standby drops the RDP session.</li>
     <li><b>Browser graphics-acceleration OFF</b> in the VM — the ugly-web-text fix.</li>
@@ -904,12 +908,14 @@
   </table>
 
   <h3><span class="sn">App&nbsp;C</span>RDP settings reference (every checkbox)</h3>
-  <p>Set on the <b>Win10 client</b>, in <code>mstsc</code> → <b>Show Options → Local Resources</b> (no
-  <code>.rdp</code> files):</p>
+  <p>Set on the <b>Win10 client</b>, in <code>mstsc</code> → <b>Show Options</b> (no <code>.rdp</code> files). The
+  seal lives on the <b>Local Resources</b> tab:</p>
   <table>
     <thead><tr><th style="width:230px">Control</th><th>Setting</th></tr></thead>
     <tbody>
-      <tr><td><b>Local devices &amp; resources</b></td><td>Uncheck <b>Clipboard</b>, uncheck <b>Printers</b>.</td></tr>
+      <tr><td><b>Display tab</b></td><td>Resolution <b>Full Screen</b>; Color depth <b>Highest Quality</b>.</td></tr>
+      <tr><td><b>Experience tab</b></td><td>Turn <b>"Reconnect if the connection is dropped"</b> on; leave the rest default.</td></tr>
+      <tr><td><b>Local Resources · devices</b></td><td>Uncheck <b>Clipboard</b>, uncheck <b>Printers</b>. <b>(The seal.)</b></td></tr>
       <tr><td><b>More… (same panel)</b></td><td>Uncheck <b>Drives</b>, <b>Video capture devices</b>, <b>Other supported PnP devices</b>.</td></tr>
       <tr><td><b>Remote audio (Settings…)</b></td><td>"Play on this computer"; "Do not record."</td></tr>
       <tr><td><b>Keyboard</b></td><td>"Apply Windows key combinations: On the remote computer (full screen only)."</td></tr>
@@ -917,7 +923,8 @@
   </table>
   <p>Inside the VM, once per avatar: <b>Settings → System → Remote Desktop → On.</b> Then <code>ipconfig</code>
   in the VM gives the IPv4 the Win10 box connects to. VM resources: <b>6144 MB RAM (5000 MB minimum), 4 vCPU, EFI on,
-  80 GB disk, Bridged adapter.</b></p>
+  80 GB disk, Bridged adapter.</b> The frozen Win10 client needs <b>no updates for RDP</b> — its NLA/CredSSP auth
+  was fixed in 2018 and is permanent in every Win10 since.</p>
 
   <h3><span class="sn">App&nbsp;D</span>The laws — build discipline</h3>
   <ul>

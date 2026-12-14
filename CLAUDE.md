@@ -144,8 +144,10 @@ Jim **print-to-PDFs it in Edge** and uploads a **NEW VERSION to the SAME Drive f
 `19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno`, via *Manage versions*) so the link + the site pointer never change. Each
 file's disposition is logged in the **HARVEST-AND-WEED** line below. Redelivered HTML gets a **distinct dated
 name** each time. **DONE this pass:** `Win10 Fleet Buying Chart.png` (→ **S·E**, inserted as the figure),
-`Shield 11 — Build Guide v0.1` (→ **S·A/S·B**, substance already captured, safe to archive). **CURRENT FILE:**
-`RDP Compatibility Settings v6`. (HTML handoff is HELD until Jim says the batch is done.)
+`Shield 11 — Build Guide v0.1` (→ **S·A/S·B**, substance already captured, safe to archive),
+`RDP Compatibility Settings v6` (→ **S·N** blank-password + USB-3.0-no-ExtPack gotchas, **S·A** powercfg never-sleep
+fallback, **App C** completed with the Display/Experience `mstsc` tabs + the no-updates-needed/CredSSP-2018 line;
+safe to archive). **CURRENT FILE:** awaiting Jim's next. (HTML handoff is HELD until Jim says the batch is done.)
 
 **ACTIVE FRONT (2026-12-14): THE MASTER FILE — "one file, the whole bag" shop manual. VISION LOCKED BY JIM.**
 Build ONE all-encompassing master document that gives a **small computer shop** everything it needs to
