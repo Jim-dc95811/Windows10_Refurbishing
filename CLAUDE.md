@@ -278,7 +278,10 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
 - **HARVEST-AND-WEED:** as each stray Drive file's substance lands in the reference, note it so Jim gets a final
   weed list. Mined so far: `Repurpose an Old Win10 PC…` (→ R·A/R·B/R·C/App A), `Win 10 App Ideas` (→ R·D),
   `RDP Compatibility Settings` (→ S·B/App C), `Have Your AI Read This First` (→ S·A/S·B/S·E — but KEEP: it's the
-  illustrated end-user AI-guided manual), `VISION` (→ A), the WAN-to-LAN explainer (→ S·C). Still thin:
+  illustrated end-user AI-guided manual), `VISION` (→ A), the WAN-to-LAN explainer (→ S·C),
+  `Win10 Fleet Buying Chart.png` (→ **S·E**, inserted as the figure 2026-12-14), and
+  `Shield 11 — Build Guide v0.1` (→ **S·A/S·B** — substance already captured; folded in only the ~80 GB-disk +
+  Win11-ISO-URL prerequisites, filtered out Guest Additions; **safe to archive** 2026-12-14). Still thin:
   `Universal Display Engine` (R·D only summarized — expand if the ref should fully replace it).
 - **Build general-contractor style:** frame is locked — fill the segments, real screenshots in, placeholders for gaps.
 
