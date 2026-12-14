@@ -313,9 +313,13 @@ remaining step before the multi-seat manual section.
   gateway (the bridge) but the *bridge's* blank WAN gateway is the dead end; edge MAC-block = 2nd lock) on
   page 2. Keep them paired. Companion: `graphics/shield11_device_roles.html` (per-device roles; every IP an
   example; the one rule = "provide 1 static IP for the Router 2 WAN").
-- **⭐ THE SYSTEM SUMMARY = THE TRIPLET (Jim, 2026-12-14):** once the device summary is finished, the THREE —
-  (1) the system drawing, (2) the signal-flow trace, (3) the device summary — are **merged into one document
-  known as the "System Summary."** Don't merge until the device summary is done.
+- **⭐ THE SYSTEM SUMMARY = THE TRIPLET — BUILT 2026-12-14 (Jim approved the device summary "dead on," said
+  roll it into the other 2).** The THREE — (1) system drawing, (2) signal-flow trace, (3) device summary —
+  are **merged into one document, `graphics/shield11_system_summary.html` → `Shield11_System_Summary.pdf`
+  (4pp: drawing p1 → signal-flow trace p2 → device roles p3–4, drawing+trace kept adjacent per the twinning,
+  closes on the one rule).** The three component sources stay in the repo (`Win10_RDP_Airgap_Diagram_2_router.jpg`,
+  `shield11_signal_flow.html`, `shield11_device_roles.html`); the System Summary is the combined deliverable.
+  Sent to Jim for review 2026-12-14.
   **Edits 1–5 APPLIED all-at-once 2026-12-14 to `graphics/shield11_device_roles.html` → rendered
   `Shield11_Device_Summary_final.pdf` (sent to Jim), AWAITING his triplet-status call; if approved, the three
   merge into the "System Summary." The edits applied:** [1] **The switch** — reframe its role: its purpose is to *split the VMs'
