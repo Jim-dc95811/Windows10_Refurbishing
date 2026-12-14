@@ -133,29 +133,61 @@ up — usually not the same person, and that gap **is** the go-to-market.
 
 ## ⭐ CURRENT STATE — the one block *(keep this current; evict the old to HISTORY.md)*
 
-**ACTIVE FRONT (2026-12-14): the master System Technical Reference — "one file, the whole bag."**
-Jim's decision: build ONE all-encompassing master document that gives a small computer shop everything it
-needs to implement either route, so the pile of stray Drive files can be **weeded** — strip the juiciest
-parts out of them and fold them into this one reference. Source: `graphics/win10_technical_reference.html`
-→ renders to the *System Technical Reference* PDF (house style: navy #16324f + gold #a9772a, Inter/DejaVu).
-- **Structure is LOCKED and the style proof is APPROVED** (Jim, on the rendered proof): the doc is **two
-  self-contained routes wrapped in a thin shared shell** — *cleanly divided*, read only the one you're
-  doing. TOC: **Front matter** (§0 how to read · §0.1 contents · §0.2 acronyms) · **Part A · The fork**
-  (A1 the problem · A2 the two routes table + the ONE SHARED INVARIANT law box · A3 who it's for) ·
-  **Section One · Repurpose** (R1 idea · R2 clean install/Reset trap/Rufus · R3 before-the-freeze ·
-  R4 the freeze · R5 payloads: UDE + kiosk · R6 landmines) · **Section Two · Shield 11** (S1 idea ·
-  S2 whole system on one page · S3 airgap by config · S4 WAN-to-LAN rule · S5 the switch · S6 MAC-block
-  failsafe · S7 pure-physical tier · S8 VM & RDP build · S9 Double-Duty · S10 sizing & the kit · S11
-  landmines) · **Appendices** A clean-install/Rufus · B network settings · C RDP settings · D the laws.
-- **Progress: the proof renders front matter → A → R1 → R2, then stops.** Everything from **R3 onward is
-  still to write** (R3–R6, all of S1–S11, Appendices A–D). The raw material is the stray docs + the state
-  captured just below — harvest, don't re-derive.
-- **Harvest-and-weed is the point:** as each stray Drive file's substance lands in the reference, note it,
-  so at the end Jim gets a list of which Drive files are fully absorbed and safe to delete. Source docs to
-  mine: `Have Your AI Read This First.md` (→ S8 VM/RDP build), `Repurpose an Old Win10 PC…md` (→ R2–R4),
-  `Win 10 App Ideas.md` + `Universal Display Engine.md` (→ R5), `RDP Compatibility Settings.md` (→ S8/App C),
-  `VISION.md` (→ A). **Build it general-contractor style:** the frame is set — fill the sections, keep each
-  route independent, don't cross-wire them.
+**ACTIVE FRONT (2026-12-14): THE MASTER FILE — "one file, the whole bag" shop manual. VISION LOCKED BY JIM.**
+Build ONE all-encompassing master document that gives a **small computer shop** everything it needs to
+implement either route — install + technical + software inventory in one place — so the pile of stray Drive
+files can be **weeded** into it. Source: `graphics/win10_technical_reference.html` → renders to the *System
+Technical Reference* PDF via `scratchpad render_ref.py` (Playwright `page.pdf`, Letter, `prefer_css_page_size`;
+house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed locally; render from inside
+`graphics/` so `ref_img/…` + `Win10_RDP_Airgap_Diagram_2_router.jpg` resolve).
+- **AUDIENCE & LENGTH (Jim, locked):** target = the small-shop deployer / local "IT guy" who WANTS a
+  service-manual-grade reference. **Length is NO object — "if it ends up 200 pages who cares, it has a table
+  of contents."** Don't compress for brevity; the two-lane depth + TOC absorb the length and signal
+  seriousness to exactly this buyer. A thin pamphlet FAILS this audience.
+- **"OUR ART IS SCREENSHOTS" (Jim, emphatic):** this is for HUMANS — every segment carries REAL screenshots.
+  Rob them from the Drive guide PDFs (`download_file_content` saves the PDF to disk → `pdfimages -png`), do
+  NOT mock UI. Screenshot library is committed at **`graphics/ref_img/`** (see the SHOT MAP + GAP LIST below).
+- **⭐ THE PER-SEGMENT TEMPLATE — LOCKED (Jim, 2026-12-14). Every build segment runs these FOUR LANES in order:**
+  1. **Theory of Operation** — how/why this piece works.
+  2. **Install** — numbered do-this-see-that, with the screenshots.
+  3. **Post-Installation Optimization** — **LEADS WITH "your equipment could vary"** (it's hardware-dependent
+     tuning, unlike the uniform install). Holds the settings-that-matter / ex-landmines: 4-vCPU (never 2/6),
+     no-sleep, browser graphics-accel off, the RDP seal, Bridged, rename clones, autologin, Windows-Update-off,
+     the static-airgap hardening.
+  4. **Proof of Operation** — the screenshot/result that shows it working.
+- **STRUCTURE:** **Front matter** (§0 how-to · §0.1 contents · §0.2 acronyms · **§0.3 MASTER SOFTWARE LIST** —
+  every program both routes touch: what · what-for · route · where-to-get · when-you-install) · **Part A · The
+  fork** (A1 problem · A2 two-routes table + ONE SHARED INVARIANT law · A3 who-for) · **Section One · Repurpose**
+  = 4 segments [**R·A** Clean install · **R·B** Before-the-freeze · **R·C** The freeze · **R·D** The payload] ·
+  **Section Two · Shield 11** = canonical whole-system diagram first, then 5 segments [**S·A** Avatar VM ·
+  **S·B** RDP seal · **S·C** Airgap (Router 2 WAN) · **S·D** Hardening (switch + MAC) · **S·E** Sizing & kit] ·
+  **Appendices** A clean-install/Rufus · B network settings · C RDP settings · D the laws. Each segment = the
+  4 lanes above. Keep the two routes cleanly independent — never cross-wire them.
+- **PROGRESS (as of 2026-12-14): the committed HTML has the full body in the OLD 3-part shape (R1–R6, S1–S11,
+  Appendices) — it renders clean (19 pp) but PRE-DATES the locked 4-lane template.** NEXT ACTION = rewrite
+  Sections One & Two into the segmented 4-lane template (prefer a full `Write` of the file — cover/§0/acronyms/
+  Part A/dividers/Appendices are good, keep them; add §0.3 + the 4-lane CSS: `.lane.t/.i/.o/.p` + `.needshot`
+  dashed-gold placeholder + `img.shot`). Content already harvested — see the Shield 11 raw material below + the
+  source docs.
+- **SHOT MAP (what's in `graphics/ref_img/`, mapped to segments):** R·A clean install → `rufus_download_iso`,
+  `rufus_gpt_uefi`, `rufus_revoked_warning` (install) + `rufus_writing` (proof). R·D payload → `payload_map_appliance`
+  (proof). S·A avatar VM → `vbox_manager_open`, `vm_name_iso`, `vm_os_edition_pro` (the make-or-break Home→Pro),
+  `vm_hardware_summary` (install) + `vm_finished_desktop`, `vm_two_clones_running` (proof/opt — shows 6144 MB/4-CPU/
+  TPM/Bridged). S·E sizing → `vm_two_clones_running`, `host_task_manager`, `buying_chart`. S·C airgap Theory →
+  fold the WAN-to-LAN explainer (`graphics/wan_lan_airgap_explainer.html`) + the WAN→LAN flip visual. S2 →
+  `Win10_RDP_Airgap_Diagram_2_router.jpg` (canonical). (Raw extracts `fg-*`/`bg-*` also committed.)
+- **NEEDED-SCREENSHOTS GAP LIST (mark these as dashed-gold `.needshot` placeholders; Jim supplies as PNGs):**
+  R·B: OOBE "I don't have internet/limited setup" · "Who's going to use this PC" local account · Python installer
+  "Add to PATH" ticked · WebView2 install. R·C: `ncpa.cpl` IPv4 blank-gateway (+IPv6 untick) · `ping 8.8.8.8`
+  "General failure" (proof). S·B: VM Remote Desktop → On · `mstsc` Local Resources seal (Clipboard/Printers/
+  Drives/PnP unchecked) · **the VM desktop on the Win10 screen over RDP (money-shot proof)**. S·C: Router 2 WAN
+  Static+blank-gateway. S·D: edge-router MAC-block entry. (Confirmed NOT in the Build Guide or RDP v6 PDFs.)
+- **HARVEST-AND-WEED:** as each stray Drive file's substance lands in the reference, note it so Jim gets a final
+  weed list. Mined so far: `Repurpose an Old Win10 PC…` (→ R·A/R·B/R·C/App A), `Win 10 App Ideas` (→ R·D),
+  `RDP Compatibility Settings` (→ S·B/App C), `Have Your AI Read This First` (→ S·A/S·B/S·E — but KEEP: it's the
+  illustrated end-user AI-guided manual), `VISION` (→ A), the WAN-to-LAN explainer (→ S·C). Still thin:
+  `Universal Display Engine` (R·D only summarized — expand if the ref should fully replace it).
+- **Build general-contractor style:** frame is locked — fill the segments, real screenshots in, placeholders for gaps.
 
 **The Shield 11 architecture the reference documents (all still live and true — this is the raw material for Section Two):** captured in the **canonical system drawing**
 (below) — the **Shield 11 Kit**, a 2-router pod that drops the Win10 fleet behind **Router 2** on its own
