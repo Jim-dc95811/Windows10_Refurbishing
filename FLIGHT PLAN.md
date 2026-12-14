@@ -23,16 +23,12 @@ sequence of planned steps survives a compaction (this file is that capture).
    `scratchpad/render_ref.py` (Playwright Letter, navy+gold, Inter/DejaVu). Two cleanly-divided routes
    (Repurpose / Shield 11). **Length is no object (Jim: "200 pages, who cares, it has a TOC"); it's for HUMANS
    so REAL screenshots in every segment ("our art is screenshots").**
-   - **DONE:** style proof approved; full body written but in the OLD 3-part shape (R1–R6/S1–S11), renders
-     clean 19pp, committed; screenshot library robbed from the Drive PDFs → `graphics/ref_img/` (committed);
-     CLAUDE.md records the locked vision.
-   - **NEXT ACTION = rewrite Sections One & Two into the LOCKED 4-LANE per-segment template** (Theory of
-     Operation → Install → **Post-Installation Optimization** [leads with "your equipment could vary"] → Proof
-     of Operation), add **§0.3 Master Software List** up front, 4 Repurpose segments + 5 Shield 11 segments.
-     Prefer a full `Write` (keep cover/§0/acronyms/Part A/dividers/Appendices). Wire in the `ref_img/` shots per
-     the SHOT MAP in CLAUDE.md; drop dashed-gold `.needshot` placeholders for the 11-item GAP LIST in CLAUDE.md.
-   - **THEN:** render → deliver → Jim fills the gap screenshots + puts the PDF on Drive; produce the final
-     "Drive files safe to weed" list. *(Old `shield11_technical_reference.html` = DEAD Party-PC approach, ignore.)*
+   - **DONE (2026-12-14):** style proof approved; screenshot library robbed from the Drive PDFs → `graphics/ref_img/`;
+     **the full 4-LANE rebuild is written, rendered (30pp) and delivered** (commit 8fe94dc). Template live:
+     §0.3 Master Software List + Theory → Install → Post-Install Optimization ("your equipment could vary") →
+     Proof, across 4 Repurpose + 5 Shield 11 segments; real shots in, 11 gaps marked as `.needshot` boxes.
+   - **NEXT:** Jim shoots the 11 needed screenshots → drop PNGs into `ref_img/` → re-render → put PDF on Drive →
+     produce the final "Drive files safe to weed" list. *(Old `shield11_technical_reference.html` = DEAD, ignore.)*
 1. **Boot Shield11-2** (the VirtualBox linked clone of the golden Shield 11), confirm its own IP, RDP into it
    from a 2nd Win10 → prove two simultaneous seats. *(last bench gate before the
    multi-seat section can be written. Needs Jim's hands on the HP — I guide, he drives.)*

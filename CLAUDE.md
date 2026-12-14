@@ -163,12 +163,14 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   **S·B** RDP seal · **S·C** Airgap (Router 2 WAN) · **S·D** Hardening (switch + MAC) · **S·E** Sizing & kit] ·
   **Appendices** A clean-install/Rufus · B network settings · C RDP settings · D the laws. Each segment = the
   4 lanes above. Keep the two routes cleanly independent — never cross-wire them.
-- **PROGRESS (as of 2026-12-14): the committed HTML has the full body in the OLD 3-part shape (R1–R6, S1–S11,
-  Appendices) — it renders clean (19 pp) but PRE-DATES the locked 4-lane template.** NEXT ACTION = rewrite
-  Sections One & Two into the segmented 4-lane template (prefer a full `Write` of the file — cover/§0/acronyms/
-  Part A/dividers/Appendices are good, keep them; add §0.3 + the 4-lane CSS: `.lane.t/.i/.o/.p` + `.needshot`
-  dashed-gold placeholder + `img.shot`). Content already harvested — see the Shield 11 raw material below + the
-  source docs.
+- **PROGRESS (2026-12-14): the 4-LANE REBUILD IS DONE — committed (`graphics/win10_technical_reference.html`,
+  commit 8fe94dc) and rendered to a 30-pp PDF delivered to Jim.** Full template live: §0.3 Master Software List
+  up front; every segment runs Theory → Install → Post-Installation Optimization (leads with italic "your
+  equipment could vary") → Proof. 4 Repurpose + 5 Shield 11 segments + landmines + Appendices A–D. Real
+  screenshots wired in from `ref_img/`; the 11 GAP-LIST shots are dashed-gold `.needshot` placeholders. CSS
+  carries `.lane.t/.i/.o/.p`, `.needshot`, `img.shot`, the WAN→LAN `.flip` chips. Render from inside `graphics/`.
+  **NEXT: Jim fills the 11 needed screenshots (as PNGs → drop into `ref_img/` by the names the `.needshot`
+  boxes imply), then re-render → put the PDF on Drive; then produce the final "Drive files safe to weed" list.**
 - **SHOT MAP (what's in `graphics/ref_img/`, mapped to segments):** R·A clean install → `rufus_download_iso`,
   `rufus_gpt_uefi`, `rufus_revoked_warning` (install) + `rufus_writing` (proof). R·D payload → `payload_map_appliance`
   (proof). S·A avatar VM → `vbox_manager_open`, `vm_name_iso`, `vm_os_edition_pro` (the make-or-break Home→Pro),
