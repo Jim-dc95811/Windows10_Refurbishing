@@ -18,7 +18,7 @@ files were "re-read" is not the same as you reading them. Three moves, in order:
 2. **LOOK at the live state, don't recall it:** `git log --oneline -8` + the repo tree; the live site
    <https://jim-dc95811.github.io/Windows10_Refurbishing/> (if the sandbox can't fetch it, the latest
    `docs/` commit is your proxy); and the Google Drive **"Windows 10
-   Refurbishing"** deliverables folder (no Drive connector? its 8 files are named in CURRENT STATE —
+   Refurbishing"** deliverables folder (no Drive connector? its 9 files are named in CURRENT STATE —
    that's your proxy).
 3. **Verify before you state.** Before you call anything "done" or "open," you looked at the live thing
    *this turn* — or you don't say it. (A resuming Claude once called the Pages flip "open" when the site
@@ -159,9 +159,18 @@ RDP superseded it; see `HISTORY.md` before re-opening it.)
   host — we RDP into the guest's own Windows instead; detail in `RDP Compatibility Settings.md`).
 - **Site is LIVE** at <https://jim-dc95811.github.io/Windows10_Refurbishing/> (Pages → main → /docs;
   confirmed 2026-12-13). Source in `docs/`.
+- **⭐ BASELINE SYSTEM DRAWING (canonical, 2026-12-13):** `graphics/shield11_kit_diagram.html` (source) →
+  **`Shield11 Kit Diagram.png`** on Drive (id `1rrumTqX2kl2SquWPYc-y9DUXaiiurrL1`). The Track-2 / Shield 11
+  Kit architecture on one page: all **stock gear**, the Win10 fleet behind **Router 2** on its own
+  `10.77.x` LAN, and the single change that *is* the whole airgap — Router 2's **WAN set STATIC with a
+  blank gateway** (DHCP would hand it a working gateway). The Win11 VMs are **DHCP from the edge router**
+  (so they get a gateway + full web, by design); each Win10 RDPs to its own VM. True per-device wiring
+  (no T-cables), fleet is a Wi-Fi star off Router 2. Regenerate by rendering the `.html` to PNG with
+  Playwright (2×), then re-export and replace it on Drive.
 - **Drive deliverables folder** (`19zilHZU…`, Jim-owned, where the site's download buttons point) holds
-  8 files incl. **both anchor guides**, the field guide, the Shield 11 Build Guide v0.1, the Double-Duty
-  concept, the airgap + buying-chart PNGs, and `RDP Compatibility Settings v6.pdf`.
+  9 files incl. **both anchor guides**, the field guide, the Shield 11 Build Guide v0.1, the Double-Duty
+  concept, the airgap + buying-chart PNGs, `RDP Compatibility Settings v6.pdf`, and the **baseline system
+  drawing** `Shield11 Kit Diagram.png`.
 
 **Genuinely open right now:** (1) the 2-simultaneous-seat RDP proof on the bench; (2) write the
 `Have Your AI Read This First` manual's multi-seat section once (1) is proven. *(The Drive folder's
@@ -180,6 +189,9 @@ sharing was an open item; verified 2026-12-13 as `reader / anyone / anyoneWithLi
 - **`HISTORY.md`** — dated session logs, dead branches (go2rtc/broadcast/Party PC, Video Cabinet, the
   UDE build log), superseded framings, the pitch jar. Read only when digging.
 - **`START HERE - paste on resume.md`** — the orientation prompt Jim pastes on resume.
+- **Baseline system drawing:** `graphics/shield11_kit_diagram.html` → `Shield11 Kit Diagram.png` (Drive)
+  — the canonical Track-2 / Shield 11 Kit architecture picture; see CURRENT STATE for what it shows and
+  how to regenerate it.
 - **Live site** (above) · **Drive folder** (above) · the `graphics/` HTML sources + `docs/images/`.
 
 ---
