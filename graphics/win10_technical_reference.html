@@ -10,6 +10,7 @@
     --line:#d7dce4; --rule:#16324f;
     --tint:#f3f6fb; --tintline:#cdd9ea;
     --law:#fbf6e9; --lawline:#e4cf9a; --lawink:#8a5a12;
+    --green:#2e7d52;
     --mono:"DejaVu Sans Mono","Courier New",monospace;
     --sans:"Inter","Helvetica Neue",Arial,sans-serif;
     --disp:"Inter Display","Inter","Helvetica Neue",Arial,sans-serif;
@@ -67,14 +68,28 @@
 
   .subkick{ font-family:var(--disp); font-weight:700; font-size:11pt; color:var(--navy); margin:16px 0 4px; }
 
+  /* ---- segment (4-lane) ---- */
+  .seg{ break-inside:auto; margin-top:4px; }
+  .seg-sub{ color:var(--grey); font-size:10.2pt; margin:2px 0 2px; }
+  .lane{ font-family:var(--disp); font-weight:800; letter-spacing:1.3px; font-size:8.9pt; text-transform:uppercase;
+         margin:15px 0 4px; display:flex; align-items:center; gap:8px; break-after:avoid; }
+  .lane::before{ content:""; width:18px; height:3px; border-radius:2px; flex:none; }
+  .lane.t{ color:var(--navy2); } .lane.t::before{ background:var(--navy2); }
+  .lane.i{ color:var(--gold2); } .lane.i::before{ background:var(--gold2); }
+  .lane.o{ color:#2b6c8a; }      .lane.o::before{ background:#2b6c8a; }
+  .lane.p{ color:var(--green); } .lane.p::before{ background:var(--green); }
+  .varies{ font-style:italic; color:var(--grey); font-size:9.9pt; margin:2px 0 6px; }
+
   /* ---- callout boxes ---- */
   .box{ background:var(--tint); border-left:4px solid var(--navy2); border-radius:0 6px 6px 0;
         padding:10px 15px; margin:11px 0; font-size:10.2pt; }
-  .box.num{ counter-reset:none; }
   .law{ background:#fbf6e9; border-left:4px solid var(--gold); border-radius:0 6px 6px 0;
         padding:10px 15px; margin:11px 0; }
   .law .k{ font-family:var(--disp); font-weight:800; letter-spacing:1.5px; font-size:8.8pt; color:var(--lawink);
            text-transform:uppercase; display:block; margin-bottom:3px; }
+  .needshot{ border:2px dashed var(--gold); background:#fffdf6; border-radius:6px; padding:12px 16px;
+             color:var(--lawink); font-size:9.7pt; margin:11px 0; }
+  .needshot b{ color:var(--lawink); letter-spacing:.3px; }
 
   /* ---- tables ---- */
   table{ border-collapse:collapse; width:100%; margin:12px 0; font-size:9.8pt; }
@@ -93,13 +108,21 @@
   .toc .gh{ font-family:var(--disp); font-weight:800; color:var(--navy); font-size:10.6pt; margin:0 0 4px;
             border-bottom:1.5px solid var(--gold); padding-bottom:2px; }
   .toc .row{ display:flex; gap:8px; margin:2px 0; }
-  .toc .row .c{ color:var(--gold); font-weight:700; font-family:var(--mono); font-size:8.6pt; min-width:22px; }
+  .toc .row .c{ color:var(--gold); font-weight:700; font-family:var(--mono); font-size:8.6pt; min-width:26px; }
 
-  figure{ margin:14px 0; }
+  figure{ margin:13px 0; break-inside:avoid; }
   figcaption{ font-size:9pt; color:var(--grey); font-style:italic; margin-top:6px; text-align:center; }
+  img.shot{ max-width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:4px; margin:0 auto; }
   svg{ width:100%; height:auto; display:block; }
   .avoid{ break-inside:avoid; }
   h2.part-title,h3{ break-after:avoid; }
+
+  /* ---- WAN-to-LAN flip ---- */
+  .flip{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  .chip{ font-family:var(--mono); font-size:9.4pt; border:1.5px solid var(--navy2); border-radius:5px;
+         padding:5px 9px; color:var(--navy); background:#fff; }
+  .chip.lan{ border-color:var(--green); color:var(--green); }
+  .flip .ar{ color:var(--gold); font-weight:800; font-size:12pt; }
 </style>
 </head>
 <body>
@@ -111,20 +134,19 @@
   <div class="goldrule"></div>
   <p class="lede">Two independent routes give a Win11-rejected PC a cheap second life: <b>wipe it</b> for one
   frozen, offline job — or <b>keep it exactly as it is</b> and let a disposable Windows&nbsp;11 avatar take all
-  the internet's risk. The whole system, both ways, derived to the metal: enough for any deployer's AI to
-  rebuild from nothing.</p>
+  the internet's risk. The whole system, both ways, derived to the metal — with the real screens at every step.</p>
 
   <div class="premise">
-    <b>Written for a deployer's AI.</b> The premise is simple: someone has a working Windows&nbsp;10 PC that
-    can't run Windows&nbsp;11, a willingness to help it, and an AI to do the hands-on work with. This document
-    lets that AI stand up <i>either</i> route from scratch — nothing hand-waved. Every network field, every
-    VirtualBox setting, every install-before-you-freeze step, and every hole already fallen into is written
-    down so it costs you nothing.
+    <b>Written for a computer shop and its AI.</b> A shop has a stack of PCs the Windows&nbsp;11 hardware test
+    stranded, and customers who need cheap, safe machines. This is the whole bag in one file: the theory, the
+    screenshot-by-screenshot install, the tuning that comes after, and the proof each piece works. Long on
+    purpose — it has a table of contents.
   </div>
 
   <div class="meta">
     <div><b>System:</b> The Windows&nbsp;10 "Slow Club" — rescuing PCs the Windows&nbsp;11 hardware test left stranded.</div>
     <div><b>Two routes, cleanly divided:</b> <b>Repurpose</b> (wipe → one offline job → freeze) · <b>Shield&nbsp;11</b> (keep frozen, reach the web only through a disposable Win11 VM over RDP).</div>
+    <div><b>Every build segment runs four lanes:</b> Theory of Operation → Install → Post-Installation Optimization → Proof of Operation.</div>
     <div><b>Discipline:</b> stock gear · offline-first · nothing proprietary · build it <i>with</i> your AI.</div>
     <div><b>An original, built with Claude.</b></div>
     <p class="disc">Each route stands on its own — read only the one you're doing. They share nothing but the Win&nbsp;10 project itself.</p>
@@ -137,18 +159,26 @@
   <h2 class="part-title">How to read this</h2>
   <div class="part-rule"></div>
   <p class="part-intro">The document is <b>two self-contained routes</b> wrapped in a thin shared shell. A
-  short front section states the problem and the fork; then each route is its own small reference you can read
-  end-to-end without the other.</p>
+  short front section states the problem, the fork, and the full software list; then each route is its own
+  small reference you can read end-to-end without the other.</p>
 
   <ul>
     <li><b>Pick your route and read only it.</b> Doing a wipe-and-repurpose job? Read <b>Section One · Repurpose</b>
       and skip Section Two entirely. Keeping a machine frozen and online-by-avatar? Read <b>Section Two · Shield 11</b>.
       They almost have nothing to do with each other.</li>
-    <li><b>Front to back inside a route.</b> Each route runs in the order you'd actually build it — the idea first,
-      then the steps, then its own landmines.</li>
+    <li><b>Every build segment runs the same four lanes, in order:</b>
+      <span style="color:var(--navy2);font-weight:700">Theory of Operation</span> (how and why it works) →
+      <span style="color:var(--gold2);font-weight:700">Install</span> (numbered do-this, with the screens) →
+      <span style="color:#2b6c8a;font-weight:700">Post-Installation Optimization</span> (the tuning after the
+      base install — this lane always leads with <i>"your equipment could vary,"</i> because tuning is
+      hardware-dependent) →
+      <span style="color:var(--green);font-weight:700">Proof of Operation</span> (the result that shows it works).
+      A shop that just wants to <i>do</i> it can skim the Install lane; Theory and Proof sit alongside for when
+      something breaks or a customer asks why.</li>
     <li><b>Conventions.</b> <code>monospace</code> is a literal value, file, field, or setting you'll type or click.
       A <span style="color:var(--lawink);font-weight:700">LAW</span> box is a rule that must survive intact — break
-      it and it's a different system that fails the way this one already learned not to.</li>
+      it and it's a different system that fails the way this one already learned not to. A dashed-gold
+      <b>Screenshot needed</b> box marks a screen not yet photographed for this build.</li>
   </ul>
 
   <h3 class="navybar"><span class="sn">§0.1</span>Contents</h3>
@@ -157,6 +187,7 @@
       <div class="gh">Front matter</div>
       <div class="row"><span class="c">§0</span><span>How to read this</span></div>
       <div class="row"><span class="c">§0.2</span><span>Acronyms &amp; terms</span></div>
+      <div class="row"><span class="c">§0.3</span><span><b>Master software list</b></span></div>
       <div class="row"><span class="c">A</span><span><b>The fork</b> — the problem &amp; the two routes</span></div>
       <div class="row"><span class="c">A1</span><span>The problem in one page</span></div>
       <div class="row"><span class="c">A2</span><span>The two routes — pick by the fate of the drive</span></div>
@@ -164,33 +195,28 @@
     </div>
     <div class="grp">
       <div class="gh">Section One · Repurpose</div>
-      <div class="row"><span class="c">R1</span><span>The idea: one machine, one frozen job</span></div>
-      <div class="row"><span class="c">R2</span><span>The clean install (the Reset trap &amp; Rufus)</span></div>
-      <div class="row"><span class="c">R3</span><span>Everything before the freeze</span></div>
-      <div class="row"><span class="c">R4</span><span>The freeze</span></div>
-      <div class="row"><span class="c">R5</span><span>Payloads: the Universal Display Engine &amp; the kiosk</span></div>
-      <div class="row"><span class="c">R6</span><span>Repurpose landmines</span></div>
+      <div class="row"><span class="c">R·A</span><span>Clean install</span></div>
+      <div class="row"><span class="c">R·B</span><span>Before the freeze — the one connected window</span></div>
+      <div class="row"><span class="c">R·C</span><span>The freeze</span></div>
+      <div class="row"><span class="c">R·D</span><span>The payload</span></div>
+      <div class="row"><span class="c">R·N</span><span>Repurpose landmines</span></div>
     </div>
     <div class="grp">
       <div class="gh">Section Two · Shield 11</div>
-      <div class="row"><span class="c">S1</span><span>The idea: the Win10 drives a disposable avatar</span></div>
-      <div class="row"><span class="c">S2</span><span>The whole system on one page</span></div>
-      <div class="row"><span class="c">S3</span><span>The airgap by config: static WAN + blank gateway</span></div>
-      <div class="row"><span class="c">S4</span><span>The WAN-to-LAN rule (the fleet self-addresses)</span></div>
-      <div class="row"><span class="c">S5</span><span>The switch: offload &amp; clean fan-out</span></div>
-      <div class="row"><span class="c">S6</span><span>The MAC-block failsafe (reset-proof)</span></div>
-      <div class="row"><span class="c">S7</span><span>The pure-physical "super-safe" tier</span></div>
-      <div class="row"><span class="c">S8</span><span>The VM &amp; RDP build (settings that matter)</span></div>
-      <div class="row"><span class="c">S9</span><span>Double-Duty — one box, two worlds</span></div>
-      <div class="row"><span class="c">S10</span><span>Sizing &amp; the kit as a product</span></div>
-      <div class="row"><span class="c">S11</span><span>Shield 11 landmines</span></div>
+      <div class="row"><span class="c">S·0</span><span>The whole system on one page</span></div>
+      <div class="row"><span class="c">S·A</span><span>The avatar VM</span></div>
+      <div class="row"><span class="c">S·B</span><span>The RDP seal</span></div>
+      <div class="row"><span class="c">S·C</span><span>The airgap (Router 2 WAN)</span></div>
+      <div class="row"><span class="c">S·D</span><span>The hardening (switch + MAC)</span></div>
+      <div class="row"><span class="c">S·E</span><span>Sizing &amp; the kit</span></div>
+      <div class="row"><span class="c">S·N</span><span>Shield 11 landmines</span></div>
     </div>
     <div class="grp">
       <div class="gh">Appendices</div>
       <div class="row"><span class="c">A</span><span>Clean-install &amp; Rufus quick recipe</span></div>
       <div class="row"><span class="c">B</span><span>Network settings reference (exact fields)</span></div>
       <div class="row"><span class="c">C</span><span>RDP settings reference (every checkbox)</span></div>
-      <div class="row"><span class="c">D</span><span>The laws (folder &amp; version discipline, public-safe)</span></div>
+      <div class="row"><span class="c">D</span><span>The laws (build discipline)</span></div>
     </div>
   </div>
 
@@ -214,8 +240,27 @@
       <tr><td><b>OOBE</b></td><td>Out-Of-Box Experience — the Windows first-boot setup screens.</td></tr>
       <tr><td><b>WebView2</b></td><td>Microsoft's embeddable browser engine; a silent breaker — some repurpose payloads won't start without the runtime.</td></tr>
       <tr><td><b>UDE</b></td><td>Universal Display Engine — the offline "open any file" viewer, a Repurpose-route payload.</td></tr>
-      <tr><td><b>ISO</b></td><td>A disk-image file; here, the official Windows 10 installer written to a USB stick with Rufus.</td></tr>
+      <tr><td><b>ISO</b></td><td>A disk-image file; here, the official Windows installer written to a USB stick with Rufus.</td></tr>
       <tr><td><b>Rufus</b></td><td>The free tool that writes a bootable Windows USB installer — the guaranteed clean-install path.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="navybar"><span class="sn">§0.3</span>Master software list</h3>
+  <p>Everything either route installs, in one place. Gather it before you start a build; the Repurpose box gets
+  its share during <b>one connected window before the freeze</b> (R·B), and nothing after.</p>
+  <table>
+    <thead><tr><th style="width:140px">Software</th><th>What it's for</th><th style="width:78px">Route</th><th>Where to get it</th><th style="width:150px">When you install it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rufus</b></td><td>Writes the bootable Windows 10 USB installer.</td><td>Repurpose</td><td><code>rufus.ie</code> (free, portable)</td><td>On your workbench PC, before the target wipe.</td></tr>
+      <tr><td><b>Windows 10 22H2 x64 ISO</b></td><td>The operating-system image itself.</td><td>Repurpose</td><td>Downloaded inside Rufus (official Microsoft)</td><td>Into Rufus, with the stick.</td></tr>
+      <tr><td><b>Python 3</b></td><td>Runtime the display payloads and tools run on.</td><td>Repurpose</td><td><code>python.org</code> — tick <b>Add to PATH</b></td><td>On the box, online-once window.</td></tr>
+      <tr><td><b>WebView2 Runtime (Evergreen)</b></td><td>Browser engine the display apps need — the silent breaker.</td><td>Repurpose</td><td><code>developer.microsoft.com/webview2</code></td><td>On the box, online-once window.</td></tr>
+      <tr><td><b>Pillow</b> (pip)</td><td>Giant-image handling for the Universal Display Engine.</td><td>Repurpose</td><td><code>pip install pillow</code></td><td>On the box, online-once window.</td></tr>
+      <tr><td><b>Vendor drivers</b> (+ .NET 3.5 if asked)</td><td>Whatever hardware the appliance talks to (GPS, serial, radio cable).</td><td>Repurpose</td><td>Vendor site; .NET 3.5 via Windows on-demand</td><td>On the box, online-once window.</td></tr>
+      <tr><td><b>The payload</b> (UDE / kiosk / map / tool)</td><td>The one job the frozen box actually does.</td><td>Repurpose</td><td>This project, or your own build</td><td>On the box, online-once window.</td></tr>
+      <tr><td><b>VirtualBox</b></td><td>The hypervisor that runs the disposable avatars.</td><td>Shield 11</td><td><code>virtualbox.org</code> → Windows hosts</td><td>On the Win11 host.</td></tr>
+      <tr><td><b>Windows 11 Pro ISO</b></td><td>The avatar OS — must be Pro (only Pro hosts RDP).</td><td>Shield 11</td><td><code>microsoft.com/software-download/windows11</code></td><td>On the Win11 host.</td></tr>
+      <tr><td><code>mstsc</code> (Remote Desktop Connection)</td><td>Drives the avatar from the Win10 box.</td><td>Shield 11</td><td>Built into every Windows — nothing to install.</td><td>Already there.</td></tr>
     </tbody>
   </table>
 </section>
@@ -255,7 +300,7 @@
   machine with <b>no route to the internet</b> can't be reached from it. Repurpose achieves that by freezing
   the box offline; Shield 11 achieves it with a <b>dead-end gateway</b> (a static address whose gateway field
   is left blank, so there is no road off its own subnet). Host-enforced, not a firewall rule to trust. Past
-  that single idea, the two routes diverge completely.</p></div>
+  that single idea, the two routes diverge completely.</div>
 
   <h3><span class="sn">A3</span>Who this is for</h3>
   <p>Two different people, and the gap between them is the whole point. The one who <b>benefits</b> — a small
@@ -263,146 +308,203 @@
   the <b>skill</b> to stand it up. The skill sits with a <b>small repair shop or local "IT guy"</b>, who also
   happens to have the reject machines as cheap back-room inventory: both the channel and the operator. The
   lever that closes the gap is <b>"build it with your AI"</b> — that lowered skill barrier, not the technology,
-  is what makes either route deployable.</p>
+  is what makes either route deployable. This document is written to be read straight through by that shop's
+  AI, and executed with it.</p>
 </section>
 
 <!-- ========================= SECTION ONE DIVIDER ========================= -->
 <section class="divider">
   <p class="seclabel">Section One</p>
   <h1>Repurpose</h1>
-  <p class="tag">Wipe the drive, give the machine one job, and freeze it offline. The route for a box whose old life is expendable.</p>
+  <p class="tag">Wipe the drive, give the machine one job, and freeze it offline. The route for a box whose old life is expendable. Four build segments, each run in four lanes.</p>
   <div class="longrule"></div>
 </section>
 
 <section class="part">
   <p class="plabel">Section One · Repurpose</p>
-  <h2 class="part-title">One machine, one frozen job</h2>
+  <h2 class="part-title">Build order</h2>
   <div class="part-rule"></div>
-  <p class="part-intro">The Repurpose route is the simplest possible answer to an unpatched machine: take it
-  <i>off the internet for good</i>, give it exactly one thing to do, and lock it so it can never drift. The
-  danger needs a network; remove the network and the danger is gone.</p>
-
-  <h3><span class="sn">R1</span>The idea: one machine, one frozen job</h3>
-  <p>A repurposed box runs <b>one</b> thing — an offline map appliance, an information kiosk, digital signage,
-  a single dedicated tool — and nothing else. It has no general web browsing, no updates, no cloud. Because it
-  is frozen and offline, the end-of-support problem evaporates: there are no new vulnerabilities to patch when
-  nothing can reach the box and nothing on it changes.</p>
-  <p>The governing rule of the whole route, and the one that decides the build order:</p>
+  <p class="part-intro">Repurpose runs in four segments, in this order: <b>clean install → before-the-freeze
+  installs → the freeze → the payload.</b> Each segment runs the four lanes — Theory of Operation, Install,
+  Post-Installation Optimization, Proof of Operation. The governing rule of the whole route decides the order:</p>
   <div class="law"><span class="k">Law · everything online happens before the freeze</span>A frozen offline
   box can't fetch anything later. Every install, driver, and runtime the box will ever need must be put on
-  during one connected window, <i>before</i> you cut it off. Miss one and you're starting over.</p></div>
+  during one connected window, <i>before</i> you cut it off. Miss one and you're starting over.</div>
 
-  <h3><span class="sn">R2</span>The clean install — the Reset trap &amp; Rufus</h3>
-  <p>You want a clean, bloat-free Windows base to build the appliance on. The obvious path — Windows' built-in
-  <b>"Reset this PC"</b> — is also the <b>#1 trap</b> on this hardware: on older machines it frequently fails
-  ("There was a problem resetting your PC"), because Reset rebuilds Windows from the on-disk component store
-  and aborts if those parts are corrupt. Both local <i>and</i> cloud reset failing points at the store or a
-  dying drive, not the image.</p>
-  <p>The ladder out, then the guaranteed bypass:</p>
-  <ul>
-    <li>Repair the component store: <code>DISM /Online /Cleanup-Image /RestoreHealth</code>, then
-      <code>sfc /scannow</code>, then retry Reset.</li>
-    <li>If it still won't go, check the drive (<code>chkdsk</code> / SMART) — a failing disk looks like this.</li>
-    <li><b>The guaranteed bypass: a USB clean install.</b> It runs its own environment, ignores the broken
-      store entirely, and leaves a bloat-free base — which is what you wanted anyway.</li>
-  </ul>
-  <p>Full step-by-step is in <b>Appendix A</b>; the essentials: build the USB with <b>Rufus</b> (download the
-  official Win10 22H2 x64 ISO from inside Rufus), <b>match the partition scheme to the target's BIOS mode</b>
-  (<code>msinfo32</code> → UEFI → GPT), accept the normal "Revoked UEFI bootloader" warning, and let the
-  "Windows User Experience" screen bake a clean local admin. <b>The license survives the wipe</b> — it's tied
-  to the hardware and reactivates on its own.</p>
-  <h3><span class="sn">R3</span>Everything before the freeze — the one connected window</h3>
-  <p>This is the whole route's hinge. The box gets <i>one</i> session with the internet; everything it will ever
-  need goes on now, because after the freeze it can fetch nothing. Do it in this order:</p>
-  <p><b>1 · First boot offline → a local admin account.</b> At the OOBE network screen, choose <b>"I don't have
-  internet" → "Continue with limited setup"</b> (unplug Ethernet / skip Wi-Fi to be sure). The first local
-  account, created at <b>"Who's going to use this PC?"</b>, is automatically the administrator on Windows 10 —
-  no separate admin step. This gives a cloud-free local admin with no Microsoft account or PIN, which also
-  sidesteps the sign-in and SMB gremlins later.</p>
-  <p><b>2 · Reach the desktop → connect the internet → do every online-once install:</b></p>
-  <ul>
-    <li><b>Python 3</b> from <code>python.org</code> — on the installer's first screen tick
-      <b>"Add python.exe to PATH."</b> (A fresh Windows 10 often has <i>no</i> <code>winget</code>, so a
-      script's winget path falls back to python.org — install it by hand and the fallback never fires.)</li>
-    <li><b>The Evergreen WebView2 Runtime</b> — the <i>silent breaker.</i> Any payload built on WebView2 (the
-      Universal Display Engine, and most display apps) simply won't start without it, with no error that says
-      why. A fresh Win10 image may lack it. Install it in this window.</li>
-    <li><b>Vendor drivers</b> for anything the appliance talks to (a GPS puck, a serial adapter, a radio
-      cable). ⚠ Older vendor installers can need <b>.NET Framework 3.5</b>, which a fresh Win10 doesn't
-      include — Windows offers to fetch it on demand the first time you run the installer; let it (you're
-      online, it's a Microsoft component).</li>
-    <li><b>Any payload's own libraries</b> — e.g. <code>pip install pillow</code> if the box will run the
-      Universal Display Engine's giant-image lane.</li>
-  </ul>
-  <div class="law"><span class="k">Law · do it ALL before you freeze</span>If you cut the box off and then
-  discover a missing runtime, driver, or library, there is no fetching it — you reconnect (breaking the
-  freeze) or you start the build over. Install generously now; an unused runtime costs nothing, a missing one
-  costs the whole job.</div>
+  <!-- R·A -->
+  <h3><span class="sn">R·A</span>Clean install</h3>
+  <p class="seg-sub">Lay a clean, bloat-free Windows 10 base on the target machine.</p>
 
-  <h3><span class="sn">R4</span>The freeze</h3>
-  <p>With everything installed, prove the appliance, then wall it off and lock it so it can never drift:</p>
+  <p class="lane t">Theory of Operation</p>
+  <p>You want a clean base to build the appliance on. The obvious path — Windows' built-in <b>"Reset this PC"</b>
+  — is the <b>#1 trap</b> on this hardware: on older machines it frequently fails ("There was a problem resetting
+  your PC") because Reset rebuilds Windows from the on-disk component store and aborts if those parts are
+  corrupt. Both local <i>and</i> cloud reset failing points at the store or a dying drive, not the image. The
+  guaranteed path is a <b>USB clean install</b> — it runs its own environment, ignores the broken store, and
+  leaves a bloat-free base, which is what you wanted anyway. The machine's Windows license is tied to the
+  hardware, so it survives the wipe and reactivates on its own.</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li>In <b>Rufus</b>, pick your USB stick, then click <b>DOWNLOAD</b> and pull the official
+      <b>Windows 10 22H2 x64</b> ISO.
+      <figure class="avoid"><img class="shot" src="ref_img/rufus_download_iso.png" alt="Rufus main window with the DOWNLOAD button"><figcaption>Rufus, before the ISO is selected — use its own <b>DOWNLOAD</b> button to get the official ISO.</figcaption></figure></li>
+    <li>Check the target's firmware (<code>msinfo32</code> → <b>BIOS Mode</b>) and <b>match the partition scheme
+      to it</b>: UEFI → <b>Partition scheme GPT, Target system UEFI (non CSM)</b>. NTFS is chosen automatically
+      for the large install image.
+      <figure class="avoid"><img class="shot" src="ref_img/rufus_gpt_uefi.png" alt="Rufus configured with the ISO selected, GPT and UEFI non CSM"><figcaption>ISO selected, <b>GPT / UEFI (non CSM)</b> set — the partition scheme now matches a UEFI target.</figcaption></figure></li>
+    <li>Click <b>START</b>. The <b>"Revoked UEFI bootloader detected"</b> warning is normal on a genuine current
+      Microsoft ISO — click <b>OK</b>. (If the target later shows "Security Violation," temporarily disable
+      Secure Boot in its firmware.)
+      <figure class="avoid"><img class="shot" src="ref_img/rufus_revoked_warning.png" alt="Rufus Revoked UEFI bootloader warning dialog"><figcaption>The "Revoked UEFI bootloader" warning is expected — click <b>OK</b> and continue.</figcaption></figure></li>
+    <li>Boot the target from the USB. Delete all existing partitions → one block of <b>Unallocated Space → Next</b>
+      for a bare clean install.</li>
+    <li>At the <b>"Windows User Experience"</b> screen, tick <b>Create a local account</b> + <b>Disable data
+      collection</b> — this bakes a clean local admin with no Microsoft account.</li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — the tuning below depends on the machine in front of you.</p>
   <ul>
-    <li><b>Install the payload's autostart → reboot → prove it comes up by itself → set auto-login</b>
-      (power-on lands straight in the appliance, zero clicks).</li>
-    <li><b>Give the box its static network and cut its road to the internet.</b> In
-      <code>ncpa.cpl</code> → the adapter's <b>IPv4 Properties</b>: choose <b>"Use the following IP
-      address,"</b> set a fixed address and <code>255.255.255.0</code> mask, and <b>leave the Default Gateway
-      blank</b> — no gateway means no route off the local network. <b>It must be a static address, not DHCP:</b>
-      a DHCP box gets a fresh working gateway on its next lease and the internet quietly comes back. Do this on
-      <b>every</b> adapter, Ethernet and Wi-Fi — miss the Wi-Fi and the box leaks back online through it. On
-      the same adapter Properties window, <b>untick "Internet Protocol Version 6 (TCP/IPv6)"</b> so nothing
-      rides IPv6 around the blanked IPv4 route. (A solo appliance that serves nothing just turns Wi-Fi off; one
-      that serves a map to phones keeps its own isolated LAN — see R5.)</li>
-    <li><b>Then freeze: disable Windows Update.</b> The box is already walled off, so there is nothing to
-      patch — the very reason "unsupported" was scary (no security patches) is designed out by the airgap, not
-      by updating. A frozen offline appliance is safe <i>because</i> it's frozen and offline.</li>
-    <li><b>Verify, don't assume:</b> at the box run <code>ping 8.8.8.8</code>. It should <b>fail</b> ("General
-      failure" or request-timed-out). That failure is the win.</li>
+    <li><b>Confirm activation</b> (Settings → System → Activation). It reactivates itself off the hardware; if
+      it's slow, give it a few minutes online.</li>
+    <li><b>Strip any OEM bloat</b> the clean image doesn't already omit, and set a sensible machine name so the
+      box is identifiable on a bench of many.</li>
+    <li><b>Do not run Windows Update yet</b> — driver and runtime installs come first (R·B); updating last avoids
+      a half-patched box you then freeze.</li>
   </ul>
 
-  <h3><span class="sn">R5</span>Payloads — what a frozen box can do</h3>
-  <p>A repurposed box is a blank, safe stage; the payload is the act. Two are proven, and the use-case list is
-  long because "one offline job" covers a lot of jobs.</p>
-  <p class="subkick">The Universal Display Engine — the offline "open any file" viewer</p>
-  <p>A single WebView2/Chromium host that renders whatever file you point it at, with <i>no</i> internet and no
-  per-format app zoo. It works in two tiers: <b>Tier 1</b> — formats the engine shows natively (images, PDF,
-  text, HTML, video); <b>Tier 2</b> — one small embedded library per remaining format, bundled into the box
-  during the online window so it stays offline forever after. It needs the <b>WebView2 Runtime</b> from R3
-  (the silent breaker) and <code>pillow</code> for the giant-image lane. It turns a dead laptop into a
-  kiosk that opens maps, manuals, drawings, slideshows — anything on a USB stick — with nothing installed on
-  the viewer's side.</p>
-  <p class="subkick">The Wi-Fi / QR kiosk — the box serves its own little world</p>
-  <p>The box runs its own Wi-Fi and serves a page or map; a phone scans a printed <b>QR</b> and the page opens —
-  no app, no typing, no login. This is the one place a Repurpose box touches a network, and it is still
-  internet-free: an <b>asymmetric airgap</b> on its own isolated LAN. The box takes a static
-  <code>192.168.137.1</code> with a <b>dead-end gateway</b> (nothing lives at <code>…137.233</code>) and its
-  Wi-Fi off; a small router at <code>192.168.137.2</code> hands crew devices <code>…137.3</code>–<code>…7</code>.
-  The devices get the map; the box never gets the internet.</p>
-  <p class="subkick">The use-case shelf</p>
-  <p>Any single, fixed job suits a frozen box: an <b>offline map appliance</b>, an <b>information kiosk</b>,
-  <b>digital signage</b>, a <b>training-lab terminal</b>, a <b>dedicated tool</b> for one program, a
-  <b>reference station</b> that serves manuals or drawings over QR. The rule is only that it does one thing and
-  nothing else — no general browsing, no updates, no cloud.</p>
+  <p class="lane p">Proof of Operation</p>
+  <p>Rufus reaches <b>"Copying ISO files"</b> and then <b>READY</b>; the target boots the installer and lands on
+  a clean desktop with no OEM clutter.</p>
+  <figure class="avoid"><img class="shot" src="ref_img/rufus_writing.png" alt="Rufus writing the ISO, progress bar at 23.4%"><figcaption>The stick is being written — proof the clean-install media is good.</figcaption></figure>
 
-  <h3><span class="sn">R6</span>Repurpose landmines</h3>
+  <!-- R·B -->
+  <h3><span class="sn">R·B</span>Before the freeze — the one connected window</h3>
+  <p class="seg-sub">The box's single internet session: everything it will ever need goes on now.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>This is the route's hinge. After the freeze the box can fetch nothing, so every runtime, driver, and
+  library it will ever use must be installed in one connected window. The order matters: a cloud-free local
+  admin first (so no Microsoft account or sign-in gremlins later), then the installs.</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li><b>First boot offline → a local admin.</b> At the OOBE network screen choose <b>"I don't have internet"
+      → "Continue with limited setup"</b> (unplug Ethernet / skip Wi-Fi to be sure). The first local account,
+      made at <b>"Who's going to use this PC?"</b>, is automatically the administrator — cloud-free, no PIN.
+      <div class="needshot"><b>Screenshot needed —</b> the OOBE network screen showing <i>"I don't have internet"</i> / <i>"Continue with limited setup,"</i> and the <i>"Who's going to use this PC?"</i> local-account screen.</div></li>
+    <li><b>Reach the desktop, connect the internet, and install, in one window:</b>
+      <ul>
+        <li><b>Python 3</b> from <code>python.org</code> — on the first installer screen tick
+          <b>"Add python.exe to PATH."</b> (A fresh Win10 often has no <code>winget</code>, so this manual
+          install is what the payload relies on.)
+          <div class="needshot"><b>Screenshot needed —</b> the Python installer first screen with <i>"Add python.exe to PATH"</i> ticked.</div></li>
+        <li><b>The Evergreen WebView2 Runtime</b> from <code>developer.microsoft.com/webview2</code> — the
+          silent breaker; display payloads won't start without it.
+          <div class="needshot"><b>Screenshot needed —</b> the WebView2 Runtime installer, or the installed confirmation.</div></li>
+        <li><b>Vendor drivers</b> for anything the appliance talks to. Older installers may need <b>.NET
+          Framework 3.5</b> — Windows offers to fetch it on demand; let it (you're online).</li>
+        <li><b>Payload libraries</b>, e.g. <code>pip install pillow</code> for the Universal Display Engine's
+          giant-image lane, plus the payload itself.</li>
+      </ul></li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — install generously; an unused runtime costs nothing, a missing one costs the whole job.</p>
   <ul>
-    <li><b>The Reset trap.</b> Built-in "Reset this PC" fails on old hardware (corrupt component store). Ladder:
-      <code>DISM /Online /Cleanup-Image /RestoreHealth</code> → <code>sfc /scannow</code> → retry; a USB clean
-      install is the guaranteed bypass (and the cleaner base anyway).</li>
-    <li><b>WebView2 missing = silent failure.</b> A WebView2 payload won't start and won't say why. Install the
-      runtime in the online window; it's the first thing to check when a display app "does nothing."</li>
-    <li><b>winget is often absent on a fresh Win10</b> — don't rely on it; install Python from python.org and
-      tick Add-to-PATH by hand.</li>
-    <li><b>Old vendor installers may need .NET 3.5</b> — Windows fetches it on demand, but only while you're
-      online. Do the driver install before the freeze.</li>
-    <li><b>Rufus specifics:</b> match the partition scheme to the target's BIOS mode (<code>msinfo32</code>:
-      UEFI → GPT); the <b>"Revoked UEFI bootloader" warning is normal</b> on a genuine current MS ISO — accept
-      it; if the target shows "Security Violation," temporarily disable Secure Boot.</li>
-    <li><b>Both adapters, every time.</b> Blanking the gateway and unticking IPv6 on Ethernet but not Wi-Fi
-      leaves the box online through Wi-Fi. Do both NICs.</li>
-    <li><b>The <code>.bat</code>-flash trap.</b> A double-clicked <code>.bat</code> that "flashes and closes"
-      is hiding its error — run it from an already-open Command Prompt to see it; always end a launcher with
-      <code>pause</code>.</li>
+    <li><b>Verify each install took</b> before moving on: <code>python --version</code> returns a version from any
+      folder (proves PATH); the payload launches; the WebView2 runtime shows in installed apps.</li>
+    <li><b>Install anything the payload hints at now</b> — fonts, a second runtime, a codec — while the window is
+      still open.</li>
+  </ul>
+
+  <p class="lane p">Proof of Operation</p>
+  <p>A Command Prompt in any folder returns a Python version, and the payload opens its first file. If either
+  fails here, fix it now — there is no second window.</p>
+  <div class="needshot"><b>Screenshot needed —</b> a Command Prompt showing <code>python --version</code> succeeding, and/or the payload launching for the first time.</div>
+
+  <!-- R·C -->
+  <h3><span class="sn">R·C</span>The freeze</h3>
+  <p class="seg-sub">Prove the appliance, cut its road to the internet, and lock it so it can never drift.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>The danger of an unsupported OS exists only while it's online. Remove the road (a static address with a
+  blank gateway, IPv6 off) and stop it changing (Windows Update off, auto-login on), and the end-of-support
+  problem evaporates — there is nothing to reach and nothing to patch. Safe <i>because</i> it's frozen and
+  offline, not patched-over.</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li><b>Set the payload to autostart</b> and reboot once to confirm it comes up on its own.</li>
+    <li><b>Cut the road.</b> In <code>ncpa.cpl</code> → the adapter's <b>IPv4 Properties</b>: choose <b>"Use the
+      following IP address,"</b> set a fixed address and <code>255.255.255.0</code> mask, and <b>leave the
+      Default Gateway blank</b>. <b>It must be static, not DHCP</b> — a DHCP box gets a fresh working gateway on
+      its next lease and the internet quietly returns. On the same window, <b>untick "Internet Protocol Version 6
+      (TCP/IPv6)."</b> Do both on <b>every</b> adapter — Ethernet and Wi-Fi.
+      <div class="needshot"><b>Screenshot needed —</b> <code>ncpa.cpl</code> → IPv4 Properties with a static address, <i>blank Default Gateway</i>, and IPv6 unticked on the adapter.</div></li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — power and network options differ by model; apply what the box has.</p>
+  <ul>
+    <li><b>Auto-login</b> so a power-on lands straight in the appliance, zero clicks.</li>
+    <li><b>Disable Windows Update</b> — the freeze. The box is already walled off, so there's nothing to patch.</li>
+    <li><b>Power settings: never sleep, never blank</b> (a kiosk that sleeps is a dead screen to a customer).</li>
+    <li><b>Wi-Fi off</b> for a solo appliance; a box that serves a map to phones keeps its own isolated LAN
+      instead (see R·D).</li>
+  </ul>
+
+  <p class="lane p">Proof of Operation</p>
+  <p>At the box, run <code>ping 8.8.8.8</code>. It must <b>fail</b> ("General failure" or request-timed-out).
+  That failure is the win — the box can no longer reach the internet, and the internet can't reach it.</p>
+  <div class="needshot"><b>Screenshot needed —</b> a Command Prompt showing <code>ping 8.8.8.8</code> returning <i>"General failure"</i> / request timed out.</div>
+
+  <!-- R·D -->
+  <h3><span class="sn">R·D</span>The payload</h3>
+  <p class="seg-sub">Give the frozen, safe stage its one act.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>A repurposed box runs one thing and nothing else — no general browsing, no updates, no cloud. Two payloads
+  are proven. The <b>Universal Display Engine</b> is a single WebView2 host that renders whatever file you point
+  it at (Tier 1: images, PDF, text, HTML, video natively; Tier 2: one small embedded library per remaining
+  format, bundled during the online window). The <b>Wi-Fi / QR kiosk</b> serves a page or map that a phone
+  opens by scanning a printed QR — the one place a Repurpose box touches a network, and still internet-free: an
+  asymmetric airgap on its own isolated LAN (box static <code>192.168.137.1</code> with a dead-end gateway and
+  Wi-Fi off; a small router at <code>192.168.137.2</code> hands crew devices <code>…137.3</code>–<code>…7</code>).</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li>Drop the payload on the box (during the R·B window) and set it to launch at login, full-screen.</li>
+    <li>For the QR kiosk, bring up the box's own isolated LAN and print the QR card.</li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — screen size, touch vs. mouse, and whether a customer can reach the keyboard all change the lock-down.</p>
+  <ul>
+    <li><b>Kiosk / full-screen</b> the payload; hide the desktop and taskbar.</li>
+    <li><b>Lock input</b> to what the job needs — disable Alt-Tab / Win key on a public-facing box.</li>
+    <li><b>Autostart on crash</b> so an unattended box recovers itself.</li>
+  </ul>
+
+  <p class="lane p">Proof of Operation</p>
+  <p>Power the box; it lands straight in the payload, offline. Below, a real offline map appliance running its
+  one job — a live map served with nothing installed on the viewer.</p>
+  <figure class="avoid"><img class="shot" src="ref_img/payload_map_appliance.png" alt="A repurposed box running an offline map appliance"><figcaption>A frozen Repurpose box in service as an offline map appliance — one job, no internet.</figcaption></figure>
+
+  <!-- R·N -->
+  <h3 class="navybar"><span class="sn">R·N</span>Repurpose landmines</h3>
+  <ul>
+    <li><b>The Reset trap.</b> Built-in "Reset this PC" fails on old hardware. Ladder:
+      <code>DISM /Online /Cleanup-Image /RestoreHealth</code> → <code>sfc /scannow</code> → retry; USB clean
+      install is the guaranteed bypass.</li>
+    <li><b>WebView2 missing = silent failure.</b> A WebView2 payload won't start and won't say why — first thing
+      to check when a display app "does nothing."</li>
+    <li><b>winget is often absent on fresh Win10</b> — install Python from python.org and tick Add-to-PATH by hand.</li>
+    <li><b>Old vendor installers may need .NET 3.5</b> — fetched on demand, but only while online.</li>
+    <li><b>Both adapters, every time</b> — a blank gateway and IPv6-off on Ethernet but not Wi-Fi leaves the box online.</li>
+    <li><b>The <code>.bat</code>-flash trap.</b> A double-clicked <code>.bat</code> that "flashes and closes" is
+      hiding its error — run it from an open Command Prompt to see it; end launchers with <code>pause</code>.</li>
   </ul>
 </section>
 
@@ -410,155 +512,239 @@
 <section class="divider">
   <p class="seclabel">Section Two</p>
   <h1>Shield&nbsp;11</h1>
-  <p class="tag">Keep the drive exactly as it is. Wall the Win10 off the internet, and let a disposable Windows 11 avatar take all the web's risk. The route for a box whose old job must be preserved.</p>
+  <p class="tag">Keep the drive exactly as it is. Wall the Win10 off the internet, and let a disposable Windows 11 avatar take all the web's risk. Five build segments, each run in four lanes.</p>
   <div class="longrule"></div>
 </section>
 
 <section class="part">
   <p class="plabel">Section Two · Shield 11</p>
-  <h2 class="part-title">The Win10 drives a disposable avatar</h2>
+  <h2 class="part-title">The whole system on one page</h2>
   <div class="part-rule"></div>
-  <p class="part-intro">Shield 11 keeps the machine and its irreplaceable programs untouched, and makes its
-  internet safe by never giving it any. A throwaway Windows 11 VM meets the web; the Win10 drives that VM over
-  Remote Desktop. The old "junk" box becomes the safest machine on the network; the shiny supported box takes
-  the risk, on purpose.</p>
+  <p class="part-intro">The Win10 machine keeps all its software and <b>never touches the internet.</b> A
+  disposable <b>Windows 11 Pro VM — the avatar —</b> does the browsing; the person sits at their Win10 box,
+  opens <code>mstsc</code>, and drives the avatar over Remote Desktop. If a VM is ever compromised you throw it
+  away and clone a fresh one in minutes; the Win10 box is untouched. Delivery is <b>stock <code>mstsc</code>
+  RDP</b> — one Microsoft-synchronized stream (video + audio + input), nothing to re-sync, nothing home-built.</p>
 
-  <h3><span class="sn">S1</span>The idea: the Win10 drives a disposable avatar</h3>
-  <p>The Win10 machine keeps all its software and <b>never touches the internet.</b> A disposable
-  <b>Windows 11 Pro VM — the avatar —</b> does the browsing; the person sits at their Win10 box, opens
-  <code>mstsc</code>, and is driving the avatar's desktop. If a VM is ever compromised you throw it away and
-  clone a fresh one in minutes; the Win10 box and its programs are untouched. "Supported" never meant "no
-  holes" — it means holes get patched behind the people finding them; here that's fine on purpose, because the
-  patched-behind box is the <i>disposable</i> one.</p>
-  <div class="box"><b>Delivery is stock Remote Desktop, nothing home-built.</b> <code>mstsc</code> ships in every
-  Windows and carries video + audio + keyboard + mouse in <b>one Microsoft-synchronized stream</b> — nothing to
-  re-sync, nothing to invent. (A browser-broadcast / screen-streaming approach was tried and abandoned; RDP
-  supersedes it. Don't re-open that.)</div>
-
-  <h3><span class="sn">S2</span>The whole system on one page</h3>
-  <p>One edge router, one capable Windows 11 host running the avatars, a second router that drops the Win10
-  fleet onto its own isolated network, and a plain switch tying them together. The fleet RDPs to the avatars;
-  the avatars reach the web; the fleet never does.</p>
   <figure class="avoid">
-    <img src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 network: internet to an edge router, a switch feeding the Windows 11 host and a second router whose WAN is static with a blank gateway, and the Windows 10 fleet on an auto-separated LAN behind Router 2 connecting back to the VMs by Remote Desktop." style="max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px">
-    <figcaption>The Shield 11 kit end to end — all stock gear; the only non-default setting is Router 2's static WAN with a blank gateway. (S3–S6 explain each piece.)</figcaption>
+    <img class="shot" src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 network: internet to an edge router, a switch feeding the Windows 11 host and a second router whose WAN is static with a blank gateway, and the Windows 10 fleet on an auto-separated LAN behind Router 2 connecting back to the VMs by Remote Desktop.">
+    <figcaption>The Shield 11 kit end to end — all stock gear; the only non-default setting is Router 2's static WAN with a blank gateway. The five segments below build it piece by piece.</figcaption>
   </figure>
 
-  <h3><span class="sn">S3</span>The airgap by config — static WAN + blank gateway</h3>
-  <p>The entire airgap is <b>one setting.</b> Router 2's <b>WAN</b> is set <b>static with the gateway field left
-  blank.</b> A router reaches the devices on its own directly-connected subnets by ARP — it needs no gateway to
-  talk to them — but with no default route it has <i>no road</i> to anything off-subnet, i.e. the internet. So
-  the fleet behind Router 2 can reach the avatars (same local world) and nothing beyond. Everything else on
-  Router 2 is factory default.</p>
-  <div class="law"><span class="k">Law · the gateway field stays blank</span>The whole wall is that one empty
-  field. If Router 2's WAN is ever left on <b>DHCP</b>, it is <i>handed</i> a working gateway and the airgap is
-  gone silently. Static + blank gateway, or it isn't Shield 11.</div>
+  <p class="part-intro" style="margin-top:12px">The five segments, in build order: <b>the avatar VM → the RDP
+  seal → the airgap → the hardening → sizing &amp; the kit.</b> Each runs the four lanes.</p>
 
-  <h3><span class="sn">S4</span>The WAN-to-LAN rule — the fleet self-addresses</h3>
-  <p>On a consumer router the <b>WAN address is primary:</b> the router automatically renumbers its own LAN to a
-  private range that doesn't overlap the WAN. So you set <i>only</i> the one static WAN IP — in whatever range
-  the ISP already handed the Win11 host — and the fleet <b>auto-lands on the opposite range</b> with no further
-  config. (WAN in <code>192.168.x</code> → LAN in <code>10.x</code>, and vice-versa; the drawing's
-  <code>10.1.1.x</code> is illustrative, not a number you must enter.) This is why the kit is plug-and-play and
-  ISP-agnostic: the customer supplies one static WAN IP and the fleet addresses itself.</p>
+  <!-- S·A -->
+  <h3><span class="sn">S·A</span>The avatar VM</h3>
+  <p class="seg-sub">Build one Windows 11 Pro VM in VirtualBox — the disposable front-man.</p>
 
-  <h3><span class="sn">S5</span>The switch — offload &amp; clean fan-out</h3>
-  <p>A plain unmanaged switch sits between the edge router and the two devices it feeds (the Win11 host and
-  Router 2). All the Remote Desktop traffic between the fleet and the avatars stays <b>switch-local</b> and
-  never climbs to the edge router. That matters because RDP is the heaviest, most redundant leg: web content
-  comes <i>in</i> to the avatar, then the whole rendered screen goes <i>back out</i> to the fleet — the switch
-  keeps that second pass off the edge LAN, cutting its load by roughly half. A bonus falls out of it: because
-  fleet↔avatar traffic never reaches the edge router, the MAC block in S6 can be a <b>hard ban</b> without ever
-  cutting the fleet's reach to the avatars.</p>
+  <p class="lane t">Theory of Operation</p>
+  <p>The avatar is a Windows 11 Pro virtual machine. <b>It must be Pro:</b> only Pro can be driven over Remote
+  Desktop; Home cannot host RDP. The VM can run <b>unactivated</b> — a corner watermark and a locked wallpaper
+  are the only effects; RDP, video and browsing all work 100%. (A real Pro key is ~$200 direct from Microsoft,
+  needed only if you ship VMs to paying customers; never a grey-market "lifetime key" or an activation crack.)</p>
 
-  <h3><span class="sn">S6</span>The MAC-block failsafe — reset-proof</h3>
-  <p>The config airgap (S3) is one lock. The MAC block is the second, independent one. The edge router is set to
-  <b>MAC-block Router 2's WAN hardware MAC</b> from the internet. If someone factory-resets Router 2 — which
-  wipes the static/blank-gateway setting and reverts its WAN to DHCP — the edge router <i>still</i> refuses it a
-  route out. <b>Two independent locks (config + MAC); both must fail for the fleet to touch the internet.</b></p>
-  <div class="law"><span class="k">Law · block the hardware MAC, not a clone</span>A factory reset drops any
-  cloned/spoofed MAC and reverts the WAN to its permanent <b>hardware</b> MAC. Block that one, or the failsafe
-  the reset is supposed to catch is exactly what it misses.</div>
+  <p class="lane i">Install</p>
+  <ol>
+    <li>Install <b>VirtualBox</b> (virtualbox.org → Windows hosts), accepting defaults, then click <b>New</b>.</li>
+    <li>Name it <code>Taster VM</code> and attach the Windows 11 ISO.
+      <figure class="avoid"><img class="shot" src="ref_img/vm_name_iso.png" alt="New VM wizard with name Taster VM and the Windows 11 ISO attached"><figcaption>Name set and the Windows 11 ISO attached.</figcaption></figure></li>
+    <li><b>Change the edition to Pro.</b> Click the <b>OS Edition</b> dropdown — it sits on Windows 11 Home —
+      and choose <b>Windows 11 Pro</b>, then Next.
+      <figure class="avoid"><img class="shot" src="ref_img/vm_os_edition_pro.png" alt="OS Edition dropdown open, Windows 11 Pro among the choices"><figcaption>The single make-or-break click: <b>OS Edition → Windows 11 Pro.</b> Leave it on Home and the Remote Desktop step at the end will not work.</figcaption></figure></li>
+    <li>Set an account for the VM (user + password you'll sign in with), then give it hardware:
+      <b>6144 MB RAM, 4 CPUs, Use EFI on, 80 GB disk.</b> Review the Summary.
+      <figure class="avoid"><img class="shot" src="ref_img/vm_hardware_summary.png" alt="VirtualBox New VM Summary screen showing 6144 MB, 4 processors, EFI, 80 GB disk"><figcaption>The Summary screen — confirm the proven baseline: 6144 MB RAM, 4 processors, EFI on, 80 GB disk.</figcaption></figure></li>
+    <li>Click <b>Finish</b>. The VM installs Windows 11 unattended and lands on the desktop by itself. A small
+      "Activate Windows" watermark is normal — leave it.</li>
+  </ol>
 
-  <h3><span class="sn">S7</span>The pure-physical "super-safe" tier</h3>
-  <p>For the paranoid, the airgap can be made physical instead of configured: put the switch between the Win11
-  host and Router 2 <i>only</i>, with <b>no wire at all from Router 2 to the edge router.</b> There is then no
-  path to block and no setting to lose — the fleet is physically unable to reach the internet. The cost is a
-  <b>second Ethernet adapter</b> on the Win11 host (it becomes dual-homed: one NIC to the edge for its own web
-  access, one NIC to the fleet's switch). Parked for the standard kit as not worth the extra adapter, but it's
-  the belt-and-suspenders answer when nothing may ever route out.</p>
-
-  <h3><span class="sn">S8</span>The VM &amp; RDP build — the settings that matter</h3>
-  <p>The avatar is a Windows 11 Pro VM in VirtualBox (free). The settings below are the ones that make or break
-  it; the exact checkboxes are in Appendix C.</p>
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — the host's RAM and CPU set how many avatars it can carry; tune per host.</p>
   <ul>
-    <li><b>It must be Windows 11 PRO, not Home.</b> In the VirtualBox "New VM" wizard, when the Win11 ISO is
-      attached it defaults <b>OS Edition to Home — change it to Pro.</b> This is the single make-or-break click:
-      only Pro can be driven over Remote Desktop; Home cannot host RDP.</li>
-    <li><b>Licensing is free and legitimate.</b> The VM can run <b>unactivated</b> — a corner watermark and a
-      locked wallpaper are the only effects; RDP, video and browsing all work 100%. A real Pro key is ~$200
-      direct from Microsoft and only needed if you ship VMs to paying customers. <b>Never</b> a grey-market
-      "lifetime key" or an activation crack.</li>
-    <li><b>Resources (proven baseline):</b> 5000 MB RAM, <b>4 CPUs</b>, EFI on, 80 GB disk.</li>
-    <li><b>Networking: Bridged Adapter</b> pointed at the host's active LAN adapter → the VM gets its own
-      address on the same network as the fleet, so to them it's just another machine to Remote Desktop into.</li>
-    <li><b>Many seats = one VM per simultaneous user</b> (RDP allows one interactive session per VM). The fast
-      way is a VirtualBox <b>linked clone</b> per seat (they share one base disk), each set Bridged with MAC
-      policy <b>"generate new,"</b> and <b>rename each clone</b> (duplicate NetBIOS names clash on the network).</li>
-    <li><b>The seal (reverse-RDP).</b> Set it on the <b>Win10 client side, in the <code>mstsc</code> GUI — no
-      <code>.rdp</code> files:</b> Show Options → Local Resources → uncheck Clipboard and Printers; More… →
-      uncheck Drives, Video capture devices, Other PnP devices. This collapses the session to pixels-down /
-      input-up so a compromised avatar can't reach back into the Win10 box. It must be client-side — the VM is
-      the machine that could be compromised and won't honor its own rule.</li>
+    <li><b>CPUs: 4. Never 2 or 6</b> — see the LAW box below.</li>
+    <li><b>Network: Bridged Adapter</b> pointed at the host's active LAN adapter, so the VM gets its own address
+      on the same network as the fleet. (Shut the VM down to change it, then start again.)</li>
     <li><b>Guest never sleeps</b> (Modern Standby drops the RDP session); <b>browser graphics-acceleration OFF</b>
       in the VM (the fix for ugly, smeared web text over RDP).</li>
+    <li><b>Many seats:</b> make a VirtualBox <b>linked clone</b> per seat (they share one base disk), each set
+      Bridged with MAC policy <b>"generate new,"</b> and <b>rename each clone</b> (duplicate NetBIOS names
+      clash on the network).</li>
   </ul>
   <div class="law"><span class="k">Law · 4 vCPUs — never 2 or 6 (VirtualBox bug #799)</span>On a Windows 11
   host running VirtualBox in WHPX/NEM mode (Windows' own hypervisor underneath — Hyper-V / VBS / Core Isolation
   on; VirtualBox shows a green-turtle icon), a Win11 guest <b>hangs at boot with exactly 2 vCPUs, and also with
   6.</b> 1/3/4/5/7 boot fine. <b>Use 4.</b></div>
-  <div class="box"><b>VRDP is not Remote Desktop — leave it OFF.</b> VirtualBox's own "Remote Display" (VRDP) is
-  a console-mirror with a broken 22,050 Hz audio channel, not a Windows RDP host. You RDP into the <i>guest's
-  own Windows</i> Remote Desktop (Settings → System → Remote Desktop → On), not into VRDP.</div>
+  <div class="box"><b>VRDP is not Remote Desktop — leave it OFF.</b> VirtualBox's own "Remote Display" (VRDP) is a
+  console-mirror with a broken 22,050 Hz audio channel, not a Windows RDP host. You RDP into the guest's own
+  Windows Remote Desktop (S·B), never into VRDP.</div>
 
-  <h3><span class="sn">S9</span>Double-Duty — one box, two worlds</h3>
-  <p>The Win11 host doesn't have to be a dedicated appliance. It can be <b>someone's ordinary working PC</b> that
-  <i>also</i> hosts the avatars in the background — one capable box doing its owner's normal work and serving
-  the stranded fleet at the same time. The pitch that lands: <i>"You were told to replace five to ten
-  computers. You replace none — you add one capable box, and it serves the rest."</i></p>
+  <p class="lane p">Proof of Operation</p>
+  <p>The VM runs and lands on a finished Windows 11 desktop; VirtualBox Manager shows it (and its clones)
+  <b>Running</b> with the right settings in Details.</p>
+  <figure class="avoid"><img class="shot" src="ref_img/vm_finished_desktop.png" alt="VirtualBox Manager with the Taster VM running, preview showing the finished Windows 11 desktop"><figcaption>Finished Taster VM desktop — the activation watermark is expected; the VM is fully working.</figcaption></figure>
 
-  <h3><span class="sn">S10</span>Sizing &amp; the kit as a product</h3>
-  <p>The product is a <b>pre-configured group kit</b>, sized by how many avatars the host can run. The customer
-  supplies one static WAN IP; everything else is plug-and-play. Two independent ceilings decide the size:</p>
+  <!-- S·B -->
+  <h3><span class="sn">S·B</span>The RDP seal</h3>
+  <p class="seg-sub">Connect a Win10 box to the avatar, and seal the connection one-way.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>Remote Desktop carries video + audio + keyboard + mouse in one connection, so there's nothing to sync and
+  nothing to install on the Win10 side — Microsoft spent decades getting it right. The <b>seal</b> collapses the
+  session to <b>pixels-down / input-up</b> so a compromised avatar can't reach back into the Win10 box through
+  the session. It must be set on the <b>Win10 (client) side</b> — the VM is the machine that could be
+  compromised and won't honor its own rule.</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li><b>In the VM</b>, open <b>Settings → System → Remote Desktop</b> and switch it <b>On</b>.
+      <div class="needshot"><b>Screenshot needed —</b> the VM's <i>Settings → System → Remote Desktop</i> toggled <b>On</b> ("Remote Desktop is enabled").</div></li>
+    <li><b>In the VM</b>, open Command Prompt, run <code>ipconfig</code>, and note the <b>IPv4 Address</b>
+      (looks like <code>192.168.x.x</code>) — that's the number you connect to.</li>
+    <li><b>On the Win10 box</b>, open Remote Desktop Connection (search <code>mstsc</code>), type the VM's IP,
+      and sign in with the VM's user name and password.</li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — set the seal on every Win10 client that will reach a VM.</p>
+  <p>In <code>mstsc</code> → <b>Show Options → Local Resources</b> (no <code>.rdp</code> files):</p>
   <ul>
-    <li><b>RAM is the hard ceiling — it decides how many VMs can EXIST, and it's a cliff, not a slope.</b> Budget
-      ~5–6 GB per VM plus ~4–8 GB for the host. 16 GB ≈ 1 VM; 32 GB ≈ 3; 64 GB ≈ ~8. If the VMs don't fit in
-      physical RAM the host doesn't run slower — it swaps to disk and grinds to unusable. Size RAM right up
-      front; it's the one spec you can't cheap out on. Adding seats is usually just a RAM upgrade (~10 minutes,
-      no special tools).</li>
-    <li><b>CPU is the soft ceiling — it decides how many can STREAM VIDEO AT ONCE.</b> Video is the heavy case
-      (no GPU is passed into a VM, so it's done in software); ~1 video stream ≈ one-third of a modern entry CPU
-      (measured on an Intel i3-13100), so one such chip carries ~3 simultaneous video seats comfortably and the
-      rest can exist for non-video work. Over-subscribing CPU degrades gracefully; over-subscribing RAM does not.</li>
-    <li><b>Disk:</b> ~40 GB per full VM, far less with linked clones (all seats share one base image — the normal
-      way to make many seats).</li>
+    <li>Under <b>Local devices and resources</b>, uncheck <b>Clipboard</b> and <b>Printers</b>.</li>
+    <li>Click <b>More…</b>, then uncheck <b>Drives</b>, <b>Video capture devices</b>, and <b>Other supported PnP
+      devices</b>.</li>
+    <li><b>Remote audio</b> (Settings…): "Play on this computer," "Do not record."</li>
+    <li><b>Keyboard:</b> "Apply Windows key combinations: On the remote computer (full screen only)."</li>
   </ul>
-  <p>Proven host class: an <b>HP Pro Tower 290 G9</b> (Intel i3-13100, 32 GB) runs a comfortable multi-seat kit.</p>
+  <div class="needshot"><b>Screenshot needed —</b> the <code>mstsc</code> <i>Local Resources</i> tab with Clipboard/Printers unchecked, and the <i>More…</i> dialog with Drives / Video capture / Other PnP unchecked — the seal.</div>
 
-  <h3><span class="sn">S11</span>Shield 11 landmines</h3>
+  <p class="lane p">Proof of Operation</p>
+  <p>The VM's desktop — video, sound, keyboard and mouse — appears on the Windows 10 screen, driven over one
+  connection, with the redirection seal in place.</p>
+  <div class="needshot"><b>Screenshot needed — the money shot:</b> the Windows 11 avatar's desktop running inside a Remote Desktop window <i>on the Windows 10 machine's screen.</i></div>
+
+  <!-- S·C -->
+  <h3><span class="sn">S·C</span>The airgap (Router 2 WAN)</h3>
+  <p class="seg-sub">Drop the Win10 fleet behind a second router with no road out — in one setting.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>Two stock router behaviors do all the work. <b>(1) The dead-end gateway.</b> A router reaches a network it's
+  directly wired to by ARP — no gateway needed — but anything else goes to its default gateway. Leave the
+  gateway blank and it keeps its path to the directly-connected VM subnet while losing its road to everything
+  else, the internet included. That is the entire isolation, in one empty field. <b>(2) The WAN-to-LAN rule.</b>
+  On a consumer router the WAN address is primary; the router won't let its LAN overlap its WAN, so the instant
+  the WAN lands in a range it renumbers its own LAN to a non-overlapping one:</p>
+  <div class="flip">
+    <span class="chip">WAN 192.168.x</span><span class="ar">&rarr;</span><span class="chip lan">LAN 10.x</span>
+    <span style="width:14px"></span>
+    <span class="chip">WAN 10.x</span><span class="ar">&rarr;</span><span class="chip lan">LAN 192.168.x</span>
+  </div>
+  <p>So you never choose the fleet's addresses — the one WAN assignment hands them down. Set the WAN in whatever
+  range the ISP already handed the host, and the fleet auto-lands on the opposite range, far apart, nothing
+  typed. The kit arranges itself around whatever network it's dropped into.</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li>Read whatever range the edge network hands your <b>Win11 host</b> (say <code>192.168.x</code>).</li>
+    <li>In <b>Router 2's</b> admin, set its <b>WAN</b> to a <b>Static</b> address in that same range, with the
+      <b>gateway field left blank</b>. Leave the LAN and DHCP at default.
+      <div class="needshot"><b>Screenshot needed —</b> Router 2's WAN settings page: <i>Static</i> IP set, <i>gateway field blank.</i></div></li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — router admin pages differ by brand; the one setting (static WAN, blank gateway) is the same everywhere.</p>
   <ul>
-    <li><b>2 vCPUs hang the guest (VirtualBox bug #799).</b> Use 4. (Also 6 hangs; 1/3/4/5/7 are fine.)</li>
+    <li>Confirm the fleet <b>auto-landed on the opposite range</b> (e.g. <code>10.x</code>) with no manual entry.</li>
+    <li>Leave stock <b>NAT</b> on — it even hides the fleet behind the one WAN address, for free.</li>
+  </ul>
+  <div class="law"><span class="k">Law · the gateway field stays blank</span>The whole wall is that one empty
+  field. If Router 2's WAN is ever left on <b>DHCP</b>, it is handed a working gateway and the airgap is gone
+  silently. Static + blank gateway, or it isn't Shield 11.</div>
+
+  <p class="lane p">Proof of Operation</p>
+  <p>A Win10 box behind Router 2 can open an RDP session to a VM, but <code>ping 8.8.8.8</code> from that box
+  <b>fails</b> — reaches the avatars, reaches nothing beyond.</p>
+  <div class="needshot"><b>Screenshot needed —</b> a fleet box with a live RDP session to a VM <i>and</i> <code>ping 8.8.8.8</code> failing, side by side.</div>
+
+  <!-- S·D -->
+  <h3><span class="sn">S·D</span>The hardening (switch + MAC failsafe)</h3>
+  <p class="seg-sub">Offload the heavy traffic and add a second, reset-proof lock.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>Two additions turn the airgap into the hardened build. A <b>plain switch</b> between the edge router and the
+  two devices it feeds (the Win11 host and Router 2) keeps all the RDP traffic <b>switch-local</b> — the heavy,
+  redundant fleet↔avatar stream (web content in, rendered screen back out) never climbs to the edge router,
+  cutting its load by roughly half. A <b>MAC block</b> is the second, independent lock: the edge router blocks
+  Router 2's WAN hardware MAC from the internet, so even a factory-reset Router 2 (which reverts its WAN to
+  DHCP) still gets no route out. Two locks — config <i>and</i> MAC — both must fail for the fleet to reach the
+  internet.</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li>Put a plain unmanaged <b>switch</b> between the edge router and the two devices (Win11 host + Router 2).</li>
+    <li>In the <b>edge router</b>, add one access-control rule: <b>MAC-block Router 2's WAN hardware MAC</b> from
+      the internet.
+      <div class="needshot"><b>Screenshot needed —</b> the edge router's MAC-filter / access-control page with Router 2's WAN hardware MAC blocked.</div></li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — a shop that wants belt-and-suspenders can go fully physical.</p>
+  <ul>
+    <li><b>Block the hardware MAC, not a clone</b> — a reset drops any clone and reverts to the permanent
+      hardware MAC; block that one or the failsafe misses exactly what it's for.</li>
+    <li><b>Pure-physical "super-safe" tier (optional):</b> put the switch between the Win11 host and Router 2
+      <i>only</i>, with no wire from Router 2 to the edge — there's then no path to block and no setting to lose.
+      Costs a <b>second Ethernet adapter</b> on the host (it becomes dual-homed). Parked for the standard kit.</li>
+  </ul>
+
+  <p class="lane p">Proof of Operation</p>
+  <p>Factory-reset Router 2 on the bench; with its config wiped and WAN back on DHCP, the fleet <b>still</b> gets
+  no internet — the edge MAC block holds the line. The switch keeps the RDP sessions smooth under load because
+  that traffic never touches the edge router.</p>
+
+  <!-- S·E -->
+  <h3><span class="sn">S·E</span>Sizing &amp; the kit</h3>
+  <p class="seg-sub">Size the host by how many avatars it must run, and sell it as a plug-and-play kit.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>Two independent ceilings decide the size. <b>RAM is the hard ceiling — it decides how many VMs can EXIST,
+  and it's a cliff, not a slope:</b> budget ~5–6 GB per VM plus ~4–8 GB for the host (16 GB ≈ 1 VM, 32 GB ≈ 3,
+  64 GB ≈ ~8); if the VMs don't fit in physical RAM the host swaps to disk and grinds to unusable. <b>CPU is the
+  soft ceiling — it decides how many can STREAM VIDEO AT ONCE:</b> video is the heavy case (done in software, no
+  GPU in a VM), ~1 stream ≈ a third of a modern entry CPU (measured on an i3-13100), so one chip carries ~3
+  video seats and the rest exist for non-video work. Over-subscribing CPU degrades gracefully; RAM does not.</p>
+
+  <p class="lane i">Install</p>
+  <ol>
+    <li>Pick host RAM for the seat count (seats × ~6 GB + ~4–8 GB host).</li>
+    <li>Build one linked clone per simultaneous seat (S·A), each Bridged with a new MAC and its own name.</li>
+  </ol>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — the host is the one box you size up, not the fleet.</p>
+  <ul>
+    <li><b>Adding seats is usually just a RAM upgrade</b> (~10 minutes, no special tools) — the cheap path versus
+      replacing machines. Proven on the kit's own host class, an HP Pro Tower 290 G9 (i3-13100), on a 16→32 GB swap.</li>
+    <li><b>The kit as a product:</b> pre-configure it and the customer supplies <b>one static WAN IP</b> — the
+      fleet addresses itself (S·C) and the whole thing is plug-and-play.</li>
+  </ul>
+
+  <p class="lane p">Proof of Operation</p>
+  <p>Several avatars run at once on one host, and Task Manager shows it isn't strained.</p>
+  <figure class="avoid"><img class="shot" src="ref_img/vm_two_clones_running.png" alt="VirtualBox Manager with Taster VM and a linked clone both running"><figcaption>Two linked clones running at once on one host — each Bridged, its own address, one RDP seat.</figcaption></figure>
+  <figure class="avoid"><img class="shot" src="ref_img/host_task_manager.png" alt="Task Manager showing light CPU and memory use"><figcaption>The host under that load — light CPU, headroom to spare.</figcaption></figure>
+
+  <!-- S·N -->
+  <h3 class="navybar"><span class="sn">S·N</span>Shield 11 landmines</h3>
+  <ul>
+    <li><b>2 vCPUs hang the guest (VirtualBox bug #799).</b> Use 4. (6 also hangs; 1/3/4/5/7 are fine.)</li>
     <li><b>The VM must be Pro, not Home</b> — Home can't host Remote Desktop.</li>
-    <li><b>The seal is client-side, no <code>.rdp</code> files</b> — set it in the <code>mstsc</code> GUI on the
-      Win10 box.</li>
+    <li><b>The seal is client-side, no <code>.rdp</code> files</b> — set it in the <code>mstsc</code> GUI on the Win10 box.</li>
     <li><b>Guest never sleeps</b> — Modern Standby drops the RDP session.</li>
     <li><b>Browser graphics-acceleration OFF</b> in the VM — the ugly-web-text fix.</li>
     <li><b>VRDP ≠ RDP</b> — leave VirtualBox's VRDP off; use the guest's own Windows Remote Desktop.</li>
     <li><b>Rename each clone</b> — duplicate NetBIOS names clash on the network.</li>
     <li><b>MAC-block the hardware MAC, not a clone</b> — a reset reverts to hardware MAC.</li>
     <li><b>Gateway blank + static on Router 2's WAN</b> — DHCP hands back a working gateway and the airgap dies.</li>
-    <li><b>Fleet is static with blank gateway and IPv6 off, on BOTH adapters</b> — DHCP renewal or a live Wi-Fi
-      NIC re-opens the internet.</li>
     <li><b>RAM is a cliff.</b> Don't sell a seat count the host's physical RAM can't hold.</li>
   </ul>
 </section>
@@ -568,22 +754,19 @@
   <p class="plabel">Appendices</p>
   <h2 class="part-title">Reference</h2>
   <div class="part-rule"></div>
-  <p class="part-intro">The exact recipes and field values, pulled out so they're one place to look during a
-  build.</p>
+  <p class="part-intro">The exact recipes and field values, pulled out so they're one place to look during a build.</p>
 
   <h3><span class="sn">A</span>Clean-install &amp; Rufus quick recipe (Repurpose)</h3>
   <ol>
     <li>In <b>Rufus</b>, choose <b>Download</b> and pull the official <b>Windows 10 22H2 x64</b> ISO.</li>
     <li>Check the target's firmware: <code>msinfo32</code> → <b>BIOS Mode</b>. <b>UEFI → Partition scheme GPT</b>
-      (NTFS is selected automatically for the large install image).</li>
+      (NTFS auto for the large install image).</li>
     <li>Write the USB. The <b>"Revoked UEFI bootloader"</b> warning is normal on a genuine current MS ISO — OK
-      it. If the target later shows <b>"Security Violation,"</b> temporarily disable Secure Boot in its firmware.</li>
-    <li>Boot the target from USB. Delete all existing partitions → one block of <b>Unallocated Space → Next</b>
-      (bare clean install).</li>
+      it. If the target shows <b>"Security Violation,"</b> temporarily disable Secure Boot.</li>
+    <li>Boot the target from USB. Delete all existing partitions → one block of <b>Unallocated Space → Next.</b></li>
     <li>At the <b>"Windows User Experience"</b> screen, tick <b>Create a local account</b> + <b>Disable data
-      collection</b> — this bakes the clean local admin with no Microsoft account.</li>
-    <li>The license reactivates itself — it's tied to the hardware (UEFI firmware + Microsoft's servers), not
-      the drive.</li>
+      collection.</b></li>
+    <li>The license reactivates itself — tied to the hardware (UEFI firmware + Microsoft's servers), not the drive.</li>
   </ol>
 
   <h3><span class="sn">B</span>Network settings reference (exact fields)</h3>
@@ -624,17 +807,19 @@
     </tbody>
   </table>
   <p>Inside the VM, once per avatar: <b>Settings → System → Remote Desktop → On.</b> Then <code>ipconfig</code>
-  in the VM gives the IPv4 the Win10 box connects to.</p>
+  in the VM gives the IPv4 the Win10 box connects to. VM resources: <b>5000–6144 MB RAM, 4 vCPU, EFI on,
+  80 GB disk, Bridged adapter.</b></p>
 
   <h3><span class="sn">D</span>The laws — build discipline</h3>
   <ul>
     <li><b>Everything online happens before the freeze</b> (Repurpose). A frozen box can't fetch later.</li>
     <li><b>The gateway field stays blank, static not DHCP</b> (both routes' airgap). DHCP re-opens the road.</li>
     <li><b>Two independent locks on Shield 11</b> — config (blank gateway) <i>and</i> the hardware-MAC block.</li>
-    <li><b>Stock gear, nothing proprietary, offline-first</b> — the kit's whole appeal is that it's all
-      ordinary hardware with one setting changed.</li>
-    <li><b>Build it with your AI</b> — the lowered skill barrier is the product; write every step as "do this,
-      see that," exact field and exact value.</li>
+    <li><b>4 vCPUs — never 2 or 6</b> on a Win11 host (VirtualBox bug #799).</li>
+    <li><b>Stock gear, nothing proprietary, offline-first</b> — the kit's whole appeal is ordinary hardware with
+      one setting changed.</li>
+    <li><b>Build it with your AI</b> — the lowered skill barrier is the product; every step is "do this, see
+      that," exact field and exact value.</li>
   </ul>
 </section>
 
