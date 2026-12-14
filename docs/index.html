@@ -348,6 +348,15 @@
     <h2 class="rv">The Win10 never touches the internet. A disposable VM does.</h2>
     <p class="rv">The Win10 gets a static address with a <b style="color:var(--ink)">dead-end gateway</b> and IPv6 off — host-enforced, so it has no road to the internet at all. A Windows 11 VM on the same network <b style="color:var(--ink)">does</b> have internet, and you reach it from the Win10 over Remote Desktop. The Win10 renders nothing from the web itself; the VM eats the web's risk and can be rolled back any time.</p>
 
+    <div class="subkick rv">The whole system on one page</div>
+    <figure class="lead rv">
+      <div class="frame">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">all stock gear — one setting is the whole air-gap</span></div>
+        <img src="images/Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Full system diagram. The internet reaches an edge router, which feeds a switch. The switch connects a Windows 11 host running disposable Windows 11 Pro VMs, and a second 'bridge' router whose WAN has a static IP with a blank gateway. The Windows 10 laptops sit behind that second router and reach the VMs over Remote Desktop, but the blank gateway gives them no route to the internet. The switch carries the remote-desktop traffic, and the edge router MAC-blocks the bridge router as a reset failsafe.">
+      </div>
+      <figcaption>The whole thing on one page, all stock gear. One Windows&nbsp;11 box hosts disposable VMs that render the web; the Windows&nbsp;10 fleet drives them over Remote Desktop through a second router whose WAN is set static with a <b style="color:var(--ink)">blank gateway</b> — so the old machines reach the VMs but never the internet. A switch carries the Remote-Desktop traffic, and the edge router MAC-blocks the second router as a reset failsafe.</figcaption>
+    </figure>
+
     <div class="subkick rv">Built on real, ordinary hardware</div>
     <div class="gallery3">
       <figure class="rv">
@@ -372,15 +381,6 @@
         <figcaption>Modest CPU, room to spare — <b>ordinary hardware</b> handles it.</figcaption>
       </figure>
     </div>
-
-    <div class="subkick rv">How it's wired</div>
-    <figure class="lead rv">
-      <div class="frame">
-        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">the air-gap</span></div>
-        <img src="images/airgap_diagram.png" alt="Network diagram: the internet reaches a router and disposable Win11 VM shields, which connect over Remote Desktop to air-gapped Windows 10 terminals with a blank gateway and IPv6 off.">
-      </div>
-      <figcaption>The internet only reaches the disposable VMs. The Windows 10 boxes drive them over Remote Desktop and never route to the internet themselves.</figcaption>
-    </figure>
 
     <div class="figs2">
       <figure class="rv">
