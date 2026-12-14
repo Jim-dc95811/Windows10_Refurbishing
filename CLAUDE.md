@@ -149,7 +149,7 @@ RDP superseded it; see `HISTORY.md` before re-opening it.)
   its own IP, RDP in from a 2nd Win10 → prove two simultaneous seats.** That's the last gap before the
   manual's multi-seat section is written.
 - **RDP settings bible banked:** `RDP Compatibility Settings.md` (source) / `RDP Compatibility Settings
-  v5.pdf` (Drive). ⚠ **Key landmine — VirtualBox bug #799: a Win11 guest HANGS AT BOOT with exactly 2
+  v6.pdf` (Drive). ⚠ **Key landmine — VirtualBox bug #799: a Win11 guest HANGS AT BOOT with exactly 2
   vCPUs** on a Win11 host in WHPX/NEM mode (= Windows' own hypervisor is hosting VirtualBox — Hyper-V/VBS/Core Isolation on; VBox flags it with a green-turtle icon); 2 and 6
   hang, 1/3/4/5/7 boot — **use 4.** Also locked there: **5 GB RAM + 4 vCPU per VM**; the reverse-RDP
   **seal** (clipboard/drive/printer redirection OFF, so a popped VM can't attack the Win10 client back
@@ -161,7 +161,7 @@ RDP superseded it; see `HISTORY.md` before re-opening it.)
   confirmed 2026-12-13). Source in `docs/`.
 - **Drive deliverables folder** (`19zilHZU…`, Jim-owned, where the site's download buttons point) holds
   8 files incl. **both anchor guides**, the field guide, the Shield 11 Build Guide v0.1, the Double-Duty
-  concept, the airgap + buying-chart PNGs, and `RDP Compatibility Settings v5.pdf`.
+  concept, the airgap + buying-chart PNGs, and `RDP Compatibility Settings v6.pdf`.
 
 **Genuinely open right now:** (1) the 2-simultaneous-seat RDP proof on the bench; (2) write the
 `Have Your AI Read This First` manual's multi-seat section once (1) is proven. *(The Drive folder's

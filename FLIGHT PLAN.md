@@ -23,11 +23,10 @@ sequence of planned steps survives a compaction (this file is that capture).
    multi-seat section can be written. Needs Jim's hands on the HP — I guide, he drives.)*
 2. **Write the multi-seat section of `Have Your AI Read This First`** once move 1 is
    proven. *(the manual's one known gap.)*
-3. **Finish the Taster purge in the last 2 Drive PDF interiors** (anchor guide is done):
-   `RDP Compatibility Settings v5.pdf` has one cosmetic "Taster" line in its intro and is
-   **connector-locked** to me — render a clean v6 with `graphics/md_to_pdf.py` and have Jim
-   swap it (low priority, one line). `Shield 11 - Build Guide v0.1.pdf` interior needs **Jim's
-   source file** (title's done; the screenshot pages still say Taster).
+3. **Two Drive follow-ups for Jim:** (a) clean `RDP Compatibility Settings v6.pdf` is now on Drive —
+   Jim deletes the old connector-locked `v5.pdf` (still has the one Taster line; I can't trash it).
+   (b) `Shield 11 - Build Guide v0.1.pdf` interior needs **Jim's source file** (title's done; the
+   screenshot pages still say Taster).
 
 ## PARKED / LATER (not next, don't lose)
 - Pressure-test the **reverse-RDP seal** (redirection-off) against a *popped* Shield 11 VM

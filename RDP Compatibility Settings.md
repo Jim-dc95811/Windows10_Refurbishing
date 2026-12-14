@@ -1,6 +1,6 @@
 # Maximum-Compatibility RDP Settings
 
-*The editable source for **RDP Compatibility Settings v5.pdf** (on the Google Drive deliverables folder). The bench-proven settings bible for the Track-2 Shield 11 build.*
+*The editable source for **RDP Compatibility Settings v6.pdf** (on the Google Drive deliverables folder). The bench-proven settings bible for the Track-2 Shield 11 build.*
 
 The three stacked layers: **VirtualBox host → Win11 guest (RDP host) → Win10 `mstsc` client.** Every line below is either verified on the bench, a sourced fact, or an honest "leave the VirtualBox default." The tuning theater has been cut.
 
