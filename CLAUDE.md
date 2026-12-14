@@ -223,7 +223,9 @@ visual appeal; boxes-and-lines only carry the logic.
   **distinct filename** each time.)
 - **Verify every step** — confirm a file exists / a service is up before relying on it.
 - **PDFs** render from an HTML source via a small Playwright `page.pdf` script (absolute paths, house
-  style, Letter). Lay documents out **"human style"**: keep each subject whole on a page, break between
+  style, Letter); for the Markdown guides use the repo's `graphics/md_to_pdf.py <in.md> <out.pdf>
+  "<Title>"` (python-markdown → house CSS → Playwright, subject-per-page, images resolve from repo
+  root). Lay documents out **"human style"**: keep each subject whole on a page, break between
   subjects. **Files/downloads go to Google Drive**, not GitHub (GitHub = Source link only).
 
 ### The Windows-10 knowledge (clean install → set-up → freeze)

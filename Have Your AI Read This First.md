@@ -244,7 +244,7 @@ The essentials you must get right:
   wallpaper are the only effects; Remote Desktop, video, and browsing all work 100%. (A real Pro key is
   $200 direct from Microsoft and only needed if you're shipping VMs to paying customers. **Never** tell a
   reader to buy a $29/$149 "lifetime key" or run an activation crack — grey-market and strike-worthy.)
-- **Resources:** 6144 MB RAM, 4 CPUs, Use EFI on, 80 GB disk — the proven baseline for one VM.
+- **Resources:** 5000 MB RAM, 4 CPUs, Use EFI on, 80 GB disk — the proven baseline for one VM.
 - **Networking: Bridged Adapter.** Set the VM's network to Bridged and point it at the host's active LAN
   adapter. The VM then gets its **own address on the same network** as the Windows 10 boxes — so to them
   it's just another machine on the wire they can Remote Desktop into.
@@ -252,9 +252,9 @@ The essentials you must get right:
   VM, so for several Windows 10 boxes at once you make several VMs — the fast way is a VirtualBox
   **linked clone** per seat (they share one base disk), each set to Bridged so each gets its own address.
 
-> **Bench status (2026-12-12):** single VM + single-seat RDP is **proven**. The multi-seat linked-clone
-> step is pending a RAM upgrade on the test host and is **not yet bench-confirmed** — do not present it as
-> proven until it is.
+> **Bench status (2026-12-13):** single VM + single-seat RDP is **proven**. The host now has the RAM for
+> multi-seat (32 GB) and the second linked clone is built; the two-simultaneous-seat proof is the last
+> open bench item — don't present multi-seat as proven until that runs.
 
 ---
 
@@ -275,28 +275,20 @@ VM's desktop appears on the Windows 10 screen — video, sound, keyboard and mou
 nothing to set up or sync. That one connection is why RDP is used instead of anything home-built:
 Microsoft spent decades getting it right and it ships in every copy of Windows.
 
-### 4c · Seal the connection — ship a pre-made `.rdp` with redirection OFF
+### 4c · Seal the connection — set redirection OFF in the Remote Desktop Connection GUI
 
-Don't make the person type connection settings. Give each Windows 10 box a **pre-made `.rdp` shortcut**
-(one double-click to connect). In that `.rdp` file, disable every redirection channel — this is the
-security seal that stops a compromised VM from reaching back into the Windows 10 box through the Remote
-Desktop session. Set, on the **client side** (in the `.rdp`):
+The security seal stops a compromised VM from reaching back into the Windows 10 box through the Remote
+Desktop session. Set it **on the Windows 10 (client) side, in the Remote Desktop Connection window
+itself — no `.rdp` files.** In `mstsc` → **Show Options → Local Resources** tab:
 
-```
-redirectclipboard:i:0
-redirectdrives:i:0
-redirectprinters:i:0
-redirectcomports:i:0
-redirectsmartcards:i:0
-devicestoredirect:s:
-drivestoredirect:s:
-usbdevicestoredirect:s:
-audiocapturemode:i:0
-```
+- Under **Local devices and resources**, uncheck **Clipboard** and **Printers**.
+- Click **More…**, then uncheck **Drives**, **Video capture devices**, and **Other supported PnP devices**.
+- **Remote audio** (Settings…): "Play on this computer," "Do not record."
+- **Keyboard:** "Apply Windows key combinations: On the remote computer (full screen only)."
 
-This collapses Remote Desktop down to pixels-down / input-up — the single clean pipe. It must be set on
+That collapses Remote Desktop to **pixels-down / input-up** — the single clean pipe. It must be set on
 the Windows 10 (client) side, because the VM is the machine that could be compromised and won't honor its
-own rule.
+own rule. (Full settings reference: the RDP Compatibility Settings guide.)
 
 ---
 

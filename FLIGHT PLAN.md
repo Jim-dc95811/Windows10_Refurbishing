@@ -23,12 +23,11 @@ sequence of planned steps survives a compaction (this file is that capture).
    multi-seat section can be written. Needs Jim's hands on the HP — I guide, he drives.)*
 2. **Write the multi-seat section of `Have Your AI Read This First`** once move 1 is
    proven. *(the manual's one known gap.)*
-3. **Finish the Taster→Shield 11 sweep in the 3 Drive PDF *interiors*** that still carry the
-   name (titles + the Double-Duty PDF are already clean): regenerate `Have Your AI Read This
-   First.pdf` and `RDP Compatibility Settings v5.pdf` from their now-fixed `.md` sources
-   (RDP v5 is **connector-locked** → I render, Jim re-uploads; fold the AI-guide's stale §4c
-   `.rdp`-vs-GUI fix + stale bench note into that same render). `Shield 11 - Build Guide
-   v0.1.pdf` interior needs **Jim's source file** (title's done, pages still say Taster).
+3. **Finish the Taster purge in the last 2 Drive PDF interiors** (anchor guide is done):
+   `RDP Compatibility Settings v5.pdf` has one cosmetic "Taster" line in its intro and is
+   **connector-locked** to me — render a clean v6 with `graphics/md_to_pdf.py` and have Jim
+   swap it (low priority, one line). `Shield 11 - Build Guide v0.1.pdf` interior needs **Jim's
+   source file** (title's done; the screenshot pages still say Taster).
 
 ## PARKED / LATER (not next, don't lose)
 - Pressure-test the **reverse-RDP seal** (redirection-off) against a *popped* Shield 11 VM
@@ -36,6 +35,12 @@ sequence of planned steps survives a compaction (this file is that capture).
   just the easy 80%? Resolve before it ships to a crew.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- Built a reusable house-style **Markdown→PDF renderer** `graphics/md_to_pdf.py` (python-markdown →
+  house CSS → Playwright, Letter, subject-per-page, images resolve from repo root) — the repo had NO
+  md→PDF pipeline, which is why past PDF regenerations couldn't be reproduced.
+- Regenerated + replaced the anchor guide **`Have Your AI Read This First.pdf`** on Drive from the
+  fixed source: Taster purged AND the stale §4c seal corrected to the mstsc-GUI method (no `.rdp`
+  files, per the bible), bench note + RAM (5000 MB) aligned. Old PDF trashed; chart image verified in.
 - Renamed the VM/product **Taster → Shield 11** across all current/public files (CLAUDE.md,
   FLIGHT PLAN, both anchor .md docs, the architecture-diagram source + its Drive PDF, the Build
   Guide title). "King's Taster" (the rasterize-downloads side idea) stays parked in the reasoning
