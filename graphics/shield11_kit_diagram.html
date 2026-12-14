@@ -1,0 +1,180 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Shield 11 Kit diagram</title>
+<style>
+  body{margin:0;background:#ffffff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#16324f;}
+  .wrap{width:1500px;}
+  svg{display:block;}
+  text{fill:#16324f;}
+  .h1{font-size:30px;font-weight:700;}
+  .sub{font-size:15px;fill:#5a6680;}
+  .boxlabel{font-size:17px;font-weight:700;}
+  .small{font-size:13px;fill:#5a6680;}
+  .ip{font-size:12.5px;fill:#5a6680;font-family:ui-monospace,Consolas,monospace;}
+  .tag{font-size:11px;font-weight:700;}
+  .mono{font-family:ui-monospace,Consolas,monospace;}
+  /* icon symbols inherit currentColor */
+  symbol{overflow:visible;}
+</style></head>
+<body>
+<div class="wrap">
+<svg viewBox="0 0 1500 1060" width="1500" height="1060" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#16324f"/></marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#1f7a46"/></marker>
+  <!-- Tabler outline icon symbols (currentColor) -->
+  <symbol id="i-world" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18"/><path d="M12.5 3a17 17 0 0 1 0 18"/></symbol>
+  <symbol id="i-router" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 15a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -4"/><path d="M17 17l0 .01"/><path d="M13 17l0 .01"/><path d="M15 13l0 -2"/><path d="M11.75 8.75a4 4 0 0 1 6.5 0"/><path d="M8.5 6.5a8 8 0 0 1 13 0"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-2"/><path d="M3 15a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -2"/><path d="M7 8l0 .01"/><path d="M7 16l0 .01"/></symbol>
+  <symbol id="i-win" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.8 20l-12 -1.5c-1 -.1 -1.8 -.9 -1.8 -1.9v-9.2c0 -1 .8 -1.8 1.8 -1.9l12 -1.5c1.2 -.1 2.2 .8 2.2 1.9v12.1c0 1.2 -1.1 2.1 -2.2 1.9l0 .1"/><path d="M12 5l0 14"/><path d="M4 12l16 0"/></symbol>
+  <symbol id="i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 18l.01 0"/><path d="M9.172 15.172a4 4 0 0 1 5.656 0"/><path d="M6.343 12.343a8 8 0 0 1 11.314 0"/><path d="M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5"/><path d="M12 12l8 -4.5"/><path d="M12 12l0 9"/><path d="M12 12l-8 -4.5"/><path d="M16 5.25l-8 4.5"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M5.7 5.7l12.6 12.6"/></symbol>
+</defs>
+
+<!-- ===== title ===== -->
+<text class="h1" x="40" y="48">The Shield 11 Kit &#8212; 2-router design</text>
+<text class="sub" x="42" y="76">A pre-configured pod. The Win10 fleet has no internet &#8212; and no presence on the network an attacker can stand on.</text>
+
+<!-- legend -->
+<g transform="translate(1086,30)">
+  <rect x="0" y="0" width="378" height="78" rx="6" fill="#f7f9fc" stroke="#d7dfea"/>
+  <line x1="16" y1="22" x2="44" y2="22" stroke="#1f7a46" stroke-width="3"/><text class="small" x="52" y="26" fill="#16324f">allowed path &#8212; RDP 3389</text>
+  <use href="#i-ban" x="18" y="33" width="21" height="21" style="color:#c0392b"/><text class="small" x="52" y="48" fill="#16324f">blocked &#8212; no route to the internet</text>
+  <rect x="16" y="58" width="28" height="13" rx="2" fill="#fbf0d6" stroke="#b7791f"/><text class="small" x="52" y="69" fill="#16324f">KEEP &#8212; your Windows 10</text>
+</g>
+
+<!-- ===== INTERNET ===== -->
+<g transform="translate(650,118)">
+  <rect x="0" y="0" width="200" height="66" rx="6" fill="#eef4fb" stroke="#16324f" stroke-width="1.6"/>
+  <use href="#i-world" x="18" y="19" width="28" height="28" style="color:#16324f"/>
+  <text class="boxlabel" x="58" y="40">THE INTERNET</text>
+</g>
+<line x1="750" y1="184" x2="750" y2="232" stroke="#16324f" stroke-width="1.8" marker-end="url(#arr)"/>
+<text class="small" x="760" y="212">the only road out</text>
+
+<!-- ===== EDGE ROUTER ===== -->
+<g transform="translate(600,232)">
+  <rect x="0" y="0" width="300" height="80" rx="6" fill="#ffffff" stroke="#16324f" stroke-width="1.8"/>
+  <use href="#i-router" x="18" y="24" width="32" height="32" style="color:#16324f"/>
+  <text class="boxlabel" x="62" y="36">EDGE ROUTER</text>
+  <text class="small" x="62" y="58">the only gateway</text>
+  <text class="ip" x="62" y="72">LAN 192.168.2.0/24</text>
+</g>
+
+<!-- edge LAN bus -->
+<line x1="750" y1="312" x2="750" y2="352" stroke="#16324f" stroke-width="1.8"/>
+<line x1="270" y1="352" x2="1250" y2="352" stroke="#16324f" stroke-width="1.8"/>
+<text class="ip" x="300" y="344">edge LAN &#183; 192.168.2.0/24</text>
+<line x1="270" y1="352" x2="270" y2="430" stroke="#16324f" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1250" y1="352" x2="1250" y2="430" stroke="#16324f" stroke-width="1.8" marker-end="url(#arr)"/>
+
+<!-- ===== WIN11 HOST (disposable shield) ===== -->
+<g transform="translate(60,430)">
+  <rect x="0" y="0" width="470" height="470" rx="8" fill="#eaf1f9" stroke="#16324f" stroke-width="1.8"/>
+  <rect x="0" y="0" width="470" height="44" rx="8" fill="#16324f"/>
+  <use href="#i-server" x="14" y="10" width="24" height="24" style="color:#ffffff"/>
+  <text x="48" y="28" style="font-size:16px;font-weight:700;fill:#ffffff">WINDOWS 11 HOST &#183; the disposable shield</text>
+  <text class="small" x="20" y="68">Does the owner&#8217;s normal work AND hosts the VMs. The VMs render the web and take the hits &#8212; snapshot-revert anytime.</text>
+  <!-- VM rows -->
+  <g>
+    <rect x="22" y="86" width="426" height="108" rx="6" fill="#ffffff" stroke="#9fb3cc"/>
+    <use href="#i-win" x="18" y="118" width="40" height="40" style="color:#16324f"/>
+    <text class="boxlabel" x="70" y="118">VM-1 &#183; Win11 Pro</text>
+    <text class="small" x="70" y="140">RDP host &#183; renders the web</text>
+    <text class="ip" x="70" y="162">192.168.2.201</text>
+  </g>
+  <g>
+    <rect x="22" y="204" width="426" height="108" rx="6" fill="#ffffff" stroke="#9fb3cc"/>
+    <use href="#i-win" x="18" y="236" width="40" height="40" style="color:#16324f"/>
+    <text class="boxlabel" x="70" y="236">VM-2 &#183; Win11 Pro</text>
+    <text class="small" x="70" y="258">RDP host &#183; renders the web</text>
+    <text class="ip" x="70" y="280">192.168.2.202</text>
+  </g>
+  <g>
+    <rect x="22" y="322" width="426" height="108" rx="6" fill="#ffffff" stroke="#9fb3cc"/>
+    <use href="#i-win" x="18" y="354" width="40" height="40" style="color:#16324f"/>
+    <text class="boxlabel" x="70" y="354">VM-3 &#183; Win11 Pro</text>
+    <text class="small" x="70" y="376">RDP host &#183; renders the web</text>
+    <text class="ip" x="70" y="398">192.168.2.203</text>
+  </g>
+</g>
+
+<!-- ===== ROUTER 2 = the kit ===== -->
+<g transform="translate(1040,430)">
+  <rect x="0" y="0" width="420" height="238" rx="8" fill="#ffffff" stroke="#1f7a46" stroke-width="2.2"/>
+  <rect x="0" y="0" width="420" height="44" rx="8" fill="#1f7a46"/>
+  <use href="#i-router" x="14" y="10" width="24" height="24" style="color:#ffffff"/>
+  <use href="#i-package" x="44" y="10" width="24" height="24" style="color:#ffffff"/>
+  <text x="78" y="28" style="font-size:16px;font-weight:700;fill:#ffffff">ROUTER 2 &#8212; the Shield 11 Kit</text>
+  <!-- WAN line -->
+  <use href="#i-lock" x="20" y="60" width="22" height="22" style="color:#16324f"/>
+  <text class="small" x="50" y="70" fill="#16324f" style="font-weight:700">WAN: static 192.168.2.204 &#183; gateway BLANK</text>
+  <text class="small" x="50" y="90">reaches the VMs on .2.x by ARP &#8212; nothing beyond</text>
+  <!-- no internet -->
+  <use href="#i-ban" x="20" y="108" width="22" height="22" style="color:#c0392b"/>
+  <text class="small" x="50" y="118" fill="#c0392b" style="font-weight:700">no default route = no internet</text>
+  <text class="small" x="50" y="138">the fleet can never reach the web directly</text>
+  <!-- nat / wifi -->
+  <use href="#i-shield" x="20" y="156" width="22" height="22" style="color:#1f7a46"/>
+  <text class="small" x="50" y="166" fill="#16324f" style="font-weight:700">NAT on (the default) = fleet invisible to the edge LAN</text>
+  <use href="#i-wifi" x="20" y="186" width="22" height="22" style="color:#16324f"/>
+  <text class="small" x="50" y="200" fill="#16324f">serves the fleet: DHCP + Wi-Fi</text>
+  <text class="ip" x="20" y="226">one field variable to set on site: the WAN static IP</text>
+</g>
+
+<!-- router2 -> fleet -->
+<line x1="1250" y1="668" x2="1250" y2="712" stroke="#16324f" stroke-width="1.8" marker-end="url(#arr)"/>
+<text class="ip" x="1262" y="696">pod LAN 10.77.0.0/24</text>
+
+<!-- ===== WIN10 FLEET ===== -->
+<g transform="translate(1040,712)">
+  <rect x="0" y="0" width="420" height="300" rx="8" fill="#fbf6e9" stroke="#b7791f" stroke-width="1.8"/>
+  <rect x="0" y="0" width="420" height="40" rx="8" fill="#b7791f"/>
+  <use href="#i-wifi" x="14" y="9" width="22" height="22" style="color:#ffffff"/>
+  <text x="46" y="26" style="font-size:15px;font-weight:700;fill:#ffffff">KIT LAN 10.77.0.0/24 &#183; DHCP &#183; Wi-Fi</text>
+  <!-- win10 rows -->
+  <g>
+    <rect x="20" y="52" width="380" height="72" rx="6" fill="#ffffff" stroke="#d9b36a"/>
+    <use href="#i-desktop" x="16" y="72" width="34" height="34" style="color:#16324f"/>
+    <text class="boxlabel" x="64" y="80">WINDOWS 10 &#183; mstsc terminal</text>
+    <text class="ip" x="64" y="104">10.77.0.11</text>
+    <rect x="320" y="60" width="52" height="18" rx="3" fill="#fbf0d6" stroke="#b7791f"/><text class="tag" x="330" y="73" fill="#8a5a12">KEEP</text>
+  </g>
+  <g>
+    <rect x="20" y="132" width="380" height="72" rx="6" fill="#ffffff" stroke="#d9b36a"/>
+    <use href="#i-desktop" x="16" y="152" width="34" height="34" style="color:#16324f"/>
+    <text class="boxlabel" x="64" y="160">WINDOWS 10 &#183; mstsc terminal</text>
+    <text class="ip" x="64" y="184">10.77.0.12</text>
+    <rect x="320" y="140" width="52" height="18" rx="3" fill="#fbf0d6" stroke="#b7791f"/><text class="tag" x="330" y="153" fill="#8a5a12">KEEP</text>
+  </g>
+  <g>
+    <rect x="20" y="212" width="380" height="72" rx="6" fill="#ffffff" stroke="#d9b36a"/>
+    <use href="#i-desktop" x="16" y="232" width="34" height="34" style="color:#16324f"/>
+    <text class="boxlabel" x="64" y="240">WINDOWS 10 &#183; mstsc terminal</text>
+    <text class="ip" x="64" y="264">10.77.0.13</text>
+    <rect x="320" y="220" width="52" height="18" rx="3" fill="#fbf0d6" stroke="#b7791f"/><text class="tag" x="330" y="233" fill="#8a5a12">KEEP</text>
+  </g>
+</g>
+
+<!-- ===== RDP allowed path (green) : Win10 -> router2 -> edge LAN -> VM ===== -->
+<polyline points="1040,860 650,860 650,560 530,560" fill="none" stroke="#1f7a46" stroke-width="2.6" marker-end="url(#arrG)"/>
+<rect x="688" y="808" width="312" height="28" rx="5" fill="#eaf5ee" stroke="#1f7a46"/>
+<text x="700" y="827" style="font-size:13px;font-weight:700;fill:#1f7a46">RDP &#183; TCP 3389 &#8594; VM IPs only &#8212; the one path through</text>
+
+</svg>
+</div>
+</body></html>
