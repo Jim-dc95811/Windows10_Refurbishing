@@ -133,14 +133,31 @@ up — usually not the same person, and that gap **is** the go-to-market.
 
 ## ⭐ CURRENT STATE — the one block *(keep this current; evict the old to HISTORY.md)*
 
-**Active front: Track 2 — Double-Duty Shield 11, delivered by RDP into a bridged Win11 Pro VM.**
-(*Double-Duty* = one capable host does its owner's normal work AND hosts the VMs; *Shield 11* = the
-throwaway Win11 VM that meets the dangerous internet so the frozen Win10 never does.)
-Delivery is **stock `mstsc` RDP into the VM** — one Microsoft-synchronized stream (video+audio+input), so
-there's nothing to re-sync. (The whole go2rtc / MJPEG / Party-PC browser-broadcast approach is **dead** —
-RDP superseded it; see `HISTORY.md` before re-opening it.)
+**ACTIVE FRONT (2026-12-14): the master System Technical Reference — "one file, the whole bag."**
+Jim's decision: build ONE all-encompassing master document that gives a small computer shop everything it
+needs to implement either route, so the pile of stray Drive files can be **weeded** — strip the juiciest
+parts out of them and fold them into this one reference. Source: `graphics/win10_technical_reference.html`
+→ renders to the *System Technical Reference* PDF (house style: navy #16324f + gold #a9772a, Inter/DejaVu).
+- **Structure is LOCKED and the style proof is APPROVED** (Jim, on the rendered proof): the doc is **two
+  self-contained routes wrapped in a thin shared shell** — *cleanly divided*, read only the one you're
+  doing. TOC: **Front matter** (§0 how to read · §0.1 contents · §0.2 acronyms) · **Part A · The fork**
+  (A1 the problem · A2 the two routes table + the ONE SHARED INVARIANT law box · A3 who it's for) ·
+  **Section One · Repurpose** (R1 idea · R2 clean install/Reset trap/Rufus · R3 before-the-freeze ·
+  R4 the freeze · R5 payloads: UDE + kiosk · R6 landmines) · **Section Two · Shield 11** (S1 idea ·
+  S2 whole system on one page · S3 airgap by config · S4 WAN-to-LAN rule · S5 the switch · S6 MAC-block
+  failsafe · S7 pure-physical tier · S8 VM & RDP build · S9 Double-Duty · S10 sizing & the kit · S11
+  landmines) · **Appendices** A clean-install/Rufus · B network settings · C RDP settings · D the laws.
+- **Progress: the proof renders front matter → A → R1 → R2, then stops.** Everything from **R3 onward is
+  still to write** (R3–R6, all of S1–S11, Appendices A–D). The raw material is the stray docs + the state
+  captured just below — harvest, don't re-derive.
+- **Harvest-and-weed is the point:** as each stray Drive file's substance lands in the reference, note it,
+  so at the end Jim gets a list of which Drive files are fully absorbed and safe to delete. Source docs to
+  mine: `Have Your AI Read This First.md` (→ S8 VM/RDP build), `Repurpose an Old Win10 PC…md` (→ R2–R4),
+  `Win 10 App Ideas.md` + `Universal Display Engine.md` (→ R5), `RDP Compatibility Settings.md` (→ S8/App C),
+  `VISION.md` (→ A). **Build it general-contractor style:** the frame is set — fill the sections, keep each
+  route independent, don't cross-wire them.
 
-**Where it stands (2026-12-14):** the Track-2 architecture is captured in the **canonical system drawing**
+**The Shield 11 architecture the reference documents (all still live and true — this is the raw material for Section Two):** captured in the **canonical system drawing**
 (below) — the **Shield 11 Kit**, a 2-router pod that drops the Win10 fleet behind **Router 2** on its own
 auto-assigned LAN. Its genius, and the whole pitch: **all stock gear**, and the entire airgap is **one
 change** — Router 2's WAN set static with a **blank gateway** (DHCP would hand it a working gateway).
@@ -202,13 +219,17 @@ remaining step before the multi-seat manual section.
   Diagram.png` on Drive — earlier cut, `10.77.x`, Wi-Fi star, no switch/MAC-block. Kept only as a tidy
   line-art alternate.)*
 - **Drive deliverables folder** (`19zilHZU…`, Jim-owned, where the site's download buttons point) holds
-  9 files incl. **both anchor guides**, the field guide, the Shield 11 Build Guide v0.1, the Double-Duty
-  concept, the airgap + buying-chart PNGs, `RDP Compatibility Settings v6.pdf`, and the **baseline system
-  drawing** `Shield11 Kit Diagram.png`.
+  **10 files** (verified live 2026-12-14): **both anchor guides**, the field guide, the Shield 11 Build
+  Guide v0.1, the Double-Duty concept, the airgap + buying-chart PNGs, `RDP Compatibility Settings v6.pdf`,
+  the superseded `Shield11 Kit Diagram.png` (weedable), and — **newest, uploaded today** — Jim's canonical
+  `Win10_RDP_Airgap Diagram 2 router.jpg` (full-res master). These stray files are exactly what the master
+  reference is meant to absorb and replace.
 
-**Genuinely open right now:** (1) the 2-simultaneous-seat RDP proof on the bench; (2) write the
-`Have Your AI Read This First` manual's multi-seat section once (1) is proven. *(The Drive folder's
-sharing was an open item; verified 2026-12-13 as `reader / anyone / anyoneWithLink` — closed.)*
+**Genuinely open right now:** (1) **write the master reference body — R3 → R6, all of S1–S11, Appendices
+A–D** (the active front; proof approved, frame locked, harvest the stray docs); (2) as you go, track which
+Drive files get fully absorbed so Jim can weed them at the end; (3) still parked: the 2-simultaneous-seat
+RDP bench proof + the manual's multi-seat section (not blocking the reference). *(Drive-folder sharing
+verified 2026-12-13 `reader / anyone / anyoneWithLink` — closed.)*
 
 ---
 

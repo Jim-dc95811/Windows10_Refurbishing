@@ -311,10 +311,331 @@
   (<code>msinfo32</code> → UEFI → GPT), accept the normal "Revoked UEFI bootloader" warning, and let the
   "Windows User Experience" screen bake a clean local admin. <b>The license survives the wipe</b> — it's tied
   to the hardware and reactivates on its own.</p>
-  <div class="box"><b>[Section One continues]</b> — R3 Everything before the freeze (the one connected window:
-  Python + PATH, the WebView2 runtime, vendor drivers), R4 The freeze (static network, Windows Update off),
-  R5 Payloads (the Universal Display Engine; the Wi-Fi/QR kiosk), R6 Repurpose landmines. <i>This is where the
-  style proof stops — the rest of both routes follows the same look.</i></div>
+  <h3><span class="sn">R3</span>Everything before the freeze — the one connected window</h3>
+  <p>This is the whole route's hinge. The box gets <i>one</i> session with the internet; everything it will ever
+  need goes on now, because after the freeze it can fetch nothing. Do it in this order:</p>
+  <p><b>1 · First boot offline → a local admin account.</b> At the OOBE network screen, choose <b>"I don't have
+  internet" → "Continue with limited setup"</b> (unplug Ethernet / skip Wi-Fi to be sure). The first local
+  account, created at <b>"Who's going to use this PC?"</b>, is automatically the administrator on Windows 10 —
+  no separate admin step. This gives a cloud-free local admin with no Microsoft account or PIN, which also
+  sidesteps the sign-in and SMB gremlins later.</p>
+  <p><b>2 · Reach the desktop → connect the internet → do every online-once install:</b></p>
+  <ul>
+    <li><b>Python 3</b> from <code>python.org</code> — on the installer's first screen tick
+      <b>"Add python.exe to PATH."</b> (A fresh Windows 10 often has <i>no</i> <code>winget</code>, so a
+      script's winget path falls back to python.org — install it by hand and the fallback never fires.)</li>
+    <li><b>The Evergreen WebView2 Runtime</b> — the <i>silent breaker.</i> Any payload built on WebView2 (the
+      Universal Display Engine, and most display apps) simply won't start without it, with no error that says
+      why. A fresh Win10 image may lack it. Install it in this window.</li>
+    <li><b>Vendor drivers</b> for anything the appliance talks to (a GPS puck, a serial adapter, a radio
+      cable). ⚠ Older vendor installers can need <b>.NET Framework 3.5</b>, which a fresh Win10 doesn't
+      include — Windows offers to fetch it on demand the first time you run the installer; let it (you're
+      online, it's a Microsoft component).</li>
+    <li><b>Any payload's own libraries</b> — e.g. <code>pip install pillow</code> if the box will run the
+      Universal Display Engine's giant-image lane.</li>
+  </ul>
+  <div class="law"><span class="k">Law · do it ALL before you freeze</span>If you cut the box off and then
+  discover a missing runtime, driver, or library, there is no fetching it — you reconnect (breaking the
+  freeze) or you start the build over. Install generously now; an unused runtime costs nothing, a missing one
+  costs the whole job.</div>
+
+  <h3><span class="sn">R4</span>The freeze</h3>
+  <p>With everything installed, prove the appliance, then wall it off and lock it so it can never drift:</p>
+  <ul>
+    <li><b>Install the payload's autostart → reboot → prove it comes up by itself → set auto-login</b>
+      (power-on lands straight in the appliance, zero clicks).</li>
+    <li><b>Give the box its static network and cut its road to the internet.</b> In
+      <code>ncpa.cpl</code> → the adapter's <b>IPv4 Properties</b>: choose <b>"Use the following IP
+      address,"</b> set a fixed address and <code>255.255.255.0</code> mask, and <b>leave the Default Gateway
+      blank</b> — no gateway means no route off the local network. <b>It must be a static address, not DHCP:</b>
+      a DHCP box gets a fresh working gateway on its next lease and the internet quietly comes back. Do this on
+      <b>every</b> adapter, Ethernet and Wi-Fi — miss the Wi-Fi and the box leaks back online through it. On
+      the same adapter Properties window, <b>untick "Internet Protocol Version 6 (TCP/IPv6)"</b> so nothing
+      rides IPv6 around the blanked IPv4 route. (A solo appliance that serves nothing just turns Wi-Fi off; one
+      that serves a map to phones keeps its own isolated LAN — see R5.)</li>
+    <li><b>Then freeze: disable Windows Update.</b> The box is already walled off, so there is nothing to
+      patch — the very reason "unsupported" was scary (no security patches) is designed out by the airgap, not
+      by updating. A frozen offline appliance is safe <i>because</i> it's frozen and offline.</li>
+    <li><b>Verify, don't assume:</b> at the box run <code>ping 8.8.8.8</code>. It should <b>fail</b> ("General
+      failure" or request-timed-out). That failure is the win.</li>
+  </ul>
+
+  <h3><span class="sn">R5</span>Payloads — what a frozen box can do</h3>
+  <p>A repurposed box is a blank, safe stage; the payload is the act. Two are proven, and the use-case list is
+  long because "one offline job" covers a lot of jobs.</p>
+  <p class="subkick">The Universal Display Engine — the offline "open any file" viewer</p>
+  <p>A single WebView2/Chromium host that renders whatever file you point it at, with <i>no</i> internet and no
+  per-format app zoo. It works in two tiers: <b>Tier 1</b> — formats the engine shows natively (images, PDF,
+  text, HTML, video); <b>Tier 2</b> — one small embedded library per remaining format, bundled into the box
+  during the online window so it stays offline forever after. It needs the <b>WebView2 Runtime</b> from R3
+  (the silent breaker) and <code>pillow</code> for the giant-image lane. It turns a dead laptop into a
+  kiosk that opens maps, manuals, drawings, slideshows — anything on a USB stick — with nothing installed on
+  the viewer's side.</p>
+  <p class="subkick">The Wi-Fi / QR kiosk — the box serves its own little world</p>
+  <p>The box runs its own Wi-Fi and serves a page or map; a phone scans a printed <b>QR</b> and the page opens —
+  no app, no typing, no login. This is the one place a Repurpose box touches a network, and it is still
+  internet-free: an <b>asymmetric airgap</b> on its own isolated LAN. The box takes a static
+  <code>192.168.137.1</code> with a <b>dead-end gateway</b> (nothing lives at <code>…137.233</code>) and its
+  Wi-Fi off; a small router at <code>192.168.137.2</code> hands crew devices <code>…137.3</code>–<code>…7</code>.
+  The devices get the map; the box never gets the internet.</p>
+  <p class="subkick">The use-case shelf</p>
+  <p>Any single, fixed job suits a frozen box: an <b>offline map appliance</b>, an <b>information kiosk</b>,
+  <b>digital signage</b>, a <b>training-lab terminal</b>, a <b>dedicated tool</b> for one program, a
+  <b>reference station</b> that serves manuals or drawings over QR. The rule is only that it does one thing and
+  nothing else — no general browsing, no updates, no cloud.</p>
+
+  <h3><span class="sn">R6</span>Repurpose landmines</h3>
+  <ul>
+    <li><b>The Reset trap.</b> Built-in "Reset this PC" fails on old hardware (corrupt component store). Ladder:
+      <code>DISM /Online /Cleanup-Image /RestoreHealth</code> → <code>sfc /scannow</code> → retry; a USB clean
+      install is the guaranteed bypass (and the cleaner base anyway).</li>
+    <li><b>WebView2 missing = silent failure.</b> A WebView2 payload won't start and won't say why. Install the
+      runtime in the online window; it's the first thing to check when a display app "does nothing."</li>
+    <li><b>winget is often absent on a fresh Win10</b> — don't rely on it; install Python from python.org and
+      tick Add-to-PATH by hand.</li>
+    <li><b>Old vendor installers may need .NET 3.5</b> — Windows fetches it on demand, but only while you're
+      online. Do the driver install before the freeze.</li>
+    <li><b>Rufus specifics:</b> match the partition scheme to the target's BIOS mode (<code>msinfo32</code>:
+      UEFI → GPT); the <b>"Revoked UEFI bootloader" warning is normal</b> on a genuine current MS ISO — accept
+      it; if the target shows "Security Violation," temporarily disable Secure Boot.</li>
+    <li><b>Both adapters, every time.</b> Blanking the gateway and unticking IPv6 on Ethernet but not Wi-Fi
+      leaves the box online through Wi-Fi. Do both NICs.</li>
+    <li><b>The <code>.bat</code>-flash trap.</b> A double-clicked <code>.bat</code> that "flashes and closes"
+      is hiding its error — run it from an already-open Command Prompt to see it; always end a launcher with
+      <code>pause</code>.</li>
+  </ul>
+</section>
+
+<!-- ========================= SECTION TWO DIVIDER ========================= -->
+<section class="divider">
+  <p class="seclabel">Section Two</p>
+  <h1>Shield&nbsp;11</h1>
+  <p class="tag">Keep the drive exactly as it is. Wall the Win10 off the internet, and let a disposable Windows 11 avatar take all the web's risk. The route for a box whose old job must be preserved.</p>
+  <div class="longrule"></div>
+</section>
+
+<section class="part">
+  <p class="plabel">Section Two · Shield 11</p>
+  <h2 class="part-title">The Win10 drives a disposable avatar</h2>
+  <div class="part-rule"></div>
+  <p class="part-intro">Shield 11 keeps the machine and its irreplaceable programs untouched, and makes its
+  internet safe by never giving it any. A throwaway Windows 11 VM meets the web; the Win10 drives that VM over
+  Remote Desktop. The old "junk" box becomes the safest machine on the network; the shiny supported box takes
+  the risk, on purpose.</p>
+
+  <h3><span class="sn">S1</span>The idea: the Win10 drives a disposable avatar</h3>
+  <p>The Win10 machine keeps all its software and <b>never touches the internet.</b> A disposable
+  <b>Windows 11 Pro VM — the avatar —</b> does the browsing; the person sits at their Win10 box, opens
+  <code>mstsc</code>, and is driving the avatar's desktop. If a VM is ever compromised you throw it away and
+  clone a fresh one in minutes; the Win10 box and its programs are untouched. "Supported" never meant "no
+  holes" — it means holes get patched behind the people finding them; here that's fine on purpose, because the
+  patched-behind box is the <i>disposable</i> one.</p>
+  <div class="box"><b>Delivery is stock Remote Desktop, nothing home-built.</b> <code>mstsc</code> ships in every
+  Windows and carries video + audio + keyboard + mouse in <b>one Microsoft-synchronized stream</b> — nothing to
+  re-sync, nothing to invent. (A browser-broadcast / screen-streaming approach was tried and abandoned; RDP
+  supersedes it. Don't re-open that.)</div>
+
+  <h3><span class="sn">S2</span>The whole system on one page</h3>
+  <p>One edge router, one capable Windows 11 host running the avatars, a second router that drops the Win10
+  fleet onto its own isolated network, and a plain switch tying them together. The fleet RDPs to the avatars;
+  the avatars reach the web; the fleet never does.</p>
+  <figure class="avoid">
+    <img src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 network: internet to an edge router, a switch feeding the Windows 11 host and a second router whose WAN is static with a blank gateway, and the Windows 10 fleet on an auto-separated LAN behind Router 2 connecting back to the VMs by Remote Desktop." style="max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px">
+    <figcaption>The Shield 11 kit end to end — all stock gear; the only non-default setting is Router 2's static WAN with a blank gateway. (S3–S6 explain each piece.)</figcaption>
+  </figure>
+
+  <h3><span class="sn">S3</span>The airgap by config — static WAN + blank gateway</h3>
+  <p>The entire airgap is <b>one setting.</b> Router 2's <b>WAN</b> is set <b>static with the gateway field left
+  blank.</b> A router reaches the devices on its own directly-connected subnets by ARP — it needs no gateway to
+  talk to them — but with no default route it has <i>no road</i> to anything off-subnet, i.e. the internet. So
+  the fleet behind Router 2 can reach the avatars (same local world) and nothing beyond. Everything else on
+  Router 2 is factory default.</p>
+  <div class="law"><span class="k">Law · the gateway field stays blank</span>The whole wall is that one empty
+  field. If Router 2's WAN is ever left on <b>DHCP</b>, it is <i>handed</i> a working gateway and the airgap is
+  gone silently. Static + blank gateway, or it isn't Shield 11.</div>
+
+  <h3><span class="sn">S4</span>The WAN-to-LAN rule — the fleet self-addresses</h3>
+  <p>On a consumer router the <b>WAN address is primary:</b> the router automatically renumbers its own LAN to a
+  private range that doesn't overlap the WAN. So you set <i>only</i> the one static WAN IP — in whatever range
+  the ISP already handed the Win11 host — and the fleet <b>auto-lands on the opposite range</b> with no further
+  config. (WAN in <code>192.168.x</code> → LAN in <code>10.x</code>, and vice-versa; the drawing's
+  <code>10.1.1.x</code> is illustrative, not a number you must enter.) This is why the kit is plug-and-play and
+  ISP-agnostic: the customer supplies one static WAN IP and the fleet addresses itself.</p>
+
+  <h3><span class="sn">S5</span>The switch — offload &amp; clean fan-out</h3>
+  <p>A plain unmanaged switch sits between the edge router and the two devices it feeds (the Win11 host and
+  Router 2). All the Remote Desktop traffic between the fleet and the avatars stays <b>switch-local</b> and
+  never climbs to the edge router. That matters because RDP is the heaviest, most redundant leg: web content
+  comes <i>in</i> to the avatar, then the whole rendered screen goes <i>back out</i> to the fleet — the switch
+  keeps that second pass off the edge LAN, cutting its load by roughly half. A bonus falls out of it: because
+  fleet↔avatar traffic never reaches the edge router, the MAC block in S6 can be a <b>hard ban</b> without ever
+  cutting the fleet's reach to the avatars.</p>
+
+  <h3><span class="sn">S6</span>The MAC-block failsafe — reset-proof</h3>
+  <p>The config airgap (S3) is one lock. The MAC block is the second, independent one. The edge router is set to
+  <b>MAC-block Router 2's WAN hardware MAC</b> from the internet. If someone factory-resets Router 2 — which
+  wipes the static/blank-gateway setting and reverts its WAN to DHCP — the edge router <i>still</i> refuses it a
+  route out. <b>Two independent locks (config + MAC); both must fail for the fleet to touch the internet.</b></p>
+  <div class="law"><span class="k">Law · block the hardware MAC, not a clone</span>A factory reset drops any
+  cloned/spoofed MAC and reverts the WAN to its permanent <b>hardware</b> MAC. Block that one, or the failsafe
+  the reset is supposed to catch is exactly what it misses.</div>
+
+  <h3><span class="sn">S7</span>The pure-physical "super-safe" tier</h3>
+  <p>For the paranoid, the airgap can be made physical instead of configured: put the switch between the Win11
+  host and Router 2 <i>only</i>, with <b>no wire at all from Router 2 to the edge router.</b> There is then no
+  path to block and no setting to lose — the fleet is physically unable to reach the internet. The cost is a
+  <b>second Ethernet adapter</b> on the Win11 host (it becomes dual-homed: one NIC to the edge for its own web
+  access, one NIC to the fleet's switch). Parked for the standard kit as not worth the extra adapter, but it's
+  the belt-and-suspenders answer when nothing may ever route out.</p>
+
+  <h3><span class="sn">S8</span>The VM &amp; RDP build — the settings that matter</h3>
+  <p>The avatar is a Windows 11 Pro VM in VirtualBox (free). The settings below are the ones that make or break
+  it; the exact checkboxes are in Appendix C.</p>
+  <ul>
+    <li><b>It must be Windows 11 PRO, not Home.</b> In the VirtualBox "New VM" wizard, when the Win11 ISO is
+      attached it defaults <b>OS Edition to Home — change it to Pro.</b> This is the single make-or-break click:
+      only Pro can be driven over Remote Desktop; Home cannot host RDP.</li>
+    <li><b>Licensing is free and legitimate.</b> The VM can run <b>unactivated</b> — a corner watermark and a
+      locked wallpaper are the only effects; RDP, video and browsing all work 100%. A real Pro key is ~$200
+      direct from Microsoft and only needed if you ship VMs to paying customers. <b>Never</b> a grey-market
+      "lifetime key" or an activation crack.</li>
+    <li><b>Resources (proven baseline):</b> 5000 MB RAM, <b>4 CPUs</b>, EFI on, 80 GB disk.</li>
+    <li><b>Networking: Bridged Adapter</b> pointed at the host's active LAN adapter → the VM gets its own
+      address on the same network as the fleet, so to them it's just another machine to Remote Desktop into.</li>
+    <li><b>Many seats = one VM per simultaneous user</b> (RDP allows one interactive session per VM). The fast
+      way is a VirtualBox <b>linked clone</b> per seat (they share one base disk), each set Bridged with MAC
+      policy <b>"generate new,"</b> and <b>rename each clone</b> (duplicate NetBIOS names clash on the network).</li>
+    <li><b>The seal (reverse-RDP).</b> Set it on the <b>Win10 client side, in the <code>mstsc</code> GUI — no
+      <code>.rdp</code> files:</b> Show Options → Local Resources → uncheck Clipboard and Printers; More… →
+      uncheck Drives, Video capture devices, Other PnP devices. This collapses the session to pixels-down /
+      input-up so a compromised avatar can't reach back into the Win10 box. It must be client-side — the VM is
+      the machine that could be compromised and won't honor its own rule.</li>
+    <li><b>Guest never sleeps</b> (Modern Standby drops the RDP session); <b>browser graphics-acceleration OFF</b>
+      in the VM (the fix for ugly, smeared web text over RDP).</li>
+  </ul>
+  <div class="law"><span class="k">Law · 4 vCPUs — never 2 or 6 (VirtualBox bug #799)</span>On a Windows 11
+  host running VirtualBox in WHPX/NEM mode (Windows' own hypervisor underneath — Hyper-V / VBS / Core Isolation
+  on; VirtualBox shows a green-turtle icon), a Win11 guest <b>hangs at boot with exactly 2 vCPUs, and also with
+  6.</b> 1/3/4/5/7 boot fine. <b>Use 4.</b></div>
+  <div class="box"><b>VRDP is not Remote Desktop — leave it OFF.</b> VirtualBox's own "Remote Display" (VRDP) is
+  a console-mirror with a broken 22,050 Hz audio channel, not a Windows RDP host. You RDP into the <i>guest's
+  own Windows</i> Remote Desktop (Settings → System → Remote Desktop → On), not into VRDP.</div>
+
+  <h3><span class="sn">S9</span>Double-Duty — one box, two worlds</h3>
+  <p>The Win11 host doesn't have to be a dedicated appliance. It can be <b>someone's ordinary working PC</b> that
+  <i>also</i> hosts the avatars in the background — one capable box doing its owner's normal work and serving
+  the stranded fleet at the same time. The pitch that lands: <i>"You were told to replace five to ten
+  computers. You replace none — you add one capable box, and it serves the rest."</i></p>
+
+  <h3><span class="sn">S10</span>Sizing &amp; the kit as a product</h3>
+  <p>The product is a <b>pre-configured group kit</b>, sized by how many avatars the host can run. The customer
+  supplies one static WAN IP; everything else is plug-and-play. Two independent ceilings decide the size:</p>
+  <ul>
+    <li><b>RAM is the hard ceiling — it decides how many VMs can EXIST, and it's a cliff, not a slope.</b> Budget
+      ~5–6 GB per VM plus ~4–8 GB for the host. 16 GB ≈ 1 VM; 32 GB ≈ 3; 64 GB ≈ ~8. If the VMs don't fit in
+      physical RAM the host doesn't run slower — it swaps to disk and grinds to unusable. Size RAM right up
+      front; it's the one spec you can't cheap out on. Adding seats is usually just a RAM upgrade (~10 minutes,
+      no special tools).</li>
+    <li><b>CPU is the soft ceiling — it decides how many can STREAM VIDEO AT ONCE.</b> Video is the heavy case
+      (no GPU is passed into a VM, so it's done in software); ~1 video stream ≈ one-third of a modern entry CPU
+      (measured on an Intel i3-13100), so one such chip carries ~3 simultaneous video seats comfortably and the
+      rest can exist for non-video work. Over-subscribing CPU degrades gracefully; over-subscribing RAM does not.</li>
+    <li><b>Disk:</b> ~40 GB per full VM, far less with linked clones (all seats share one base image — the normal
+      way to make many seats).</li>
+  </ul>
+  <p>Proven host class: an <b>HP Pro Tower 290 G9</b> (Intel i3-13100, 32 GB) runs a comfortable multi-seat kit.</p>
+
+  <h3><span class="sn">S11</span>Shield 11 landmines</h3>
+  <ul>
+    <li><b>2 vCPUs hang the guest (VirtualBox bug #799).</b> Use 4. (Also 6 hangs; 1/3/4/5/7 are fine.)</li>
+    <li><b>The VM must be Pro, not Home</b> — Home can't host Remote Desktop.</li>
+    <li><b>The seal is client-side, no <code>.rdp</code> files</b> — set it in the <code>mstsc</code> GUI on the
+      Win10 box.</li>
+    <li><b>Guest never sleeps</b> — Modern Standby drops the RDP session.</li>
+    <li><b>Browser graphics-acceleration OFF</b> in the VM — the ugly-web-text fix.</li>
+    <li><b>VRDP ≠ RDP</b> — leave VirtualBox's VRDP off; use the guest's own Windows Remote Desktop.</li>
+    <li><b>Rename each clone</b> — duplicate NetBIOS names clash on the network.</li>
+    <li><b>MAC-block the hardware MAC, not a clone</b> — a reset reverts to hardware MAC.</li>
+    <li><b>Gateway blank + static on Router 2's WAN</b> — DHCP hands back a working gateway and the airgap dies.</li>
+    <li><b>Fleet is static with blank gateway and IPv6 off, on BOTH adapters</b> — DHCP renewal or a live Wi-Fi
+      NIC re-opens the internet.</li>
+    <li><b>RAM is a cliff.</b> Don't sell a seat count the host's physical RAM can't hold.</li>
+  </ul>
+</section>
+
+<!-- ========================= APPENDICES ========================= -->
+<section class="part">
+  <p class="plabel">Appendices</p>
+  <h2 class="part-title">Reference</h2>
+  <div class="part-rule"></div>
+  <p class="part-intro">The exact recipes and field values, pulled out so they're one place to look during a
+  build.</p>
+
+  <h3><span class="sn">A</span>Clean-install &amp; Rufus quick recipe (Repurpose)</h3>
+  <ol>
+    <li>In <b>Rufus</b>, choose <b>Download</b> and pull the official <b>Windows 10 22H2 x64</b> ISO.</li>
+    <li>Check the target's firmware: <code>msinfo32</code> → <b>BIOS Mode</b>. <b>UEFI → Partition scheme GPT</b>
+      (NTFS is selected automatically for the large install image).</li>
+    <li>Write the USB. The <b>"Revoked UEFI bootloader"</b> warning is normal on a genuine current MS ISO — OK
+      it. If the target later shows <b>"Security Violation,"</b> temporarily disable Secure Boot in its firmware.</li>
+    <li>Boot the target from USB. Delete all existing partitions → one block of <b>Unallocated Space → Next</b>
+      (bare clean install).</li>
+    <li>At the <b>"Windows User Experience"</b> screen, tick <b>Create a local account</b> + <b>Disable data
+      collection</b> — this bakes the clean local admin with no Microsoft account.</li>
+    <li>The license reactivates itself — it's tied to the hardware (UEFI firmware + Microsoft's servers), not
+      the drive.</li>
+  </ol>
+
+  <h3><span class="sn">B</span>Network settings reference (exact fields)</h3>
+  <p class="subkick">Repurpose — the frozen appliance</p>
+  <table>
+    <thead><tr><th style="width:170px">Field</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><b>IPv4</b></td><td>"Use the following IP address" — a fixed address in the LAN's range, outside the DHCP block.</td></tr>
+      <tr><td><b>Subnet mask</b></td><td><code>255.255.255.0</code> (or exactly what <code>ipconfig /all</code> showed).</td></tr>
+      <tr><td><b>Default gateway</b></td><td><b>Blank.</b> This is the airgap.</td></tr>
+      <tr><td><b>DNS</b></td><td>Blank.</td></tr>
+      <tr><td><b>IPv6</b></td><td>Untick "Internet Protocol Version 6 (TCP/IPv6)".</td></tr>
+      <tr><td><b>Adapters</b></td><td>Do all of the above on <b>every</b> adapter — Ethernet and Wi-Fi.</td></tr>
+    </tbody>
+  </table>
+  <p class="subkick">Shield 11 — the two-router kit</p>
+  <table>
+    <thead><tr><th style="width:170px">Device</th><th>Setting</th></tr></thead>
+    <tbody>
+      <tr><td><b>Router 2 · WAN</b></td><td><b>Static</b>, in the range the ISP/edge handed the host; <b>gateway field BLANK.</b> (The one non-default setting in the whole kit.)</td></tr>
+      <tr><td><b>Router 2 · LAN</b></td><td>Leave default — it auto-renumbers to a non-overlapping range (the WAN-to-LAN rule). DHCP to the fleet stays on.</td></tr>
+      <tr><td><b>Edge router</b></td><td>Default DHCP/NAT. Add one rule: <b>MAC-block Router 2's WAN hardware MAC</b> from the internet.</td></tr>
+      <tr><td><b>Win11 host</b></td><td>Normal DHCP from the edge router (it's online by design — it runs the avatars).</td></tr>
+      <tr><td><b>Avatars (VMs)</b></td><td>Bridged; own address via DHCP (they reach the web; that's the point).</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="sn">C</span>RDP settings reference (every checkbox)</h3>
+  <p>Set on the <b>Win10 client</b>, in <code>mstsc</code> → <b>Show Options → Local Resources</b> (no
+  <code>.rdp</code> files):</p>
+  <table>
+    <thead><tr><th style="width:230px">Control</th><th>Setting</th></tr></thead>
+    <tbody>
+      <tr><td><b>Local devices &amp; resources</b></td><td>Uncheck <b>Clipboard</b>, uncheck <b>Printers</b>.</td></tr>
+      <tr><td><b>More… (same panel)</b></td><td>Uncheck <b>Drives</b>, <b>Video capture devices</b>, <b>Other supported PnP devices</b>.</td></tr>
+      <tr><td><b>Remote audio (Settings…)</b></td><td>"Play on this computer"; "Do not record."</td></tr>
+      <tr><td><b>Keyboard</b></td><td>"Apply Windows key combinations: On the remote computer (full screen only)."</td></tr>
+    </tbody>
+  </table>
+  <p>Inside the VM, once per avatar: <b>Settings → System → Remote Desktop → On.</b> Then <code>ipconfig</code>
+  in the VM gives the IPv4 the Win10 box connects to.</p>
+
+  <h3><span class="sn">D</span>The laws — build discipline</h3>
+  <ul>
+    <li><b>Everything online happens before the freeze</b> (Repurpose). A frozen box can't fetch later.</li>
+    <li><b>The gateway field stays blank, static not DHCP</b> (both routes' airgap). DHCP re-opens the road.</li>
+    <li><b>Two independent locks on Shield 11</b> — config (blank gateway) <i>and</i> the hardware-MAC block.</li>
+    <li><b>Stock gear, nothing proprietary, offline-first</b> — the kit's whole appeal is that it's all
+      ordinary hardware with one setting changed.</li>
+    <li><b>Build it with your AI</b> — the lowered skill barrier is the product; write every step as "do this,
+      see that," exact field and exact value.</li>
+  </ul>
 </section>
 
 </body>
