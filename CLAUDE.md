@@ -31,6 +31,9 @@ session. If he pasted it, do what it says.
 
 ## ⚙ SELF-HEAL PROTOCOL — the rule that keeps this file working
 
+*In effect since 2026-12-13 — the split from a ~167 KB append-only archive, validated by two cold-agent
+orientation passes (both ORIENTED). The first entry under this regime is at the top of `HISTORY.md`.*
+
 This file fails the moment it grows into an archive nobody reads (it had ballooned to ~167 KB; that's
 why continuity kept breaking). **Keep it lean. The maintenance verb is "promote current / evict
 superseded," never "append + annotate."** When you finish work that changes the project state:

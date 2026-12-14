@@ -18,6 +18,21 @@
 
 ---
 
+## Evicted / dated entries (newest first)
+
+### 2026-12-13 — the self-healing CLAUDE.md system went into effect  *(first entry under the new regime)*
+
+The front door (`CLAUDE.md`) was split from a ~167 KB append-only archive into a lean ~2,600-word front
+door + this archive + the `START HERE - paste on resume.md` resume prompt, governed by the new
+**SELF-HEAL PROTOCOL** (promote current / evict superseded; never append-and-annotate; keep the front
+door short). Validated the same day by **two independent cold-agent orientation passes** — each read
+only the live front door and came away **ORIENTED**, correctly stating the mission, the active track
+(Track 2 / Double-Duty VM Taster / RDP-into-VM), the single next action (prove two simultaneous RDP
+seats), and the open items; their small fixes were applied (commits `339fa60`, `be215f3`). From here
+on, new dated entries append **above this one**; the frozen pre-restructure snapshot is below.
+
+---
+
 # CLAUDE.md — Windows10_Refurbishing  *(frozen snapshot, 2026-12-13)*
 
 **Written by Claude, for Claude.** Read this first if you're resuming or picking up this repo. It's
