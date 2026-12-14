@@ -55,37 +55,46 @@
   <div class="dev">
     <h2>The Internet / ISP → Edge Router</h2>
     <p>The site's normal gateway to the internet: the ISP feed comes in its WAN, its LAN feeds the switch,
-    and it hands out addresses in <b>whatever range your provider uses</b> <span class="exnote">(yours, not
-    a value this kit picks)</span>. Its one special job here is the <b class="navy">second, reset-proof
-    lock</b>: it's set to <b>MAC-block the bridge router's hardware WAN address</b>, so even a factory-reset
-    of the bridge — which would wipe the blank-gateway trick — still can't win back a road to the internet.</p>
+    and it runs the DHCP for the host side — handing out addresses in <b>whatever range your provider uses</b>
+    <span class="exnote">(yours, not a value this kit picks)</span>. It gives a <b>separate address to the
+    Windows&nbsp;11 host AND to each VM</b> — every VM looks like its own machine on the wire, so each gets its
+    own lease. <b class="navy">Router&nbsp;2's one WAN static address is derived from the range this DHCP hands
+    the Win&nbsp;11 host</b>: you read that range and place the WAN static in it. Its one special job here is
+    the <b class="navy">second, reset-proof lock</b>: it's set to <b>MAC-block the bridge router's hardware
+    WAN address</b>, so even a factory-reset of the bridge — which would wipe the blank-gateway trick — still
+    can't win back a road to the internet.</p>
   </div>
 
   <div class="dev">
     <h2>The Switch</h2>
     <p>The local junction that ties together the edge router, the Windows&nbsp;11 host, and the bridge
-    router's WAN — all on the one <b>host-side network</b>. Its role is to <b class="navy">carry all the
-    Remote Desktop traffic locally</b>, so that heavy video + audio + input stream never climbs up to the
-    edge router (offload), and to let the MAC-block above be a hard ban without ever cutting the fleet off
-    from the VMs — that local traffic never reaches the box doing the blocking.</p>
+    router's WAN — all on the one <b>host-side network</b>. Its purpose is to <b class="navy">split the VMs'
+    traffic</b>: the heavy back-and-forth between the VMs and the fleet (the remote-desktop stream) stays
+    local on the switch, so the <b>ISP/edge LAN never has to needlessly route it</b> — only the VMs' actual
+    internet traffic goes up to the edge router. (It also lets the MAC-block above be a hard ban without ever
+    cutting the fleet off from the VMs — that local traffic never reaches the box doing the blocking.)</p>
   </div>
 
   <div class="dev">
     <h2>The Windows 11 Host <span class="ip">· an address in the host range, by DHCP</span></h2>
     <p>One capable Windows&nbsp;11 <b>Pro</b> PC that plugs into the switch and takes an address by DHCP in
     <b>whatever range the edge network uses</b> <span class="exnote">(example only — could be a 192, a 10,
-    or anything your site runs)</span>. Its only role is to <b class="navy">run the virtual machines</b>;
-    how many it can run is set by its RAM (~5–6&nbsp;GB each). Nobody browses on the host itself — it's the
-    engine that runs the disposable avatars.</p>
+    or anything your site runs)</span>. It <b class="navy">runs the virtual machines</b>; how many it can run
+    is set by its RAM (~5–6&nbsp;GB each). It can play a <b class="navy">dual role</b>: be the group's
+    lead/best workstation for a primary user AND, at the same time, <b>quietly host a number of VMs under its
+    hood</b> — they run with no windows of their own, so the person working on it is never disturbed by the
+    fleet's activity. The one condition is RAM: it must cover that user's own work <b>plus</b> ~6&nbsp;GB per
+    hidden VM.</p>
   </div>
 
   <div class="dev">
     <h2>The Windows 11 Pro VMs <span class="ip">· their own addresses in the same host range</span></h2>
-    <p>Virtual machines inside the host, each set to <b>Bridged</b> so each takes its <b>own address in the
-    same range as the host</b> <span class="exnote">(handed out automatically — you don't assign them)</span>.
-    These are the <b class="navy">disposable, internet-facing avatars</b>: each one actually renders the web
-    and absorbs all the risk. One VM per simultaneous user; if one is ever infected you throw it away and
-    re-clone a fresh one in minutes, and the Win&nbsp;10 jewels are never touched.</p>
+    <p>Virtual machines inside the host, but each one <b>acts like a completely independent computer — its
+    own IP address and everything</b>, oblivious of the main PC and the other VMs. As far as a VM is
+    concerned, <b>it's its own PC</b> <span class="exnote">(its address is handed out automatically — you
+    don't assign it)</span>. These are the <b class="navy">disposable, internet-facing avatars</b>: each one
+    actually renders the web and absorbs all the risk. One VM per simultaneous user; if one is ever infected
+    you throw it away and re-clone a fresh one in minutes, and the Win&nbsp;10 jewels are never touched.</p>
   </div>
 
   <div class="dev">
@@ -105,8 +114,16 @@
     Windows-only program. In the kit they're <b>plain DHCP clients</b> on the bridge router's LAN (the
     opposite range the router auto-assigned), so there is <b>no per-box network surgery</b>. The user sits
     here and runs <b>Remote Desktop (<code>mstsc</code>, TCP&nbsp;3389)</b> to drive a VM — browsing safely
-    through the avatar while the box itself has <b>literally no route to the internet</b>.</p>
+    through the avatar while the box itself has <b>literally no route to the internet</b>. To set up each
+    session you point <code>mstsc</code> at a specific VM, so <b class="navy">that VM's address has to be
+    known</b> — you read it in the VM (<code>ipconfig</code>) and that's the number its Win&nbsp;10 box
+    connects to.</p>
   </div>
+
+  <p class="exnote" style="margin:-4px 2px 14px;"><b style="font-style:normal;">Long-term tip:</b> because
+  those VM addresses come by DHCP, a lease can occasionally move and break a saved RDP target — reserving
+  each VM's address (a DHCP reservation) is an option worth considering for long-term use, so the target
+  never shifts.</p>
 
   <div class="final">
     <span class="k">The rule — the kit asks you for exactly one thing:</span>

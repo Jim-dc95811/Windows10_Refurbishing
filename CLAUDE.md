@@ -316,8 +316,9 @@ remaining step before the multi-seat manual section.
 - **⭐ THE SYSTEM SUMMARY = THE TRIPLET (Jim, 2026-12-14):** once the device summary is finished, the THREE —
   (1) the system drawing, (2) the signal-flow trace, (3) the device summary — are **merged into one document
   known as the "System Summary."** Don't merge until the device summary is done.
-  **Device-summary edits are collected one at a time and applied ALL AT ONCE at the end (Jim's workflow).
-  QUEUED edits (not yet applied):** [1] **The switch** — reframe its role: its purpose is to *split the VMs'
+  **Edits 1–5 APPLIED all-at-once 2026-12-14 to `graphics/shield11_device_roles.html` → rendered
+  `Shield11_Device_Summary_final.pdf` (sent to Jim), AWAITING his triplet-status call; if approved, the three
+  merge into the "System Summary." The edits applied:** [1] **The switch** — reframe its role: its purpose is to *split the VMs'
   incoming/outgoing traffic so the ISP/edge LAN doesn't needlessly route it* (current blurb is close but
   RDP-framed; use Jim's VM-traffic-split framing). [2] **The ISP / edge router block** — state that it hands
   out **separate DHCP assignments to the Win 11 master box AND to each VM** (each VM is Bridged = its own MAC
