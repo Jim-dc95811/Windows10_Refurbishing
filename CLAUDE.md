@@ -169,8 +169,15 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   equipment could vary") → Proof. 4 Repurpose + 5 Shield 11 segments + landmines + Appendices A–D. Real
   screenshots wired in from `ref_img/`; the 11 GAP-LIST shots are dashed-gold `.needshot` placeholders. CSS
   carries `.lane.t/.i/.o/.p`, `.needshot`, `img.shot`, the WAN→LAN `.flip` chips. Render from inside `graphics/`.
-  **NEXT: Jim fills the 11 needed screenshots (as PNGs → drop into `ref_img/` by the names the `.needshot`
+  **NEXT: Jim fills the needed screenshots (as PNGs → drop into `ref_img/` by the names the `.needshot`
   boxes imply), then re-render → put the PDF on Drive; then produce the final "Drive files safe to weed" list.**
+- **NEW SECTION (2026-12-14, Jim's call): S·PKT "Packet Analysis — the airgap proven at the wire"** — added to
+  Section Two as the capstone after S·N (+ its TOC row), source-only, NOT re-rendered yet. The proof lane for the
+  airgap was recalibrated this turn: the hollow `ping 8.8.8.8` "General failure" shot is DROPPED; the real proof is
+  Jim's **single Wireshark one-take** (dead-to-WAN probes + unanswered ARP-for-gateway, then ARP reply from the VM +
+  a live TCP-3389 RDP stream = `shield11_packet_capture.png`), plus the money shot. The `ncpa`/Router-2-WAN shots are
+  reframed as **config** shots (the one setting you change), not "proof". Packet section content = Theory/method only;
+  exact packet labels/IPs/hostnames fill from Jim's real capture, NCSI hostnames sourced first — never invented.
 - **⚙ POLISH PASS — DONE (2026-12-14, commit 654a391; 32-pp PDF delivered). Applied a professional-pagination
   package + the verified findings from two cold audit agents.** Source `graphics/win10_technical_reference.html`;
   **render recipe is now IN-REPO at `graphics/render_ref.py`** (Playwright `page.pdf`, Letter; FOOTER-ONLY with
@@ -230,12 +237,18 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   `Win10_RDP_Airgap_Diagram_2_router.jpg` (canonical). (Raw extracts `fg-*`/`bg-*` also committed.)
 - **NEEDED-SCREENSHOTS GAP LIST (mark these as dashed-gold `.needshot` placeholders; Jim supplies as PNGs):**
   R·B: OOBE "I don't have internet/limited setup" · "Who's going to use this PC" local account · Python installer
-  "Add to PATH" ticked · WebView2 install. R·C: `ncpa.cpl` IPv4 blank-gateway (+IPv6 untick) · `ping 8.8.8.8`
-  "General failure" (proof). S·B: VM Remote Desktop → On · `mstsc` Local Resources seal (Clipboard/Printers/
-  Drives/PnP unchecked) · **the VM desktop on the Win10 screen over RDP (money-shot proof)**. S·C: Router 2 WAN
-  Static+blank-gateway. S·D: edge-router MAC-block entry — ✅ IN HAND 2026-12-14 (`ref_img/mac_block_isp_proof.png`,
-  Jim's Zyxel ISP router MAC-denying the Netgear WNR2000v5, proven working). (Others confirmed NOT in the Build
-  Guide or RDP v6 PDFs.)
+  "Add to PATH" ticked · WebView2 install. R·C: `ncpa.cpl` IPv4 blank-gateway (+IPv6 untick) — this is the
+  **config** shot now, NOT "proof". **The `ping 8.8.8.8` "General failure" shot is DROPPED** (Jim, 2026-12-14: a
+  failed ping proves nothing + is ugly — hollow proof). S·B: VM Remote Desktop → On · `mstsc` Local Resources seal
+  (Clipboard/Printers/Drives/PnP unchecked) · **the VM desktop on the Win10 screen over RDP (money-shot proof)**.
+  S·C: Router 2 WAN Static+blank-gateway (config shot). S·D: edge-router MAC-block entry — ✅ IN HAND 2026-12-14
+  (`ref_img/mac_block_isp_proof.png`, Jim's Zyxel ISP router MAC-denying the Netgear WNR2000v5, proven working).
+  **S·PKT (NEW): `shield11_packet_capture.png`** — Jim's single Wireshark capture on the Win10 box, annotated into
+  two phases: (1) failed reach for the outside world (connectivity/DNS probes + unanswered ARP-for-gateway),
+  (2) the ARP reply from the VM + the live TCP-3389 RDP stream to the avatar. ONE take, one clock (Jim's idea,
+  2026-12-14 — the real airgap proof that replaces the ping). **Fill the exact probe hostnames / VM IP / 3389
+  endpoints from his real file; source the Microsoft NCSI probe hostnames before labeling any — do not invent.**
+  (Others confirmed NOT in the Build Guide or RDP v6 PDFs.)
 - **HARVEST-AND-WEED:** as each stray Drive file's substance lands in the reference, note it so Jim gets a final
   weed list. Mined so far: `Repurpose an Old Win10 PC…` (→ R·A/R·B/R·C/App A), `Win 10 App Ideas` (→ R·D),
   `RDP Compatibility Settings` (→ S·B/App C), `Have Your AI Read This First` (→ S·A/S·B/S·E — but KEEP: it's the
