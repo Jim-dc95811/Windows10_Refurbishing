@@ -144,11 +144,14 @@ site — dark navy, Poppins/Inter, cyan/gold/green; two-track hero → fate-of-t
 cards → GitHub-source footer; render-checked desktop+phone, no h-scroll, images load, honest Track-2 claim
 = "can't get permanently infected," NOT phishing-proof). Download buttons point to the Drive folder
 `https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv` (currently UNLISTED =
-anyone-with-link). **OPEN (Jim's hands, not code):** (1) flip GitHub **Pages → Source = Deploy from a
-branch → main → /docs** (the connector can't change repo settings, so the site isn't live until he does);
-(2) confirm that Drive folder is shared "Anyone with link" AND that BOTH anchor-guide PDFs ("Repurpose an
-Old Win10 PC - With Your AI", "Have Your AI Read This First") actually sit in it, since both track buttons
-point at the folder. The Google Drive **"Windows 10 Refurbishing"** folder is the deliverables home.
+anyone-with-link). **✅ SITE IS LIVE** at `https://jim-dc95811.github.io/Windows10_Refurbishing/` — Jim
+flipped Pages → Source = main → /docs; confirmed live 2026-12-13. **Do NOT re-list the Pages flip as an
+open item** (a resuming Claude did, from this stale note — the site has been live for days). **Drive
+deliverables folder verified 2026-12-13:** both anchor-guide PDFs ("Repurpose an Old Win10 PC - With Your
+AI" + "Have Your AI Read This First") ARE present (8 files total, incl. `RDP Compatibility Settings
+v5.pdf`). Residual only-if-convenient: confirm the folder's sharing is actually "Anyone with link" (the
+site's download buttons point at it). The Google Drive **"Windows 10 Refurbishing"** folder is the
+deliverables home.
 Track 2's multi-seat (one VM per Win10 via VirtualBox **linked clones**) is being proven on the bench.
 
 ## WHO THIS IS FOR — the target market  ·  LOCKED (Jim, 2026-12-13)
