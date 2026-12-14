@@ -252,7 +252,7 @@
       <tr><td><b>WAN / LAN</b></td><td>A router's outside port (WAN, toward the internet) and its inside network (LAN, the local devices).</td></tr>
       <tr><td><b>fleet</b></td><td>The group of Windows 10 machines behind Router 2 in a Shield 11 kit — the boxes that drive the avatars.</td></tr>
       <tr><td><b>gateway</b></td><td>The address a device sends traffic to when the destination is off its own subnet — its "road out." <b>Blank it and there is no road.</b></td></tr>
-      <tr><td><b>DHCP</b></td><td>The service that hands out IP addresses automatically. The edge router runs it; the fleet gets addresses from it or from Router 2.</td></tr>
+      <tr><td><b>DHCP</b></td><td>The service that hands out IP addresses automatically. The edge router runs it for the host side (the Win11 host and each VM); the fleet gets its addresses from <b>Router 2</b> only.</td></tr>
       <tr><td><b>NAT</b></td><td>Network Address Translation — the default router behavior that hides a LAN behind one WAN address.</td></tr>
       <tr><td><b>MAC address</b></td><td>A network card's permanent hardware identity. The edge router can block a device by its MAC — the Shield 11 reset-failsafe.</td></tr>
       <tr><td><b>OOBE</b></td><td>Out-Of-Box Experience — the Windows first-boot setup screens.</td></tr>
@@ -316,8 +316,10 @@
   </table>
   <div class="law"><span class="k">The one shared invariant</span>Both routes rest on the same trick — a
   machine with <b>no route to the internet</b> can't be reached from it. Repurpose achieves that by freezing
-  the box offline; Shield 11 achieves it with a <b>dead-end gateway</b> (a static address whose gateway field
-  is left blank, so there is no road off its own subnet). Host-enforced, not a firewall rule to trust. Past
+  the box offline (its own NIC gets a static address with a blank gateway, or no network at all); Shield 11
+  achieves it with a <b>dead-end gateway on Router 2's WAN</b> (a static WAN address with the gateway field
+  left blank), walling the whole fleet behind that router off from the internet while the Win10 boxes stay
+  ordinary DHCP clients. Either way it's enforced in the configuration, not trusted to a firewall rule. Past
   that single idea, the two routes diverge completely.</div>
 
   <h3><span class="sn">A3</span>Who this is for</h3>
@@ -604,7 +606,8 @@
   <ul>
     <li><b>CPUs: 4. Never 2 or 6</b> — see the LAW box below.</li>
     <li><b>Network: Bridged Adapter</b> pointed at the host's active LAN adapter, so the VM gets its own address
-      on the same network as the fleet. (Shut the VM down to change it, then start again.)</li>
+      on the same network as the <b>host</b> (the host-side range) — the opposite range from the fleet, which sits
+      behind Router 2. (Shut the VM down to change it, then start again.)</li>
     <li><b>Guest never sleeps</b> (Modern Standby drops the RDP session); <b>browser graphics-acceleration OFF</b>
       in the VM (the fix for ugly, smeared web text over RDP).</li>
     <li><b>Many seats:</b> make a VirtualBox <b>linked clone</b> per seat (they share one base disk), each set
@@ -708,9 +711,9 @@
 
   <p class="lane p">Proof of Operation</p>
   <p>A Win10 box behind Router 2 can open an RDP session to a VM, but <code>ping 8.8.8.8</code> from that box
-  <b>fails</b> — reaches the avatars, reaches nothing beyond. <i>(If the fleet can't open RDP to a VM at all,
-  the router isn't routing to its WAN subnet without a gateway — use a verified model.)</i></p>
-  <div class="needshot"><b>Screenshot needed —</b> a fleet box with a live RDP session to a VM <i>and</i> <code>ping 8.8.8.8</code> failing, side by side.</div>
+  <b>fails</b> — a quick functional check: it reaches the avatars, nothing beyond. <i>(If the fleet can't open
+  RDP to a VM at all, the router isn't routing to its WAN subnet without a gateway — use a verified model.)</i>
+  The proof at the wire is the packet capture in <b>S·PKT</b>.</p>
 
   <!-- S·D -->
   <h3 class="pgtop"><span class="sn">S·D</span>The hardening (switch + MAC failsafe)</h3>
@@ -718,9 +721,9 @@
 
   <p class="lane t">Theory of Operation</p>
   <p>Two additions turn the airgap into the hardened build. A <b>plain switch</b> between the edge router and the
-  two devices it feeds (the Win11 host and Router 2) keeps all the RDP traffic <b>switch-local</b> — the heavy,
-  redundant fleet↔avatar stream (web content in, rendered screen back out) never climbs to the edge router,
-  cutting its load by roughly half. A <b>MAC block</b> is the second, independent lock: the edge router blocks
+  two devices it feeds (the Win11 host and Router 2) keeps the heavy fleet↔avatar <b>RDP stream</b> (rendered
+  screen out, input back) <b>switch-local</b>, so it never needlessly climbs to the edge router — which then
+  only ever carries the avatars' <b>actual internet traffic</b>. A <b>MAC block</b> is the second, independent lock: the edge router blocks
   Router 2's WAN hardware MAC from the internet, so even a factory-reset Router 2 (which reverts its WAN to
   DHCP) still gets no route out. Two locks — config <i>and</i> MAC — both must fail for the fleet to reach the
   internet.</p>
@@ -814,11 +817,12 @@
   <p class="lane t">What the capture shows — two phases, one timeline</p>
   <ul>
     <li><b>Reaching out, going nowhere.</b> On link-up the box runs its connectivity checks and tries to find a way
-      off its own subnet: DNS queries that get no answer, and it <b>ARPing for the gateway over and over with no
-      reply</b> — the dead-end gateway, shouting into the void. Nothing ever egresses.</li>
-    <li><b>Reaching the avatar, instantly.</b> Moments later an <b>ARP reply comes back from the VM's own MAC</b>, and
-      a <b>TCP&nbsp;3389 (RDP) stream to the avatar's LAN address</b> opens and flows steadily — the real workload,
-      carried entirely inside the sealed subnet.</li>
+      off its own subnet. It reaches its gateway — Router 2's LAN — fine (that ARP <i>is</i> answered), but Router 2
+      has nowhere to forward the traffic (its WAN gateway is blank), so the <b>DNS and connectivity probes get no
+      answer</b> and <b>nothing ever egresses to the internet</b>. The dead end is one hop upstream, at Router 2.</li>
+    <li><b>Reaching the avatar, instantly.</b> Moments later a <b>TCP&nbsp;3389 (RDP) stream to the avatar's
+      address</b> opens and flows steadily (reached through Router 2) — the real workload, carried without ever
+      touching the internet.</li>
   </ul>
 
   <div class="law"><span class="k">What this proves — and what it doesn't</span>It proves isolation <i>at the wire</i>
@@ -828,9 +832,9 @@
 
   <p class="lane p">Proof of Operation</p>
   <div class="needshot"><b>Screenshot needed —</b> Jim's single Wireshark capture on the Win10 box, annotated into its
-  two phases: (1) the failed reach for the outside world (connectivity/DNS probes + unanswered ARP-for-gateway), and
-  (2) the ARP reply from the VM and the live TCP&nbsp;3389 RDP stream to the avatar. → <code>ref_img/shield11_packet_capture.png</code>.
-  <br><b>Fill from the real capture, do not invent:</b> the exact probe hostnames, the VM's LAN IP, and the port-3389
+  two phases: (1) the failed reach for the outside world (connectivity/DNS probes with no answer — the gateway, Router 2,
+  is reached but has no road out), and (2) the live TCP&nbsp;3389 RDP stream to the avatar. → <code>ref_img/shield11_packet_capture.png</code>.
+  <br><b>Fill from the real capture, do not invent:</b> the exact probe hostnames, the VM's address, and the port-3389
   endpoints come from Jim's file; the exact Microsoft NCSI probe hostnames get sourced before any are labeled.</div>
 </section>
 

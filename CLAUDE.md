@@ -174,10 +174,27 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
 - **NEW SECTION (2026-12-14, Jim's call): S·PKT "Packet Analysis — the airgap proven at the wire"** — added to
   Section Two as the capstone after S·N (+ its TOC row), source-only, NOT re-rendered yet. The proof lane for the
   airgap was recalibrated this turn: the hollow `ping 8.8.8.8` "General failure" shot is DROPPED; the real proof is
-  Jim's **single Wireshark one-take** (dead-to-WAN probes + unanswered ARP-for-gateway, then ARP reply from the VM +
-  a live TCP-3389 RDP stream = `shield11_packet_capture.png`), plus the money shot. The `ncpa`/Router-2-WAN shots are
+  Jim's **single Wireshark one-take** (the fleet box reaches its gateway — Router 2's LAN, ARP ANSWERED — but its
+  DNS/connectivity probes get no answer and die at Router 2's blank WAN gateway = nothing egresses; then a live
+  TCP-3389 RDP stream to the avatar = `shield11_packet_capture.png`), plus the money shot. **⚠ CORRECTED 2026-12-14
+  (audit): the fleet box's gateway ARP SUCCEEDS (its gateway is Router 2, which exists) — the "unanswered gateway ARP /
+  shouting into the void" framing was an ENDPOINT-model plant, wrong for the Kit; the dead end is one hop up at Router 2's WAN.** The `ncpa`/Router-2-WAN shots are
   reframed as **config** shots (the one setting you change), not "proof". Packet section content = Theory/method only;
   exact packet labels/IPs/hostnames fill from Jim's real capture, NCSI hostnames sourced first — never invented.
+- **🔎 SUSPICION AUDIT — DONE (2026-12-14). Jim: the System Summary is the vetted good-known; the big technical
+  reference is suspect — hunt plants of previous (endpoint/flat-topology) designs. Lead + a cold general-purpose
+  agent both audited; findings merged, all verified, FIXED + re-rendered (34pp).** The real plants were the OLD
+  endpoint/flat-network model leaking into Shield 11 (Track 2): **[A1]** S·A said the VM lands "on the same network
+  as the fleet" → fixed to the **host** range (opposite the fleet, which is behind Router 2); **[A2]** S·PKT said the
+  fleet box "ARPs its gateway with no reply" → fixed: its gateway IS Router 2 (ARP answered), the dead end is one hop
+  up at Router 2's WAN; **[M1]** §0.2 glossary said the fleet gets DHCP "from the edge or Router 2" → fixed to **Router 2
+  only** (edge DHCP would mean no airgap); **[M2]** S·D said "(web content in…) never climbs to the edge" → fixed (web
+  traffic DOES go up; only the RDP stream stays switch-local; dropped the unvetted "halves the load"); **[N1]** A2 "one
+  shared invariant" law → now explicit the Shield-11 dead-end gateway is **on Router 2's WAN**, fleet stays DHCP; **[F2]**
+  S·C proof dropped the killed `ping` screenshot → points to S·PKT. **CONFIRMED CORRECT (not touched):** S·C airgap,
+  App B Shield-11 DHCP table, WAN-to-LAN chips, MAC-block, sizing, and the Track-1 endpoint airgap correctly scoped to
+  Repurpose only. Delivered `Win10_System_Technical_Reference_audited.pdf`. (Lesson: the endpoint-vs-bridge airgap is the
+  single most-planted confusion — the fleet is plain DHCP behind Router 2; the airgap is at Router 2's WAN, never on the box.)
 - **⚙ POLISH PASS — DONE (2026-12-14, commit 654a391; 32-pp PDF delivered). Applied a professional-pagination
   package + the verified findings from two cold audit agents.** Source `graphics/win10_technical_reference.html`;
   **render recipe is now IN-REPO at `graphics/render_ref.py`** (Playwright `page.pdf`, Letter; FOOTER-ONLY with
@@ -244,8 +261,9 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   S·C: Router 2 WAN Static+blank-gateway (config shot). S·D: edge-router MAC-block entry — ✅ IN HAND 2026-12-14
   (`ref_img/mac_block_isp_proof.png`, Jim's Zyxel ISP router MAC-denying the Netgear WNR2000v5, proven working).
   **S·PKT (NEW): `shield11_packet_capture.png`** — Jim's single Wireshark capture on the Win10 box, annotated into
-  two phases: (1) failed reach for the outside world (connectivity/DNS probes + unanswered ARP-for-gateway),
-  (2) the ARP reply from the VM + the live TCP-3389 RDP stream to the avatar. ONE take, one clock (Jim's idea,
+  two phases: (1) failed reach for the outside world (connectivity/DNS probes with no answer — the gateway, Router 2,
+  is REACHED/ARP answered but has no road out, so traffic dies at Router 2's blank WAN gateway),
+  (2) the live TCP-3389 RDP stream to the avatar. ONE take, one clock (Jim's idea,
   2026-12-14 — the real airgap proof that replaces the ping). **Fill the exact probe hostnames / VM IP / 3389
   endpoints from his real file; source the Microsoft NCSI probe hostnames before labeling any — do not invent.**
   (Others confirmed NOT in the Build Guide or RDP v6 PDFs.)
