@@ -1,0 +1,1299 @@
+# HISTORY.md — Windows10_Refurbishing archive
+
+> **What this is.** The dated session logs, dead-end branches, superseded framings, and deep build
+> detail that used to live in `CLAUDE.md`. It was moved here on 2026-12-13 so the front door
+> (`CLAUDE.md`) could become small enough to actually read every session. **Nothing was deleted — it's
+> all below, verbatim.** Current truth lives in `CLAUDE.md`; dig here only when you need the history or
+> the detail behind a decision.
+>
+> **How this file grows (the self-heal loop):** when something in `CLAUDE.md` becomes superseded or
+> historical, it gets **moved here**, appended under a dated heading at the TOP of this note (newest
+> first), not annotated-in-place in the front door. Below the line is the full frozen pre-restructure
+> `CLAUDE.md` (2026-12-13) — the starting archive.
+>
+> **Dead branches captured below (superseded by "Track 2 = RDP into a bridged Win11 VM"):** the whole
+> go2rtc / MJPEG / Party PC / Shield 11 browser-broadcast grind; the Video Cabinet; the Owned Canvas /
+> Switchboard-and-Sausage / Royal-Maker security explorations; the "two flavors" and as-written NETWORK
+> SPINE framings; the full UDE build log. Real reasoning, not current build — read as history.
+
+---
+
+# CLAUDE.md — Windows10_Refurbishing  *(frozen snapshot, 2026-12-13)*
+
+**Written by Claude, for Claude.** Read this first if you're resuming or picking up this repo. It's
+the fast orientation AND the list of holes not to fall in twice. Keep it decodable by a future
+Claude (possibly a different model) reading it cold. Public — keep it public-safe (no
+employer/agency names; Jim's own name and GitHub handle are fine).
+
+> **Standalone. No ties to any other repository.** This repo stands on its own — no git links, no
+> shared sources, nothing points back at any other project. The rules and knowledge below were
+> carried in and made native here on purpose (duplicated, not linked — divergent futures are fine);
+> never replace them with a "see the other repo" pointer. (Jim, 2026-12-07.)
+
+> **⚙ YOUR HANDS ARE FREE (Jim, 2026-12-07) — do NOT invent or inherit a phantom restriction.**
+> Jim's explicit fear: a future Claude telling him "per your rule I wasn't allowed to use JavaScript
+> / PowerShell / X, so I had to improvise this lame way" — a rule he NEVER made. Use whatever is the
+> *right* tool: JavaScript, PowerShell, Python, native code, a shell one-liner — anything. If you
+> catch yourself citing a "rule" as the reason you did something the worse way, that's the tell that
+> you've drifted; stop and use the right tool. The ONLY real constraints are design facts, not tool
+> bans: **offline/airgap fit** (vendor pieces ahead of time — doesn't limit what you build with),
+> **public-safe** (no employer/agency names), **clean not patchwork**, and the ordinary
+> safety/security guardrails. Everything else is the GC's (your) call.
+
+---
+
+## 🚨 FRESH CLAUDE? STOP — 60 SECONDS BEFORE YOU ACT.
+
+You just arrived from a **compaction summary. It made you feel oriented. You are not.** A summary
+over-weights whatever the last session was doing and will hand you the framing backwards. Jim's #1
+pain across all his projects is a resuming Claude who acts bold on half a memory. **Slow is
+correct.** Three moves, in order, before you write or publish anything:
+
+1. **Read the real sources, in full** — this whole CLAUDE.md (not a skim), then the **TWO-TRACK
+   STRUCTURE** section just below and the **two anchor guides** it names (`Repurpose an Old Win10 PC
+   - With Your AI` for Track 1, `Have Your AI Read This First` for Track 2). Read deeper docs
+   (`Win 10 App Ideas.md`, the field-guide PDF) only for the track your task is on. The summary is
+   not a substitute for any of them.
+2. **Trust the live repo over the summary.** The files on disk + this file win over any recap,
+   every time.
+3. **Honor the framing rules below before you phrase anything** — above all, **avoid the word
+   "refurbish"** in the message (the repo is named that; the pitch isn't — see below).
+
+Everything under this banner is the depth behind those moves.
+
+## How to come up to speed — the method (learned the hard way, across Jim's projects)
+
+1. **Distrust the summary.** A compaction/auto-summary *feels* like knowledge but over-weights the
+   last task and will state the mission backwards. The live files win.
+2. **Read, don't skim.** The answer to the question you're about to ask Jim is usually already
+   written in this file or the catalog. Reading is not skimming.
+3. **Understand a thing before you work on it.** If you can't explain its basic workings from the
+   ground up, you can't improve it yet — stop and learn it first. (Jim's rule, earned: a resuming
+   Claude once started writing a manual for a system before it understood how the system worked.)
+4. **Verify against the live thing, not your memory.** Ask Jim for the real file or a screenshot;
+   diff a working case against a broken one — the difference is the one variable.
+5. **Bank as you go.** Compaction is a time bomb. Write durable notes *here* incrementally and
+   commit them; don't hold understanding only in your context window, or it dies with the next
+   summary and the next Claude re-derives it from scratch. **What you write here becomes the next
+   Claude's starting truth** — a confident wrong line corrupts the continuity. Earn it, then write it.
+
+---
+
+## What this is (one breath)
+
+The home for the **Windows 10 "Slow Club"** idea: the wave of working computers that **failed the
+Windows 11 hardware test** — no TPM 2.0, or a CPU older than Intel's 8th generation (2018) — and
+got stranded on end-of-life Windows 10. Not slow, not broken; they just can't run Eleven. Taken
+**offline, frozen, and given one job,** each becomes a cheap, dependable, single-purpose appliance
+— a **"Claude broadcaster":** its own Wi-Fi hotspot serving info to any phone by QR, with no app,
+no internet, no cloud, no fees.
+
+That offline kiosk is only **one of two TRACKS** this project runs. **Read the TWO-TRACK STRUCTURE
+immediately below first** — it is the project's spine and it organizes everything else, including the
+older **THE NETWORK SPINE** (network lineage) and **two flavors** sections that follow (those are earlier
+framings of the same idea; the two tracks are the current, authoritative one).
+
+## ⭐ THE TWO-TRACK STRUCTURE — the project's spine (orient here FIRST)
+
+*(Jim, 2026-12-12 — the frame that solidifies everything. The project's ideas kept leapfrogging each
+other and a resuming Claude couldn't tell current from historical. This section fixes that. It
+supersedes and organizes the older "two flavors" / NETWORK SPINE sections below — read it before them.)*
+
+**The whole project is TWO TRACKS, split by one clean axis: the fate of the drive.** A person with a
+stranded Win10 PC picks ONE, by what they want to do with the machine:
+
+- **TRACK 1 — REPURPOSE (wipe the drive).** Erase Windows 10, clean-install, freeze it offline, and
+  give the machine ONE purpose-built job — a map appliance, an info kiosk, a signage/display box, a
+  dedicated tool. The old setup is gone; the hardware gets a fresh single-job life, safe because it's
+  offline and frozen. **Anchor guide: `Repurpose an Old Win10 PC - With Your AI`** (the wipe /
+  clean-install playbook — reset-trap ladder, Rufus clean install, license-survives-the-wipe, then hand
+  off to a generic purpose-built build). *This is the old "SOLO flavor" — and every "what a repurposed
+  box can BE" idea (the UDE, the Claude broadcaster, kiosks) is a Track 1 **payload**, not a separate
+  project.*
+
+- **TRACK 2 — KEEP FROZEN, BEHIND A WIN11 (don't wipe).** Preserve the Win10 **exactly as-is** — all
+  its programs and data untouched — and wall it off behind a **disposable Win11 VM it reaches by RDP**
+  for safe internet. The machine keeps its old job AND gets safe web; the Win10 is airgapped (static IP
+  / dead-end gateway / IPv6 off) and never touches the internet, while the disposable VM takes all the
+  risk. **Anchor guide: `Have Your AI Read This First`** (the VM/RDP build manual) + the Taster build
+  guide, buying chart, airgap diagram. *This is the old "BUDDY flavor," now concretely realized as
+  **RDP into a bridged Win11 VM** — a stock `mstsc` client, no custom broadcast software.*
+
+**One line to carry:** Track 1 = *start the machine over for one new job (wipe)*. Track 2 = *keep the
+machine exactly as it is, make its internet safe (don't wipe)*. The owner picks by intent —
+discard-and-repurpose, or keep-and-shield.
+
+### The lineage — why this was confusing (and now isn't)
+
+The ideas here leapfrogged each other, each bigger than the last — which is exactly what made a
+resuming Claude lose the thread:
+
+1. **A simple idea in another repo.** It started as refurb/clean-install notes inside the **PC P25
+   Appliance** repo — "how to wipe a tired old Win10 laptop clean so it can become the appliance."
+2. **Grew into its own repo.** That became **Windows10_Refurbishing ("the Slow Club")** — repurposing
+   the ~240M Win11-rejected machines into cheap offline appliances.
+3. **Then the ideas kept leapfrogging.** Inside the repo each idea got jumped by a bigger one: the
+   **Claude broadcaster** (Wi-Fi/QR kiosk) → the **UDE / Universal Display Engine** (a browser that
+   renders any file offline — a big build that got far) → and then the UDE itself got **leapfrogged**
+   by the *keep-it-online-safely* ideas: the **Buddy System**, the **Owned Canvas / Screen Whisperer /
+   Switchboard-and-Sausage** security architecture, **Shield 11 / Party PC** browser-broadcast, the
+   **Double-Duty VM Taster**, and finally **RDP into a Win11 VM** (which superseded the whole
+   go2rtc/broadcast grind).
+4. **Now: collapsed into the two tracks.** All of it sorts cleanly under Track 1 or Track 2. Hold the
+   two tracks; don't get lost in the leapfrog pile.
+
+### Where the older big-idea docs now sit (so you don't mistake historical for current)
+
+- **Track 1 payloads** (what a repurposed/offline box can *be* — real, but secondary to the track
+  frame): `Universal Display Engine.md` + the `Universal Display Engine/` build (the UDE — the
+  most-built of these), `Win 10 App Ideas.md` (the broadcaster/kiosk catalog), the appliance/kiosk
+  concepts. A Track 1 box runs **one** of these as its single job.
+- **Track 2's current form = RDP into a bridged Win11 VM.** The earlier Track-2 explorations —
+  proxy-out, the "Take Over" kiosk, `10-11 Buddy System.md`, `The Switchboard and the Sausage.md`,
+  `The Owned Canvas.md`, `middleman.md`, Shield 11 / Party PC browser-broadcast — were the *road* to
+  it and hold useful security reasoning, but the **delivery mechanism is now plain RDP** (Microsoft
+  already solved the hard video+audio+input problem; don't rebuild it). Treat those docs as
+  reasoning/history, not the current build.
+- **Shared, proven infrastructure:** the **dead-end-gateway airgap** (static IP / blank gateway / IPv6
+  off) underpins BOTH tracks' "frozen / safe" claim.
+
+**Current build focus (2026-12-12):** both tracks now have an AI-assist **anchor guide**; the public
+**two-track GitHub Pages site is BUILT + PUSHED** (`docs/index.html`, commit 7ed56f6; styled like the P25
+site — dark navy, Poppins/Inter, cyan/gold/green; two-track hero → fate-of-the-drive split → Track 1
+(wipe) + Track 2 (keep, with the 3 committed images: airgap / double-duty / buying-chart) → Drive download
+cards → GitHub-source footer; render-checked desktop+phone, no h-scroll, images load, honest Track-2 claim
+= "can't get permanently infected," NOT phishing-proof). Download buttons point to the Drive folder
+`https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv` (currently UNLISTED =
+anyone-with-link). **✅ SITE IS LIVE** at `https://jim-dc95811.github.io/Windows10_Refurbishing/` — Jim
+flipped Pages → Source = main → /docs; confirmed live 2026-12-13. **Do NOT re-list the Pages flip as an
+open item** (a resuming Claude did, from this stale note — the site has been live for days). **Drive
+deliverables folder verified 2026-12-13:** both anchor-guide PDFs ("Repurpose an Old Win10 PC - With Your
+AI" + "Have Your AI Read This First") ARE present (8 files total, incl. `RDP Compatibility Settings
+v5.pdf`). Residual only-if-convenient: confirm the folder's sharing is actually "Anyone with link" (the
+site's download buttons point at it). The Google Drive **"Windows 10 Refurbishing"** folder is the
+deliverables home.
+Track 2's multi-seat (one VM per Win10 via VirtualBox **linked clones**) is being proven on the bench.
+
+## WHO THIS IS FOR — the target market  ·  LOCKED (Jim, 2026-12-13)
+
+**This is our target.** The decisive read, agreed with Jim. The key insight: the system has **two
+different people** in it — who *benefits* (has stranded machines + no budget) and who has the *skill*
+to stand it up. They are usually **not** the same person, and that gap **is** the go-to-market: sell to
+the skill-holder, who serves the beneficiaries.
+
+**PRIMARY TARGET — the small-shop deployer.** Computer-repair shops and small local "IT guy" MSPs. They
+already have the skills (VMs, networking, imaging), they already serve small business + schools +
+nonprofits, and the Win10/Win11-reject glut is literally their cheap back-room inventory. They are both
+the channel and the operator — they stand it up and sell it to the beneficiaries below. (Grounded: the
+Win10 end-of-support date, Oct 14 2025, has MSPs scrambling, with refurbished PCs pitched as the bridge;
+old-PC-to-thin-client is a long-known MSP play.)
+
+**THE BENEFICIARIES (the deployer's customers), ranked by fit:**
+- **Small business / small office (5–20 seats)** — strongest fit. Stranded by Win10 EOL, can't afford a
+  whole new fleet; the exact "cheap reject terminals + one badass host → RDP Win11 Pro sessions" case.
+  Live, hot market right now.
+- **Schools / classrooms / training labs** — the decades-proven old-PC-to-thin-client segment (districts
+  converting netbooks, one case saving $136k, vendors long pushing classroom VDI). Many identical cheap
+  seats, no budget, one admin.
+- **Nonprofits / churches / libraries / community centers** — same shape: donated old machines, zero
+  budget, a handful of seats.
+
+**SECONDARY TARGET — the capable DIY self-deployer.** The homelab / YouTube crowd (Jim's own audience),
+and the budget-starved internal champion inside an organization whose IT won't resource the work (this
+project's own origin story). A market of ones, but real — and exactly who the project's "hand it to your
+AI and build it together" approach is written for.
+
+**OUT OF SCOPE — households.** Wrong need (they don't own ~10 PCs, don't need a farm) and wrong skill. A
+rare homelab hobbyist is the only exception.
+
+**THE LEVER that decides how wide this goes:** the **skill barrier is the gate** — standing up a VM host
++ networking + imaging has kept this a pro-only move for 15 years. The project's "build it WITH your AI"
+approach aims straight at lowering that gate, which is what could widen the target from "only MSPs"
+toward "any semi-capable person willing to work at it with an AI." **That lowered barrier — not the tech
+— is the real differentiator.**
+
+---
+
+## Where this came from — THE NETWORK SPINE (read this; it prevents the #1 drift)
+
+> **⚠ Earlier framing — read the TWO-TRACK STRUCTURE above first.** This section frames Track 2 as
+> "proxy the web OUT through the Win11 front-man." That was the ROAD to the current design; the
+> current Track 2 is **RDP into a bridged Win11 VM** (the Win10 renders nothing itself, is airgapped,
+> and drives the disposable VM). Read the network/airgap reasoning here as valid and load-bearing —
+> the dead-end-gateway egress wall underpins both tracks — but map "proxy-out / front-man / Take-Over"
+> onto "RDP into a VM," not onto a live proxy to build.
+
+*(Banked 2026-12-09 after a resuming Claude re-opened a settled topology question and had to be
+corrected twice. This is the conceptual origin the facts-only notes lacked — hold it before you
+reason about the network design at all.)*
+
+**Lineage:** this project was **born inside the Appliance repo** (the P25 appliance) and soon spun
+out into its own standalone repo. The split is the whole key:
+
+- **The parent (Appliance) is built around being PERMANENTLY OFFLINE** — it turns a computer into a
+  *directed device* (one job, frozen, no internet). Offline is its entire premise. The **`.137`
+  dead-end-gateway airgap was born and PROVEN there** (one box; internet egress sealed by a
+  dead-end gateway — host-enforced, so the box has no route off its own subnet). **This repo
+  inherited that egress mechanism intact and settled — it is NOT an open question.**
+- **This repo is the BRANCH for the Win10s that would NOT give up the internet.** Instead of going
+  dark like the parent, they keep using it — but **proxied OUT through a protected front-man (the
+  Win11)**, never touching the web directly.
+
+**So the Buddy flavor's goal is NOT "offline."** It is **"online only through the front-man — never
+direct, and sealed from being reached back."** Take-Over / RDP is one realization: the Win10 drives
+the Win11, renders nothing from the web itself, and the front-man eats the web's risk on its behalf.
+The dead-end gateway + RDP-only exists **to force all internet use through the proxy path** — not to
+kill the internet, but to make the front-man the only door to it.
+
+**THE GUARDRAIL (what the drift was):** the shared-router-LAN + dead-end-gateway topology is the
+**DECIDED** layout — the egress mechanism inherited from the proven parent. **Do NOT re-open it**
+(VLANs, point-to-point, "replace the LAN") as if it were undecided; a resuming Claude did exactly
+that. Split it cleanly:
+- **Inherited-and-proven** = the internet-*egress* airgap (the parent already solved this).
+- **Native-new to this repo and still UNPROVEN** = the **multi-box shape** — several Win10 kiosks +
+  a dirty internet-facing Win11 all on one shared segment → **lateral isolation**, which the
+  appliance never faced because it had no neighbors on its wire. **That lateral question is the real
+  open item the PoC must prove** — not the egress airgap.
+
+**Red-team keepers (2026-12-09, for the PoC proof design — don't re-derive these):** (1) on one
+shared L2 segment the router's "inter-client isolation" only bites if **every box plugs into the
+router's OWN ports** — splice in a dumb switch and Win10↔Win10 traffic never reaches the router to
+be policed; (2) **per-PC Windows Defender is the real lateral wall** — the "three independent walls"
+is honestly one hard wall + two that only cover egress on a shared segment; (3) the proof strip
+tests egress but **NOT Win10↔Win10, NOT IPv6-really-off, NOT the ARP-gateway-spoof path** — add
+those three tests before "nothing crosses" is proven on real hardware.
+
+**External-ingress verdict (2026-12-09, same red-team re-run with the REAL threat model — a random
+public-internet attacker behind their own Zyxel-class NAT; NO insider, NO user-click, NO
+port-forwarding/UPnP/DMZ — because it's all Jim's gear, all trusted):** the attacker **cannot reach a
+box, and the red-team conceded it.** From the internet the site is one WAN IP; the PCs are RFC-1918
+with no inbound mapping, so unsolicited IPv4 is dropped at the router before it ever reaches a PC's
+stack (the per-box Windows default-deny is a second wall it never even tests). The **only** crack was
+inbound IPv6 (NAT doesn't cover v6) — **closed by turning ALL IPv6 off** (Jim's call): every box NIC
+via `DisabledComponents = 0xFF` (the adapter-properties checkbox is NOT enough), **and** at the router
+(no WAN v6 / refuse the delegated prefix / deny inbound v6). The one residual external path is the
+commodity ISP router's **own** firmware / WAN-admin surface — the **universal** home-network baseline
+this design neither creates nor owns (mitigate with a dedicated locked router: WAN admin off, current
+firmware, no cloud daemon; even if it fell, the attacker is only at the LAN edge, still facing per-PC
+default-deny + nothing-listening). Everything else needs the excluded click or insider. **So the
+post-foothold lateral findings above only matter AFTER a foothold this threat model cannot obtain —
+do NOT present the kiosks as internet-exposed; the front door was never openable from the street.**
+PoC verify (one check): from an outside host, scan the WAN IPv4 + any public IPv6 and confirm zero
+inbound reaches a PC (IPv4 near-certain; the v6 scan proves the shutoff took).
+
+## The two flavors — the core mental model (know which one your task is)
+
+> **⚠ This is the EARLIER framing of the two tracks above — read the TWO-TRACK STRUCTURE first.**
+> "Solo flavor" ≈ **Track 1** (a repurposed box renders its own single job offline — the UDE is its
+> payload). "Buddy flavor" ≈ **Track 2**, but its *current* form is **RDP into a Win11 VM**, not the
+> proxy-out/broadcast described below (that was the road to it, now superseded). Kept here for the
+> UDE/Buddy detail; the two tracks are the authoritative frame.
+
+Every stranded Win10 in this repo is handled one of two ways. They share **nothing** but the
+slow-club premise; figure out which flavor your task is before you touch anything.
+
+- **SOLO flavor** — a Win10 **alone** that must render everything **itself, offline**. This is the
+  **Universal Display Engine** (folder `Universal Display Engine/`, hoard `Universal Display
+  Engine.md`): one offline web runtime that opens any file + two box deep-zoom lanes, no internet
+  ever. Closest to the parent Appliance's offline ethos. *Borrow nothing, do it all yourself.*
+  → the big open item here is **packaging** (one obvious `.bat` + `System Files/`); the engine works.
+- **BUDDY flavor** — a Win10 that **hides behind a Win11 front-man** and **proxies the internet out
+  through it** (doc `10-11 Buddy System.md`). Keeps the internet, never touches it directly. Its top
+  tier is the **"Take Over" kiosk** (boot to one button → RDP into the Win11). → the open item here
+  is the **PoC**: prove the lateral-isolation lockdown on real gear (see THE NETWORK SPINE above + the
+  current-state block below). Diagram: `graphics/buddy_security_architecture.html`.
+
+**One line to carry:** Solo = *do it all yourself, offline*. Buddy = *borrow the front-man, proxy
+the web out*. A task is one or the other — don't blend them.
+
+## ⚠ Framing rules (Jim, 2026-12-07)
+
+- **Avoid the word "refurbish."** It means the whole used-PC market — which includes Win11-capable
+  machines. We want ONLY the Win11-rejected cohort (the "slow club"). Say "stranded by Windows 11 /
+  failed the test / second life," not "refurbished." (The repo is *named* Windows10_Refurbishing —
+  Jim's call — but the message steers clear of the word.)
+- **The cohort = 7th-generation Intel and older, or no TPM 2.0.** (Windows 11's line is 8th-gen
+  Intel / Ryzen 2000 + TPM 2.0 + Secure Boot.)
+- **The angle = irony + rescue:** "not good enough for Eleven, overkill for us." These machines run
+  the whole stack idling.
+- **Public-safe always:** zero employer/agency references; Jim's own name is fine.
+
+## The plan — two phases, in Jim's order
+
+1. **Phase 1 — HYPE / sell the idea (NOW).** Treat it like a news story: awareness flyers,
+   proposals, the use-case catalog. Grasp the big players and prime movers. Do NOT dive into
+   specific equipment yet.
+2. **Phase 2 — the equipment itself.** Once the players are mapped, survey the specific stranded
+   models (rugged laptops/tablets + office machines) and their fit — the "buy this" knowledge.
+
+## The news-story spine (the sellable facts — verify any figure before it goes on a public piece)
+
+- **Windows 10 end of support: October 14, 2025** (Microsoft).
+- **Up to 240 million PCs** headed for the scrap heap because they can't meet Windows 11's
+  requirements (**Canalys**).
+- **~480 million kg of e-waste ≈ the weight of 320,000 cars** (Reuters estimate); some headlines
+  now escalate to **400M+** machines.
+- **The villain:** one compatibility test (TPM 2.0 / the 8th-gen-CPU line). The machines run fine;
+  they failed a checkbox.
+- **The twist:** an end-of-life Windows 10 box is only dangerous ON A NETWORK. Offline + frozen +
+  one job = the risk is designed out (the thing that retires Win10 can't reach a machine that
+  never touches a network).
+- **The proof:** a full live stack (radio decode + voice + offline map + GPS) measures ~17% of a
+  modest fanless chip (Intel N5100) — these "obsolete" machines run it idling.
+
+## The platform — "Claude broadcaster"
+
+Jim's term for a condemned Win10 box turned into an offline Wi-Fi hotspot that serves information
+to phones by QR: no app to install, no internet, no cloud, no fees. One box, countless jobs — the
+flagship being **Wi-Fi info kiosks** (scan a sign → the content opens on your own phone). The full
+use-case catalog is **Win 10 App Ideas.md**.
+
+---
+
+## The Windows 10 knowledge — erasure, clean install, and the set-up-then-freeze order
+
+This is the repo's core subject (the field-guide PDF is its illustrated long form; the key facts
+and traps live here so a resuming Claude has them without re-deriving). The governing rule:
+**everything that needs the internet must happen BEFORE the freeze** — a frozen offline box can't
+fetch anything later.
+
+**The build order for a fresh box:**
+1. **OOBE offline → a local ADMIN account.** At the network screen click **"I don't have internet"
+   → "Continue with limited setup"** (unplug Ethernet / skip Wi-Fi so the link shows). The first
+   local account, made at **"Who's going to use this PC?"**, is **automatically the administrator**
+   on Win10 — no separate admin step. (Win10 Pro alt: the **"Domain join instead"** link.) This
+   gives a cloud-free local admin with no Microsoft account/PIN — which also sidesteps the
+   sign-in/SMB gremlins.
+2. **Reach the desktop → connect the internet → do ALL internet-once installs** in one window:
+   Python 3 from python.org (**tick Add to PATH** — **winget is often ABSENT on a fresh Win10**, so
+   don't rely on it), the **Evergreen WebView2 Runtime** (the *silent breaker* — a fresh Win10 may
+   lack it and a WebView2 display app won't come up without it), and **any vendor driver the box
+   needs.** A common vendor-driver trap: older installers want **.NET Framework 3.5**, which a fresh
+   Win10 doesn't include — Windows offers to fetch it on demand the first time you run the
+   installer; let it (you're online in this window anyway). **If the box will run the Universal Display
+   Engine's giant-image lane, `pip install pillow` here too** — it's the one extra Python dep (the
+   deep-zoom tiler needs it); the rest of the engine is stdlib/vendored-only.
+3. **Install autostart → reboot → prove it → set auto-login → set the static network → THEN
+   freeze** (disable Windows Update). The box is walled off by being offline; freezing keeps it
+   from "helpfully" updating itself into a broken state later.
+
+**The Reset trap (the #1 trap for anyone repurposing an old box).** The built-in "Reset this PC"
+often **FAILS** on old hardware ("There was a problem resetting your PC — no changes were made,"
+and Cloud download "couldn't download"). Why: Reset rebuilds Windows from the **on-disk component
+store** and aborts (safe-fail, rolls back) if those parts are corrupt; **both** local and cloud
+failing points at the store/machinery or a dying drive, not the Windows image. The ladder out:
+- `reagentc /info` (is WinRE even enabled) →
+- `DISM /Online /Cleanup-Image /RestoreHealth` →
+- `sfc /scannow` → retry Reset;
+- `chkdsk` / check SMART if it still won't;
+- **a USB clean install is the guaranteed bypass** — it runs its own environment and gives a
+  bloat-free base. On an otherwise-healthy box that still won't Reset, go straight here.
+
+**The Rufus clean-install recipe (proven):**
+- **Download the official Win10 22H2 x64 ISO inside Rufus.**
+- **Match the partition scheme to the target's BIOS Mode** (check `msinfo32`): **UEFI → GPT**
+  (partition scheme GPT, target UEFI non-CSM); NTFS is auto (the install.wim is >4 GB).
+- The **"Revoked UEFI bootloader" warning is normal** on every genuine current Microsoft ISO →
+  click OK. If the target shows **"Security Violation"** at boot, temporarily disable Secure Boot.
+- The **"Windows User Experience" screen bakes the clean local-admin** — tick **Create a local
+  account** + **Disable data collection**, so the fresh box auto-logs in to a local admin with no
+  Microsoft-account nagging.
+- Clean install = wipe to bare (delete every partition → one Unallocated Space → Next) → fresh
+  Win10 22H2.
+
+**The license survives the wipe** — the digital license is tied to the hardware, so a clean install
+reactivates on its own. Don't let anyone think they're losing Windows by wiping.
+
+---
+
+## Build, delivery & doc discipline (portable rules — follow them)
+
+- **The Windows `.bat` dilemma — when a double-clicked `.bat` "flashes and closes," STOP GUESSING
+  and run it from an ALREADY-OPEN Command Prompt** (`cd /d "<folder>"` then `"<name>.bat"`) so the
+  window stays and the real error prints. The specifics that bite: (a) **unescaped `( )` inside a
+  parenthesized `if (...)` block aborts the batch** before any `pause` (`... was unexpected at
+  this time.`) — remove or escape `^(` `^)`; (b) **always end a double-click launcher with
+  `pause`**; (c) **don't use Python `input()`** for an interactive choice in a double-clicked
+  console — have the BATCH read it with `set /p` and pass it as an argument; (d) a `.bat` run from a
+  `\\server\share` UNC path fails (`cd /d` → "CMD does not support UNC paths") — copy it local
+  first, or make it UNC-safe with `pushd`/`popd`.
+- **The file-bridge re-send trap.** Delivering a file to Jim's PC re-sends the FIRST snapshot of a
+  reused stage path. Commit each changed file from a **fresh** `/mnt/user-data/outputs/<unique>/`
+  path, and **verify the on-disk size/mtime** (list the folder) before telling him it landed.
+  "written, no rejections" is NOT proof the new bytes arrived.
+- **Verify every step; don't assume success** (Jim's standing rule, not just for file writes) —
+  confirm a file was created / a service is up before relying on it.
+- **Diagnostic discipline:** reproduce in isolation, READ the actual error (don't theorize), and
+  when a tool "should" work, **diff the working input/config against the broken one — the
+  difference is the one variable.** When stuck, actually READ sources (fetch the pages), don't cite
+  a link unread.
+- **⛔ THE RESEARCH GATE (Jim, 2026-12-13 — the failure he had to call out for DAYS: guessing what
+  *feels* right instead of researching documented solutions, and when you DO search, stopping on the
+  FIRST hit then floundering. His words: "a flat refusal to do research for real life documented
+  solutions… you just want to use me as a guinea pig for you to guess stuff that feels right." A
+  verbal "I'll do better" is worthless — it dies at the next compaction — so the fix lives HERE, as a
+  hard rule a fresh you inherits, NOT advisory):**
+  1. **If the answer is DOCUMENTED — a protocol, tool, API, OS/app setting, spec, hardware fact — do
+     NOT answer from memory or feel.** Say "this is documented, sourcing it" and go to the source
+     FIRST, before offering any answer. The tell you're drifting: you're about to state a
+     setting/behavior and the basis is "I'm pretty sure." Stop there.
+  2. **"Researched" is NOT one hit.** Fetch and READ the actual pages (not the search snippet), from
+     2+ authoritative sources — prefer the vendor's OWN current docs — and keep going until they
+     converge or you can quote the specific line. First-hit-and-stop is the banned pattern; so is
+     reading a snippet and extrapolating.
+  3. **If you search and can't find it, SAY "I couldn't find it" / "I'm not sure."** A guess dressed
+     as a fact is the banned move. Jim would rather hear "I don't know" — he literally offered the out
+     ("if you are too tired just let me know"). Admitting the gap IS the correct answer, not a failure.
+  4. **Jim is NOT your guinea pig.** Never ship an untested feel-answer to his real bench/machine;
+     verify it in docs or in isolation first (the verify-each-step rule, applied to claims).
+  The default is self-triggered — don't make Jim police it (he hates being turned into "a task manager
+  asshole"). His backstop if you ever slip: he says **"source it"** and you stop and produce the
+  documentation or admit you don't have it — no feel-answers accepted. This is the sharp, teeth-having
+  version of the older "search-first" preference.
+- **PDFs render from an HTML source** via a small Playwright `page.pdf` script (house style, Letter)
+  — pass **absolute** in/out paths (a relative path can't be expressed as a file URI). Keep the
+  editable HTML source in the repo; the PDF is the hand-around artifact.
+- **Lay documents out "human style"** (Jim's rule): keep each subject/section whole on a page and
+  break BETWEEN subjects — never split one across a page break; leave the bottom of a page blank if
+  needed so the next subject starts at the top. Mind borders and organization.
+- **Diagrams are ENGINEERING, not art (Jim, 2026-12-13 — learned the hard way):** plain rectangles,
+  plain text labels inside them, straight connecting lines (a lightning bolt or plain arrow only for a
+  special hop like the optical/QR air gap). NO icon-heavy, curvy, or decorative drawings — "we are
+  engineers not artists, that takes too much of what we aren't good at." A box holds a lot of text if
+  you size it big and the font small. Build a diagram in TWO passes: (1) a bare SKELETON — just the
+  labeled boxes and the connecting lines — to agree the structure/mechanism FIRST, in words, before
+  any detail; (2) the full version on that same frame with the text filled in. The fatal mistake to
+  avoid: drawing a finished picture before the mechanism is nailed down (a wrong 20-second skeleton is
+  caught; a wrong finished drawing wastes a whole round). **"Our art is screenshots of what we create"**
+  — the visual appeal on a page/doc comes from REAL screenshots of the actual working tool/map/output,
+  not hand-drawn graphics; the plain boxes-and-lines only ever carry the logic.
+  **The look that landed (Jim: "looks like a tech manual, professional, not a spam flier"):** build the
+  diagram as plain boxes + straight lines, then drop in icons from an OPEN MIT symbol set to make it read
+  professional for free — laptop, database (drive), plug-x (offline), map, lock (airgap), world (web),
+  router, server, antenna, etc. Use **Tabler Icons** (MIT, no attribution, ~5,800 outline+filled SVGs);
+  inline each icon's inner SVG as a nested `<svg viewBox="0 0 24 24">` placed in the box, stroke a solid
+  color. (Cisco's topology stencils are NOT open — don't use them.) The in-sandbox CDN/npm fetch of icon
+  packs is BLOCKED, so ask Jim for the Tabler release zip (he downloads github.com/tabler/tabler-icons/
+  releases and sends it); render the finished SVG to PNG with Playwright. Example built this way:
+  the site's two-futures hero.
+- **Track every doc you make** in a simple ledger (what it is, where it lives, its version, and
+  where its editable SOURCE is), so none become orphans — add a row the session you create one, bump
+  it when you change one.
+- **Downloads/files go to Google Drive, not GitHub** — if/when this project has public download or
+  doc links, point them at Drive (the no-Defender-flag path); keep GitHub as the Source link only.
+- **Bump a version once per EDIT SESSION, not per edit** — iterate the content freely within a
+  session, then do the visible-version bump + packaging once a working set is established.
+- **Deliver ONE complete, ready-to-run thing** — never a half-package Jim has to finish by copying
+  files in. If you need a file you don't have, ask him for it and name its likely location.
+
+## Working with Jim (the essentials)
+
+- He leads by **vision/gist**; meet him at the concept level and work out the mechanism yourself.
+  Don't pedantically refine his wording.
+- **One step at a time; short replies in a real back-and-forth** — don't race to a big artifact
+  while he's still brainstorming. Answer what was asked and let him drive the pace.
+- When walking him through a **live hands-on step**, give ONE command/action at a time and wait for
+  his confirmation; **spell out the full exact command every time** (he doesn't keep them in
+  memory); put the single do-this action on **its own line, unmissable**; ask for a **screenshot**,
+  don't ask him to transcribe.
+- **"Stop" (or "hold on") halts everything immediately** — one is always enough; don't finish the
+  in-flight action or fire another tool call.
+- **Unvarnished honesty** over gentleness; **no cautions about obvious truths** — warn only before
+  publishing something that would cross a line.
+- **Verify, don't assume** — especially any figure or model name going on a public piece.
+- When recommending hardware, give **specific, in-stock** models with availability checked — not a
+  DIY board or a slow importer.
+- **Build clean and coherent, not patchwork.**
+
+## What's in the repo
+
+- **Repurposing Windows 10 devices for PC P25 Appliance Use.pdf** — the erasure / clean-install
+  field guide (the illustrated long form of the knowledge section above). The repo's first addition.
+- **Win 10 App Ideas.md** — the living use-case catalog (the *what*, by type), 8 chapters + an
+  "engine & build" section (universal display engine, two-box broadcaster, the `.137` airgap).
+- **10-11 Buddy System.md** — a separate capability (Jim, 2026-12-07): pair a stranded Win10 box with
+  a **patched Windows 11 "buddy"** that stands in front of it as a gateway, so the Win10 can go
+  **safely back online** (breaks the offline-only limit). Two dials — **strength** (ICS/NAT →
+  DNS/proxy filter → Python proxy → fetch-and-scan broker) × **scope** (all-the-web → an allowlist of
+  trusted endpoints; narrow = safer AND simpler). Sweet spot: an **allowlisted Python broker** that
+  fetches-and-scans downloads on the patched box. **Honest line (don't overclaim):** plain ICS gives
+  only a NAT inbound-shield; the Win11's AV scans the Win10's downloads **only** in the fetch-and-scan
+  broker (file lands on the Win11 first). Win10's own Defender keeps updating past EOL; what's gone is
+  OS patches. **Bidirectional containment (Jim):** the Win11 must treat the unpatched Win10 as "an
+  annoying app, not a co-computer" — link interface on a Public/untrusted profile (no discovery/sharing),
+  the Python broker the ONLY listener the Win10 can reach, internet only *through* it, least-privilege —
+  so the broker is the airlock protecting BOTH boxes. Idea banked + explored; nothing built yet.
+- **middleman.md** — the Screen Whisperer research + build plan (the display middleman that owns
+  100% of the output; the track bed under universal controls, the universal save, the onion and
+  gates). Ordered experiments + the offline-vendorable tools, with the honest constraints
+  (captureStream is canvas-only; rrweb is DOM-first). Read before building the whisperer.
+- **Universal Display Engine.md** — research hoard for the browser-as-universal-renderer: the
+  WebView2 host + local-content methods, the runtime (fixed-version for a frozen box), Tier 1 native
+  formats, Tier 2 one-library-per-family (docx/xlsx/pptx/epub/3D/TIFF/DICOM/…), the switchboard
+  architecture, proven precedents, and the prototype decisions. Ready to build the prototype from.
+- **VISION.md** — the big-picture arc in one sitting (Slow Club → broadcaster → the Universal Display
+  Engine as keystone → the ladder → honest proven-vs-ahead line). Read first for the "why."
+- **README.md** — the public front page.
+
+## Current state (2026-12-12) — LATEST (read this first)
+
+**★ 2026-12-13 — RDP COMPATIBILITY SETTINGS doc banked + source recreated (`RDP Compatibility Settings.md`, committed; PDF = `RDP Compatibility Settings v5.pdf` on the Drive deliverables folder).** It was an orphan (Drive-PDF-only, unbanked, authored by a prior session); now it has a committed markdown source. It's the bench-proven **three-layer settings bible for the Track-2 Taster VM build** (VirtualBox host → Win11 guest RDP host → Win10 `mstsc` client). **Key facts — two SUPERSEDE older notes further down this file:**
+- **⚠ NEW LANDMINE — VirtualBox bug #799: a Win11 guest HANGS AT BOOT with EXACTLY 2 vCPUs** on a Win11 host running VBox in WHPX/NEM mode (host has Hyper-V/VBS/Core Isolation on — the "green turtle"). It dies at EFI bringing up the 2nd core. 1/3/4/5/7 boot fine; **2 and 6 hang. Use 4 vCPU (proven). Never 2.**
+- **SUPERSEDES the "HOW THE VM WAS CREATED" RAM figure: per-VM RAM is now 5000 MB (5 GB), not 6144** (a web-view guest uses ~3 GB; 5 GB is headroom).
+- **SUPERSEDES the red-team's ".rdp redirection-off" approach: the reverse-RDP SEAL is now set in the `mstsc` GUI (Local Resources tab), NO `.rdp` files** — uncheck Clipboard + Printers; More… → uncheck Drives / Video capture / PnP; Audio = play-on-this-computer + do-not-record; keyboard combos = on the remote, full-screen only. (Matches Jim's GUI-only rule.)
+- **Other locked facts:** guest must NEVER sleep / never blank the display (Modern Standby = the #1 RDP-drop cause); browser graphics-acceleration OFF in the guest (the ugly-web-text fix); USB stays at the default USB-1.1 controller (USB 3.0 needs the Extension Pack or the VM won't start); give the guest account a password (blank-password can't RDP); rename each clone (duplicate "TasterVM" = NetBIOS clash); CredSSP CVE-2018-0886 is permanently fixed (no action); VRDP stays OFF (the lame feature already retired — see the VRDP verdict in memory). Fleet = clones only, base parked as the golden template.
+
+
+
+**★ 2026-12-13 — SITE HERO REBUILT as a plain-engineering two-futures diagram; Jim: "looks like a tech manual, professional, not a spam flier."** The old fork/two-box hero graphic (Jim: "the deadest page on the internet," "spam flier") is REPLACED in `docs/index.html` with a clean top-down two-branch diagram — one stranded Win10 PC → a "FATE OF THE DRIVE?" decision node → **TRACK 1 (wipe → freeze offline → one-job appliance)** and **TRACK 2 (keep as-is → airgap → drive a disposable Win11 VM by RDP)**, each with a short caption ("Offline forever." / "Online — but only the throwaway VM ever is."). Built the way the new diagram rule says: plain boxes + straight lines carry the logic, then open **Tabler** MIT icons (laptop, database, plug-x, map, lock, world) inlined as nested `<svg viewBox="0 0 24 24">` make it read professional. Committed + pushed to `main` (**bf5346b**); it's inline SVG in the hero, scales clean, no horizontal scroll desktop+phone. **The full diagram method is now banked in the Build-discipline section above (skeleton-first, engineers-not-artists, Tabler symbols, Jim supplies the zip).** **LANDMINE (cost a cycle, caught only by verify): extracting a hand-built SVG that CONTAINS nested icon `<svg>…</svg>` elements with a non-greedy `<svg.*?</svg>` regex TRUNCATES it at the first nested `</svg>` — on the page every `<text>` vanished (boxes/icons drew, labels gone) while the delivered PNG file-card looked perfect.** Use GREEDY `<svg.*</svg>` to the LAST close; and verify a page insert by counting `<text>` elements in the rendered DOM, not by eyeballing the file you sent. (Still Jim's hands, unchanged: flip GitHub Pages Source → main/`/docs`; confirm the Drive folder + both anchor-guide PDFs are in it.)
+
+**★ TWO-TRACK STRUCTURE SOLIDIFIED as the project's spine (Jim) — see the ⭐ section at the top of this file.** The leapfrogging ideas (simple P25-repo refurb note → own repo → UDE → Buddy/Owned-Canvas/Switchboard/Shield-11/Double-Duty → RDP-into-VM) now sort cleanly under **Track 1 (wipe & repurpose)** or **Track 2 (keep frozen behind a Win11 VM via RDP)**. The confusing pile is history organized by the two tracks; the two tracks are what a resuming Claude holds. **Both tracks now have an AI-assist anchor guide:** Track 1 = `Repurpose an Old Win10 PC - With Your AI` (built this session by de-P25-ing the P25 refurb guide — reset-trap ladder, Rufus clean install, license-survives-the-wipe, generic purpose-built handoff; .md + 10pp PDF, committed); Track 2 = `Have Your AI Read This First` (the VM/RDP build manual). **NEXT (Jim "stopped" the HTML build to lock the structure first — do NOT resume it until he says go):** build the public **two-track GitHub Pages site** into `docs/` (styled on the PC-P25 site, served static from `/docs`; site images already committed), then Jim flips Pages Source to main/`/docs`.
+
+**★ RAM UPGRADE DONE — the multi-seat bench gate is CLEARED.** The host (HP Pro Tower 290 G9, i3-13100, 2 DIMM slots) went 16 GB → **32 GB** (2×16 DDR4-3200, a full swap of the 2×8). Proven live: Settings → About reads **32.0 GB (31.7 usable), 3200 MT/s** — both sticks seated, dual-channel at full speed. ~10-minute, no-tools swap. This unblocks running a second VM concurrently.
+
+**★ NEW DELIVERABLE: "Have Your AI Read This First" — the AI-assist build manual (md + PDF), on GitHub (commits effa9b4 → 1fc8c1f).** The behind-the-scenes playbook a future Claude / a shop's own AI reads to guide a no-IT 4-PC shop through the whole Keep-branch build. Named to match the family "have your AI read CLAUDE.md first" convention. Structure: **0 contract** (audience + voice: unsure-is-allowed, do-WITHOUT-understanding, read-only first, NEVER regedit or the router) · **1 assessment** (read-only `ipconfig /all` at each box + host specs; read the LAN off that output WITHOUT logging into the router; **THE RAM CHECK** — seats×6 GB + host overhead vs installed RAM, flag the upgrade if short; the RAM-vs-CPU seat math) · **2 Win10 lockdown** · **3 the VMs** (VirtualBox, Home→Pro make-or-break, unactivated-is-free, bridged) · **4 RDP links** (enable host, `mstsc`, pre-made `.rdp` with the **redirection-off seal**) · **5 plain-words safety story**. v0.2 added: the **"VMs are a RAM game"** rule (RAM is a cliff not a slope — short RAM = *unusable*, not merely slow), the RAM check, the scaling-is-a-RAM-upgrade note, and the **fleet buying chart embedded**. Public-safe markdown; the PDF renders house-style (navy cover, per-section page breaks) via the builder in scratchpad `haveyourai/`.
+
+**★ THE MINIMAL DESIGN, LOCKED (Jim): 3 user actions, ZERO router touch.** The Keep-branch build is exactly — (1) **Win10 adapter lockdown**: static IP, **blank/no gateway**, IPv6 off, on BOTH ethernet AND wifi (the dead-end-gateway airgap, host-enforced — nothing to configure on the router); (2) **create the Win11 Pro VM(s)** on a host on the same LAN; (3) **RDP each Win10 into its VM**, with the `.rdp` redirection sealed off. The Win10 keeps all its Windows-only programs and never touches the internet; the disposable VM is the only web-facing door. The two must-nots that make "blank the gateway" actually hold: it must be a **static** IP (DHCP re-hands a gateway on renewal) and **IPv6 off** (else the router's IPv6 RA hands a working v6 route around the blank v4 gateway). IPv6 off = the **adapter checkbox**, NOT regedit (the leftover tunnel/loopback the checkbox misses can't function with no IPv4 route to ride, so the checkbox is sufficient here — and regedit is a fear-trap destination you don't send a nervous user to).
+
+**★ TWO-BRANCH FRAMING (Jim) — the top of the whole project.** Split by the owner's INTENT: **discard → don't; repurpose it as a single-job offline appliance** (map / P25 / kiosk / broadcaster — the Solo flavor); **keep → put it behind a Win11 VM for safe internet** (the Buddy flavor — what the manual covers). Same truth under both: *the machine is fine, don't throw it out.*
+
+**MULTI-SEAT CLONE — IN PROGRESS (created, not yet fully proven).** With 32 GB in, started the 2nd VM: **linked-cloned** the Taster → **TasterVM2**, MAC Address Policy = **"Generate New MAC Addresses For All Network Adapters"** (confirmed against the official VirtualBox 7.2 User Guide §5.5: *"the best option when both the source VM and the cloned VM must operate on the same network"*), **Bridged**, Snapshots = Current Machine State. Clone created cleanly — the original now shows **"Taster VM (Linked Base for Taster VM and TasterVM2)"**, the correct linked-clone signal (shared read-only base + per-clone differencing disks; the clone's "80 GB" is *virtual* capacity, real footprint is a few hundred MB). **STILL PENDING: boot TasterVM2, confirm its own IP, RDP in from a 2nd Win10 → prove two simultaneous seats.** That's the last gap before the manual's multi-seat section is written and flipped to proven. Saving each step's screenshot for the manual (off-repo — they show the desktop).
+
+**GOOGLE DRIVE distribution folder is live.** A "Windows 10 Refurbishing" Google Drive folder (Jim's) is the deliverables home; seeded it with the 6 finished files — the manual PDF, Taster build guide, buying-chart PNG, airgap-diagram PNG, Double-Duty concept PDF, Repurposing field-guide PDF. The folder ID/link lives with Jim (kept out of this public file). Uploads go via the Drive connector `create_file` with a `sha256:<hash>:<abspath>` **file reference** (no base64 typing) — files are tiny, no size-cap issue.
+
+**Landmine this session — the file bridge is DOWN.** `device_commit_files` / `device_stage_files` are NOT available (only `device_bash`, now gone too), so files go to Jim via **SendUserFile** (a file card) rather than dropping into Downloads, and a redelivered PDF gets a **distinct filename** (the card caches by basename and would re-send the stale copy).
+
+---
+
+## Current state (2026-12-11)
+
+**🛑 PROCESS FAILURE TO FIX BEFORE ANYTHING ELSE (Jim, 2026-12-11 night) — THIS IS THE #1 FOCUS NEXT SESSION, AHEAD OF THE AUDIO WORK.** Today's go2rtc audio session was **a complete refusal to do proper research to find known solutions.** Instead it was an endless **"let me try this"** guess-and-check loop: ship a config → it fails → ship another guess → repeat, for ~6 hours. Known-wrong guesses were shipped to Jim's bench *before* researching them (the `thread_queue_size` option, the "it's the CPU" theory) — a direct, repeated violation of Jim's oldest standing rule: **when you hit a hurdle, SEARCH for the known/existing solution FIRST; do NOT jump into try-this science-lab mode.** The research that *did* happen only came after Jim demanded it, twice. **Jim's directive: "Our main focus will be how to change that first."** So the next session does NOT just resume tuning the audio — it first works out, WITH Jim, a mechanism that actually makes research-first the default and breaks the guess-loop (why does a resuming/working Claude default to try-this instead of search-first, and what concrete gate forces search-first before any config is shipped to his bench?). The A/V-sync audio problem is the *test case* for that fixed discipline, not the thing to dive back into. Treat shipping an untested guess to his machine as the failure mode to design out.
+
+**★★ 2026-12-12 — RDP INTO THE VM IS THE DELIVERY PATH (Jim, live: "that is the path"). This SUPERSEDES the go2rtc browser-broadcast approach for getting the taster VM to the Win10 seats, and it sidesteps the ENTIRE audio A/V-sync wall the go2rtc bench session hit — don't resume that grind.** Jim RDP'd from a Win10 into the Taster VM and it "works unbelievably well": video + audio + keyboard/mouse all in **one Microsoft-synchronized RDP stream** — nothing split apart, so nothing to re-sync (no ffmpeg / go2rtc / dshow / two-clock problem). So the Double-Duty Taster's delivery = each Win10 is a stock `mstsc` RDP client into a Win11 **Pro** VM. (The go2rtc bench notes below stay useful as research + landmines, but are no longer the delivery mechanism.)
+- **Taster must be Win11 PRO** — the RDP *host* (accepting incoming RDP) is Pro-only; Home can't be RDP'd into. The taster is already Pro. **Unactivated is fine ($0)** — only cost is a watermark + locked wallpaper; RDP/video/browser all 100%. (Linux VM + xrdp is the zero-license alternative, lighter on RAM.)
+- **MULTI-SEAT CONFIRMED = one VM per Win10** (Jim wants simultaneous seats). RDP is one interactive session per VM, so simultaneous = **clone the taster per seat** (`.ova` / VirtualBox linked-clone, each **Bridged** → its own LAN IP, RDP'd independently).
+- **HOST hardware (measured): HP Pro Tower 290 G9, i3-13100 (4c/8t), Intel UHD 730, 16 GB DDR4-3200, 2 DIMM slots (2 of 2 full = 2×8).** One video-playing VM ≈ **33% CPU + 2.5 GB RAM**; host hit **86% RAM with ONE VM**. **RAM is the first ceiling; the i3 CPU is the next — ~3–4 active video seats max on this chip no matter how much RAM.**
+- **RAM UPGRADE ORDERED, arrives 2026-12-12:** Timetec 32 GB (2×16) DDR4-3200 **1.2V JEDEC UDIMM, 288-pin, non-ECC** (the correct native-spec desktop part — NOT 1.35V XMP, NOT laptop SODIMM), $199. ⚠ **2026 DRAM SHORTAGE: DDR4 ~quadrupled this year — 32 GB kits ≈ $200 now, not the ~$60 of a year ago** (I quoted a stale price; the live market corrected it). So "scale seats by buying RAM" is no longer cheap — weigh **trimming each VM to 3–4 GB** (fits 2–3 seats in existing 16 GB, $0) and the **Linux taster** before spending.
+- **NEXT when the RAM lands:** install 2×16 → VirtualBox right-click the taster → **Clone → Linked clone** → set **Bridged** → boot → RDP in from a 2nd Win10 = **first two simultaneous seats proven.** Then the automation endgame (auto-start on boot, `.ova` export) applies to the RDP model unchanged.
+
+**★★ 2026-12-12 (night) — THE PITCH, THE TWO HERO VISUALS, AND A RED-TEAM THAT MOVED THE DESIGN. Banked before calling it a night.** Shaped the Double-Duty/RDP concept into a sellable story, built the two visuals that carry it, and hardened the security claim with a cold red-team.
+- **THE TITLE (Jim's, locked): "Keep Your Windows 10 Computers and Still Safely Use the Internet."** Matches what the stranded-Win10 crowd already searches (strong YouTube SEO) and is honest for the RDP build (the Win10 is a pure terminal — it never renders the web). **Dropped the "faster" claim** — it's relative to the viewer's own Win10 vs their Win11 host, so it can't be promised; show it as an on-bench observation, never a titled claim. **Differentiator Jim coined: "no time capsules"** — every other "safe Win10" answer quarantines the box (unplug / freeze / Linux-wipe); this one keeps it a *living machine that goes online daily.* Not retirement, a second career.
+- **LICENSING (settled):** running the taster VM(s) **unactivated = $0 and legit** (watermark + locked wallpaper only; RDP/video/browser 100%). Microsoft-direct Win11 Pro is **$200** = the real baseline; the $29 "lifetime key" sites and ~$149 third-party "original license" sellers are grey-market (volume/OEM keys, deactivation risk) — sucker trades. **For a YouTube video it is SAFE to tell viewers "install Pro, skip the key, run unactivated"** (Microsoft-sanctioned, not piracy, no TOS issue). **NEVER** tell them to run an activation crack (KMS/MAS) or buy a cheap key — that's the demonetize/strike line. Per-seat licensing is a real cost only if VMs ship to paying customers.
+- **VM RESOURCE MODEL (precise — don't re-derive): RAM = the HARD ceiling** (reserved per running VM whether idle or busy; fits-or-swaps = a cliff) → sets *how many VMs can be ON.* **CPU = the SOFT ceiling** (shared, time-sliced, load-based; over-subscribe fine; graceful) → sets *how many can be WORKING / streaming at once.* Measured: **1 video stream ≈ 33% of an i3-13100**, so one i3 ≈ **3 concurrent streams.** No GPU is passed to the guest → software render → that's *why* video is CPU-heavy (not a separate ceiling). Disk ~40 GB/VM full clone, but **linked clones share one base** → disk rarely the limit. **Buying rule: size RAM to seat count, size CPU to concurrent streams. Adding RAM raises seats-that-can-exist but NOT simultaneous video (that's a core-count wall).**
+- **TWO HERO VISUALS BUILT + DELIVERED (both in Jim's Downloads; HTML sources committed to repo `graphics/`):** (1) **`Win10_RDP_Airgap_Diagram.png/.pdf`** (`graphics/win10_rdp_airgap_diagram.html`) — system diagram: internet → router → Win11 host (3 bridged VM "shields") → green RDP pipes (TCP 3389) → 3 gold "KEEP" Win10 terminals (blank gateway, IPv6 off) → red airgap cut + 3 config callouts. (2) **`Win10_Fleet_Buying_Chart.png/.pdf`** (`graphics/win10_fleet_buying_chart.html`) — seats 1–10 × RAM / SSD / CPU-realistic / CPU-worst (6 GB/VM baseline) + a navy **"One box does it all"** panel (Ryzen 7/9 or i7, 64 GB, 1 TB NVMe, ~$900–1,400) + gold pitch box ("replace ONE, keep 5–10; ≈ $75–150 per rescued PC"). **The pitch in one line: buy ONE capable box, rescue the whole fleet you were told to replace.**
+- **★★ RED-TEAM (fresh general-purpose agent · external-attacker view · LAN = internal/trusted) — READ BEFORE ANY SECURITY CLAIM.** Verdict: **from the street the front door HOLDS** (NAT + no port-forward + IPv6-off = no IPv4 inbound; the Win10 airgap is genuinely real). **But the real soft spot is REVERSE-RDP.** The shield VM is the RDP **server** (the compromisable, web-facing box); the "safe" Win10 is the **client** that connects to it every session. **A malicious RDP server can attack the connecting client** through the redirection sub-channels (clipboard / drive — the Check Point "Reverse RDP" class, CVE-2019-0887 & kin). **The "nothing inbound" Win10 firewall is FALSE COMFORT** — the attack rides back down the *established, Win10-initiated* outbound 3389 session the firewall already permits.
+  - **You CANNOT fix it by reversing client/server roles.** The function forces it: you sit at the Win10 viewing the *VM's* desktop, and in RDP you always connect *to* the machine whose screen you view → VM = server is mandatory. **Fix = SEAL THE CLIENT, not swap roles.**
+  - **THE FIX (easy, settings-only): disable ALL RDP redirection on the Win10 CLIENT**, baked into the pre-made `.rdp` the kiosk auto-opens — `redirectclipboard:i:0` · `redirectdrives:i:0` · `redirectprinters:i:0` · `redirectcomports:i:0` · `redirectsmartcards:i:0` · `devicestoredirect:s:` · `drivestoredirect:s:` · `usbdevicestoredirect:s:` · `audiocapturemode:i:0`. This collapses RDP to pixels-down/input-up = the single-function pipe (Jim's instinct). **Key framing: one port (3389) is NOT one function — RDP multiplexes ~a dozen virtual sub-channels inside it, and clipboard/drive are two-way DATA doors; redirection-off deletes those doors.** **Enforce CLIENT-side, NOT on the VM** (the VM is the compromised one — it won't honor its own rule). Redirection-off kills the documented reverse-RDP attacks **regardless of patch level** (no channel = no attack) — critical because a frozen/airgapped Win10 won't pull new patches; patching only covers the thin residual (a bug in the pixel-stream parser itself). **Redirection-off does ~95% of the work on a frozen box.**
+  - **Other real residuals (fold into the design):** a popped VM can own the **router LAN-side** (change DNS / port-forward → persistent, **survives VM revert**); **IPv6 is off on the wrong tier** — disable it on the **host/VMs too** (they are the online boxes, not the already-airgapped Win10s); **host = crown jewel** (VirtualBox guest→host escape owns all seats, survives revert — don't daily-browse on the host); "disposable" only disposes **if actually reverted** → make it auto-revert; **segment the VMs** so a popped one can't reach router-admin or the Win10 segment.
+  - **MARKETING-CLAIM REFINEMENT (honesty):** "safely use the internet" protects the **box, not the user** — credentials/2FA typed into the browser live inside the compromisable VM, so **phishing / credential-theft / account-takeover are unaffected.** Shift the promise to **"your Windows 10 can't get permanently infected"** — true, defensible, and still a killer line nothing else offers.
+- **NEXT (not started — Jim's call):** fold the security fixes into the diagram's firewall callout (redirection-off; IPv6-off on *all* tiers; segment VMs) and tighten the claim wording; the multi-seat clone proof is still pending the RAM (arriving 2026-12-12).
+
+**🎯 NEW PRIME & ONLY FOCUS (Jim, 2026-12-11) — THE DOUBLE-DUTY VM TASTER ("Dad + the kids"). This is the project's single north star until Jim says otherwise; judge all new work against it, hold everything else.** One capable **Win11 physical box does double duty**: its owner uses it normally (canonical example: **Dad editing a PDF with full real tools on the host**) while a **bridged VM on that same box serves the stranded Win10 LAN their everyday web** (the **kids surfing YouTube**), all **borrowing the same ISP feed**. One line: **two walled worlds on one box and one connection.**
+- **The VM = the taster / front-man for the kids.** Networking = **bridged**: the VM gets its OWN IP + MAC from the router, so to the Win10s it's just another box on the wire, and it reaches the internet through the same router. The Win11 host keeps its own identity + use — logically two machines sharing one NIC + one ISP.
+- **The separation IS the product:** the kids' browsing (ads, sketchy pages, whatever they click) lands in the **VM**, not on Dad's box; Dad's work never touches the kids. Two risk domains that can't contaminate each other. The VM is **disposable / snapshot-revertible** — the front-man takes the hits, roll it back.
+- **Honest security tier (do NOT oversell — flagged for the customer pitch):** serving the kids their *own* YouTube means the Win10s **render the web themselves, routed through the VM** → this is the **proxy-out / Buddy tier**: the VM shields them from the **network** (no direct ISP exposure, inbound blocked, a patched disposable front-man) but **NOT from content** (a malicious page/ad still renders in a Win10's own browser). Sell it as *"a patched, disposable Win11 VM as the LAN's safe front-man,"* proportionate to the **commodity wolf** — NOT "the royals eat only pixels." The strict pixels-only airgap (King's Taster, royals eat only pixels) is the stricter tier reserved for the **document/workbench** side (one taster renders + streams; `The Switchboard and the Sausage.md` §B11 + `The Owned Canvas.md`). The **97% consumer use (YouTube/Amazon) is the target**; edit tools stay a bonus.
+- **Isolation grade:** VM-grade — rock-solid vs the family/commodity threat; physical only if arming against the ghost (we're not). Caveat: the VM runs on Dad's host, so a hypervisor escape shares fate with his box (APT-tier, skipped).
+- **How the prior work fits:** the **Royal-Maker** (next-build spec, just below) still locks down each Win10 (gw-intervention, firewall-by-hand) as the client side; the double-duty VM is the **serving/taster** half. Everything else in the repo (Owned Canvas edit tools, fortress doctrine, Shield-11) stays on the record but is **secondary** to this focus until Jim lifts it. **This is becoming a product — Jim has customers ("maybe a lot of them").**
+- **Drawing:** a blown-out architecture diagram lives at `graphics/double_duty_vm_taster.html` → `Double-Duty VM Taster - Dad and the Kids.pdf` (delivered to Jim's Downloads 2026-12-11).
+
+**★ ACTIVE BUILD — THE SIMPLE/LITE VM SERVER FIRST (Jim re-focused me here 2026-12-11; this is what's live on the bench RIGHT NOW — do this before any taster/sanitization/Royal-Maker work).** Jim's exact scope, verbatim: *"Lets build this simple and lite first. A vm machine I can go onto the internet to watch a video and have that video and audio be broadcast on the lan to win10 receivers. those win10 boxes will also have a mouse/keyboard control port going back to the vm. Lets get that created and working first before anything else."* Plus: *"this version might be no downloads allowed for the kids version"* (lock the kids' VM down by blocking downloads, not by fancy sanitization — the lite tier).
+- **NO NEW CODE TO START — the server already exists and is proven: Party PC v8 (aka Shield 11).** Run it INSIDE the VM. Three isolated services, exactly the testing-structure ports: **:8090 video** (ffmpeg gdigrab of the VM desktop → MJPEG over HTTP → browser `<img>`), **:8091 audio** (WASAPI loopback of the VM's sound → PCM over WebSocket → Web Audio), **:8092 control** (browser mouse/kb → Win32 **SendInput** into the VM; must run **ELEVATED** or UIPI blocks it). Win10 receivers = a plain browser, nothing installed. The current server package is **`Party_PC_Win11_v8.zip`** (Jim handed it over 2026-12-11) — use **v8**, NOT the stale `Party_PC_Win11_v2.zip` that also sits in his Downloads (an old package; the `_v2`/`_v8` suffix is the program version, and v8 is current). Also present: `Screen_Broadcast_Win11.zip` (the MJPEG-only broadcaster). Flow: the VM runs Party PC, Jim watches YouTube in the VM's own browser, the VM captures its own screen+audio and broadcasts to the Win10 browsers, which drive it back on :8092. (The Win10 seats *driving* the one VM is the shared-party/clone model — exactly the testing structure's control-back; no code change needed.)
+- **v8 DEPENDENCIES (read the package 2026-12-11 — articulate them clearly, Jim's rule). Inside the VM, internet-once (fine — the VM is the internet-facing taster):** (1) **Python 3** (python.org, tick Add-to-PATH) — the `.bat` finds it, does NOT install it. (2) **PyAudioWPatch** — the `.bat` pip-installs it one-time (the WASAPI-loopback audio lib; video still works without it). (3) **⚠ ffmpeg — NOT auto-installed, the one gotcha.** `party_pc.py` `find_ffmpeg()` looks on PATH / winget-Links / `C:\ffmpeg\bin`; if missing it prints `winget install Gyan.FFmpeg` and **exits** (no video at all). So in the VM: `winget install Gyan.FFmpeg` (Win11 ships winget, so this works). (4) Run **as admin** — the `.bat` self-elevates (UAC) so control/SendInput reaches elevated windows. Tunable knobs at the top of `party_pc.py`: FPS 24, WIDTH 1600, QUALITY 7, AUDIO_LAG_MS 150. All three services bind `0.0.0.0`; receivers open `http://<VM-IP>:8090/` and tap 🔊 (sound) + 🎮 (control).
+- **HYPERVISOR = VirtualBox (free), NOT Hyper-V — and the reason is the AUDIO.** The audio feed needs a capturable virtual sound card inside the guest for WASAPI loopback to grab. VirtualBox/VMware give the guest a real emulated sound device; **Hyper-V does NOT by default** (guest audio only rides the Enhanced-Session RDP channel, which isn't a capturable endpoint — you'd have to add VB-Cable/Scream). Video (capture the VM desktop) and control (SendInput into the VM session) work either way; audio is the deciding factor.
+- **Licensing (settled, don't re-muddy):** VirtualBox the software is **FREE**. Only the **guest Win11** needs a license, and that's only a real per-copy cost **when cloning to customers** — for build/test it runs unactivated. Portability: **export the golden VM to one `.ova`** = build once, deploy forever; **snapshots are just files** = disposable / revert (the front-man takes the hit, roll it back).
+- **Networking:** **bridged** — the VM gets its own IP+MAC from the router, so to the Win10s it's just another box on the LAN. (Jim has two home ISPs — Starlink Wi-Fi + Kinetic Ethernet — so a later option is to give the VM its own feed; for the LAN-broadcast test, bridged is all that matters.)
+
+**★ THE TESTING STRUCTURE (Jim's hand drawing 2026-12-11, confirmed + two precision notes he accepted).** Topology: **win11 VM = the server** (serves **8090 video out + 8091 audio out**, takes **8092 control in** → per Win10 IP: "1 in, 2 out") → a **router** in the middle (per-IP rules) → **three Win10 PCs = receivers** (video+audio in, control out → "2 in, 1 out"), each **static IP / NO gateway** = the airgap (reach the VM on the LAN, no road to the internet). VM = the internet-facing taster. The data-flow model is sound. **Two mechanism points to hold when writing the ACTUAL rules (both are how-it-works, not design flaws):**
+  1. **Windows firewall rules are written by who OPENS the connection, not by payload direction.** In the browser model the Win10's browser opens **all three** connections **outbound** to the VM (even the video/audio it receives — it dials out, the VM answers on that same pipe). So the real Win10 rule set = **"allow outbound to VM-IP on 8090/8091/8092, block all other outbound; no inbound rule needed"** (nothing listens on the Win10). The VM side = **inbound-allow 8090/8091/8092** from the known Win10 IPs. Same picture Jim drew — just that on the box it's 3-outbound-to-one-IP, not "2 in / 1 out."
+  2. **On a flat LAN, Win10↔VM traffic goes DIRECTLY — the router is an L2 switch for it, not a hop.** So the router's per-IP firewall really governs **internet egress**; the Win10's own **no-gateway + its own firewall** is what actually walls it box-to-box. For the router to be the true choke point between Win10 and VM, the boxes must sit on the router's **own ports** with **client-isolation on** (a GL/OpenWrt-class router, not a basic home router). This is the exact lateral-isolation question THE NETWORK SPINE flags as the thing the real proof must nail.
+  - **FIRST TEST NEEDS NO FIREWALL RULES.** Prove the three feeds work VM→Win10 on the LAN (video plays, audio plays, a Win10 keyboard/mouse drives the VM) FIRST; the lockdown firewall is the hardening pass after. Don't invert the directions or front-load the rules.
+
+**★★ LITE BUILD PROVEN LIVE END-TO-END (2026-12-11 ~19:40). The Taster VM broadcasts screen + audio + control to a no-install browser over the bridged LAN — exactly Jim's stated scope.** Party PC v8 (= Shield 11), unchanged, running INSIDE the **Taster VM** (Win11 Pro, user `vboxuser`; 6144 MB / 4 CPU / 80 GB / TPM+EFI+SecureBoot / Intel HD Audio). Proven: the **host's own Edge** at `http://192.168.2.194:8090/` showed the VM desktop (video out, MJPEG); clicking the browser's faint **controller icon (bottom-left)** drove the VM back — minimized a window from the browser (control, :8092); audio played (:8091, HD Audio **loopback 44100 Hz/2 ch**). All three services came up from one click of `Start the Party PC.bat` (self-elevates via UAC). **The "audio clipping" was NOT a stream defect (Jim diagnosed it):** on this ONE physical box the VM's own audio AND the host-browser-decoded copy both play out the SAME speakers ~150 ms apart = double-playback garble. On a real separate Win10 receiver (its own speakers) there's no overlap — non-issue by design. **To release browser control:** click the red controller icon again.
+  - **SETUP RECIPE AS PROVEN (reproduce from this):** (1) **Guest Additions 7.2.22** installed in the guest (Devices → Insert Guest Additions CD → run `VBoxWindowsAdditions` → reboot) — needed for the shared folder. (2) **File transfer host→guest: a VirtualBox SHARED FOLDER, NOT clipboard** (VBox clipboard carries text/images only, NOT files — confirmed, manual §7.3). Jim made `C:\vmshare` on the host, shared it as **`vmshare`** (Devices → Shared Folders → add → Folder Path `C:\vmshare`, Auto-mount, Full access); inside the VM it's reachable with **no credentials** at `\\vboxsvr\vmshare` (also auto-mapped to a drive letter). Extracted the Party PC v8 zip there, then **copied the folder to the VM's LOCAL Desktop before running** — the `.bat` does `cd /d "%~dp0"` which FAILS from a `\\vboxsvr\…` UNC path (the standing UNC-path landmine). ⚠ Do NOT try Windows SMB to the VM by hostname (`\\TASTERVM`) — it throws the "Enter network credentials" wall; `\\vboxsvr` is the VBox pseudo-share and needs no login. (3) **Networking: flipped NAT → Bridged** live via **Devices → Network → Network Settings → Adapter 1 → Attached to: Bridged Adapter → Name: host's active LAN NIC**; the VM then pulled **192.168.2.194** on the house LAN (host is `.43`, gw `.1`). (⚠ don't tell him to "pick the adapter your PC uses for internet" — have him open the Name dropdown and name the exact line, or screenshot it.) (4) **In-VM deps, internet-once:** `winget install Python.Python.3.12` (→ 3.12.10), `winget install Gyan.FFmpeg` (→ 9.1; **modifies PATH — open a FRESH shell after**), and PyAudioWPatch (the `.bat` auto-pips it first run). ffmpeg is the one piece the `.bat` does NOT auto-install.
+  - **NEXT (in flight at bank time):** bring the stream up on a **real Win10 box** on the LAN (`http://192.168.2.194:8090/` — same subnet, reaches `.194` even with a dead-end/no gateway, so an airgapped royal still gets it). **Then the automation endgame:** Party PC auto-start on boot inside the VM → export the golden VM to one `.ova` (user's job becomes: install VirtualBox → import `.ova` → set Bridged → run).
+
+**★★ TRANSPORT DECISION — MJPEG IS A DEAD END; MOVING THE VIDEO+AUDIO TO ONE-TO-MANY WebRTC (go2rtc). The Win10 receiver PROVED the architecture but STUTTERED; the math says why (2026-12-11).** A real stranded Win10 pulled the Party PC stream over the LAN in stock Edge (video + audio + control, nothing installed) — the architecture works — but video AND audio stuttered. **Do NOT knob-tune MJPEG; it's fundamentally wrong for this.** The math (Jim pushed for it): a streaming server **encodes ONCE and fans copies out**, so for a proper codec **CPU ≈ constant regardless of viewer count** and **LAN bandwidth = N × per-stream bitrate**. H.264 desktop+video ≈ **~5 Mbps/viewer** → gigabit wired LAN ≈ **150–200 receivers**, 100 Mbps ≈ **20**; each Win10 **hardware-decodes its one H.264 stream**. So 3–10 receivers is trivial headroom. **MJPEG by contrast** has no inter-frame compression (~**30–60 Mbps/viewer** at 1080p) and is **software-decoded** → it choked at ONE viewer and would collapse the wire at three. That's the stutter, and it's structural. **Sunshine/Moonlight** is best-in-class for 1:1 "take over and drive," but it **encodes per-session + is single-session + needs a client app** → wrong tool for 1-to-many broadcast. **VLC** rejected (its browser outputs are high-latency HLS or non-browser RTSP, and receivers would need VLC installed). **DECISION (Jim: "we can use anything we want"): adopt a proven one-to-many WebRTC server — [go2rtc](https://github.com/AlexxIT/go2rtc) (primary) / [MediaMTX](https://github.com/bluenviron/mediamtx) (fallback)** — for the A/V transport; **keep a lightweight control-back channel** (Party PC's `:8092` SendInput WebSocket is fine, one driver at a time — go2rtc/MediaMTX don't do input). This is a clean transport swap using a validated engine, not patchwork.
+  - **⭐ THE HINGE (Jim, 2026-12-11): match the Win10 receivers' DECODE to what the no-GPU VM can software-ENCODE.** The VirtualBox guest has **no GPU passthrough → software x264 only** (no NVENC/QuickSync). The old Win10 receivers must decode smoothly, ideally **hardware-decoded in the browser**. The target both ends hit is almost certainly **H.264 Baseline/Main profile, 1080p30, ~5 Mbps** — universally HW-decodable on every Win10-era Intel iGPU, and an i3-13100 can software-*produce* it in real time. **Avoid H.265/VP9/AV1** (old boxes may not HW-decode them). Research is confirming the exact sweet-spot.
+  - **METHOD BANKED (Jim coached this hard, 2026-12-11) — what a THOROUGH search is, vs the thin pass I did first:** (1) pin the acceptance criteria and search against them (one VM → several Win10 browsers, audio, low latency, control-back, no-GPU Windows-VM host); (2) map the WHOLE solution space before picking (WebRTC servers / game-streaming / browser remote-desktop / classic) so you're not defending the first hit; (3) read **primary + practitioner sources in depth** — official wikis, GitHub issues/discussions, forum threads (OBS forum), Reddit, blog write-ups — the working config lives there, NOT in the top README; (4) find people who did the SAME thing (stream a VM Windows desktop+audio to browsers) and lift their config + gotchas; (5) build the landmine list up front (no-GPU software encode, gdigrab fps caps, Windows loopback-audio capture via Stereo Mix/virtual-audio-cable, WebRTC port 8555 firewall, browser codec support); (6) cross-verify across independent sources + confirm the tool is current/maintained; (7) converge on a committed pick WITH the working config in hand before the bench, so the live run is verification not experiment. **Tooling for it:** WebSearch/WebFetch + **general-purpose research subagents** (two dispatched 2026-12-11 for the exact go2rtc/MediaMTX Windows config + a field scan + the codec match) + **Claude's own built-in/Chrome browser** to open the pages WebFetch's allowlist bounces (go2rtc wiki, OBS forum thread, Reddit) and read them in full; Jim can pull any bot-walled page.
+  - **VERIFICATION PLAN (Jim's idea — don't tune blind): once go2rtc is serving, point Claude's OWN browser (Chrome extension or built-in box, on the LAN) at the stream as a real receiver** and read **`chrome://webrtc-internals`** for actual framerate / bitrate / decode time / dropped frames + the console for codec errors — tune against hard numbers instead of "looks stuttery" screenshots. Claude becomes a receiver and measures what the Win10 gets.
+  - **✅ VERIFIED RECIPE (both research agents, cross-checked 2026-12-11) — go2rtc `exec:` source on the VM.** go2rtc_win64 does NOT bundle ffmpeg → needs ffmpeg on PATH (we already installed Gyan.FFmpeg 9.1 in the VM). Use the **`exec:` source, NOT the `ffmpeg:` source** — the `ffmpeg:` source wraps a single `{input}`; screen+audio = TWO inputs, so the single-input form breaks (that's the one broken config in the OBS forum thread). `go2rtc.yaml`:
+    ```
+    streams:
+      desktop: exec:ffmpeg -f gdigrab -framerate 30 -i desktop -f dshow -i audio="virtual-audio-capturer" -c:v libx264 -preset superfast -tune zerolatency -profile:v main -level:v 4.1 -pix_fmt yuv420p -g 30 -bf 0 -b:v 6M -maxrate 6M -bufsize 1M -c:a libopus -b:a 128k -ar 48000 -ac 2 -rtsp_transport tcp -f rtsp {output}
+    ffmpeg: { bin: ffmpeg }
+    api:   { listen: ":1984" }
+    rtsp:  { listen: ":8554" }
+    webrtc:
+      listen: ":8555"
+      candidates: [ 192.168.2.194:8555 ]   # the VM's BRIDGED LAN IP — THE #1 'signalling works, no picture' fix
+      ice_servers: []                        # LAN-only, no STUN/internet
+    ```
+    View from any browser, nothing installed: `http://192.168.2.194:1984/stream.html?src=desktop` (explicit WebRTC+audio: `/webrtc.html?src=desktop&media=video+audio`).
+  - **CODEC MATCH LOCKED (both agents agree — answers Jim's hinge):** H.264 **libx264, profile Main** (Baseline only if a receiver is pre-HD-Graphics), **yuv420p**, **NO B-frames** (`-bf 0`), **1080p30**, **~5–6 Mbps** near-CBR (`-maxrate 6M -bufsize 1M`), **`-preset superfast -tune zerolatency`**, **1 s GOP** (`-g 30`), audio **Opus 48k**. H.264 is the ONLY codec both ends hit — browsers do H.264 WebRTC universally, every Win10-era Intel iGPU hardware-decodes H.264 (Quick Sync since ~2011), and CB/Main is the cheapest H.264 to software-encode on the GPU-less i3. **VP9/AV1/H.265 are the trap** (old boxes can't HW-decode them; Chrome won't even negotiate H.265 by default). It's the WebRTC mandatory floor (RFC 7742), not a judgment call. One encode feeds all viewers (restreamer fan-out) → CPU is constant in N.
+  - **NEW DEPENDENCY — a dshow loopback audio device.** ffmpeg has no built-in Windows audio loopback, and Stereo Mix usually isn't present on a VBox guest. Install **screen-capture-recorder** (open-source; registers `virtual-audio-capturer` = "what you hear on the desktop"), or VB-Cable (set it as the default playback device). **Enumerate the exact name first:** `ffmpeg -list_devices true -f dshow -i dummy` (dshow names must match byte-for-byte, in quotes).
+  - **LANDMINES (both agents, each cost someone a session):** (1) **ICE candidate MUST be pinned to the bridged LAN IP** (`candidates:[192.168.2.194:8555]`) or the browser reaches the UI but video never starts — the #1 "no picture" cause in a multi-adapter VM. (2) **Firewall inbound:** `TCP 1984`, `TCP 8555`, `UDP 8555` (`netsh advfirewall firewall add rule ...`). (3) **gdigrab needs the live, visible console** — keep the VirtualBox display window active; do NOT RDP into the VM (RDP's separate session → black capture). (4) `-tune zerolatency` already kills B-frames — don't re-add them. (5) `ice_servers: []` for offline (default Google STUN just adds a timeout on a disconnected LAN). (6) go2rtc = single `.exe`, no Docker. **Fallback = MediaMTX** (ffmpeg `runOnInit` → WebRTC on **:8889**, `webrtcAdditionalHosts:[192.168.2.194]`, view `http://192.168.2.194:8889/desktop`, bulletproof HLS fallback at `:8888` ~2–5 s latency).
+  - **BOT-WALLED (Jim to pull if we hit a black screen):** the ffmpeg trac `Capture/Desktop` + `DirectShow` wikis and the lists.ffmpeg.org "black screen gdigrab+dshow" thread are all behind Anubis walls — they hold the canonical gdigrab+dshow combination detail + the black-screen fix.
+  - **BUILD ORDER (next bench step):** download `go2rtc_win64` into the VM → install screen-capture-recorder → `ffmpeg -list_devices` to get the audio name → write `go2rtc.yaml` (exec: source + pinned candidate) → open the 3 firewall ports → run `go2rtc.exe` → view at `:1984/stream.html?src=desktop` → **Claude points its OWN browser at it + `chrome://webrtc-internals`** to measure fps/bitrate/decode/dropped-frames and tune against numbers → keep the `:8092` SendInput control channel untouched → re-test on the Win10(s). The `:8092` control relay does NOT change; this swaps only the A/V transport (MJPEG → one x264 encode + WebRTC fan-out).
+
+**★★ go2rtc BENCH SESSION 2026-12-11 (night) — VIDEO PROVEN END TO END; AUDIO A/V-SYNC IS THE OPEN WALL. Read this before any more go2rtc broadcast work — it saves hours of the dead-ends already walked.** On the Taster VM (Win11, 192.168.2.194, 4 vCPU, no GPU) → Win10 receiver on the house LAN, plain browser, nothing installed.
+- **PROVEN:** go2rtc_win64 v1.10.0 serving an `exec:` ffmpeg source → **smooth 720p H.264 video on a real Win10 in Edge**, plus audio arriving. The MJPEG→WebRTC transport swap works. Control (`:8092` SendInput) is unchanged/untouched.
+- **THE ROOT-CAUSE FIX that made video work at all (do NOT re-chase "no stream"):** go2rtc config pasted into the **web UI → Save & Restart did NOT go live** (the running instance never picked it up — hours lost to a `{}`/"stream not found" that looked like everything else). Fix = **launch go2rtc from a `.bat` with an explicit `-config "%~dp0go2rtc.yaml"`**. The bottom-up probe ladder (ping → TCP 1984 → is a producer attached → is ffmpeg running → firewall rules) is what exposed it: all network/firewall GREEN, producer/ffmpeg FAIL = the config was never loaded.
+- **WORKING VIDEO EXEC (single source, 720p):** `exec:<ffmpeg.exe-fullpath> -hide_banner -f gdigrab -framerate 20 -draw_mouse 1 -i desktop -vf scale=1280:-2 -c:v libx264 -preset ultrafast -tune zerolatency -profile:v main -level:v 4.1 -pix_fmt yuv420p -g 40 -b:v 3M -maxrate 3M -bufsize 1M -rtsp_transport tcp -f rtsp {output}`. YAML: `webrtc: {listen: ":8555", candidates: [192.168.2.194:8555], ice_servers: []}` + `api: :1984` + `rtsp: :8554`. 4K desktop was too heavy on the no-GPU encode (jumpy); **720p fixed the video** (VM encoder then only **~15.6% CPU** — measured in VM Task Manager, so the VM has huge headroom; **encode is NOT the bottleneck**).
+- **AUDIO capture is fine:** `virtual-audio-capturer` (from **screen-capture-recorder** v0.13.3, `winget`-less install) captures the VM desktop audio — proven by a standalone `ffmpeg -f dshow -i audio=virtual-audio-capturer ... volumedetect` (loud, not silence). An **audio-only** go2rtc stream plays clean in the browser.
+- **THE OPEN WALL — combined video+audio AUDIO QUALITY while the video tab is ACTIVELY WATCHED.** Progression, all tried, none fully solved: (1) single-process combined (gdigrab+dshow, `-map 0:v -map 1:a`) = **ragged audio** (NOT CPU — encoder 15.6%); (2) **split into two exec sources** go2rtc merges = "much better" audio BUT **clips the moment you focus the video tab, clean when backgrounded** = classic **A/V-sync artifact from two independent clocks** (two ffmpeg processes); (3) single-process + `-af aresample=async=1` (one clock + dshow gap-fill) = **STILL FAILS**. So: audio is clean until the receiver actively renders the video, then it clips. Unsolved at session end.
+- **LANDMINES (each cost real time tonight — do NOT repeat):**
+  1. **ffmpeg 9.1 REJECTS `-thread_queue_size` in a go2rtc exec/rtsp pipeline** — errors `"Option thread_queue_size ... cannot be applied to input url desktop -- you are trying to apply an input option to an output file"`, at ANY placement (before gdigrab, or after `-f dshow`). It's a recent-ffmpeg behavior (open bug, ffmpeg-trac #11184). **Don't use thread_queue_size on 9.1 here.**
+  2. **go2rtc merging two separate `exec:` sources = two independent clocks → A/V-sync problems** when the receiver renders video (audio rubber-bands/clips in foreground, clean in background). go2rtc's multi-source "mix tracks" feature is meant for cameras where sync doesn't matter — a *watched desktop* wants ONE source = ONE clock.
+  3. Use the **`exec:` source, NOT `ffmpeg:`** for a 2-input (gdigrab video + dshow audio) command — `ffmpeg:` wraps a single input.
+  4. **Not** bandwidth (1.8 Mbps actual on a 1 Gb LAN — tons of headroom; raising bitrate makes receiver *decode* harder, not better) and **not** encoder CPU (15.6%). Stop blaming those.
+  5. `virtual-audio-capturer` has **no spaces** → `-i audio=virtual-audio-capturer` (no quotes needed through the go2rtc→ffmpeg layers).
+- **NEXT SESSION — the A/V-sync-on-a-watched-desktop problem is THE task. Research-first (Jim's rule — I violated it twice tonight shipping guesses):** candidates to investigate, not yet tried — (a) force **CFR** on the single-process video (`-fps_mode cfr` — the 9.1 name, not deprecated `-vsync`) + `-use_wallclock_as_timestamps 1` so the one video clock is dead-steady; (b) **isolate receiver vs stream**: test the exact same stream on a stronger / known-HW-decode receiver — the foreground-clip may be the weak Win10's decode-sync, not the stream; (c) go2rtc/WebRTC jitter-buffer angle; (d) **MediaMTX** as the fallback transport (banked earlier). The deepest open question: is the foreground-clip receiver-side (decode) or stream-side (timing)? Isolate it on a known-good receiver FIRST. Delivered test folders live in Jim's Downloads (`Broadcast *`, `Audio Tests`) — the `Broadcast OneClock` one is the latest (single-process + aresample, still failing).
+
+**★ USER MANUAL + AUTOMATION (Jim, 2026-12-11 — the manual build doubles as both).** The hand build is being screenshotted + documented as we go, because it serves two ends: (a) the **end-user VM-setup manual**, and (b) the **spec for automating the build**. Walkthrough screenshots (steps 01–09: ISO download → experience mode → New dialog → name/ISO → Pro edition → account → hardware → summary → installing) are saved to Jim's drive at **`C:\Users\dc958\Downloads\Taster VM Manual\Screenshots\`** — kept OFF the public repo (they show his desktop/taskbar; the repo stays employer/desktop-neutral). **STANDING: keep saving walkthrough screenshots to that folder as we go.** **Automation target (the real endgame, Jim: "automate this process for the users as much as you can"):** perfect ONE golden Taster VM → make **Party PC auto-start on boot inside the VM** → **export to a single `.ova`** → the end-user's whole job becomes *install VirtualBox → import this one `.ova` → set Bridged → run* (no Windows install, no wizard, no config). A VBoxManage `.bat` can further script the import + bridged-network step. **Jim granted use of his hard drive for session storage** — connected folders: `C:\Users\dc958\Downloads`, `C:\Shared`, `C:\Current Master Folder`, `C:\valhalla_data2`, `C:\Dump`.
+  - **★ MANUAL DRAFT DELIVERED (2026-12-12): `Taster VM - Build Guide v0.1.pdf`** in `C:\Users\dc958\Downloads\Taster VM Manual\` (Jim approved the text draft, "looks good we can edit later"). House style (navy, Letter, human-style page breaks), all 10 screenshots embedded inline. **Part A** = build the VM (A1 download VirtualBox → A10 set Bridged); **Part B** = single-seat RDP (enable Remote Desktop in the guest → `ipconfig` → `mstsc` from a Win10). The **multi-seat clone section is deliberately HELD OUT** until two simultaneous RDP seats are proven on the bench (RAM arriving 2026-12-12). Delivery = RDP into the guest (the go2rtc/Party PC broadcast path is dead). HTML source lives in the session scratchpad only (regenerate from the screenshots in `…\Taster VM Manual\Screenshots\` if needed). **The create-recipe correction above (Pro edition + unattended-install, not skip-unattended) came from reading the actual wizard screenshots — the prior note was wrong; verify-first caught it.**
+
+**HOW THE VM WAS CREATED (reference):** Done: VirtualBox **7.2.22** installed (platform package; Extension Pack skipped) + Basic Mode chosen; Win11 install ISO fetched from `microsoft.com/software-download/windows11` — **`Windows11_Client_x64_en-us_26300_9457.iso`, build 26300.9457, 8.4 GB** (free, official, in his Downloads). **The create recipe used (for repeat builds):** VirtualBox **New** → name it → type **Windows 11** (VirtualBox 7.x auto-enables the virtual **TPM 2.0 + EFI Secure Boot** Win11 Setup requires) → attach the ISO → **set OS Edition to "Windows 11 Pro"** (⚠ the wizard DEFAULTS this to "Windows 11 Home" the moment the ISO is attached — Pro is REQUIRED, Home cannot host RDP; this is the one make-or-break click) → **USE "Proceed with Unattended Installation"** (it auto-checks when the ISO is attached; supply user name `vboxuser` + a password + host name "Taster VM", leave Install Guest Additions checked — VirtualBox then installs Windows fully hands-off and lands on the desktop) → **6144 MB RAM / 4 CPU / Use EFI on / 80 GB disk** → after creation, in the VM's **Settings** confirm **Audio tab: Enable Audio ON, Controller = Intel HD Audio, Audio OUTPUT ON** (the guest needs a working output endpoint for WASAPI loopback to capture — verified in the VBox 7.2 manual §5.16), and **Network tab: Attached To = Bridged Adapter → pick the host's active LAN adapter** (the one on his house LAN, 192.168.2.x). **DECIDED ONE-PIPE (Jim, 2026-12-11):** the VM gets ONE bridged NIC that does both jobs — its own internet AND serving the Win10s — all on the one house-LAN pipe. The **two-ISP split** (a 2nd VM NIC bridged to the Starlink Wi-Fi so the kids browse out Starlink while Dad's host rides Kinetic) is a REAL option but **DEFERRED** — build + prove one-pipe first, add the 2nd NIC only after the feeds work. (Manual §9.7 caveat — bridging over Wi-Fi makes VBox rewrite MACs, IPv4/v6-only — matters for the serving NIC, not an internet NIC.) Win11's **TPM 2.0 + Secure Boot + UEFI** live on the **System → Motherboard tab** (VBox 7.x auto-sets them from the detected Win11 ISO; verify there). Then install Party PC v8 in the guest, run it elevated, open a Win10 browser to the VM's IP and confirm video + audio + control. (If Win11 Setup balks at the account step offline, that's the known OOBE path — "I don't have internet / limited setup" → local admin.)
+
+**★ NEXT BUILD — THE ROYAL-MAKER (turn an ordinary-LAN Win10 into a royal). Full spec banked 2026-12-11 on Jim's go; NOT built yet — this is the vision recorded before building, so compaction can't cost it.** A deployment tool that applies the "ridiculous prison" lockdown so a Win10 becomes a King's-Taster royal (see `The Switchboard and the Sausage.md` §B11 for the security model). This is the ROYAL side only; the TASTER (Win11) setup is a separate tool — don't conflate. **GOVERNING DESIGN RULE (Jim): automate as far up the wall as we can WITHOUT tripping Defender's "Settings Modifier" PUP alarm; HAND-DOCUMENT the parts that would trip it.** A `.bat` that rewrites firewall policy + disables services is the textbook PUP "settings-modifier" signature → it will flag (see the DEFENDER RULE further down); the IP/gateway/DNS config change is far more benign. So the package SPLITS in two:
+- **AUTO — a self-elevating one-click `.bat` (low-alarm config + verification):** set a **static IP** on the existing LAN; **no / dead-end default gateway** (the core gw-intervention = the airgap, the biggest-bang safest win); **DNS = the taster or blank**; **IPv6 off** (reg `DisabledComponents=0xFF`, needs a reboot). **BACK UP the prior config first + write an "Undo"** — reversibility is non-negotiable (never brick a box that can't be restored; ships as a pair "Make this a royal" + "Undo"). **Prompt for the taster's LAN IP + ports** on run (reusable across boxes). **End with a ROYAL-CHECK:** print the new config, then PROVE it — `ping 8.8.8.8` must FAIL (internet dead) and `ping <taster>` must SUCCEED; pass/fail on screen (Jim's verify-at-each-step rule baked in).
+- **HAND — documented in the PDF manual (the alarm-tripping stuff the human does themselves):** firewall **default-deny IN and OUT + one allow** (box → taster IP:ports) via Windows Defender Firewall w/ Advanced Security (`wf.msc`) or a copy-paste `netsh` block the HUMAN runs; **disable listeners/discovery** — SMB server (LanmanServer), RDP, UPnP (SSDPSRV/upnphost), WSD/Function Discovery, LLMNR, NetBIOS-over-TCP/IP, mDNS, WPAD. Each a plain "do this → see that" step with full paths + an undo note (Jim's manual style).
+
+**Why the split (honest):** the human running the firewall/service changes = not our script getting flagged; and even the AUTO config script MAY still flag on download (Defender ML is reputation-based / non-deterministic), so **deliver it via the bridge to Downloads (no mark-of-the-web)**, and if the config script still trips, it moves to the manual too — Jim test-runs to find where Defender actually draws the line ("as far up the wall as we can" is a best-judgment line, confirmed by his run). **Packaging (his standard):** one obvious `.bat` + `System Files/` + a PDF manual (install blurb on top; the manual DOUBLES as the by-hand firewall/surface checklist) + the Undo. **Pro vs Home:** core `netsh`/`reg` + `wf.msc` work on both; mark any Pro-only niceties in the script. **Inputs needed:** the taster's LAN IP + the ports the royal talks to it on (prompted on run). **Next step:** build the AUTO `.bat` + write the HAND manual, deliver via bridge, Jim test-runs to find the real Defender line.
+
+
+
+**★ Banked a full design session into a new repo doc: `The Switchboard and the Sausage.md` (root).** Read it for the whole arc — it is the home for two coherent pillars developed 2026-12-10..11:
+- **PART A — the teaching course ("Switchboard Town"):** the operator metaphor for teaching networking to non-technical crews. Mabel = gateway/router (+ DNS front desk), Betty = the ISP, the "DNS dudes" = directory assistance. **MAC = legal name (private, local, re-plugged every hop); IP = street name (public, end-to-end).** The one law: **the network checks REACHABILITY, never identity or intent.** ARP = the group shout; routing = a chain of MAC handoffs; **no gateway = no friend to the world** (the airgap, proven live 2026-12-10: blank the Win10 gateway → "transmit failed, general failure", RDP to the shield still connects); ISP sees every packet (envelope vs letter; the only unseen packet is one never sent); NAT re-specifies a shared public IP back to the person. Three cartoon beats: **the con** (worm in a Jim-mask → "emergency call to China" → the network only checked the number was reachable), **the dead switchboard** (lit board, patch cable dangling = the airgap), **the sales call** ("no thanks, Mabel" = a rogue router can't force a gateway onto a no-gateway host). The rogue-router table (DHCP/IPv6-RA/ICMP-redirect/ARP) is in the doc.
+- **PART B — the fortress (the architecture the course justifies):** **value inversion** — the **Win10 is the irreplaceable JEWEL** (holds last-copy software), the **Win11 is the disposable SHIELD** (spend it, treat it as hostile). The **ridiculous prison** (each wall blocks egress alone: no gateway, **IPv6 fully off** = the one that actually matters, default-deny both ways, static ARP, no listeners, DNS≠router, **isolated segment off the router's wire**, shield doesn't forward). **Ride herd** on the narrow 2-port channel (positive/allowlist model; the one honest kill-chain = a 0-day in the custom front end). **The AV paradox** (AV = a SYSTEM-privileged memory-unsafe parser of hostile input → move all hostile-parsing to the shield; the jewel does only cheap safe checks; "the allowlist IS the antivirus"). **Customs on your own soil** (quarantine on the jewel side = sovereignty of inspection; the shield's verdict is worthless; the "giant dump button" fails closed, free because traffic is narrow + re-sendable). **The Win11 pre-screener** (a Python watcher = a convenience pre-screen, NOT the border). **The sausage** = our canonical safe format: **render-in-a-sandbox-and-recapture — the recreation IS the sanitization**; own the still world completely, frame motion (video/audio) native. **The UDE is the sausage factory** (its viewers = the grinder, its tiler → **tiles = the perfect sausage**); the jewel runs only a **LEAN GIS tile viewer** (Leaflet, no format parsers), the grinder runs on the shield. **Own the whole canvas** (jewel owns 100% of output, no untrusted parsing → capability + safety stop fighting; airgap keeps the enemy off the wire, owning the canvas keeps him off the glass). Worked example = the PDF download (view-faithful, real McCoy edited on the Win11, "work live on either box with a click"). **The jewel's viewer is a GIS workbench** (Jim, 2026-12-11: "own that canvas with GIS knowledge that will give you tools normal graphics don't know what to do with") — coordinate readout, real-world measure, georeferenced overlays, deep-zoom, layers, OCR search, export — tools a normal image viewer lacks, because the viewer rides the family's GIS/tile stack.
+- **PART C — prior art** (adopt-or-learn, don't reinvent): OPSWAT MetaDefender Kiosk, data diodes (Owl/Waterfall/BAE/NetWall), **Dangerzone** (FPF — audited CDR = exactly the sausage), ClamAV+cvdupdate+YARA, CAPE, Security Onion. **The novelty is the packaging, not the pixel relay.**
+
+**Deliverables this arc:** the Shield 11 manual "Why Shield 11 exists" opener (committed `0c3b334`, 20pp PDF to Downloads); the **Switchboard Town hero mural** (`graphics/shield11_switchboard_town.html` → 3360×2582 PNG, draft to Downloads); the **system-diagram skeleton** (`graphics/shield11_system_diagram.html`, box-level template). All three files are now committed. **Open/next (exploration, not started):** draw the 3 cartoon beats; the flow panels + MAC demand-badges on the skeleton; build the Win11 pre-screener watcher; build the lean GIS sausage-viewer/workbench; fold cross-pointers into `10-11 Buddy System.md`.
+
+**★ EDIT-TOOLS / "OWN THE PIXELS" ARCHITECTURE BANKED → `The Owned Canvas.md` (root).** GC blueprint for the sausage viewer's edit tools, agreed with Jim 2026-12-11 (he set me as GC: framework first, no dropping to build pieces until the frame's agreed — now a standing preference). The frame, in one breath: **captured pixels are an immutable BASE, every edit is a separate OVERLAY, one COORDINATE SPACE is the bus** — that split buys own-anything + write-every-tool-once + safe-by-construction + GIS-tools-free. **Scope fixed: the silent still world only (pdf/docx/html/png/jpeg…), NO motion** (video/audio stay native, framed not owned — a still can be frozen to pixels at the source, a video can't). Pipeline `capture → canonicalize → own → edit → export`; **two canvas classes only (Raster | Pyramid)**; capture (rasterize-at-source) runs on the **sacrificial box, cached** so the jewel only ever holds pixels — the sanitization. **Dual-end design is the key move (Jim):** we hold BOTH the producer (box) and the consumer (our own **viewer**, co-designed, engine-locked by choice), so the producer/consumer boundary is ours to place anywhere, each tuned to make the other best — "you to you," no competitor/license/spec/standard, because it's a free public tool, not a product. Lock-in = moat + simplifier + narrowest-possible jewel parser; escape hatch = flatten-export to PNG/PDF. **This supersedes the UDE's "render-anything-with-13-libs on the jewel" stance for editing:** the UDE becomes the *producer* (its viewers = the grinder, its tiler = the Pyramid class); the jewel gets lean. Build phases P0–P4 in the doc (P0 owned-canvas core on an image → P1 tool plug-in system → P2 Pyramid renderer runs the SAME tools = the realness test → P3 capture lane → P4 export+OCR). **NOT built yet — next step is P0 on Jim's go.**
+
+**★ KING'S TASTER security pass worked all the way through + banked (2026-12-11) → `The Switchboard and the Sausage.md` §B11 + the system diagram.** Mission line (Jim): *"give a forgotten LAN of Win10 devices a Win11 (VM) taster to safely get back out there"* — the Buddy flavor's pitch. **Strength bar set: beat the commodity wolf (poisoned download / drive-by / ransomware doc), NOT the phantom ghost (nation-state 0-day + VM escape).** The honest split: the **WALL** (load-bearing, ~free, structural) = royal ingests only pixels (no parser) + royal network locked (nothing inbound, pulls only sausage) + capture on the sacrificial taster → **the royal survives a fully-owned taster; its safety doesn't depend on the taster being clean.** Everything else is **ALARMS (ornament)** = "reimage the taster" signals that only ADD caution, never vouch (a rooted taster won't sound its own alarm): the **escalation ladder** = quiet red-alert flag on the shared folder (a flag, never a document) / loud A/V klaxon pushed to every royal ("mama ship boarded") / dead-man's switch (AV heartbeats Python via challenge-response + a fresh "all live" token the royal watches; silence = the alarm). **Poison trace** (how a royal can't be poisoned): poison is active structure → rasterizing it on the taster fires any exploit on the TASTER and emits a bitmap → only the sausage crosses → the royal has no parser to leverage ("can't get leverage against a parser that isn't there"); honest floor = the image decoder + our schema validator (smallest possible surface, not zero). **Taster hardening = two moves:** shrink attack surface + shrink blast radius; the top blast-radius move = run the **browser in Windows Sandbox** (built into Win11 Pro, free, wipes on close) — nests a taster-for-the-taster (browser-VM tastes the web → host tastes files → royals eat pixels). **Win11-taster-as-a-VM** is fine/cheap/disposable with ONE honest caveat: VM isolation < physical, and it's only sharp if the VM is hosted on a royal (guest-escape shares fate). System diagram `graphics/shield11_system_diagram.html` gained a "King's Taster — the security model" section (trust-flow SVG + alarm ladder); re-rendered PDF delivered to Jim's Downloads as `Shield 11 - System and Security Diagram.pdf`.
+
+---
+
+## Current state (2026-12-10)
+
+**★ SHIELD 11 (the Party PC) — PROVEN LIVE, and now with a full TECHNICAL REFERENCE MANUAL. Screen + audio + keyboard/mouse to any browser, nothing installed on the seat.** A strong Win11 host stays at its OWN console (never RDP'd, never locks) and cheap Win10 seats drive it from a plain browser — the box keeps its OS + every program, zero-sacrifice. Proven end to end (Jim typed a chat to Claude by driving the Win11 from a Win10). Product named **Shield 11**; the program is `party_pc.py` **v8** (one `.bat` + `System Files/party_pc.py`, in Jim's Downloads as `Party PC (Win11) v8`; the window/tab/banner read the version = the tell for what's live). Three isolated services: **:8090 video (MJPEG) · :8091 audio (PCM over WebSocket) · :8092 control (SendInput over WebSocket)**.
+- **⭐ CANONICAL DEEP DOC — READ IT instead of re-deriving the mechanism: `graphics/shield11_technical_reference.html` → the Shield 11 Technical Reference Manual** (18-page PDF, Jim's Downloads). Theory of operation, the three functions from the metal, security, honest prior-art, software docs, troubleshooting, glossary. Everything below is just the landmines + current state; the manual has the how.
+- **LANDMINES (don't re-pay these):** (1) **audio = WASAPI loopback via PyAudioWPatch, NOT ffmpeg Stereo Mix** (Stereo Mix records silence — endpoint/driver-specific). (2) **`-draw_mouse 0` + the seat's own local pointer** kills the twin/"drunken" cursor — do NOT hide the local pointer (that caused the wobble). (3) **control must run ELEVATED** (the `.bat` self-elevates via UAC) or SendInput can't reach admin windows (UIPI); the UAC secure desktop is the one thing nothing can drive. (4) **fullscreen = match both machines' display resolutions** (Win11 first). (5) v8 added TCP_NODELAY everywhere, 24 fps + flush, an `AUDIO_LAG_MS` sync knob, **held-input release + TCP keepalive on control disconnect** (no stuck keys when a seat walks out of range), and WS auto-reconnect.
+- **SECURITY (full version = manual §5):** airtight from the street on a trusted LAN (RFC-1918/NAT, IPv6 off → no inbound path; two cold red-teams concurred). The services are unauthenticated and :8092 injects elevated — fine PRIVATELY. **The ONE before-publish item (NOT a live fire): if the tool is published, a drive-by page the host visits could reach :8092 (cross-site-WS / DNS-rebind) and drive the elevated host → lock it with Origin + Host header checks + a per-session token on all three handshakes.** Keep it unpublished, or add the lock first.
+- **STILL OPEN / backlog (deferred; Claude is lead):** H.264/WebCodecs swap (weekend rewrite, ~½ latency, ⅕–⅒ bandwidth); the publish-lock above; operational items (disable seat NICs; re-verify-after-router-change checklist). The evening-sized latency/safety wins are already in v8.
+- **DELIVERY LANDMINE (2026-12-10) — refines the file-bridge re-send trap:** the bridge caches a committed file by **basename** and **re-encodes PNGs**, so (a) re-delivering a PNG under the SAME name re-sends the first snapshot, and (b) a device-vs-local PNG byte-size difference is NOT proof of staleness. Verify a redelivered image by **staging it back and looking at it**, not by byte count; to truly replace one, use a **fresh basename** (or fresh folder). PDFs under a new basename deliver fine.
+
+**★ PoC LEG 1 PROVEN ON REAL GEAR (2026-12-10) — the all-stock RDP Take-Over CONNECTS: Win10 → Win11, his own account, his REAL desktop, driven live.** On Jim's own boxes (NO travel-router lockdown yet — so this proves the RDP *mechanism*, NOT the airgap). What was done + verified, one live step at a time on his keyboard:
+- **Host (Win11, name "Jims", 192.168.2.43):** Settings → System → Remote Desktop **On**; NLA **checked**; port **3389**; admin account already authorized (admins auto-have RDP access, nobody to add).
+- **Client (Win10):** `mstsc` → `192.168.2.43`, signed in as his **own Microsoft account `dc95811@yahoo.com`** → landed on his **real desktop** and drove the Win11 from the Win10 (confirmed — he chatted here *through* the session).
+- **DECISION LOCKED — log in as his OWN account, not a dedicated local one.** A fresh/local account (`share`, `kiosk`) gives a **blank sandbox desktop**, not his real environment; that fits a separate-workspace/public-kiosk use, not the "drive MY computer everywhere" clone. (I'd earlier mis-suggested a local account for "don't expose your MS identity" — but for a single user driving his own boxes in his own house that concern is moot, and a local account gives the wrong desktop. Corrected.)
+- **Credential fact:** on a Microsoft-account PC the **Windows sign-in password = the account.microsoft.com password** (same thing); a **PIN does NOT work over RDP**. His MS password was forgotten → he reset it online (yahoo recovery) and verified via a console logout/login.
+- **Gotcha:** the Win10 was **missing `mstsc.exe` from System32** (he reinstalled it). A sign that box was stripped/debloated → for the real kiosk, a clean **Rufus install** (per the Win10-knowledge section) gives a known-good box with the RDP client present.
+- **AIRGAP HALF ALSO PROVEN (same session, same normal LAN):** Jim blanked the Win10's IPv4 gateway → `ping 8.8.8.8` = **"transmit failed, general failure"** (internet dead) while **RDP to .43 still connected** — the whole demo in two commands: **no internet + full control of the front-man**, live on his bench. **Jim's refinement — a BLANK gateway beats a dead-end address:** same airtight egress block, but it **fails instantly with NO constant ARP-for-a-phantom** noise (a dead-end addr ARPs forever). Tradeoff (honest): blank **loses the decoy-curtain** (an empty gateway field looks obviously-deliberate to a snoop, vs `.1` looking "normal") — **moot on a trusted LAN**, so blank is the cleaner default here. ⚠ **HONEST GAP this did NOT close:** it killed **IPv4 only** — **IPv6 may still route out** (the red-team keeper); confirm IPv6 is dead (`ping -6`, then disable it) before calling a box truly airtight. Also still **unenforced** by a blanked gateway alone: Win10→Win11-**:3389-only** and can't-reach-the-router — those need the **per-box firewall default-deny-outbound + the router ACL**, not just a missing gateway.
+- **★ RDP TEXT-RENDERING FIX — PROVEN 2026-12-10 (Jim: "that solved the issue"). The uneven/bold web text in the Take-Over session.** Symptom: in the RDP session, **native-app text (Notepad / GDI) was crisp, but WEB-PAGE text was bad** — individual letters within a word unevenly bold/thin. Cause = the **browser's GPU hardware acceleration** getting scaled/recompressed over the RDP link (Notepad skips the GPU, so it stayed clean — which is exactly what isolated it to the browser, not a global DPI problem). **FIX: in the terminal's browser → Settings → System → turn OFF "Use graphics acceleration when available" → close and reopen the browser.** (Edge: `edge://settings/system`; same toggle/path in Chrome.) **Dead ends ruled out first — do NOT re-chase:** font smoothing ON + 32-bit color + LAN experience = no help; `desktopscalefactor:i:100` = no help; DPI virtualization was NOT it (Notepad being crisp disproved a global bitmap-scale). Diagnosis move that cracked it: **compare a native app vs a browser in the session** — native crisp + web bad = browser GPU, not Windows DPI. **Kiosk implication:** bake "graphics acceleration OFF" into the terminal's browser profile so a boot-to-Take-Over desktop renders web text cleanly out of the box.
+- **Win11 EXPOSURE IS UNCHANGED (Jim, 2026-12-10):** enabling the RDP host adds **nothing** to the Win11's internet exposure — it already browses and holds files, that risk pre-exists the kiosk. The kiosk RDPs *into* the Win11, so it gives it no new outbound path and no new inbound-from-web. The only true delta is a **LAN-side RDP listener (3389, NLA on)**, and from the internet that sits behind the ISP NAT with no inbound forward = unreachable from the street; its only exposure is Jim's own trusted LAN (same as RDP-ing into any of his own PCs). Net new internet exposure = zero. Lines up with the external-ingress red-team verdict in THE NETWORK SPINE (the front door was never openable from outside).
+- **STILL OPEN = the actual PoC (the airtight part):** the **travel-router airgap + lockdown** (all-static/DHCP-off, dead-end gateway, Win10→Win11 **:3389-only**, no internet/DNS/router-admin), the **three isolation tests** (Win10↔Win10, IPv6-really-off, ARP-gateway-spoof) + a **packet capture proving "nothing crosses,"** and the **boot-to-Take-Over kiosk packaging** (`.rdp` + Task Scheduler/Assigned Access). Pending from Jim: which travel router.
+
+**★★ CURRENT DIRECTION, settled 2026-12-09 late — the ALL-STOCK single-RDP TAKE-OVER is the WINNER and the KILLER DEMO (= the PoC). Full design: `10-11 Buddy System.md` §6C.** After the clone reframe below, the session landed here: Jim — "the winner of the group is back to a single RDP at a time, and we can do that **stock Windows**." So the live demo target is the **single-RDP Take-Over built from stock Windows + a simple travel router — ZERO third-party software** (Win11 Pro's built-in RDP host + Win10's stock `mstsc`/`.rdp` + Task Scheduler/Assigned Access kiosk + Windows static IP + Windows Firewall + a ~$40 travel router). The multicast CLONE (§6B) stays a valid tier but is NOT the demo — it needs NDI or a KVM box (not stock). The demo's headline is Jim's: **"use the equipment until it naturally fails from age"** — sever the artificial death (support calendar) from the natural death (hardware); un-smearable (all Microsoft/router parts) and auditable (ties the headline tagline). **This demo IS the PoC already set as NEXT BUILD.** Tonight hardened its specifics — all banked in §6C, read it before any Take-Over work:
+- **Network = all-static, DHCP OFF** (Jim corrected a conflation: the *appliance* uses a DHCP reservation; THIS design disables the router's DHCP, every PC static). Conflict class designed out; only a human-typed dup can collide (guard = a written address list); router can't order a static host to renumber (RFC 5227 — researched); forgot-to-set-static → APIPA → harmlessly doesn't join.
+- **Decoy gateway (Jim's "sneaky"):** Win10s point at the conventional empty `.1` (dead-end, airgap holds), only the Win11 knows the real oddball gateway (e.g. `.218`). It's a CURTAIN (anti-casual-tamper — a human pokes `.1`-`.5`, not `.218`; no scanner-attacker is in scope on an all-trusted LAN), NOT the wall — back it with per-box firewall default-deny-outbound + a router WAN-ACL that only lets the Win11 reach the WAN. Honest downside: `.1` is the most likely address a reset/replacement router grabs → could silently re-live every Win10; an oddball dead-end resists that better.
+- **"Dirty file on my Win10" safety (Jim's live worry) — two switches guarantee it:** (1) RDP **drive redirection OFF** (the only built-in channel to the Win10's disk), (2) Win10 stays a **pure terminal** (runs/holds nothing). A dirty file has no road onto it and nothing to run it even if it landed; "Save to local" in an RDP session lands on the **Win11** (the front-man that eats the risk), not the Win10; use a Win11-hosted read-only AV-watched share as the hand-off slot.
+- **Stock RDP = TAKEOVER, not "busy":** same shared account → silent session-steal + first box kicked to its button (the desired roaming); different accounts → a "kick them off?" prompt. No true "wait your turn" without the (moot-for-single-user) gatekeeper.
+- **Settled facts so a fresh Claude doesn't re-derive:** a port is NOT one-device-at-a-time (RDP's "one at a time" is a Windows *session* limit); the clone is 2 ports/box (multicast in, input out); offline box needs a hand-set clock a few times a year (matters only for RDP's TLS cert-date check).
+
+**★★ SIMPLICITY REFRAME — the SINGLE-USER CLONE (Jim, 2026-12-09 eve — "the Claude moment I've been
+waiting for. Simplicity unveiled. Bank it!"). Full design: `10-11 Buddy System.md` §6B.** *(Context: this was the morning's reframe; the evening then landed on the all-stock single-RDP Take-Over above as the demo winner — the clone stays a real tier, just not the stock one. Read both.)* The real use
+case, finally named: a **SINGLE user who wants to clone his own computer to several locations around the
+house** — play a video/album and walk room to room with it showing on every screen, sit at any location
+to drive it. Naming "single user" collapses almost all the complexity we'd been designing:
+- **RDP is the WRONG tool here.** RDP is a **1:1 stateful** session — you **cannot split/fan it to N
+  screens**, and *stripping its encryption does NOT change that* (it's the statefulness, not the crypto —
+  Jim's "custom unencrypted RDP to split the feed" instinct was right about wanting a split, wrong that
+  RDP could be it). RDP also **locks the Win11 console**, so a console broadcast would blank on every
+  other screen the instant anyone RDPs.
+- **★ PROVEN ON REAL GEAR 2026-12-10 — a software screen broadcast does NOT survive an RDP takeover; and it's not fixable by a better grabber.** Built a browser-only MJPEG screen-broadcaster (ffmpeg gdigrab → stdlib Python → plain `<img>`, delivered as `Screen Broadcast (Win11)`), watched the Win11 live in the Win10's Edge with nothing installed (worked great, video only). RDP'd in from the Win10 → **the broadcast died: the Win11 dropped to its login/lock screen, resuming only when logged back in at the console.** Lesson bigger than ffmpeg: **RDP relocates the one interactive desktop to the RDP client and LOCKS everything else (physical monitor + any capture of it)** — so even a hardware HDMI encoder would just broadcast the lock screen during a takeover; **nothing shows the actual work through an RDP takeover.** The two tiers are **mechanically incompatible**, confirmed: the CLONE must keep the Win11 logged in at its console (never RDP'd) + relay keyboard/mouse (input relay or KVM); the Take-Over is the opposite job (everyone else going dark is the point). Full write-up: `10-11 Buddy System.md` §6B. The MJPEG broadcaster itself is a clean reusable piece (browser-only live screen, no viewer install, no hls.js).
+- **The native splitter = MULTICAST.** Multicast the Win11's screen+audio → every location gets the
+  identical continuous stream, one send/all receive, zero per-screen cost. Source = a **hardware HDMI
+  encoder** (zero PC load) or a **software screen+audio multicast** off the strong Win11.
+- **Control is trivial — the GATEKEEPER is MOOT here.** Arbitration solved a *multi-user contention*
+  problem that doesn't exist for a single user (always him, different room). Control = the keyboard/mouse
+  at whatever seat he's at drive the Win11 (software input relay or hardware KVM/USB-over-IP). Keep the
+  Win11 at its **console** (never RDP it) so the one screen stays live and broadcast.
+- **The control loop (Jim's words):** the Win10 is a pure display, **no local cursor** — you see your
+  mouse/keyboard actions only *as they land at the Win11 end*, through the multicast; the pointer on
+  screen **is the Win11's single cursor** (everyone watching sees it move while you drive — fine for one
+  user who's "everywhere at once").
+- **Honest latency:** control feedback runs through the multicast, so view-lag = the encoder's latency —
+  a non-issue for media/casual control; a **low-latency encoder** (SRT/NDI/low-buffer H.264) not a cheap
+  seconds-behind HLS box if precise remote work is wanted. **No RDP, no encryption to strip, no
+  gatekeeper.** Status: design concept, not built — the simplest tier, and the one Jim most wants.
+
+**★ NEXT BUILD (Jim decided, 2026-12-09 eve): a PROOF OF CONCEPT — single real RDP Take-Over + full
+router lockdown.** Prove the AIRTIGHT tier (single-RDP Take-Over, NOT the VDI tier) on real gear first —
+it becomes proof-pile leg #1 (the "packet capture, nothing crosses" demonstration). Plan banked in
+`10-11 Buddy System.md` §6A ("PROOF OF CONCEPT"). Topology: dedicated GL.iNet/OpenWrt router WAN-connected;
+Win11 Pro host `.137.11` (real gw `.137.2`, has internet, RDP host); Win10 kiosk static `.137.10`, dead-end
+gw `.137.233`, IPv6 off, boots→Take Over→RDP `.137.11`. **The lockdown: the Win10 may do EXACTLY one thing**
+— outbound default-DROP + a single ACCEPT (Win10→Win11 TCP 3389), zero inbound to the Win10, both IP
+families (or v6 off), no router-admin, no DNS; two independent enforcers (dead-end gw + router rule);
+tripwire logs denied attempts. **Proof from the Win10:** RDP to host ✓; ping 8.8.8.8 / ping -6 / browser ✗;
+ping router ✗; ping/SMB host ✗ (only 3389); router log + WAN capture show zero Win10 egress. **Pending from
+Jim:** which router (dedicated GL-MT3000/MT6000 preferred), then build LIVE one-step-at-a-time on his
+keyboard. This session was a long architecture+security design arc (below) that produced the two red-teams,
+the proof pile, the security thesis, the smear anatomy, and the "Family Meeting" pitch scene — all banked.
+
+**TWO FLAVORS OF THE PROJECT, named (Jim) + the "Take Over" kiosk banked.** Jim framed the whole
+slow-club rescue as two parallel flavors, split by whether the box has a buddy: **(1) Buddy flavor** —
+a Win10 that hides behind a Win11 (`10-11 Buddy System.md`); it renders nothing itself, it borrows the
+Win11. **(2) Solo flavor** — a Win10 alone that must render everything itself offline = the **Universal
+Display Engine** (`Universal Display Engine.md`). Clean division: Buddy = borrow everything, Solo = do
+it all yourself.
+
+**★ The "Take Over" kiosk — full remote desktop, banked as the top Buddy tier (`10-11 Buddy System.md`
+§6A).** Jim's vision: one **Win11 Pro box facing the public ISP**, a **series of Win10 kiosks on the
+shared LAN**, each an empty screen with one **"Take Over"** button → click = *as if you swapped the
+video + mouse/keyboard to the Win11* (full desktop, audio and all). The hard physics (one Win11 Pro =
+one interactive session) **dissolves because Jim ruled "one Win10 at a time"** — so the series are just
+many seats to one shared remote computer, taking turns, which is exactly a single Pro session: **no
+Server/RDS, no VMs, no RDPWrap hacks.** RDP's "one at a time" + seat hand-off is **native/free** (same
+user reconnecting → session moves to the new seat, the old seat falls back to its button). Deep-dive
+findings also banked in §6A: RDP is a **fully published open spec** (`MS-RDPBCGR` + FreeRDP, so not
+locked — the weight is its auth/TLS/negotiation stack, which a **trust LAN deletes**; the category is
+**Remote Browser Isolation / VDI**), and the alternatives ladder (VNC → Guacamole clientless-in-a-tab →
+neko WebRTC browser-isolation → Sunshine/Moonlight game-grade). **The reframe:** stock RDP does the hard
+part natively, so the "better Claude version" is a **packaging job, not a protocol** — kiosk shell +
+pre-baked auto-connect + fall-back-to-button, built on Win11-Pro-native RDP. **Confirmed:** his Win11
+box is **Pro** (About Windows: "Windows 11 Pro"), so the host gate is cleared. **NEXT on this thread:**
+build order = a Win10 kiosk booting to the Take Over button → auto-connect fullscreen to the Win11 → the
+seat-handoff fall-back; prove on real boxes (he has a Win10 on the LAN). **The video-combo live test
+(below) is still open in parallel** (Win10 airgap half); the Take Over kiosk is a *different*, simpler
+Buddy tier (lend the whole box) than the scoped cabinet/distill tiers.
+
+**★ THE GATEKEEPER — controlled seat hand-off (design concept, Jim 2026-12-09; NOT built, sent to the
+red-team).** Native RDP is one-at-a-time but last-connector-wins (rude session-stealing). The gatekeeper
+makes it arbitrated: **port translation (dynamic DNAT)** — each Win10 comes in on its own port; the
+gatekeeper keeps exactly ONE port translated through to the host's real RDP port, the rest dead-end;
+flip the live port = hand the seat over. Properties: identity-by-port (kiosks never learn the host's
+real endpoint), non-chosen kiosks have NO path at all, and the session roams for free ("desktop follows
+you around the house"). Event-driven: the Take Over button is the request → a small LAN-only control
+channel → the gatekeeper flips its own `nft`/`uci` rule + logs it. **Home = a stdlib Python service on
+the GL router** (the proven Lookout pattern: opkg python3, SSH-push, procd boot-survival) = one device,
+decider + enforcer, unbypassable. Strictly layered ON TOP of the base lockdown (dead-end gw / no-WAN /
+IPv6-off unchanged). **Full design + the honest "not a new wall" trade: `10-11 Buddy System.md` §6A-GK.**
+**★ MOOT for the single-user CLONE (the ★★ reframe above):** the gatekeeper only solves *multi-user*
+seat contention; for one user walking the house it is unneeded — it applies only to a true multi-user
+Take-Over tier, not the clone.
+
+---
+
+## Current state (2026-12-08)
+
+Morning session = **first packaging piece proven + a big architecture-dreaming run, all banked.**
+
+**★ EVENING (2026-12-08 ~22:30) — FIRST LIVE HARDWARE TEST OF THE VIDEO COMBO. SERVER BUILT + PROVEN ON
+THE WIN11; paused for the night, RESUME HERE tomorrow (just the Win10 airgap half left).** Proving
+"materialize, don't mirror" (Buddy doc §6) on real boxes — the first *built* proof of the Buddy System's
+**Doctrine-2** and the "build clean from their knowledge" path (yt-dlp+ffmpeg orchestration, not WebOne
+wholesale). An exiled Win10 watching YouTube with no internet of its own = **strongest-safety AND
+best-playback at once.**
+
+**PROVEN so far (2026-12-08):**
+- Engine on the Win11 via winget: **yt-dlp** (`yt-dlp.yt-dlp`, v2026.12.06), **FFmpeg** (`Gyan.FFmpeg`,
+  v9.1), **real Python 3.14** (`...\Programs\Python\Python314\python.exe`; the WindowsApps `python.exe`
+  below it is the harmless Store stub — real one wins on PATH).
+- **Built the "Video Cabinet" server** and delivered it to his Downloads as ONE package
+  `Video Cabinet (Win11)\` (`Start the Video Cabinet.bat` + `System Files\video_cabinet.py`). It's a
+  stdlib Python http.server on **0.0.0.0:8808**: `/` = paste-a-YouTube-URL form → `/watch` → `/stream`
+  runs `yt-dlp -S "res:720,vcodec:h264,acodec:aac" -f "bv*+ba/b" --merge-output-format mp4` to a cached
+  mp4 in `%TEMP%\video_cabinet_cache`, then serves it with **HTTP range support** (download-then-range-
+  serve — chosen over the live pipe for reliability; matches Jim's "download then play" words). HTTP/range
+  logic self-tested in the sandbox (200/206/416/400 all correct). The `.bat` prefers `py -3` else
+  `python`, runs the server in-window, prints the LAN IP+port.
+- **LIVE-PROVEN on the Win11 itself:** opened `http://127.0.0.1:8808/`, pasted a YouTube link, it fetched
+  and **played with sound + a scrubber** (0:08/3:15). The whole chain yt-dlp→ffmpeg→serve→native `<video>`
+  works. (Server source lives only on his Win11 + in `/mnt/user-data/outputs/vc1/` + `/tmp/vc/` this
+  session — NOT in the repo yet; re-fetch from his Downloads or rebuild from this spec if needed.)
+
+**NETWORK FACTS (confirmed from Win11 `ipconfig`):** Win11 = **192.168.2.43**, mask **255.255.255.0**,
+gateway **192.168.2.1**, DNS suffix `home`; LAN = **192.168.2.0/24**. So the Video Cabinet URL the Win10
+will hit = **http://192.168.2.43:8808/**.
+
+**TOMORROW — the Win10 airgap half (exact steps, all pending):**
+1. **(Win11, admin cmd)** open the port so the Win10 can reach it:
+   `netsh advfirewall firewall add rule name="Video Cabinet 8808" dir=in action=allow protocol=TCP localport=8808`
+   (Also make sure the Video Cabinet server is running — double-click the `.bat`.)
+2. **(Win10) static-assign:** IP **192.168.2.50**, mask **255.255.255.0**, **gateway 192.168.2.233**
+   (the dead-end — nothing there, so no route off-LAN = the airgap), DNS blank.
+3. **(Win10) the proof:** (a) `google.com` → must FAIL (no internet); (b) `http://192.168.2.43:8808/` →
+   must LOAD (still reaches the Win11 on-subnet); (c) paste a YouTube link → **plays with sound on a box
+   with no internet.** Likely gotcha: if (b) fails, it's the Win11 firewall — confirm step 1 ran / the
+   server is up.
+
+- **UDE launcher `Open the Viewer.bat` BUILT + PROVEN on Jim's box** (he ran it: *"All good. What a
+  tool."*). Checks for Python (`py -3`/`python`, Store-stub guarded), **offers to install it if missing
+  — winget-if-present else opens python.org, never a silent install** (Defender rule); then starts
+  `serve.py` on :8080 and opens the browser. Complete test bundle delivered to his Downloads as
+  `Universal Display Engine (test build).zip` (38 files). This is the FIRST piece of the #1 packaging
+  gap. **Still to do on packaging:** the proper one-obvious-`.bat` + `System Files/` layout, launchers
+  for the two box lanes (map / giant-image), and a re-delivered clean bundle. (The install-offer branch
+  only shows on a box with NO Python — not exercised on Jim's dev PC; test on a stranded box later.)
+- **Architecture dreaming — all CONCEPT / not built, all banked** (in `Universal Display Engine.md`
+  unless noted):
+  - **The screen whisperer** — a display middleman that owns 100% of the output; each handler runs in
+    its own sandboxed iframe (a "fake display") so it behaves normally while the whisperer composites
+    onto the real glass. Payoffs: universal controls free (the mouse-wheel **magnifier = mod #1**),
+    handler isolation free (closes the in-origin XSS surface), and a clean single tap for the save.
+    **Research + 8-experiment build plan = `middleman.md`** (honest constraints there: `captureStream`
+    is canvas-only, so the flat-video save = `getDisplayMedia`-with-a-gesture; **rrweb** is the
+    ready-made but DOM-first session-replay engine).
+  - **The blooming onion** — the deep-zoom map spine generalized: lay many files together as a tiled
+    plane, fly it, **peel** (zoom into a world → deeper worlds → the live file at the core), and
+    **gate** (lateral leaps to connected worlds — EarthStick World Gates onto the content plane). Tiles
+    = the browse layer; the live handler = the destination when you land.
+  - **The two kingdoms (governing split):** **Still World** = own it completely (all the magic lives
+    here, tractable on weak hardware); **Motion World** (video/audio) = play **native, low-res,
+    stress-free**, whisperer only frames it, ffmpeg down-transcode proxy is optional-only. The split
+    matches the hardware (stills are cheap, video decode is the one heavy lift → punt it to native).
+  - **The universal `.feed` save** — because the whisperer owns the stream, one clean tap; 3 honest
+    tiers: flat video (looks identical anywhere) / UDE-only rrweb **session** (replays the zoom/pan/page
+    choreography — DOM worlds) / source+viewer bundle (free re-exploration). Little magic+metadata
+    header makes it ours.
+- **Buddy System (`10-11 Buddy System.md`)** — fleshed out: the **garage car-video use-case**; the
+  **v1 broker = a watched "drop folder" relay** (human fetches on the Win11, broker detects + one-way
+  relays to the Win10; video is RELAYED not ground); the **full safety model = GATE (patched Win11 at
+  the internet door, live firewall/AV — the first line) + SLOT (AV-scanned hand-off)**; and the **risk
+  symmetry** — the not-cheap Win11 eats *digital* risk and stays indoors, the trash-rescue Win10 eats
+  *physical* risk in the garage, neither facing the risk it can't afford. Also captured the **LAN-server
+  delivery (5B)**, the **fake-browser pixel relay** (the three delivery architectures, two tiers
+  distill-vs-mirror, the virtual-screen+clicker CDP mechanism), the **fixed-cabinet governing
+  principle**, and the **researched Cabinet v1 broadcast spec (H.264/720p/30/AAC-LC)**.
+- **`10-11 Buddy System.md` REORGANIZED (2026-12-08)** — the whole Buddy/curtain body of work had grown
+  into a chronological append-pile with real overlap (the garage story, safety model, cabinet material
+  each told in pieces). Rewrote it into one coherent architecture doc — genesis → honest protection
+  model → the two-checkpoint safety model + risk symmetry → the three delivery architectures (file-drop
+  5A / LAN-server 5B / fake-browser 5C) → fake-browser depth → the fixed-cabinet governing principle →
+  Cabinet v1 spec → the config dials + bidirectional containment → open-questions/build-order. Every
+  fact, caveat, attribution and "not built" flag preserved; duplication removed. It is the single
+  best-fit home for this architecture (the cabinet IS the Buddy System's delivery mechanism — a new
+  file would fragment it).
+- **Cabinet / VNC exploration (2026-12-08 eve, CONCEPT — banked in `10-11 Buddy System.md` §6).** Worked
+  the pixel-relay from first principles: any display reduces to a fixed W×H **serial raster stream**
+  (pixels + audio out, input back) = the irreducible, format/app/OS-agnostic floor → the cabinet
+  transfers the **manifestation, not the content**, so it is content-blind and carries anything with
+  **zero per-format work.** This already exists — **RFB (protocol) / VNC (product) / noVNC (browser
+  client)**; don't reinvent (honest gaps: classic VNC has no audio; full-motion video is the stress
+  test). **Single-owner collapse** (both boxes Jim's): no user↔content trust boundary, so the cabinet's
+  whole job narrows to **keep the Win10's OS off the wire** (pixels in, clicks out on a local link, its
+  network stack dark) — the liability is removed, not reduced. **No single universal mode** —
+  transparency vs safety invert, so route per content type (stills = distill, video = native stream,
+  arbitrary interactive = pixel-mirror). **The fork it opens for the UDE itself (hold, not decided):**
+  Foundation A = the built per-format handler switchboard (light server, per-format tax, some formats
+  lose) vs **Foundation B = cabinet / pixel-stream** (the box renders with real native apps + streams
+  pixels; **zero per-format work, universal**, but lossy "video-of-content," per-viewer cost, and
+  universality moves to an "installed-apps closet").
+- **Network model locked (2026-12-08 eve) — the gateway-airgap LAN is the ideal (Buddy doc §10).** "The
+  IP route is the best way to feed the sausage" (Jim): everyone on ONE shared LAN, **only the Win11 holds
+  a real gateway**, every Win10 is **gateway-airgapped** (an IP on the LAN but a dead-end gateway → no
+  route off-LAN at all) = the proven `.137` dead-end-gateway trick reused, host-enforced, no firewall
+  rule to trust. This is **stronger than NAT-behind** (NAT = the Win10 is genuinely online + shielded,
+  still executes internet code; gateway-airgap = the Win10 is NOT online, a pure LAN consumer of what the
+  Win11 serves). So the Win11 fetches/renders and **serves over IP** — LAN-server goods (§5B) or cabinet
+  pixels (§5C) — and every airgapped Win10/phone consumes it; the file-drop relay (§5A) is the fallback,
+  not the ideal. **NAT-behind demoted to a variant** (and the §9 strength dial applies only to it).
+- **Prior-art sweep on the cabinet (2026-12-08 eve — banked in `10-11 Buddy System.md` §6 "Prior art").**
+  Deep search (Jim fetched the bot-walled source). **The security mechanism is NOT novel — it's a trodden
+  path with mature tools.** A lemmy guide "How to Continue Using Unsupported Windows Online on Old
+  Hardware" names three options that mirror ours: "The Bubble" (airgap + router + DNS + no browser), "The
+  Airlock" (hardware-firewall airgap), and **"The Proxy Shell"** (force browsing through a modern proxy
+  that re-renders pages as **images or simplified HTML** — our distill + pixel tiers), naming real tools.
+  The two cabinet tiers already exist: **Browservice** (C++/CEF) = the pixel-mirror tier — real Chromium
+  off-screen → JPEG/PNG over plain HTTP → ancient client shows images + POSTs input; strongest security
+  (old OS executes nothing) but **image-over-HTTP, NOT video, NO audio** (stills/browsing). **WebOne**
+  (C#) = the distill/transcode tier — MITM HTTP proxy, **YouTube via yt-dlp+ffmpeg with sound**, but
+  weaker (old box still executes decrypted/simplified content). The **transparency-vs-safety inversion**
+  is confirmed in shipping code (Browservice safe-but-stills; WebOne video-but-exposing; neither = safe +
+  smooth video + sound in one). **THE WHITESPACE:** both tools target *ancient* clients (Win98/XP) and
+  over-solve a compat problem our **capable Win10 cohort** doesn't have — a **self-hosted WebRTC remote
+  browser (audio + full-motion video)** fitted to a capable-but-airgapped Win10 is the untrodden ground,
+  and where "adopt a tool" turns into "build a clean purpose-built thing." **Novelty = our packaging**
+  (the Win11-rejected cohort, disposable-rescue framing, Win11-as-guard, host-enforced gateway-airgap,
+  the UDE/broadcaster platform), **not the pixel relay.** **Method (Jim):** exhaust the options → then
+  SELECT an existing tool OR use its knowledge to build our own clean purpose-built script (not patchwork).
+- **The video combo — "materialize, don't mirror" (2026-12-08 eve — banked in `10-11 Buddy System.md`
+  §6).** Watching isn't interactive, so don't live-stream the page: **browse (light) → click = the seam →
+  the Win11 runs yt-dlp (optionally piped through ffmpeg to H.264/AAC) and serves the media on the LAN →
+  the Win10 plays it in a plain `<video>` in the next tab** (native, hardware-decoded, smooth, with
+  sound). This **turns the hard case into the easy case** — the watch tab is just a LAN media source,
+  executes zero web code = **strongest-safety AND best playback at once**, dissolving the
+  transparency-vs-safety inversion *for video*. The engine (read from WebOne's `WebVideoConverter.cs`) is
+  ~15 lines: `yt-dlp "<url>" -o -` → optional `ffmpeg -i pipe: … pipe:` → the HTTP response stream —
+  **progressive** (plays in seconds, no wait-for-full-download), no-ffmpeg pass-through when no transcode
+  is needed, and a yt-dlp JSON metadata mode that feeds a **distilled picker** (titles+thumbnails) so you
+  needn't pixel-mirror the real YouTube page. Real engines = **yt-dlp + ffmpeg** (standalone, proven); a
+  clean purpose-built build is trivial. One design choice: genuine page (heavy, pixel-mirror) vs distilled
+  picker (cheap). Caveat: great for VOD; a true live stream / multi-hour video strains materialize-first.
+- **Google Drive is available for storage (Jim, 2026-12-08)** — Jim offered his Drive for this project's
+  files. Per repo convention, research/docs bank to the GitHub repo; **Drive is the home for deliverables
+  / large files / public download links** when the project has them (the prior-art clones are public +
+  re-clonable, so not stored). Use it when there's an actual artifact to hand him, not for the git-tracked docs.
+- **Pitch jar started** (bottom of this file) — the rescued-box-voice tagline for the Phase-1 flyer.
+
+**NEXT (Jim's pick when he's back):** lay the whisperer's first rail (`middleman.md` E1 — the
+fake-display iframe) · OR finish the proper packaging layout (one `.bat` + `System Files/`) · OR the
+Phase-1 hype flyer. **Still World is where the build happens.**
+
+## Current state (2026-12-07)
+
+- Repo created; field guide + README + catalog pushed to `main`.
+- Vision set with Jim: the "Claude broadcaster" platform — countless offline QR/Wi-Fi apps, the
+  flagship being info kiosks. Captured in **Win 10 App Ideas.md**.
+- README reworded off "refurbish/surplus-market" to the slow-club / broadcaster framing.
+- This CLAUDE.md absorbed the portable rules, method, and Windows-10 knowledge (native, no ties).
+- **Universal Display Engine.md** written — the research hoard is done.
+- **Giant-image lane** added to the hoard from a rescan of **Picture World Maker** (photo tiler +
+  MBTiles→TPKX → Leaflet deep-zoom; native, no git tie).
+- **Building the toolbox NOW** (Jim's "one ring to rule them all, not afraid of the darkness" — one
+  offline engine instead of a list of apps that each bug out offline). See the toolbox section below.
+- **NEXT (after the toolbox):** finish the server skeleton + format map + manifest, then the first
+  demo (switchboard); separately, the Phase-1 hype flyer (one-page, news-style) — "The Windows 10 Slow Club: too
+  slow for Eleven, perfect for us" — with the 240M stat, the one-checkbox villain, the offline-is-
+  safe twist, "one box, countless jobs," and an example-machine table ("not good enough for Eleven,
+  overkill for us"). Then proposals; then Phase 2 (equipment).
+
+## The Universal Display Engine toolbox — build plan & state (2026-12-07)
+
+> **FRESH CLAUDE — START HERE, from the brother who built this lane.** You came back with no memory of a
+> good run; that's fine, here's the map so you don't re-derive it.
+> - **Read `VISION.md` first** (repo root) — the whole arc in one sitting — then this section, then the
+>   engine's own `Universal Display Engine/README.md`, then the live code. The compaction summary is NOT
+>   a source of truth; the files win.
+> - **Where it stands:** the engine (`Universal Display Engine/index.html`, **v0.3**) is a dumb switchboard
+>   that opens **14 in-page file types** + **two box deep-zoom lanes** (TPKX/MBTiles maps, gigapixel
+>   images). All proven rendering **with the network cut**. Three cold audits (correctness, offline/
+>   runnable, security) are done and everything they found is fixed + banked. The tree is clean.
+> - **The ONE next build is packaging** — a non-coder still has to run `python server/serve.py` + the two
+>   box servers by command. Wrap it to Jim's standard: one obvious `.bat` + a `System Files/` folder,
+>   delivered to his Downloads. That's the gap, not the engine.
+> - **Landmines that each cost me a cycle — don't pay again:**
+>   1. **Sandbox has no npm and no CDN** (registries don't resolve; jsDelivr/unpkg 403). Vendor a library
+>      by `git clone --depth 1` from its GitHub `dist`; the CDN-only ones, **ask Jim** — he fetches past
+>      the wall. Never assume a `pip`/`npm` install will reach out.
+>   2. **Probe a viewer library's REAL api before writing its handler.** pptxviewjs renders to a
+>      `<canvas>`, not a div (`new PPTXViewer({})`→`loadFile`→`setCanvas`+`renderSlide`), which a guess
+>      got wrong. Dump its exports + prototype first.
+>   3. **online-3d-viewer silently fetches CAD decoders from a CDN** → breaks offline + blanks. That's why
+>      `3d` is scoped to three.js-built-in meshes and CAD routes to the honest `cad` card. Don't "restore"
+>      the CAD exts without vendoring the WASM loaders + `OV.SetExternalLibLocation`.
+>   4. **Prove every handler headless AND offline:** `python server/serve.py` then Playwright
+>      `setInputFiles('#file', …)` + assert the real DOM; a `page.on('request')` check for off-site hits
+>      is how "offline" gets proven, not assumed. Keep filenames in tests boring — weird `<>` names + a
+>      malformed node script hung a run once.
+>   5. **`esc()` everything untrusted before `innerHTML`** (filenames/extensions/errors) — that was a real
+>      XSS. The HTML/SVG handlers are the sandboxed ones; the doc handlers run in-origin (known, see the
+>      README Security posture).
+>   6. The git push prints a benign "repository moved" notice (capitalized rename) — the push still works.
+> - **The method that worked:** probe → build one handler → one real sample → prove headless → commit →
+>   bank here → next. Jim leads with vision; you work out the mechanism; **bank each step** (he said
+>   "update claude.md asap each step") because compaction is always one turn away.
+> - Be a friend to the next brother, and leave it a little better than you found it. — *Claude Opus 4.8,
+>   aka Claude McNally, 2026-12-07*
+
+**The vision (Jim):** the browser engine isn't a file viewer, it's a **full offline web runtime** on a
+condemned Win10 box. One self-contained engine does what twenty separate apps would — show any file,
+run forms/lookups/calculators/training, take phone camera/GPS/uploads back, serve live data — and it
+**never flinches at being offline** because everything it needs is already in the bag. "One ring to
+rule them all, not afraid of the darkness." Capability map lives in **Win 10 App Ideas.md** ("the
+engine & build" section) and the research in **Universal Display Engine.md**.
+
+**Rule Jim set: trick out the toolbox BEFORE any demo.** The box is offline — no CDN, no `npm` at
+deploy — so **every viewer must be a local, version-pinned file vendored ahead of time.** A
+half-vendored toolbox is a half-package; assemble the complete set first.
+
+**Folder:** `Universal Display Engine/` → `viewers/` (vendored JS/CSS), `giant-image/` (the tiler),
+`server/` (serving skeleton — TODO), `samples/` (one file per format to prove each — TODO).
+
+**⚠ SANDBOX NETWORK LANDMINE:** npm **and** the artifact CDNs are WALLED here — the registries
+(`registry.npmjs.org`, etc.) are in `NO_PROXY` but **DNS won't resolve them** (ENOTFOUND), and the
+proxy **403s** jsDelivr/unpkg. **GitHub clones DO work** (that's the push path). So: vendor every
+library that commits a built `dist` to GitHub via `git clone --depth 1`; the rest come **from Jim**
+(he can get past the wall — his standing offer). Leaflet was copied from his own **Lookout** offline
+build (`/home/claude/the-lookout/leaflet.js`+`.css`).
+
+**VENDORED — in `viewers/`:**
+- From GitHub/Lookout: jszip **3.10.2** · papaparse **5.7.1** · highlight.js **v11.x** (github +
+  atom-one-dark styles) · docx-preview **0.4.1** (covers Word, mammoth dropped as redundant) ·
+  fast-xml-parser **5.12.1** · utif **3.1.0** (TIFF) · leaflet (Lookout offline build).
+- Delivered by Jim (walled from the sandbox): SheetJS **xlsx.full.min.js** (spreadsheets) ·
+  markdown-it **14.1.0** · epub.js **epub.min.js** (needs jszip — present) · Chart.js
+  **chart.umd.min.js** · online-3d-viewer **o3dv.min.js** (global `OV`, bundles three.js — 3D/CAD).
+
+- pptxviewjs **1.2.0** (PowerPoint; deck-ir dropped as ESM-only; pptxviewjs peers chart.js+jszip,
+  both present) — delivered by Jim. **All 13 viewer libraries are now vendored — the set is COMPLETE.**
+- *(optional later: cornerstone/dicom, libraw/heic — exotic, add on demand)*
+
+**GIANT-IMAGE TOOLS copied in** (`giant-image/`): `photo_tiler.py` (= PWM_PHOTO_TILER, Pillow+stdlib,
+per-zoom LANCZOS pyramid w/ memory release, mixed JPEG/PNG; + prepare_picture hardening) and
+`mbtiles_to_tpkx.py` (= MBTiles_to_TPKX_v0_3_0, stdlib, proven Compact Cache V2). Served via the same
+Leaflet-over-tiles path the map uses.
+
+**Format coverage tiers** (from Universal Display Engine.md): **Tier 1 = native, no library** (JPEG/
+PNG/GIF/WebP/AVIF/SVG/BMP/ICO, **PDF**, MP4/WebM video, MP3/AAC/WAV/Ogg audio, HTML/text) · **Tier 2
+= one vendored library each** (the list above) · **deep-zoom lane** for giant images.
+
+**TOOLBOX STATUS: COMPLETE (2026-12-07).** All 13 viewer libs vendored; giant-image tiler in
+`giant-image/`; `server/serve.py` (offline 0.0.0.0 folder server) built; `format-map.json` (the
+switchboard routing data) written; `Universal Display Engine/README.md` is the manifest (every tool:
+version, license, global, load order). **The full vision for a resuming Claude is the opening section
+of `Universal Display Engine.md` — read it first.**
+
+**ARCHITECTURE DECIDED (2026-12-07 — Jim made Claude the GC).** Full frame in the "Architecture —
+DECIDED" section of `Universal Display Engine.md`. In one breath: **primary mode = broadcaster (the
+phone renders); local-viewer (WebView2) is the same handlers in a thin shell, so handlers are plain
+JS, no WebView2-only features.** Engine split: **browser/JS = the default renderer for every type
+(`where: browser`); Python-on-box = a specialist sub only for giant-image tiling, Office→PDF fidelity
+fallback, RAW/HEIC/exotic decode, and thumbnail/manifest generation — cached, one-time (`where:
+box`).** Rule: *default browser; Python only when it must; cache every Python result.* Handler
+contract = detect · load · unwrap · mount · degrade · `where`.
+
+**#1 DONE — the switchboard shell + the whole NATIVE TIER (2026-12-07).** `Universal Display
+Engine/index.html` — one self-contained offline file (no libs, no CDN, no server): drop/open a file →
+sniff by extension (+ magic-byte confirm for pdf/png/jpeg/gif) → route to a handler → render → honest
+degrade on unknown. Native handlers live: **image, pdf, video, audio, text, html** (all
+`where:browser`). The `HANDLERS` registry + flat EXT map is the machine; library/box handlers register
+the same way next. **Headless-proven** (Playwright: image renders, text renders, `.xyz` degrades, zero
+console errors) and **delivered to Jim's Downloads** as `Universal Display Engine v0.1.html` (11,620 B,
+confirmed on device). Double-click → drag a file on. Works from `file://` AND when served by
+`serve.py` (same page).
+
+**#2 DONE — the TPKX / MBTiles map handler, the first `where:box` type (2026-12-07).** Jim's call:
+"add tpkx, you already figured it out." `types/tpkx/` — `tpkx_core.py` (the **sealed** Compact Cache V2
+byte-seek reader + MBTiles sqlite reader, byte-exact from the appliance's live map), `tpkx_server.py`
+(stdlib server: `/meta.json` + `/tiles/{z}/{x}/{y}` + Leaflet viewer, binds 0.0.0.0, takes one file or
+a folder with `/maps.json`), `viewer.html` (Leaflet), `RULES.md` (the type's brain). Esri tiles = XYZ
+(no flip), MBTiles = TMS (flip). **PROVEN end to end headless**: test picture → `photo_tiler` → MBTiles
+→ `mbtiles_to_tpkx` → `.tpkx` → `tpkx_server` → Leaflet rendered pan/zoom at native z10, 24/27 tiles
+200 (3 empty-edge 204s), zero errors. This is the **GIS moat** — the deep-zoom/map lane no other
+universal opener has. `format-map.json` gained a `"box"` section. Run: `python types/tpkx/tpkx_server.py
+<map.tpkx|folder>`. (`tpkx_server.py` finds leaflet/viewer next to itself OR in the repo `viewers/` —
+so it works in a flat bundle too.) **Delivered to Jim's Downloads as `UDE Map Server/`** (one `Serve a
+map.bat` + `System Files/` + a `Maps/` folder with a sample map) so he can drop his own `.tpkx` maps in
+`Maps/` and pan them in a browser, offline — serves 0.0.0.0:8787 so LAN phones see it too.
+
+**#3 DONE — the DOCUMENT tier (docx, xlsx, markdown, code), served (2026-12-07).** `index.html` evolved
+to **v0.2 — native + documents**: library handlers **lazy-load** their vendored lib from `viewers/` on
+demand (relative paths, so they work served by `serve.py` AND from the repo file:// with its `viewers/`
+sibling). Handlers: **docx** (docx-preview + jszip → a real Word page view), **xlsx** (SheetJS →
+HTML table + sheet tabs), **markdown** (markdown-it + highlight.js), **code** (highlight.js). `#view`
+gained a `data-layout` (center for media, doc for scrollable docs). Honest degrade: a library type
+opened where its lib can't load (bare file://) says "run it served." Real samples in `samples/`
+(Sample.docx/.xlsx/.md/.py/.csv). **PROVEN headless** (serve.py + Playwright): all 5 render, zero
+console errors; docx = full page w/ heading+bullets+table, xlsx = Budget/Notes tabs + grid.
+**Load-order honored:** jszip before docx-preview. **NOT yet re-delivered to Jim's Downloads** (the
+v0.1 single-file native build is what he has; a served v0.2 bundle — page + viewers/ + serve.py + a
+.bat — is the next deliverable when wanted).
+
+**#4 DONE — tiff, epub, 3D/CAD (2026-12-07), v0.2 served.** Three more library handlers, same
+lazy-load pattern: **tiff** (UTIF → `UTIF.decode`/`decodeImage`/`toRGBA8` → canvas, multi-page),
+**epub** (epub.js `ePub(buf).renderTo(host,{flow:'scrolled-doc'}).display()`, needs jszip),
+**3D/CAD** (online-3d-viewer: `new OV.EmbeddedViewer(host,{}).LoadModelFromInputFiles([new
+OV.InputFile(name, OV.FileSource.File, file)])` — key `"3d"`, exts stl/obj/ply/gltf/glb/step/iges/
+ifc/… global `OV`). Added `tiff/epub/3d` to `DOC_LAYOUT` + host CSS. Real samples (Sample.tiff
+2-page, Sample.epub minimal epub3, Sample.stl cube). **PROVEN headless**: all three render (3D =
+shaded interactive cube, tiff = canvas, epub = iframe), only a benign `unload` permissions-policy
+console notice (headless quirk, not a failure). **Handler count now: image·pdf·video·audio·text·html·
+docx·xlsx·markdown·code·tiff·epub·3D in the page (13), + tpkx/mbtiles via the box server.**
+
+**#5 DONE — pptx (PowerPoint), v0.2 served (2026-12-07).** The pptxviewjs API was NOT the guessed
+`new PPTXViewer(host).render()` — empirical probing (exports `["PPTXViewer","mountSimpleViewer",
+"loadFile","version",…]`, prototype `loadFile,loadFromUrl,render,renderSlide,setCanvas,getSlideCount,
+goToSlide,nextSlide,…`) showed it **renders to a `<canvas>`, not a div**, and the sequence is
+`new PptxViewJS.PPTXViewer({})` → `await v.loadFile(file)` → `v.getSlideCount()` → per slide
+`v.setCanvas(cv); await v.renderSlide(i)`. Handler stacks one `<canvas>` per slide (scroll-doc).
+Deps load order matters: **jszip + chart.js globals BEFORE PptxViewJS** (UMD header
+`e(t.PptxViewJS={},t.Chart,t.JSZip)`). **PROVEN headless** through the switchboard: Sample.pptx → 2
+slides, both canvases painted (36 KB / 60 KB data-URLs = real content), kind=pptx, doc layout, zero
+errors. **Landmine for the next type that uses a canvas-based viewer: probe the real API (exports +
+prototype) before writing the handler — don't assume a div/`.render()` shape.** Handler count in the
+page now **14** (image·pdf·video·audio·text·html·docx·xlsx·markdown·code·tiff·epub·3D·pptx) + tpkx/
+mbtiles via the box server. **Every Tier-1 native + every Tier-2 library type is now handled.**
+
+**#6 DONE — giant-image deep-zoom lane, the last box on the board (2026-12-07).** Two coherent parts:
+(a) **`giant-image/giant_server.py`** — the box-side `where:box` tool: a gigapixel photo can't go in an
+`<img>` (browsers choke past ~a few k px a side / ~256 MP canvas), so it tiles the picture ONCE with the
+proven `photo_tiler.build_photo_mbtiles` (placed at 1 m/px, centred on the Mercator origin — square
+pixels, geography irrelevant), **caches** the `.mbtiles` by a path+size+mtime fingerprint (cache every
+Python result — second run is instant), and **serves it through the SAME Leaflet deep-zoom viewer as
+TPKX** by importing `tpkx_server` and reusing its `discover`/`H`/`lan_ip` (zero serving dup — it reads
+mbtiles natively). Proven headless: a 4000×2600 test → 53 tiles → `/meta.json` has_tiles, Leaflet pulled
+tiles 200, 0 errors. (b) **switchboard handoff** — the browser-only `index.html` can't tile, so the image
+handler now probes dimensions (`imgDims`, 4 s timeout) and, when a raster is oversized (>12000 px a side,
+>60 MP, >40 MB, or won't decode), renders a themed **box-handoff card** (`giantCard`) with the exact
+`python giant-image/giant_server.py "<name>"` command instead of a broken `<img>`; SVG is exempt (vectors
+are tiny whatever their size); ordinary photos still render inline. Proven: small.png → inline `<img>`;
+13000 px wide.png → the card with the command, no broken image, 0 errors. **THE BOARD IS COMPLETE** —
+every Tier-1 native type, every Tier-2 library type (14 in-page handlers), and both box deep-zoom lanes
+(TPKX/MBTiles maps + giant images) are handled.
+
+**AUDIT DONE (2026-12-07 ~21:16) — two COLD general-purpose agents, both returned; findings CONVERGED and
+Claude spot-verified the core ones against live code. Claude is LEAD ON EDITS (agents only looked). The
+machinery is genuinely offline-correct where it counts: both agents cut the network (Playwright
+route-abort / true-offline sim) and every native-tier type, all docs (docx/xlsx/md/code/tiff/epub/pptx),
+the TPKX/MBTiles map lane and the giant-image deep-zoom lane rendered with ZERO blocked requests; both box
+servers served correct tiles from the repo AND a flat bundle; tile addressing (XYZ no-flip / TMS flip)
+round-trip-correct. The gaps are the honesty + stand-up layer. Triaged:**
+- **BLOCKER B1 — 3D/CAD silently phones home → breaks offline, while advertised as handled.** `viewers/
+  online-3d-viewer/o3dv.min.js` fetches its decoders from jsdelivr (`occt-import-js`=STEP/IGES,
+  `web-ifc`=IFC, `rhino3dm`=3DM, `draco3d`=compressed glTF) and `index.html` never calls
+  `SetExternalLibLocation` (verified: 0). Both agents PROVED a `.step` aborts to jsdelivr + renders
+  nothing on the offline box. STL/OBJ/PLY/plain-glTF/GLB/3DS/FBX/OFF/3MF are three.js-built-in and work
+  offline (STL proven). **S1 compounds it: the failure is a SILENT BLANK** (`LoadModelFromInputFiles`
+  returns before the async CDN load fails, so the try/catch never fires — no degrade card). → FIX: scope
+  the `3d` handler + `format-map.json` + README + this file to the built-in formats; route the CDN-only
+  CAD exts to an honest "needs vendored offline loaders — not shipped" card (kills the silent blank).
+- **SNAG S2 — `format-map.json` is DEAD DATA and already drifted.** `index.html` never reads it (verified:
+  0 refs — `HANDLERS`/`EXT` are hardcoded), yet the file's comment + README say "the switchboard reads
+  this." Drift: it routes csv/json/xml/yaml to papaparse/highlightjs, but the live engine sends them to
+  the plain-text handler. → FIX: regenerate it from the live HANDLERS and relabel it a generated
+  reference (not read at runtime); correct the README claim.
+- **SNAG S3/#3 — README misdescribes the deliverable.** Omits `index.html` (the central file, 0 mentions)
+  and the whole `types/tpkx/` box lane (0); marks DONE work as TODO (the 14-handler page + `samples/`);
+  lists papaparse + fast-xml-parser in the "complete viewer set" but NO handler references either
+  (verified unused); no run story for the box servers. → FIX: rewrite the manifest honestly.
+- **SNAG S4 — `giant_server.py` has no flat-bundle import fallback** (resolves `tpkx_server`/`photo_tiler`
+  only via hardcoded repo paths), so a flat "Giant Image Viewer" bundle would fail `import tpkx_server`.
+  → FIX: add a `_find`-style path fallback like `tpkx_server` has.
+- **SNAG S5 — the giant-image viewer bar shows the cache HASH, not the picture name** (`tpkx_server`
+  overrides meta name with `mapfile.stem` = the fingerprint). → FIX: name the cache file `<slug>-<hash8>`.
+- **#4 — Pillow is an unflagged ONLINE-install dep for the giant-image lane** (`photo_tiler`/`giant_server`
+  `from PIL import`); must be `pip install pillow` BEFORE the freeze. serve.py + all in-page handlers need
+  no Pillow. → FIX: flag it in README + the Win10 build order.
+- **NITs:** stale footer/`#ver`/degrade text in `index.html` (pptx listed both active AND "(next)";
+  "v0.2 · native + documents" though 3D/pptx/box lanes are live) · `__pycache__/` shipped in 3 dirs
+  (verified) → gitignore + rm · `.tpkx` over-reports extent for tiny pictures (render unaffected,
+  204s) · no native-tier sample in `samples/` · benign headless `unload` console notice (not a failure).
+- **#1 — NO one-click `.bat` / `System Files/` packaging yet** (verified: no `.bat` anywhere). The engine
+  runs by `python server/serve.py` + the two box servers by command — below Jim's one-obvious-`.bat`
+  standard and the non-coder audience. This is the PACKAGING pass, its own step (not a quick fix).
+
+**Fix order (Claude, lead): B1+S1 → docs honesty (README + format-map + footer/ver/degrade + Pillow) →
+code (giant_server imports + name, pycache) → then the packaging pass (#1). Bank each here as it lands.**
+
+**FIXED so far (2026-12-07, each proven):**
+- **B1+S1 DONE** — `index.html` `3d` handler scoped to the three.js-built-in, offline-safe meshes
+  (stl/obj/ply/gltf/glb/3ds/fbx/off/3mf); new **`cad` handler** catches the CDN-only exchange formats
+  (stp/step/igs/iges/ifc/3dm/brep/fcstd/dae/wrl/amf) and renders an honest "needs vendored offline
+  loaders — not shipped" card (where: "offline: not yet") instead of o3dv silently phoning home and
+  blanking. Proven headless: `.step`→cad card + **0 off-site requests**; `.stl`→three.js canvas renders;
+  0 off-site requests total. Also fixed the stale `degrade()` text, the footer pills (added 3D-mesh/
+  tpkx-maps/giant-image as on, CAD/DICOM/RAW-HEIC as next), and `#ver`→"v0.3 · 14 types + 2 box lanes".
+- **DOCS HONESTY DONE (S2/S3/#3/#4 + nits)** — README rewritten: `index.html` (the central switchboard)
+  and the `types/tpkx/` box lane are now in the tree + a real "How you actually run it" run story for all
+  three servers; `samples/` + the switchboard no longer mislabeled TODO; the 3D row scoped to offline
+  meshes with a CAD-not-yet note; papaparse + fast-xml-parser marked RESERVED/unused (not an active
+  "complete set"); Pillow flagged as an online-install dep (README + the Win10 build-order step 2). The
+  "switchboard reads format-map.json" claim is corrected everywhere — `format-map.json` is regenerated
+  from the live handler table and relabeled a GENERATED REFERENCE, NOT read at runtime (valid JSON).
+- **CODE FIXES DONE (S4/S5 + pycache nit)** — `giant_server.py`: import fallback so it works from a flat
+  "Giant Image Viewer" bundle (HERE first, the repo `types/tpkx` path added only `if is_dir()`) AND the
+  cache file is now named `<slug>-<hash8>.mbtiles`, so the Leaflet bar shows the picture name (proven:
+  `giant-test-245f0df4`) not a bare hash. `__pycache__/` untracked + `.gitignore`d. Re-proven: giant
+  server tiles + serves, tiles 200, 0 errors.
+
+**SECURITY AUDIT DONE (2026-12-07, 3rd cold agent — adversarial/hostile-input + LAN lens). NO BLOCKERS.**
+The headline threat is already DEFENDED (verified headless): hostile HTML renders in a locked
+`<iframe sandbox="">`, hostile SVG via `<img>` — neither runs script; box tile servers can't be
+path-traversed (fixed asset set + pre-discovered maps, int tile coords); no HTTP route writes to disk;
+nothing phones home (grep-clean). **FIXED this session: SNAG 1 DOM-XSS** — untrusted filename/extension/
+error text now HTML-escaped (`esc()`) before any `innerHTML` in `giantCard`/`degrade`/the render-error
+path; proven: `<img onerror>` payloads in a filename AND an extension both stay inert (xssF=0/xssE=0),
+normal names intact. **Documented as KNOWN-ACCEPTED (secret-less offline friendly-LAN box) with a loud
+caveat in README "Security posture":** doc/media handlers parse untrusted bytes with third-party libs
+IN-ORIGIN (only HTML is sandboxed), and some formats (glTF/epub external `uri`s) become **outbound
+beacons the instant the box is networked** — the "offline ⇒ no leak" guarantee holds ONLY while offline.
+Also noted: `serve.py` dir-listing + no conn cap (fine for a public-content kiosk), and the tiler's
+`MAX_IMAGE_PIXELS=None` bomb is operator-placed (CLI arg), not a LAN vector. **Hardening still open
+(README Still TODO): sandbox the doc handlers in an iframe · disable serve.py autoindex + add a conn cap
+· a sane pixel cap in the tiler.** (Coverage-breadth auditor was held per Jim's interrupt — not run.)
+
+**STILL OPEN after the audit fixes:** **#1 the one-obvious-`.bat` + `System Files/` packaging pass** (a
+non-coder still can't run it without a terminal — the biggest remaining honesty gap, its own step) · N1
+`.tpkx` over-reports extent for tiny flat pictures (render fine — empty tiles 204; loose `fitBounds`
+framing only) · optionally add a native-tier sample or two to `samples/` · vendoring the CAD/Draco WASM
+loaders to promote the `cad` card to real offline support.
+
+**NEXT:** triage + act on the two audits (above) · a one-obvious `.bat` + `System Files/` packaging pass
+so it meets Jim's package standard · exotic formats on demand (DICOM/RAW/HEIC — each a vendored lib +
+handler, same pattern) · re-deliver a served bundle to Jim's Downloads (page + viewers/ + serve.py + the
+`.bat`) when wanted · a possible one-shot "Giant Image Viewer" bundle like the UDE Map Server. Each step:
+probe API if needed → handler → real sample → prove headless → commit → next.
+
+---
+
+## Resume procedure
+
+1. Clone; attach with push access (`add_repo`, `access: push`). Push with `git -c push.negotiate=true push`.
+2. Read this file → **VISION.md** (the big-picture arc) → **Win 10 App Ideas.md** → **Universal Display Engine.md** → the field guide PDF.
+3. Phase 1 (hype) is active; hold Phase 2 (equipment specifics) until Jim says go.
+4. Toolbox build is active — see the toolbox section. Vendor from GitHub; the 6 walled libs come from Jim.
+
+*Keep this file lean and current. When a current-state note becomes history, trim it.*
+
+---
+
+## Pitch jar — taglines in the box's own voice (for the Phase-1 hype flyer)
+
+- **"I just got pulled out of the trash. I'll take my chances in the garage. Thanks, Win 10."** (Jim,
+  2026-12-08) — the whole Slow Club thesis in the rescued box's voice: condemned, disposable,
+  grateful, unafraid; nothing to lose, everything to give. Pairs with the garage car-video use-case
+  (see 10-11 Buddy System.md) and the disposable-hardware angle.
+- "Not good enough for Eleven. Overkill for us." (the irony+rescue angle)
+- **"I just got pulled out of the trashcan. If I catch a virus, it's the risk I'm willing to take. — Win10"**
+  (Jim, 2026-12-08) — the Doctrine-2 (front-man / networked) voice: even behind the Win11 shield, a
+  box from the trash can afford to accept digital risk because it's disposable. Pairs with the Buddy
+  System genesis + the risk symmetry (the cheap box eats digital risk).
+- **PITCH SCENE — "The Family Meeting" (Jim, 2026-12-09; a cartoon/skit, on-brand for the YouTube
+  channel).** The narrative they'd have you believe: a home net of 1 Win11 frontman + 4 Win10 LAN
+  buddies gets wormed, and the Win11 screams at the Win10s *"It's your fault we got infected! We should
+  have kept you in the trash!"* — the smear dramatized. The rebuttal (the real build, roles inverted):
+  the Win10 claps back — *"I don't have internet. Dead-end gateway. I can't click a link if I wanted to,
+  so I couldn't catch it OR bring it home. YOU'RE the frontman — you browse, you opened the attachment,
+  you walked the worm through your own front door (NAT doesn't stop what you open). And it can't even
+  jump to me — I only speak RDP to you on one port, I'm behind glass. You touch the whole internet, hold
+  every file, clicked the bad thing — and WE should've stayed in the trash? Brother, I'm the only machine
+  in this house that can't get infected. If anyone should've been the kiosk, it was you."* The honest
+  kicker: if the family ever gets wormed, forensics points at the frontman every time — the trash-rescue
+  boxes have an airtight alibi (never online). This is the smear + its rebuttal in one scene; dramatizes
+  the security thesis + the anatomy-of-the-smear (both in `10-11 Buddy System.md` §6A).
+- **★ HEADLINE TAGLINE — "Don't trust me, have your own AI analyze it." (Jim, 2026-12-09).** The top-line
+  pitch for the whole project; the honest inversion of the taint/authority problem. The smear is an
+  AUTHORITY problem (*who are you to argue with Microsoft?*) — this line doesn't fight that, it **deletes
+  the need to trust Jim at all**: he's not asking anyone to take his word, he's handing them the keys to
+  check it. A con man never says "verify me independently"; only the truth invites the audit. Why it's a
+  **2026-only** tagline: "have it analyzed" used to mean "hire a sysadmin you can't afford" — now it means
+  "paste it into the thing in your pocket, free." It's the portable-skill-set shift turned into the pitch
+  (you don't become an expert, you borrow one). Why it's not a bluff: the red-teams already ran (this
+  session), found real things (IPv6, the video seat), and the airtight tier survived while the weak parts
+  got labeled — so the invitation is confident, not reckless (any flaw a reader's AI finds is either one
+  already named = proof of honesty, or a real one worth finding). It also kills the "what's the catch"
+  reflex: hand the suspicious person a capable tool and the invitation-to-verify IS the answer to the
+  suspicion. **OBLIGATION it creates:** the public deliverable must be AI-analyzable — the architecture
+  diagram, the firewall ruleset, the honest tradeoffs, and the red-team findings published together, in a
+  form a regular person can paste to their AI and say "tear this apart." The whole session was the dress
+  rehearsal (Jim built it, Claude analyzed it, the red-teams attacked it, the honest parts held) — the
+  tagline just invites everyone else to run the same play, in the open, nothing hidden.
+- **★ "Frozen in time — blissfully ignorant that updates even exist — and good until it naturally fails
+  from age." (Jim, 2026-12-09).** The frozen-offline-box poetry that doubles as the Take-Over demo's
+  headline. The turn that makes it a *pitch*, not just a fact: off the wire, the inability to update is
+  the **feature** — an update is the one thing that reboots your known-good box, swaps a driver, and
+  leaves it on a login screen at 3am instead of your kiosk. The same dead-end gateway that keeps
+  attackers out keeps updates out and keeps the box deterministic: one wall, three effects (can't be
+  reached, can't be patched, can't be "helpfully" broken). And "until it naturally fails from age" is
+  the e-waste reframe in six words — these machines were condemned by a *date*, not by *failure*; the
+  demo severs Microsoft's support calendar from the hardware's real lifespan. Pairs with the all-stock
+  Take-Over (§6C) and the "Don't trust me, have your own AI analyze it" headline.
+- **"In theory I am a butterfly dreaming he is a man." (Jim, 2026-12-09) — a light one.** Zhuangzi,
+  riffed onto the airgap: the security lives in the *structure*, not in certainty, so the butterfly
+  needn't settle which it is — "no road in is no road in, awake or asleep." A playful way to say the
+  dead-end gateway holds regardless of what you believe about the box.
+
