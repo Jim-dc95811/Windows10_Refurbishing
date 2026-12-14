@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shield 11 Kit — Device Roles</title>
+<style>
+  :root{ --navy:#16324f; --ink:#243244; --grey:#5a6680; --gold:#a9772a;
+         --green:#1f7a46; --greenbg:#eaf5ee; --greenbd:#bfe0cc;
+         --amber:#8a5a12; --amberbg:#fbf6e9; --amberbd:#e4cf9a; --line:#d7dce4; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Inter","Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
+        color:var(--ink); font-size:12px; line-height:1.55; }
+  .page{ padding:0 2px; }
+  h1{ font-family:"Inter Display",Georgia,"Times New Roman",serif; color:var(--navy);
+      font-size:26px; margin:0 0 3px; letter-spacing:.2px; }
+  .sub{ color:var(--grey); font-size:13px; margin:0 0 12px; }
+  .rule{ height:2.5px; background:var(--navy); opacity:.9; margin:0 0 14px; }
+  h2{ color:var(--navy); font-size:15px; margin:0 0 4px; }
+  h2 .ip{ font-family:Consolas,"Courier New",monospace; font-size:11px; color:var(--gold);
+          font-weight:600; letter-spacing:.3px; }
+  p{ margin:5px 0; }
+  b.navy{ color:var(--navy); }
+  b.g{ color:var(--green); }
+  b.gold{ color:var(--gold); }
+  code{ font-family:Consolas,"Courier New",monospace; font-size:11px;
+        background:#f1f3f7; border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+  .dev{ border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:7px;
+        padding:10px 14px 11px; margin:0 0 11px; background:#fbfcfe; break-inside:avoid; }
+  .callout{ border:1.5px solid var(--amberbd); background:var(--amberbg);
+            border-radius:8px; padding:11px 14px; margin:0 0 16px; break-inside:avoid; }
+  .callout .k{ color:var(--amber); font-weight:800; }
+  .final{ border:1.5px solid var(--greenbd); background:var(--greenbg);
+           border-radius:8px; padding:11px 14px; margin:6px 0 0; break-inside:avoid; }
+  .final .k{ color:var(--green); font-weight:800; }
+  .exnote{ color:var(--grey); font-size:11px; font-style:italic; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>The Shield 11 Kit — What Each Device Does</h1>
+  <p class="sub">Device roles, and why every IP address here is an example, not a requirement.</p>
+  <div class="rule"></div>
+
+  <div class="callout">
+    <span class="k">⚠ Read every address below as an example.</span> Your ISP or edge network hands your
+    site a private range <b>you don't control</b> — it might be <code>192.168.x</code>, <code>10.x</code>,
+    <code>172.16.x</code>, or something like <code>10.77.x</code>. The kit arranges itself around whatever
+    it's dropped into (the <b>WAN-to-LAN rule</b>), so the numbers in this document are only there to show
+    the <i>relationships</i>. The <b>only address you actually set</b> is the bridge router's WAN — and even
+    that just has to sit inside the host's range. Never treat a specific number here as one you must match.
+  </div>
+
+  <div class="dev">
+    <h2>The Internet / ISP → Edge Router</h2>
+    <p>The site's normal gateway to the internet: the ISP feed comes in its WAN, its LAN feeds the switch,
+    and it hands out addresses in <b>whatever range your provider uses</b> <span class="exnote">(yours, not
+    a value this kit picks)</span>. Its one special job here is the <b class="navy">second, reset-proof
+    lock</b>: it's set to <b>MAC-block the bridge router's hardware WAN address</b>, so even a factory-reset
+    of the bridge — which would wipe the blank-gateway trick — still can't win back a road to the internet.</p>
+  </div>
+
+  <div class="dev">
+    <h2>The Switch</h2>
+    <p>The local junction that ties together the edge router, the Windows&nbsp;11 host, and the bridge
+    router's WAN — all on the one <b>host-side network</b>. Its role is to <b class="navy">carry all the
+    Remote Desktop traffic locally</b>, so that heavy video + audio + input stream never climbs up to the
+    edge router (offload), and to let the MAC-block above be a hard ban without ever cutting the fleet off
+    from the VMs — that local traffic never reaches the box doing the blocking.</p>
+  </div>
+
+  <div class="dev">
+    <h2>The Windows 11 Host <span class="ip">· an address in the host range, by DHCP</span></h2>
+    <p>One capable Windows&nbsp;11 <b>Pro</b> PC that plugs into the switch and takes an address by DHCP in
+    <b>whatever range the edge network uses</b> <span class="exnote">(example only — could be a 192, a 10,
+    or anything your site runs)</span>. Its only role is to <b class="navy">run the virtual machines</b>;
+    how many it can run is set by its RAM (~5–6&nbsp;GB each). Nobody browses on the host itself — it's the
+    engine that runs the disposable avatars.</p>
+  </div>
+
+  <div class="dev">
+    <h2>The Windows 11 Pro VMs <span class="ip">· their own addresses in the same host range</span></h2>
+    <p>Virtual machines inside the host, each set to <b>Bridged</b> so each takes its <b>own address in the
+    same range as the host</b> <span class="exnote">(handed out automatically — you don't assign them)</span>.
+    These are the <b class="navy">disposable, internet-facing avatars</b>: each one actually renders the web
+    and absorbs all the risk. One VM per simultaneous user; if one is ever infected you throw it away and
+    re-clone a fresh one in minutes, and the Win&nbsp;10 jewels are never touched.</p>
+  </div>
+
+  <div class="dev">
+    <h2>The VM Bridge Router <span class="ip">· WAN = the one address you set; LAN = auto-assigned</span></h2>
+    <p>The second router, and the <b class="navy">airgap</b>. You give its <b>WAN one static address that
+    sits inside the host's range</b>, with the <b class="gold">gateway field left BLANK</b> — that single
+    empty field is the entire isolation. The bridge can still reach its own directly-wired WAN subnet (where
+    the VMs live), so RDP works, but it has <b>no road to any other network, the internet included</b>. And
+    by the WAN-to-LAN rule, that one WAN choice makes the router <b>auto-move its own LAN to the opposite
+    range</b> and drop the whole Win&nbsp;10 fleet there — <b class="g">you never type the fleet's
+    addresses.</b></p>
+  </div>
+
+  <div class="dev">
+    <h2>The Windows 10 Terminals (the laptops) <span class="ip">· the opposite range, by DHCP</span></h2>
+    <p>The user's <b class="navy">real work machines, and the whole point of the kit</b> — they keep every
+    Windows-only program. In the kit they're <b>plain DHCP clients</b> on the bridge router's LAN (the
+    opposite range the router auto-assigned), so there is <b>no per-box network surgery</b>. The user sits
+    here and runs <b>Remote Desktop (<code>mstsc</code>, TCP&nbsp;3389)</b> to drive a VM — browsing safely
+    through the avatar while the box itself has <b>literally no route to the internet</b>.</p>
+  </div>
+
+  <div class="final">
+    <span class="k">The rule — the kit asks you for exactly one thing:</span>
+    <b>&ldquo;Provide me with 1 static IP address for the Router&nbsp;2 WAN.&rdquo;</b> That single value is
+    the entire configuration. From it the host stays as it is, the VMs take their own addresses, and the
+    Win&nbsp;10 fleet's whole range, its separation, and its internet isolation all fall out on their own —
+    everything else is handed out automatically by DHCP. You hand the kit <b>one number</b>, and it does the
+    rest.
+  </div>
+
+</div>
+</body>
+</html>
