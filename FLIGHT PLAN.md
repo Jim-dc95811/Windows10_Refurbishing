@@ -23,6 +23,12 @@ sequence of planned steps survives a compaction (this file is that capture).
    multi-seat section can be written. Needs Jim's hands on the HP — I guide, he drives.)*
 2. **Write the multi-seat section of `Have Your AI Read This First`** once move 1 is
    proven. *(the manual's one known gap.)*
+3. **Finish the Taster→Shield 11 sweep in the 3 Drive PDF *interiors*** that still carry the
+   name (titles + the Double-Duty PDF are already clean): regenerate `Have Your AI Read This
+   First.pdf` and `RDP Compatibility Settings v5.pdf` from their now-fixed `.md` sources
+   (RDP v5 is **connector-locked** → I render, Jim re-uploads; fold the AI-guide's stale §4c
+   `.rdp`-vs-GUI fix + stale bench note into that same render). `Shield 11 - Build Guide
+   v0.1.pdf` interior needs **Jim's source file** (title's done, pages still say Taster).
 
 ## PARKED / LATER (not next, don't lose)
 - Pressure-test the **reverse-RDP seal** (redirection-off) against a *popped* Shield 11 VM
