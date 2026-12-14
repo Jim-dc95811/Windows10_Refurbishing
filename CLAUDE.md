@@ -333,6 +333,9 @@ remaining step before the multi-seat manual section.
   (VirtualBox headless — no console windows) so that user is never disturbed by the fleet's activity.
   Mechanism: headless VMs + CPU over-subscribes gracefully. The one condition: **RAM must cover the host
   user's own workload PLUS ~6 GB per hidden VM** (RAM is the cliff — a dual-role host just wants more of it).
+  [5] **The Windows 11 Pro VMs — DROP the word "Bridged"** (too technical, Jim 2026-12-14). Instead describe
+  the effect in plain words: **each VM acts like a completely independent computer with its own IP address
+  and everything, oblivious of the main PC and the other VMs — as far as it's concerned, it's its own PC.**
   **⚠ AIRGAP LIVES AT THE BRIDGE ROUTER'S WAN (blank gateway), NOT on the Win10 box's NIC** — the Win10 boxes
   are plain DHCP behind the bridge. (The "Have Your AI Read This First" keep-file teaches the *older endpoint*
   airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it. Don't conflate.)
