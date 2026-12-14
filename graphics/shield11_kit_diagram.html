@@ -71,7 +71,7 @@
   <rect x="0" y="0" width="300" height="80" rx="6" fill="#ffffff" stroke="#16324f" stroke-width="1.8"/>
   <use href="#i-router" x="18" y="24" width="32" height="32" style="color:#16324f"/>
   <text class="boxlabel" x="62" y="36">EDGE ROUTER</text>
-  <text class="small" x="62" y="58">the only gateway</text>
+  <text class="small" x="62" y="58">the only gateway &#183; DHCP server</text>
   <text class="ip" x="62" y="72">LAN 192.168.2.0/24</text>
 </g>
 
@@ -93,21 +93,21 @@
     <use href="#i-win" x="18" y="118" width="40" height="40" style="color:#16324f"/>
     <text class="boxlabel" x="70" y="118">VM-1 &#183; Win11 Pro</text>
     <text class="small" x="70" y="140">web avatar &#183; RDP host</text>
-    <text class="ip" x="70" y="162">192.168.2.201</text>
+    <text class="small" x="70" y="162">DHCP from edge router &#8594; gets a gateway, full web</text>
   </g>
   <g>
     <rect x="22" y="204" width="426" height="108" rx="6" fill="#ffffff" stroke="#9fb3cc"/>
     <use href="#i-win" x="18" y="236" width="40" height="40" style="color:#16324f"/>
     <text class="boxlabel" x="70" y="236">VM-2 &#183; Win11 Pro</text>
     <text class="small" x="70" y="258">web avatar &#183; RDP host</text>
-    <text class="ip" x="70" y="280">192.168.2.202</text>
+    <text class="small" x="70" y="280">DHCP from edge router &#8594; gets a gateway, full web</text>
   </g>
   <g>
     <rect x="22" y="322" width="426" height="108" rx="6" fill="#ffffff" stroke="#9fb3cc"/>
     <use href="#i-win" x="18" y="354" width="40" height="40" style="color:#16324f"/>
     <text class="boxlabel" x="70" y="354">VM-3 &#183; Win11 Pro</text>
     <text class="small" x="70" y="376">web avatar &#183; RDP host</text>
-    <text class="ip" x="70" y="398">192.168.2.203</text>
+    <text class="small" x="70" y="398">DHCP from edge router &#8594; gets a gateway, full web</text>
   </g>
 </g>
 
@@ -120,12 +120,12 @@
   <text x="78" y="28" style="font-size:16px;font-weight:700;fill:#ffffff">ROUTER 2 &#8212; the Shield 11 Kit</text>
   <!-- WAN line -->
   <use href="#i-lock" x="20" y="60" width="22" height="22" style="color:#16324f"/>
-  <text class="small" x="50" y="70" fill="#16324f" style="font-weight:700">WAN: static 192.168.2.204 &#183; gateway BLANK</text>
-  <text class="small" x="50" y="90">reaches the VMs on .2.x by ARP &#8212; nothing beyond</text>
+  <text class="small" x="50" y="70" fill="#16324f" style="font-weight:700">WAN: STATIC 192.168.2.204 &#183; gateway left BLANK</text>
+  <text class="small" x="50" y="90">static on purpose &#8212; DHCP would hand it a gateway</text>
   <!-- no internet -->
   <use href="#i-ban" x="20" y="108" width="22" height="22" style="color:#c0392b"/>
-  <text class="small" x="50" y="118" fill="#c0392b" style="font-weight:700">no default route = no internet</text>
-  <text class="small" x="50" y="138">the fleet can never reach the web directly</text>
+  <text class="small" x="50" y="118" fill="#c0392b" style="font-weight:700">no gateway = no default route = no internet</text>
+  <text class="small" x="50" y="138">ARP-reaches the VMs on .2.x, nothing past the LAN</text>
   <!-- nat / wifi -->
   <use href="#i-shield" x="20" y="156" width="22" height="22" style="color:#1f7a46"/>
   <text class="small" x="50" y="166" fill="#16324f" style="font-weight:700">NAT on (the default) = fleet invisible to the edge LAN</text>
