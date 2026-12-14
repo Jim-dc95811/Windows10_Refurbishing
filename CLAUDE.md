@@ -133,9 +133,9 @@ up — usually not the same person, and that gap **is** the go-to-market.
 
 ## ⭐ CURRENT STATE — the one block *(keep this current; evict the old to HISTORY.md)*
 
-**Active front: Track 2 — the Double-Duty VM Taster, delivered by RDP into a bridged Win11 Pro VM.**
-(*Double-Duty* = one capable host does its owner's normal work AND hosts the VMs; *Taster* = the
-throwaway VM "tastes" the dangerous internet so the Win10 never does.)
+**Active front: Track 2 — Double-Duty Shield 11, delivered by RDP into a bridged Win11 Pro VM.**
+(*Double-Duty* = one capable host does its owner's normal work AND hosts the VMs; *Shield 11* = the
+throwaway Win11 VM that meets the dangerous internet so the frozen Win10 never does.)
 Delivery is **stock `mstsc` RDP into the VM** — one Microsoft-synchronized stream (video+audio+input), so
 there's nothing to re-sync. (The whole go2rtc / MJPEG / Party-PC browser-broadcast approach is **dead** —
 RDP superseded it; see `HISTORY.md` before re-opening it.)
@@ -143,10 +143,11 @@ RDP superseded it; see `HISTORY.md` before re-opening it.)
 - **Bench host:** HP Pro Tower 290 G9, i3-13100 (4c/8t), **now 32 GB RAM** (upgraded from 16 GB → the
   multi-seat gate is cleared). RAM is the hard ceiling (how many VMs can be ON); CPU is the soft ceiling
   (how many can be busy at once). ~5–6 GB per Win11 VM + ~4 GB host.
-- **Multi-seat (the open bench item):** `TasterVM2` created as a VirtualBox **linked clone** of the
-  golden Taster (MAC policy "generate new", Bridged). **PENDING: boot TasterVM2, confirm its own IP, RDP
-  in from a 2nd Win10 → prove two simultaneous seats.** That's the last gap before the manual's
-  multi-seat section is written.
+- **Multi-seat (the open bench item):** `Shield11-2` created as a VirtualBox **linked clone** of the
+  golden Shield 11 (MAC policy "generate new", Bridged; the live VirtualBox machine is still named
+  `TasterVM2` on the HP — rename it there too if you want them matching). **PENDING: boot it, confirm
+  its own IP, RDP in from a 2nd Win10 → prove two simultaneous seats.** That's the last gap before the
+  manual's multi-seat section is written.
 - **RDP settings bible banked:** `RDP Compatibility Settings.md` (source) / `RDP Compatibility Settings
   v5.pdf` (Drive). ⚠ **Key landmine — VirtualBox bug #799: a Win11 guest HANGS AT BOOT with exactly 2
   vCPUs** on a Win11 host in WHPX/NEM mode (= Windows' own hypervisor is hosting VirtualBox — Hyper-V/VBS/Core Isolation on; VBox flags it with a green-turtle icon); 2 and 6
@@ -159,7 +160,7 @@ RDP superseded it; see `HISTORY.md` before re-opening it.)
 - **Site is LIVE** at <https://jim-dc95811.github.io/Windows10_Refurbishing/> (Pages → main → /docs;
   confirmed 2026-12-13). Source in `docs/`.
 - **Drive deliverables folder** (`19zilHZU…`, Jim-owned, where the site's download buttons point) holds
-  8 files incl. **both anchor guides**, the field guide, the Taster VM Build Guide v0.1, the Double-Duty
+  8 files incl. **both anchor guides**, the field guide, the Shield 11 Build Guide v0.1, the Double-Duty
   concept, the airgap + buying-chart PNGs, and `RDP Compatibility Settings v5.pdf`.
 
 **Genuinely open right now:** (1) the 2-simultaneous-seat RDP proof on the bench; (2) write the
@@ -172,7 +173,7 @@ sharing was an open item; verified 2026-12-13 as `reader / anyone / anyoneWithLi
 
 - **Deep docs (read the one your task touches):** `VISION.md` (the why) · the two anchor guides
   (`Repurpose an Old Win10 PC - With Your AI`, `Have Your AI Read This First`) · `RDP Compatibility
-  Settings.md` (the Taster VM settings bible) · `Win 10 App Ideas.md` (Track-1 kiosk/broadcaster
+  Settings.md` (the Shield 11 settings bible) · `Win 10 App Ideas.md` (Track-1 kiosk/broadcaster
   catalog) · `Universal Display Engine.md` + the `Universal Display Engine/` build (Track-1 payload) ·
   `10-11 Buddy System.md`, `The Switchboard and the Sausage.md`, `The Owned Canvas.md`, `middleman.md`
   (Track-2 security reasoning + the road to RDP — reasoning/history, not current build).

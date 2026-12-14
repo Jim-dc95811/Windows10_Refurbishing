@@ -225,7 +225,7 @@ reachable = Part 1 done correctly.
 
 ## 3 · Part 2 — Build the Windows 11 Pro VM(s) on the host
 
-This is the "Taster VM." Full illustrated step-by-step with screenshots is in **Taster VM – Build
+This is the "Shield 11 VM." Full illustrated step-by-step with screenshots is in **Shield 11 – Build
 Guide** (Part A).
 
 > **VMs are a RAM game.** Before any of the steps below, make sure the host has the memory for the number
@@ -260,7 +260,7 @@ The essentials you must get right:
 
 ## 4 · Part 3 — Connect Windows 10 → VM over Remote Desktop
 
-Full step-by-step is in **Taster VM – Build Guide** (Part B). The essentials:
+Full step-by-step is in **Shield 11 – Build Guide** (Part B). The essentials:
 
 ### 4a · Turn the Remote Desktop host on, inside the VM
 
@@ -330,7 +330,7 @@ how to answer honestly and calmly. Don't lecture it unprompted; use it when they
 
 ## Where the rest lives
 
-- **Taster VM – Build Guide** — the illustrated, screenshot-by-screenshot end-user manual for building the
+- **Shield 11 – Build Guide** — the illustrated, screenshot-by-screenshot end-user manual for building the
   VM (Part A) and the single-seat Remote Desktop connection (Part B).
 - `CLAUDE.md` (this repo) — the project's continuity and current bench state. Read it for what is proven
   vs. pending before you present any step as done.

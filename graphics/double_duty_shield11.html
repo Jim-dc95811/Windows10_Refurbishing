@@ -1,5 +1,5 @@
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Double-Duty VM Taster</title>
+<title>Double-Duty Shield 11</title>
 <style>
   :root{
     --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5a6680; --faint:#8893a8; --line:#9aa6bd;
@@ -54,7 +54,7 @@
 
 <div class="wrap">
 
-<h1>The Double-Duty VM Taster &mdash; Dad &amp; the Kids</h1>
+<h1>Double-Duty Shield 11 &mdash; Dad &amp; the Kids</h1>
 <p class="sub">One capable Windows&nbsp;11 box, two walled worlds, one ISP feed.</p>
 
 <div class="law">
@@ -63,7 +63,7 @@
 </div>
 
 <figure>
-<svg viewBox="0 0 940 582" role="img" aria-label="Architecture of the double-duty VM taster. At top center, THE INTERNET, one ISP feed, reached over a WAN link by a HOME ROUTER (LAN 192.168.1.1, Wi-Fi plus switch). On the left is ONE PHYSICAL WINDOWS 11 BOX, Dad's, that does double duty. Inside it, an upper HOST region is Dad's Windows 11 at IP .10 with a gateway to the internet, editing a PDF with full real tools, his own workstation. A dashed HYPERVISOR BOUNDARY, a VM-grade wall, separates it from a lower TASTER VM region, the kids' front-man, bridged with its own IP .50 and own MAC, a patched disposable browser that can be snapshot-reverted, also with a gateway to the internet on the same feed; it meets the web first and serves the kids. A single bridged cable from the box's NIC carries both .10 and .50 to the router. On the right is THE KIDS' WIN10 LAN, three Windows 10 boxes, each a kid surfing YouTube through the VM, connected to the router over the LAN. Below: flow 1, Dad's host goes to the router and out to the internet directly; flow 2, each kid's Win10 goes to the router, to the VM .50, back to the router and out to the internet, their YouTube through the taster on the same feed; the two never cross.">
+<svg viewBox="0 0 940 582" role="img" aria-label="Architecture of the double-duty Shield 11. At top center, THE INTERNET, one ISP feed, reached over a WAN link by a HOME ROUTER (LAN 192.168.1.1, Wi-Fi plus switch). On the left is ONE PHYSICAL WINDOWS 11 BOX, Dad's, that does double duty. Inside it, an upper HOST region is Dad's Windows 11 at IP .10 with a gateway to the internet, editing a PDF with full real tools, his own workstation. A dashed HYPERVISOR BOUNDARY, a VM-grade wall, separates it from a lower SHIELD 11 region, the kids' front-man, bridged with its own IP .50 and own MAC, a patched disposable browser that can be snapshot-reverted, also with a gateway to the internet on the same feed; it meets the web first and serves the kids. A single bridged cable from the box's NIC carries both .10 and .50 to the router. On the right is THE KIDS' WIN10 LAN, three Windows 10 boxes, each a kid surfing YouTube through the VM, connected to the router over the LAN. Below: flow 1, Dad's host goes to the router and out to the internet directly; flow 2, each kid's Win10 goes to the router, to the VM .50, back to the router and out to the internet, their YouTube through Shield 11 on the same feed; the two never cross.">
   <defs>
     <marker id="plug" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7"><rect x="1" y="1" width="6" height="6" rx="1" fill="var(--line)"/></marker>
   </defs>
@@ -99,9 +99,9 @@
   <line x1="54" y1="366" x2="356" y2="366" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 4"/>
   <text x="205" y="361" text-anchor="middle" font-size="8.5" letter-spacing="1" fill="var(--muted)">HYPERVISOR BOUNDARY &middot; a VM-grade wall</text>
 
-  <!-- taster VM -->
+  <!-- Shield 11 VM -->
   <rect x="54" y="376" width="302" height="162" rx="10" fill="var(--vm)" stroke="var(--vm-line)" stroke-width="1.7"/>
-  <text x="68" y="398" font-size="11.5" font-weight="700" fill="var(--fg)">TASTER VM &mdash; the kids&rsquo; front-man</text>
+  <text x="68" y="398" font-size="11.5" font-weight="700" fill="var(--fg)">SHIELD 11 &mdash; the kids&rsquo; front-man</text>
   <text x="68" y="417" font-size="9.5" fill="var(--muted)">bridged &middot; IP 192.168.1.50 &middot; own MAC</text>
   <text x="68" y="433" font-size="9.5" fill="var(--muted)">a browser &middot; patched &middot; disposable</text>
   <text x="68" y="449" font-size="9.5" fill="var(--muted)">snapshot &mdash; revert after a bad day</text>
@@ -146,18 +146,18 @@
   <p class="t">The three flows (what rides what)</p>
   <ol>
     <li><b>Dad</b> &mdash; host <code>.10</code> &rarr; router &rarr; internet, directly. His own work, his own browsing, on his patched Win11.</li>
-    <li><b>The kids</b> &mdash; each Win10 &rarr; router &rarr; the <b>VM <code>.50</code></b> &rarr; router &rarr; internet. Their YouTube reaches the web <i>through the taster VM</i>, borrowing the same feed.</li>
+    <li><b>The kids</b> &mdash; each Win10 &rarr; router &rarr; the <b>VM <code>.50</code></b> &rarr; router &rarr; internet. Their YouTube reaches the web <i>through Shield 11</i>, borrowing the same feed.</li>
     <li><b>The wall</b> &mdash; the kids&rsquo; mess (ads, sketchy pages, whatever they click) lands in the <b>VM</b>, not on Dad&rsquo;s box; and the VM is <b>disposable</b> &mdash; snapshot-revert after a bad day. Dad&rsquo;s work never touches the kids.</li>
   </ol>
 </div>
 
 <div class="note warn">
   <p class="t">Honest security tier &mdash; what this is, and is not</p>
-  <p>Serving each kid their <i>own</i> YouTube means the Win10s <b>render the web themselves</b>, routed through the VM &mdash; so this is the <b>proxy-out / front-man</b> tier: the VM shields the kids from the <b>network</b> (no direct ISP exposure, inbound blocked, a patched disposable front-man) but <b>not from content</b> (a malicious page or ad still renders in a kid&rsquo;s own browser). It is <i>&ldquo;a patched, disposable Win11 VM as the LAN&rsquo;s safe front-man&rdquo;</i> &mdash; a real, proportionate win against the everyday <b>commodity wolf</b>, <b>not</b> the stricter &ldquo;they only ever see pixels&rdquo; airgap (that tier is for the document side, where one taster renders and streams). Isolation between Dad&rsquo;s world and the kids&rsquo; world is <b>VM-grade</b>: rock-solid against the family/commodity threat; a hypervisor escape (sharing Dad&rsquo;s box) is APT-tier &mdash; the ghost we don&rsquo;t arm against.</p>
+  <p>Serving each kid their <i>own</i> YouTube means the Win10s <b>render the web themselves</b>, routed through the VM &mdash; so this is the <b>proxy-out / front-man</b> tier: the VM shields the kids from the <b>network</b> (no direct ISP exposure, inbound blocked, a patched disposable front-man) but <b>not from content</b> (a malicious page or ad still renders in a kid&rsquo;s own browser). It is <i>&ldquo;a patched, disposable Win11 VM as the LAN&rsquo;s safe front-man&rdquo;</i> &mdash; a real, proportionate win against the everyday <b>commodity wolf</b>, <b>not</b> the stricter &ldquo;they only ever see pixels&rdquo; airgap (a separate, heavier design for the document side). Isolation between Dad&rsquo;s world and the kids&rsquo; world is <b>VM-grade</b>: rock-solid against the family/commodity threat; a hypervisor escape (sharing Dad&rsquo;s box) is APT-tier &mdash; the ghost we don&rsquo;t arm against.</p>
 </div>
 
 <div class="foot">
-  Double-Duty VM Taster &mdash; Dad &amp; the Kids &middot; the project&rsquo;s prime architecture &middot; addresses are illustrative and locally-administered &middot; public-safe &middot; built by Jim with Claude.
+  Double-Duty Shield 11 &mdash; Dad &amp; the Kids &middot; the project&rsquo;s prime architecture &middot; addresses are illustrative and locally-administered &middot; public-safe &middot; built by Jim with Claude.
 </div>
 
 </div>

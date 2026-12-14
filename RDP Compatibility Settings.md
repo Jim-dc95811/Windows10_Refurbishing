@@ -1,6 +1,6 @@
 # Maximum-Compatibility RDP Settings
 
-*The editable source for **RDP Compatibility Settings v5.pdf** (on the Google Drive deliverables folder). The bench-proven settings bible for the Track-2 Taster VM build.*
+*The editable source for **RDP Compatibility Settings v5.pdf** (on the Google Drive deliverables folder). The bench-proven settings bible for the Track-2 Shield 11 build.*
 
 The three stacked layers: **VirtualBox host → Win11 guest (RDP host) → Win10 `mstsc` client.** Every line below is either verified on the bench, a sourced fact, or an honest "leave the VirtualBox default." The tuning theater has been cut.
 
@@ -81,7 +81,7 @@ Open `mstsc` → Show Options:
 - **Modern Standby drops RDP** — set the guest to never sleep (Layer 2).
 - **VBox VRDP ≠ Windows RDP** — "Remote Display" is VirtualBox's own server (Extension Pack); use the Windows host inside the guest; leave VRDP off.
 - **USB 3.0 without the Extension Pack → VM won't start.** Keep USB at the default controller.
-- **Two clones both named "TasterVM" on the LAN → NetBIOS duplicate-name clash.** Rename each clone (RDP-by-IP works either way).
+- **Two clones both named "Shield11" on the LAN → NetBIOS duplicate-name clash.** Rename each clone (RDP-by-IP works either way).
 - **Blank-password account can't RDP** → give the guest account a password.
 - **CredSSP CVE-2018-0886** — in theory a client/host CredSSP mismatch throws an auth error; in practice it was fixed in 2018 and is permanent, so any recent Win10 is fine. No action.
 
