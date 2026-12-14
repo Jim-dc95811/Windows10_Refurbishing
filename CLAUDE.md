@@ -306,6 +306,16 @@ remaining step before the multi-seat manual section.
   host — we RDP into the guest's own Windows instead; detail in `RDP Compatibility Settings.md`).
 - **Site is LIVE** at <https://jim-dc95811.github.io/Windows10_Refurbishing/> (Pages → main → /docs;
   confirmed 2026-12-13). Source in `docs/`.
+- **⭐ TWINNED WITH THE DRAWING (2026-12-14, Jim: "forever twinned with the system drawing"):** the
+  **signal-flow trace** — Win10 → internet → back — is the canonical companion to the system drawing. Source
+  `graphics/shield11_signal_flow.html` → PDF puts the drawing on page 1 and the hop-by-hop trace (RDP leg
+  stays switch-local → VM is the only thing that reaches the edge router/internet → pixels back; Win10 has a
+  gateway (the bridge) but the *bridge's* blank WAN gateway is the dead end; edge MAC-block = 2nd lock) on
+  page 2. Keep them paired. Companion: `graphics/shield11_device_roles.html` (per-device roles; every IP an
+  example; the one rule = "provide 1 static IP for the Router 2 WAN").
+  **⚠ AIRGAP LIVES AT THE BRIDGE ROUTER'S WAN (blank gateway), NOT on the Win10 box's NIC** — the Win10 boxes
+  are plain DHCP behind the bridge. (The "Have Your AI Read This First" keep-file teaches the *older endpoint*
+  airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it. Don't conflate.)
 - **⭐ CANONICAL SYSTEM DRAWING (2026-12-14):** Jim's screenshot-based drawing **"Keeping Windows 10 PC's
   Running by using Windows 11 Virtual Machine Hosts"** — `Win10_RDP_Airgap_Diagram_2_router.jpg`. Shows the
   hardened build end to end: INTERNET → edge router → **switch** → {Win11 host (DHCP), Router 2 WAN (static,

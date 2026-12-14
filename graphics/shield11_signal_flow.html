@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shield 11 Kit — System &amp; Signal Flow</title>
+<style>
+  :root{ --navy:#16324f; --ink:#243244; --grey:#5a6680; --gold:#a9772a;
+         --green:#1f7a46; --greenbg:#eaf5ee; --greenbd:#bfe0cc;
+         --amber:#8a5a12; --amberbg:#fbf6e9; --amberbd:#e4cf9a; --line:#d7dce4; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:"Inter","Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
+        color:var(--ink); font-size:12px; line-height:1.55; }
+  .page{ padding:0 2px; }
+  h1{ font-family:"Inter Display",Georgia,"Times New Roman",serif; color:var(--navy);
+      font-size:25px; margin:0 0 3px; letter-spacing:.2px; }
+  .sub{ color:var(--grey); font-size:13px; margin:0 0 10px; }
+  .rule{ height:2.5px; background:var(--navy); opacity:.9; margin:0 0 12px; }
+  figure{ margin:4px 0 0; break-inside:avoid; }
+  figure img{ width:100%; max-width:100%; height:auto; border:1px solid var(--line); border-radius:4px; }
+  figcaption{ color:var(--grey); font-size:11px; font-style:italic; margin-top:5px; text-align:center; }
+  .exline{ color:var(--grey); font-size:11.5px; font-style:italic; margin:0 0 12px; }
+  .leg{ break-inside:avoid; margin:0 0 12px; }
+  .leg h2{ color:#fff; background:var(--navy); font-size:13px; margin:0; padding:7px 12px;
+           border-radius:6px 6px 0 0; }
+  .leg.b h2{ background:var(--gold); }
+  .leg.c h2{ background:var(--green); }
+  .leg .body{ border:1px solid var(--line); border-top:none; border-radius:0 0 6px 6px;
+              padding:6px 14px 8px; background:#fbfcfe; }
+  ol{ margin:4px 0; padding-left:22px; }
+  ol li{ margin:5px 0; }
+  b.navy{ color:var(--navy); }
+  b.gold{ color:var(--gold); }
+  b.g{ color:var(--green); }
+  code{ font-family:Consolas,"Courier New",monospace; font-size:11px;
+        background:#f1f3f7; border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+  .note{ border:1.5px solid var(--amberbd); background:var(--amberbg);
+         border-radius:8px; padding:11px 14px; margin:0 0 12px; break-inside:avoid; }
+  .note .k{ color:var(--amber); font-weight:800; }
+  .net{ border:1.5px solid var(--greenbd); background:var(--greenbg);
+        border-radius:8px; padding:11px 14px; break-inside:avoid; }
+  .net .k{ color:var(--green); font-weight:800; }
+  .pgbreak{ break-before:page; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>The Shield 11 Kit — System Drawing &amp; Signal-Flow Trace</h1>
+  <p class="sub">The canonical drawing, and the path a request takes from a Windows&nbsp;10 box to the internet and back.</p>
+  <div class="rule"></div>
+
+  <figure>
+    <img src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 Kit system drawing — Win10 fleet behind a bridge router, reaching the internet only through disposable Win11 VMs over RDP">
+    <figcaption>The canonical system drawing — this trace walks it hop by hop.</figcaption>
+  </figure>
+
+  <div class="pgbreak"></div>
+  <h1 style="font-size:20px;">Signal-flow trace — Win&nbsp;10 to the internet and back</h1>
+  <p class="exline">Addresses are the drawing's examples; the real content is the hops, not the numbers.</p>
+
+  <div class="leg a">
+    <h2>A &middot; Win&nbsp;10 &rarr; its avatar VM — the RDP leg (TCP&nbsp;3389). Stays switch-local; never touches the edge router.</h2>
+    <div class="body">
+      <ol start="1">
+        <li>User at a Win&nbsp;10 box (<code>10.1.1.1</code>) opens <code>mstsc</code> and connects to its VM
+          (<code>192.168.2.201</code>). That address isn't on the Win&nbsp;10's <code>10.1.1.x</code> subnet,
+          so the Win&nbsp;10 hands the packet to <b class="navy">its gateway — the bridge router's LAN</b>.
+          <i>(In the Kit the Win&nbsp;10 does have a gateway — the bridge; the dead end is one hop further.)</i></li>
+        <li>The bridge router gets it on its LAN. The destination <code>192.168.2.x</code> is the bridge's
+          <b class="navy">own WAN subnet — directly wired</b> — so it forwards it out the WAN (NAT, source
+          becomes the bridge's WAN <code>192.168.2.204</code>). <b>No default gateway needed to reach a
+          directly-wired network.</b></li>
+        <li>Bridge WAN &rarr; <b class="navy">switch</b> &rarr; VM. The switch keeps this bridge&harr;VM stream
+          on its own fabric; it never climbs the uplink to the edge router. <b class="navy">That's the
+          switch's whole job</b> — splitting the VM's heavy RDP traffic off from its internet traffic so the
+          edge router never has to carry it.</li>
+        <li>The VM authenticates the session. The user is now driving the VM's desktop; keyboard/mouse ride
+          <b>up</b> this same pipe.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="leg b">
+    <h2>B &middot; The avatar VM &rarr; the internet — the only leg that touches the edge router.</h2>
+    <div class="body">
+      <ol start="5">
+        <li>In the session the user opens a browser on the VM and requests a page. The VM
+          (<code>192.168.2.201</code>) needs an off-subnet address, so it sends to <b>its</b> gateway — the
+          <b class="gold">edge router</b> (<code>192.168.2.1</code>), which it got by DHCP on the host side
+          (a <i>real</i> gateway, unlike the fleet).</li>
+        <li>VM &rarr; switch &rarr; <b>up the uplink</b> &rarr; edge router &rarr; NAT out to the ISP &rarr;
+          the internet. Request reaches the web server.</li>
+        <li>Return: internet &rarr; ISP &rarr; edge router &rarr; NAT back to the VM &rarr; switch &rarr; VM.
+          The VM <b class="navy">renders</b> the page.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="leg c">
+    <h2>C &middot; The page &rarr; back to the Win&nbsp;10 — as pixels only.</h2>
+    <div class="body">
+      <ol start="8">
+        <li>The VM pushes the rendered screen <b>down</b> the RDP session: VM &rarr; switch &rarr; bridge WAN
+          &rarr; bridge (NAT back into the Win&nbsp;10's session) &rarr; bridge LAN &rarr; Win&nbsp;10. The
+          user sees the web page. <b class="g">Only pixels crossed back — no web data ever lands on the
+          Win&nbsp;10.</b></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="note">
+    <span class="k">Why the Win&nbsp;10 can never reach the internet on its own:</span> a direct browse would go
+    Win&nbsp;10 &rarr; bridge (its gateway) &rarr; and the bridge would have to forward it <i>past</i> its two
+    wired subnets (<code>10.1.1.x</code>, <code>192.168.2.x</code>) — but the <b>bridge's WAN gateway is
+    blank</b>, so there's no road beyond <code>192.168.2.x</code>. The packet <b>dies at the bridge</b>. The
+    Win&nbsp;10 reaches the VMs and nothing else. And the <b>edge router MAC-blocks the bridge's WAN MAC</b>,
+    so even a reset bridge gets no road out — two independent locks.
+  </div>
+
+  <div class="net">
+    <span class="k">Net:</span> the Win&nbsp;10 touches only its avatar; the avatar touches the internet;
+    only pixels come back.
+  </div>
+
+</div>
+</body>
+</html>
