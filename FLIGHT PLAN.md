@@ -20,10 +20,8 @@ sequence of planned steps survives a compaction (this file is that capture).
 ## NEXT MOVES (in order)
 1. **Boot TasterVM2** (the VirtualBox linked clone), confirm its own IP, RDP into it
    from a 2nd Win10 → prove two simultaneous seats. *(last bench gate before the
-   multi-seat section can be written.)*
-2. **Confirm the Drive deliverables folder is actually shared "Anyone with link."**
-   *(verify, don't assume — the download buttons depend on it.)*
-3. **Write the multi-seat section of `Have Your AI Read This First`** once move 1 is
+   multi-seat section can be written. Needs Jim's hands on the HP — I guide, he drives.)*
+2. **Write the multi-seat section of `Have Your AI Read This First`** once move 1 is
    proven. *(the manual's one known gap.)*
 
 ## PARKED / LATER (not next, don't lose)
@@ -32,6 +30,8 @@ sequence of planned steps survives a compaction (this file is that capture).
   just the easy 80%? Resolve before it ships to a crew.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- Confirmed the Drive deliverables folder is shared `reader / anyone / anyoneWithLink`
+  (verified 2026-12-13) — the download buttons resolve for anyone. Was an open item; closed.
 - Built this FLIGHT PLAN.md and wired it in: ORIENT-FIRST + the resume paste-prompt now
   read it first, and the SELF-HEAL PROTOCOL now says keep it fed automatically.
 - Shipped the self-healing CLAUDE.md regime: lean front door + HISTORY.md (zero-loss

@@ -162,9 +162,9 @@ RDP superseded it; see `HISTORY.md` before re-opening it.)
   8 files incl. **both anchor guides**, the field guide, the Taster VM Build Guide v0.1, the Double-Duty
   concept, the airgap + buying-chart PNGs, and `RDP Compatibility Settings v5.pdf`.
 
-**Genuinely open right now:** (1) the 2-simultaneous-seat RDP proof on the bench; (2) confirm the Drive
-folder's sharing is actually "Anyone with link"; (3) write the `Have Your AI Read This First` manual's
-multi-seat section once (1) is proven.
+**Genuinely open right now:** (1) the 2-simultaneous-seat RDP proof on the bench; (2) write the
+`Have Your AI Read This First` manual's multi-seat section once (1) is proven. *(The Drive folder's
+sharing was an open item; verified 2026-12-13 as `reader / anyone / anyoneWithLink` — closed.)*
 
 ---
 
