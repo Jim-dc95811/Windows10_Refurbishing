@@ -205,6 +205,7 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   **render recipe is now IN-REPO at `graphics/render_ref.py`** (Playwright `page.pdf`, Letter; FOOTER-ONLY with
   page numbers — a top running header was dropped because repeated table `<thead>`s collide with it in Chromium;
   margins top 0.68in / bottom 0.62in / sides 0.75in; CSS `@page` margin 0; **render from inside `graphics/`**).
+  **⚠ LANDMINE (fixed 2026-12-14):** `@page{margin:0}` is REQUIRED (it cancels Chromium's default page margin so Playwright's custom margins are the only ones — remove it and margins double, content narrows, page count jumps). But `@page{margin:0}` + Playwright margins has a Chromium print bug: a prose block **split across a page break** that lands on an orphan page right before a `break-before:page` element (`.part`/`.pgtop`) loses its horizontal inset → text runs edge-to-edge and clips off the right ("borders gone, all off"). Fix in the CSS: `p, li{ break-inside:avoid; }` so no paragraph ever straddles a page. Don't "fix" this by dropping `@page{margin:0}`.
   The checklist below is the record of what was applied — every "STILL TO DO" item is now DONE. **Remaining open:**
   (a) **Jim to name the kit's tested router** in the S·C dashed-gold "Use a verified router" box; (b) the 11
   screenshot gaps; (c) Drive upload. Pagination levers live in the CSS: `.pgtop` (fresh-page segments),
