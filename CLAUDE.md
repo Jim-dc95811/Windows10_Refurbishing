@@ -195,6 +195,11 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   App B Shield-11 DHCP table, WAN-to-LAN chips, MAC-block, sizing, and the Track-1 endpoint airgap correctly scoped to
   Repurpose only. Delivered `Win10_System_Technical_Reference_audited.pdf`. (Lesson: the endpoint-vs-bridge airgap is the
   single most-planted confusion — the fleet is plain DHCP behind Router 2; the airgap is at Router 2's WAN, never on the box.)
+  **✅ FINAL RE-AUDIT (2026-12-14): a second, fresh cold agent re-checked the fixed reference against the System
+  Summary → verdict CLEAN; all 6 fixes verified correctly applied, no remaining plant. Only note (not a defect,
+  left as-is): the `ping` proof stays in Track-1 Repurpose (R·C/R·D) while dropped from Shield-11 S·C — a correct
+  by-design distinction (a frozen standalone box truly has zero route; the Shield-11 fleet box is the subtle case).
+  The technical reference is now VETTED COMPLETE (two independent cold audits + lead pass).**
 - **⚙ POLISH PASS — DONE (2026-12-14, commit 654a391; 32-pp PDF delivered). Applied a professional-pagination
   package + the verified findings from two cold audit agents.** Source `graphics/win10_technical_reference.html`;
   **render recipe is now IN-REPO at `graphics/render_ref.py`** (Playwright `page.pdf`, Letter; FOOTER-ONLY with
