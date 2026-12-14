@@ -171,11 +171,17 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   carries `.lane.t/.i/.o/.p`, `.needshot`, `img.shot`, the WAN→LAN `.flip` chips. Render from inside `graphics/`.
   **NEXT: Jim fills the 11 needed screenshots (as PNGs → drop into `ref_img/` by the names the `.needshot`
   boxes imply), then re-render → put the PDF on Drive; then produce the final "Drive files safe to weed" list.**
-- **⚙ POLISH PASS IN PROGRESS (2026-12-14 ~12:47 — RESUME HERE; may be mid-edit at compaction). Jim: apply a
-  professional-pagination package + the valid findings from two cold audit agents. Lead decides; verify each
-  against the live doc before applying.** Work is in `graphics/win10_technical_reference.html` (+ the render
-  script `scratchpad/render_ref.py`). Re-render from inside `graphics/`, then deliver + commit.
-  - **DONE so far:** CSS edits — `@page` margin→0 (render script now owns margins); added `.pgtop`
+- **⚙ POLISH PASS — DONE (2026-12-14, commit 654a391; 32-pp PDF delivered). Applied a professional-pagination
+  package + the verified findings from two cold audit agents.** Source `graphics/win10_technical_reference.html`;
+  **render recipe is now IN-REPO at `graphics/render_ref.py`** (Playwright `page.pdf`, Letter; FOOTER-ONLY with
+  page numbers — a top running header was dropped because repeated table `<thead>`s collide with it in Chromium;
+  margins top 0.68in / bottom 0.62in / sides 0.75in; CSS `@page` margin 0; **render from inside `graphics/`**).
+  The checklist below is the record of what was applied — every "STILL TO DO" item is now DONE. **Remaining open:**
+  (a) **Jim to name the kit's tested router** in the S·C dashed-gold "Use a verified router" box; (b) the 11
+  screenshot gaps; (c) Drive upload. Pagination levers live in the CSS: `.pgtop` (fresh-page segments),
+  `img.shot{max-height:7.1in}`/`figure img.shot{6.3in}` (cap portrait shots), `.box,.law{break-inside:avoid}`,
+  `.notes`/`.blankpage`.
+  - **(record of applied edits)** CSS — `@page` margin→0 (render script owns margins); added `.pgtop`
     (break-before:page for segment starts), `.box,.law{break-inside:avoid}`, `img.shot{max-height:7.1in}` +
     `figure img.shot{max-height:6.3in}` (fixes oversized portrait Rufus shots orphaning captions),
     `.needshot{break-inside:avoid}`, `.notes`/`.blankpage` page styles.

@@ -27,12 +27,11 @@ sequence of planned steps survives a compaction (this file is that capture).
      **the full 4-LANE rebuild is written, rendered (30pp) and delivered** (commit 8fe94dc). Template live:
      §0.3 Master Software List + Theory → Install → Post-Install Optimization ("your equipment could vary") →
      Proof, across 4 Repurpose + 5 Shield 11 segments; real shots in, 11 gaps marked as `.needshot` boxes.
-   - **POLISH PASS IN PROGRESS (2026-12-14 ~12:47) — full checklist is in CLAUDE.md's "⚙ POLISH PASS" block; resume there.**
-     Applying a pro-pagination package (page numbers/running header via `render_ref.py`, `pgtop` fresh-page
-     segments, keep-together CSS [done], Notes pages) + the VERIFIED findings from two cold audit agents (biggest:
-     Legacy/MBR clean-install branch; de-conflict the double local-admin step; drop bogus "#799"; TOC symmetry;
-     oversized-portrait-shot cap). CSS done; still to do: render_ref header/footer, `pgtop` on 11 segment h3s,
-     Notes pages, the ~12 content/layout edits, re-render, deliver.
+   - **POLISH PASS — DONE (2026-12-14, commit 654a391; 32-pp PDF delivered).** Pro-pagination (footer page
+     numbers, fresh-page segments, keep-together, Notes pages) + verified agent fixes (Legacy/MBR branch;
+     de-conflicted local-admin; dropped bogus "#799"; TOC symmetry + App A-D; unused WAN addr; seal/router
+     caveats; fleet def; RAM/READY). Render recipe now in-repo `graphics/render_ref.py` (footer-only; render
+     from inside `graphics/`). **Open:** Jim to name the kit's tested router in the S·C box.
    - **THEN:** Jim shoots the 11 needed screenshots → drop PNGs into `ref_img/` → re-render → put PDF on Drive →
      produce the final "Drive files safe to weed" list. *(Old `shield11_technical_reference.html` = DEAD, ignore.)*
 1. **Boot Shield11-2** (the VirtualBox linked clone of the golden Shield 11), confirm its own IP, RDP into it
