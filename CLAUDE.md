@@ -171,6 +171,50 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   carries `.lane.t/.i/.o/.p`, `.needshot`, `img.shot`, the WAN→LAN `.flip` chips. Render from inside `graphics/`.
   **NEXT: Jim fills the 11 needed screenshots (as PNGs → drop into `ref_img/` by the names the `.needshot`
   boxes imply), then re-render → put the PDF on Drive; then produce the final "Drive files safe to weed" list.**
+- **⚙ POLISH PASS IN PROGRESS (2026-12-14 ~12:47 — RESUME HERE; may be mid-edit at compaction). Jim: apply a
+  professional-pagination package + the valid findings from two cold audit agents. Lead decides; verify each
+  against the live doc before applying.** Work is in `graphics/win10_technical_reference.html` (+ the render
+  script `scratchpad/render_ref.py`). Re-render from inside `graphics/`, then deliver + commit.
+  - **DONE so far:** CSS edits — `@page` margin→0 (render script now owns margins); added `.pgtop`
+    (break-before:page for segment starts), `.box,.law{break-inside:avoid}`, `img.shot{max-height:7.1in}` +
+    `figure img.shot{max-height:6.3in}` (fixes oversized portrait Rufus shots orphaning captions),
+    `.needshot{break-inside:avoid}`, `.notes`/`.blankpage` page styles.
+  - **STILL TO DO — pagination:** (1) **`render_ref.py`:** add `displayHeaderFooter=True` + `headerTemplate`
+    (small grey doc title) + `footerTemplate` (left: "Keeping Windows 10 Alive"; right: "Page <span
+    class='pageNumber'></span> / <span class='totalPages'></span>"), and set `margin={top:"0.75in",
+    bottom:"0.6in", left:"0.75in", right:"0.75in"}` (keep `prefer_css_page_size`). (2) Add `class="pgtop"` to
+    the 11 segment `<h3>`s: R·A R·B R·C R·D R·N S·A S·B S·C S·D S·E S·N. (3) Add **Notes pages** (`<section
+    class="notes">`) at end of Repurpose, end of Shield 11, end of Appendices (heading + a dozen `.lines div`
+    ruled rows + a line that this is site-notes space).
+  - **STILL TO DO — agent fixes (all VERIFIED valid; apply):**
+    · **B1 (BLOCKER):** clean install is UEFI/GPT-only — add the **Legacy/BIOS → MBR** branch in R·A Install
+      step 2 AND Appendix A step 2 (cohort is pre-2018, many Legacy; fg-001 shot already shows MBR/BIOS-CSM).
+    · **Double local-admin:** R·A step 5 (Rufus "Windows User Experience" unattend bakes the account) conflicts
+      with R·B step 1 (manual OOBE limited-setup). De-conflict: make Rufus-unattend the primary (place it in the
+      Rufus START flow, note the target boots to a local-admin desktop); R·B opens "you're at a local-admin
+      desktop — connect + install," with manual OOBE as a one-line fallback. Update needshot #1 to the Rufus
+      "Create a local account" dialog.
+    · **Bug #799 is bogus** (ticket predates Win11) — REMOVE the "#799" number in the S·A LAW box + S·N +
+      Appendix D; state as "observed on this host class (WHPX/NEM mode): 2 and 6 hang, 1/3/4/5/7 boot — use 4."
+      (Also soften the CLAUDE.md/landmine wording likewise if touched.)
+    · **S·C router caveat:** soften "the instant the WAN lands it renumbers" → "most consumer routers renumber
+      (verify it did)"; add a verify/troubleshooting line; add a dashed-gold placeholder for Jim to NAME the
+      kit's tested router model (do NOT invent one).
+    · **Router 2 WAN:** say choose an **unused** address outside the edge DHCP pool (S·C step 2 + Appendix B).
+    · **Seal nuance:** soften "can't reach back into the Win10 box" → "…through the redirected clipboard/drives/
+      devices" (S·B theory).
+    · **TPM line:** add to S·A that the wizard enables TPM 2.0 + Secure Boot for the Win11 guest automatically.
+    · **RAM figure:** standardize 6144 MB (note 5000 min) — Appendix C currently says "5000–6144".
+    · **Windows Update method:** R·C — name it (`services.msc` → Windows Update → Startup type Disabled).
+    · **Rufus proof wording:** R·A proof says "READY" but shot shows 23.4% writing — soften text to match.
+    · **TOC symmetry:** TOC invents "S·0" (no body marker) and omits Section One's "Build order" opener; make
+      both part-openers list consistently (no phantom code). **"A" code collision:** prefix appendices "App A/B/
+      C/D" in TOC + body `sn`.
+    · **Diagram caption (S·0):** "only non-default setting is Router 2's static WAN…" contradicts the drawing
+      (switch + MAC-block shown) — reword: base airgap = the one setting; switch + MAC hardening built in S·D.
+    · **"fleet" acronym:** add a one-line §0.2 entry (used ~10× in Section Two).
+  - **SKIPPED (noise / fine):** A3 near-empty page (it's a section break); "16 GB ≈ 1 VM" conservative (safe);
+    unactivated-RDP claim (accurate, kept); Appendix "Reference" H2 not in TOC (consistent).
 - **SHOT MAP (what's in `graphics/ref_img/`, mapped to segments):** R·A clean install → `rufus_download_iso`,
   `rufus_gpt_uefi`, `rufus_revoked_warning` (install) + `rufus_writing` (proof). R·D payload → `payload_map_appliance`
   (proof). S·A avatar VM → `vbox_manager_open`, `vm_name_iso`, `vm_os_edition_pro` (the make-or-break Home→Pro),

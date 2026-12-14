@@ -15,7 +15,7 @@
     --sans:"Inter","Helvetica Neue",Arial,sans-serif;
     --disp:"Inter Display","Inter","Helvetica Neue",Arial,sans-serif;
   }
-  @page{ size:Letter; margin:0.7in 0.75in 0.6in; }
+  @page{ size:Letter; margin:0; }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   body{ font-family:var(--sans); color:var(--body); font-size:10.6pt; line-height:1.5; -webkit-font-smoothing:antialiased; }
@@ -123,6 +123,21 @@
          padding:5px 9px; color:var(--navy); background:#fff; }
   .chip.lan{ border-color:var(--green); color:var(--green); }
   .flip .ar{ color:var(--gold); font-weight:800; font-size:12pt; }
+
+  /* ---- professional pagination ---- */
+  h3.pgtop{ break-before:page; }
+  .box,.law{ break-inside:avoid; }
+  img.shot{ max-height:7.1in; }
+  figure img.shot{ max-height:6.3in; }
+  .needshot{ break-inside:avoid; }
+  .notes{ break-before:page; }
+  .notes h2{ font-family:var(--disp); font-weight:800; font-size:21pt; color:var(--navy); margin:0 0 4px; }
+  .notes .plabel{ font-family:var(--disp); font-weight:700; letter-spacing:2.5px; font-size:9.5pt; color:var(--gold); text-transform:uppercase; margin:0 0 4px; }
+  .notes .nrule{ height:2.5px; background:var(--navy); margin:6px 0 14px; }
+  .notes p{ color:var(--grey); font-size:10pt; }
+  .notes .lines div{ height:30px; border-bottom:1px solid var(--line); }
+  .blankpage{ break-before:page; }
+  .blankpage .msg{ color:var(--faint); font-style:italic; font-size:9.5pt; text-align:center; margin-top:300px; }
 </style>
 </head>
 <body>
