@@ -126,6 +126,10 @@
 
   /* ---- professional pagination ---- */
   h3.pgtop{ break-before:page; }
+  /* keep prose/list items whole: a split block orphaned onto a page before a
+     forced break (.part/.pgtop) loses its horizontal inset in Chromium print
+     (margin:0 @page + custom print margins) — never let one straddle a break */
+  p, li{ break-inside:avoid; }
   .box,.law{ break-inside:avoid; }
   img.shot{ max-height:7.1in; }
   figure img.shot{ max-height:6.3in; }
