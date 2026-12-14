@@ -328,7 +328,11 @@ remaining step before the multi-seat manual section.
   address). The summary should also carry a **note (Jim's call, 2026-12-14): reserving each VM's DHCP address
   — a DHCP reservation so the lease can't move and break the saved RDP target — is an OPTION TO CONSIDER FOR
   LONG-TERM USE.** (Resolved from an open question to a noted long-term-use option; include it in the summary
-  when the batch is applied.)
+  when the batch is applied.) [4] **The Windows 11 host — DUAL ROLE** (Jim, 2026-12-14): it can double as the
+  **group's lead/best workstation** for a primary user AND **silently host a number of VMs "under its hood"**
+  (VirtualBox headless — no console windows) so that user is never disturbed by the fleet's activity.
+  Mechanism: headless VMs + CPU over-subscribes gracefully. The one condition: **RAM must cover the host
+  user's own workload PLUS ~6 GB per hidden VM** (RAM is the cliff — a dual-role host just wants more of it).
   **⚠ AIRGAP LIVES AT THE BRIDGE ROUTER'S WAN (blank gateway), NOT on the Win10 box's NIC** — the Win10 boxes
   are plain DHCP behind the bridge. (The "Have Your AI Read This First" keep-file teaches the *older endpoint*
   airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it. Don't conflate.)
