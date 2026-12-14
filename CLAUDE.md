@@ -148,6 +148,15 @@ name** each time. **DONE this pass:** `Win10 Fleet Buying Chart.png` (→ **S·E
 `RDP Compatibility Settings v6` (→ **S·N** blank-password + USB-3.0-no-ExtPack gotchas, **S·A** powercfg never-sleep
 fallback, **App C** completed with the Display/Experience `mstsc` tabs + the no-updates-needed/CredSSP-2018 line;
 safe to archive). **CURRENT FILE:** awaiting Jim's next. (HTML handoff is HELD until Jim says the batch is done.)
+  - **⛔ POISON-FRUIT RULE (Jim, 2026-12-14, after a real miss):** BEFORE harvesting any Drive file, FIRST confirm
+    it conforms to the **current vetted architecture** (Shield 11 = Win10 fleet airgapped behind Router 2, renders
+    **nothing**, sees **pixels only** over RDP, **no route to the internet**). A file built on a **superseded model
+    is poison — harvest NOTHING from it** (fruit of the poisonous tree); flag it bogus in one line and move on, don't
+    read it hunting scraps. **`Double-Duty Shield 11 — Dad & the Kids` = SUPERSEDED/POISON — DO NOT HARVEST, purge it.**
+    It's the old **proxy-out / front-man** model: the kids' Win10 boxes **render the web themselves** (own browsers)
+    routed *through* a bridged VM proxy, and they ARE on the internet (GW→web) — the exact opposite of the current
+    pixels-only airgap. The file's own "honest security tier" box admits it is "**not** the stricter 'they only ever
+    see pixels' airgap." Its one good idea (dual-role host) is already in the System Summary, correctly framed.
 
 **ACTIVE FRONT (2026-12-14): THE MASTER FILE — "one file, the whole bag" shop manual. VISION LOCKED BY JIM.**
 Build ONE all-encompassing master document that gives a **small computer shop** everything it needs to
