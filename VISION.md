@@ -17,11 +17,11 @@ phone becomes the screen. The thing that makes it all work is one piece of softw
 anything* without reaching the network — the Universal Display Engine.
 
 > **Scope note (read before you take this as the whole story).** This document tells the **offline /
-> Solo** arc — the box that goes dark and renders everything itself. That is **one of two flavors.**
-> The other is the **Buddy / proxy-out** branch: a Win10 that *keeps* the internet but reaches it only
-> *through* a protected Win11 front-man, never directly (doc `10-11 Buddy System.md`). For the full
-> lineage and the mental model that separates them, read **THE SPINE** and **The two flavors** in
-> `CLAUDE.md` first. Don't mistake "offline forever" for the entire project — it's half of it.
+> Repurpose (Track 1)** arc — the box that goes dark and renders everything itself. That is **one of two
+> tracks.** The other is **Shield 11 (Track 2)**: a Win10 that *keeps* its old job but reaches the web only
+> by driving a **disposable Windows 11 VM over Remote Desktop** — pixels only, the VM takes all the risk,
+> never a direct connection. For the current two-track model, read `CLAUDE.md` first. Don't mistake
+> "offline forever" for the entire project — it's half of it.
 
 ---
 
