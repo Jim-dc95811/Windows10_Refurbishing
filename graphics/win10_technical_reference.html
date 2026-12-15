@@ -255,7 +255,7 @@
       <tr><td><b>avatar</b></td><td>This project's word for the disposable Windows 11 VM the Win10 drives — it meets the web so the Win10 never does.</td></tr>
       <tr><td><b>WAN / LAN</b></td><td>A router's outside port (WAN, toward the internet) and its inside network (LAN, the local devices).</td></tr>
       <tr><td><b>fleet</b></td><td>The group of Windows 10 machines behind Router 2 in a Shield 11 kit — the boxes that drive the avatars.</td></tr>
-      <tr><td><b>gateway</b></td><td>The address a device sends traffic to when the destination is off its own subnet — its "road out." <b>Blank it and there is no road.</b></td></tr>
+      <tr><td><b>gateway</b></td><td>The address a device sends traffic to when the destination is off its own subnet — its "road out." The Shield 11 airgap blanks exactly one gateway — <b>Router 2's WAN</b> — so the fleet (which keeps its own normal gateway, Router 2) has no road past it.</td></tr>
       <tr><td><b>DHCP</b></td><td>The service that hands out IP addresses automatically. The edge router runs it for the host side (the Win11 host and each VM); the fleet gets its addresses from <b>Router 2</b> only.</td></tr>
       <tr><td><b>NAT</b></td><td>Network Address Translation — the default router behavior that hides a LAN behind one WAN address.</td></tr>
       <tr><td><b>MAC address</b></td><td>A network card's permanent hardware identity. The edge router can block a device by its MAC — the Shield 11 reset-failsafe.</td></tr>
@@ -319,11 +319,13 @@
     </tbody>
   </table>
   <div class="law"><span class="k">The one shared invariant</span>Both routes rest on the same trick — a
-  machine with <b>no route to the internet</b> can't be reached from it. Repurpose achieves that by freezing
-  the box offline (its own NIC gets a static address with a blank gateway, or no network at all); Shield 11
+  machine with <b>no route to the internet</b> can't be reached from it. Repurpose achieves that by keeping
+  the box <b>offline</b> — it runs its one job with no live network at all (and where it must serve a LAN, that
+  LAN sits behind a router whose WAN gateway is blank, exactly as below). Shield 11
   achieves it with a <b>dead-end gateway on Router 2's WAN</b> (a static WAN address with the gateway field
   left blank), walling the whole fleet behind that router off from the internet while the Win10 boxes stay
-  ordinary DHCP clients. Either way it's enforced in the configuration, not trusted to a firewall rule. Past
+  ordinary DHCP clients. The one airgap mechanism — a <b>blank gateway on a router's WAN, never on a PC's own
+  NIC</b> — is enforced in the configuration, not trusted to a firewall rule. Past
   that single idea, the two routes diverge completely.</div>
 
   <h3><span class="sn">A3</span>Who this is for</h3>
@@ -462,20 +464,20 @@
   <p class="seg-sub">Prove the appliance, cut its road to the internet, and lock it so it can never drift.</p>
 
   <p class="lane t">Theory of Operation</p>
-  <p>The danger of an unsupported OS exists only while it's online. Remove the road (a static address with a
-  blank gateway, IPv6 off) and stop it changing (Windows Update off, auto-login on), and the end-of-support
+  <p>The danger of an unsupported OS exists only while it's online. Take the box <b>off the internet</b> (no
+  live network connection) and stop it changing (Windows Update off, auto-login on), and the end-of-support
   problem evaporates — there is nothing to reach and nothing to patch. Safe <i>because</i> it's frozen and
   offline, not patched-over.</p>
 
   <p class="lane i">Install</p>
   <ol>
     <li><b>Set the payload to autostart</b> and reboot once to confirm it comes up on its own.</li>
-    <li><b>Cut the road.</b> In <code>ncpa.cpl</code> → the adapter's <b>IPv4 Properties</b>: choose <b>"Use the
-      following IP address,"</b> set a fixed address and <code>255.255.255.0</code> mask, and <b>leave the
-      Default Gateway blank</b>. <b>It must be static, not DHCP</b> — a DHCP box gets a fresh working gateway on
-      its next lease and the internet quietly returns. On the same window, <b>untick "Internet Protocol Version 6
-      (TCP/IPv6)."</b> Do both on <b>every</b> adapter — Ethernet and Wi-Fi.
-      <div class="needshot"><b>Screenshot needed —</b> <code>ncpa.cpl</code> → IPv4 Properties with a static address, <i>blank Default Gateway</i>, and IPv6 unticked on the adapter.</div></li>
+    <li><b>Cut the road.</b> Take the box <b>off the internet entirely</b> — a solo appliance needs no network
+      at all, so unplug the Ethernet and turn Wi-Fi off (or disable the adapters in <code>ncpa.cpl</code>).
+      <b>Nothing is configured on the box's own NIC to isolate it</b> — the isolation <i>is</i> the absence of a
+      live connection. If the payload must serve a LAN (the QR kiosk, R·D), the box joins a small router whose
+      WAN gateway is left blank and stays a plain client on it. The airgap is never a setting on this machine's
+      network card.</li>
   </ol>
 
   <p class="lane o">Post-Installation Optimization</p>
@@ -485,14 +487,15 @@
     <li><b>Disable Windows Update</b> (<code>services.msc</code> → Windows Update → Startup type <b>Disabled</b>)
       — the freeze. The box is already walled off, so there's nothing to patch.</li>
     <li><b>Power settings: never sleep, never blank</b> (a kiosk that sleeps is a dead screen to a customer).</li>
-    <li><b>Wi-Fi off</b> for a solo appliance; a box that serves a map to phones keeps its own isolated LAN
-      instead (see R·D).</li>
+    <li><b>Wi-Fi off</b> for a solo appliance (it needs no network); a box that serves a map to phones joins
+      the isolated LAN behind a blank-WAN router instead (see R·D).</li>
   </ul>
 
   <p class="lane p">Proof of Operation</p>
-  <p>At the box, run <code>ping 8.8.8.8</code>. It must <b>fail</b> ("General failure" or request-timed-out).
-  That failure is the win — the box can no longer reach the internet, and the internet can't reach it.</p>
-  <div class="needshot"><b>Screenshot needed —</b> a Command Prompt showing <code>ping 8.8.8.8</code> returning <i>"General failure"</i> / request timed out.</div>
+  <p>Reboot the box: it lands straight in its one job, working, with no live network. If a browser is even
+  present, a direct page load <b>fails</b> while the appliance keeps running — the job works, the internet is
+  simply unreachable, and the internet cannot reach the box.</p>
+  <div class="needshot"><b>Screenshot needed —</b> the appliance running its one job offline, with a direct web page failing to load.</div>
 
   <!-- R·D -->
   <h3 class="pgtop"><span class="sn">R·D</span>The payload</h3>
@@ -503,14 +506,15 @@
   are proven. The <b>Universal Display Engine</b> is a single WebView2 host that renders whatever file you point
   it at (Tier 1: images, PDF, text, HTML, video natively; Tier 2: one small embedded library per remaining
   format, bundled during the online window). The <b>Wi-Fi / QR kiosk</b> serves a page or map that a phone
-  opens by scanning a printed QR — the one place a Repurpose box touches a network, and still internet-free: an
-  asymmetric airgap on its own isolated LAN (box static <code>192.168.137.1</code> with a dead-end gateway and
-  Wi-Fi off; a small router at <code>192.168.137.2</code> hands crew devices <code>…137.3</code>–<code>…7</code>).</p>
+  opens by scanning a printed QR — the one place a Repurpose box touches a network, and still internet-free:
+  the box and the phones sit on a <b>small router's LAN whose WAN gateway is left blank</b> — the same
+  one-field airgap used in Shield 11. The box is a plain client on that LAN; nothing is configured on its own
+  NIC.</p>
 
   <p class="lane i">Install</p>
   <ol>
     <li>Drop the payload on the box (during the R·B window) and set it to launch at login, full-screen.</li>
-    <li>For the QR kiosk, bring up the box's own isolated LAN and print the QR card.</li>
+    <li>For the QR kiosk, put the box and the phones on a small router whose WAN gateway is left blank, then print the QR card.</li>
   </ol>
 
   <p class="lane o">Post-Installation Optimization</p>
@@ -536,7 +540,7 @@
       to check when a display app "does nothing."</li>
     <li><b>winget is often absent on fresh Win10</b> — install Python from python.org and tick Add-to-PATH by hand.</li>
     <li><b>Old vendor installers may need .NET 3.5</b> — fetched on demand, but only while online.</li>
-    <li><b>Both adapters, every time</b> — a blank gateway and IPv6-off on Ethernet but not Wi-Fi leaves the box online.</li>
+    <li><b>The airgap is never on the box's NIC</b> — a solo appliance is isolated by being off the network, a networked one by the router's blank WAN gateway. Never set a static blank-gateway config on the box itself.</li>
     <li><b>The <code>.bat</code>-flash trap.</b> A double-clicked <code>.bat</code> that "flashes and closes" is
       hiding its error — run it from an open Command Prompt to see it; end launchers with <code>pause</code>.</li>
   </ul>
@@ -547,8 +551,9 @@
   <p class="plabel">Section One · Repurpose</p>
   <h2>Notes</h2>
   <div class="nrule"></div>
-  <p>Site-specific values this reference can't know — the box's static address and mask, the payload installed,
-  the customer and location, which optimizations you applied, the date you froze it. Write them here.</p>
+  <p>Site-specific values this reference can't know — the payload installed, how the box is isolated (offline,
+  or the router it sits behind), the customer and location, which optimizations you applied, the date you froze
+  it. Write them here.</p>
   <div class="lines"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
 </section>
 
@@ -888,14 +893,11 @@
   <h3><span class="sn">App&nbsp;B</span>Network settings reference (exact fields)</h3>
   <p class="subkick">Repurpose — the frozen appliance</p>
   <table>
-    <thead><tr><th style="width:170px">Field</th><th>Value</th></tr></thead>
+    <thead><tr><th style="width:170px">Case</th><th>Setting</th></tr></thead>
     <tbody>
-      <tr><td><b>IPv4</b></td><td>"Use the following IP address" — a fixed address in the LAN's range, outside the DHCP block.</td></tr>
-      <tr><td><b>Subnet mask</b></td><td><code>255.255.255.0</code> (or exactly what <code>ipconfig /all</code> showed).</td></tr>
-      <tr><td><b>Default gateway</b></td><td><b>Blank.</b> This is the airgap.</td></tr>
-      <tr><td><b>DNS</b></td><td>Blank.</td></tr>
-      <tr><td><b>IPv6</b></td><td>Untick "Internet Protocol Version 6 (TCP/IPv6)".</td></tr>
-      <tr><td><b>Adapters</b></td><td>Do all of the above on <b>every</b> adapter — Ethernet and Wi-Fi.</td></tr>
+      <tr><td><b>Solo appliance</b></td><td>No network at all — Ethernet unplugged, Wi-Fi off (or both adapters disabled in <code>ncpa.cpl</code>). Isolation is the absence of a connection; nothing is set on the box's NIC.</td></tr>
+      <tr><td><b>Kiosk that serves phones</b></td><td>Box and phones on a small router's LAN; the <b>router's WAN gateway left BLANK</b> — the same one-field airgap as Shield 11. The box is a plain client.</td></tr>
+      <tr><td><b>The box's own NIC</b></td><td>Left alone — plain DHCP, or off. <b>Never</b> a static IP with a blanked gateway on the box itself.</td></tr>
     </tbody>
   </table>
   <p class="subkick">Shield 11 — the two-router kit</p>
@@ -932,8 +934,8 @@
   <h3><span class="sn">App&nbsp;D</span>The laws — build discipline</h3>
   <ul>
     <li><b>Everything online happens before the freeze</b> (Repurpose). A frozen box can't fetch later.</li>
-    <li><b>The gateway field stays blank, static not DHCP</b> (both routes' airgap). DHCP re-opens the road.</li>
-    <li><b>Two independent locks on Shield 11</b> — config (blank gateway) <i>and</i> the hardware-MAC block.</li>
+    <li><b>The airgap is one blank gateway field — on a router's WAN, never on a PC's NIC.</b> Shield 11 blanks Router 2's WAN and leaves the fleet plain DHCP; a Repurpose box is simply offline, or behind a blank-WAN router. Never blank a Win10 box's own gateway.</li>
+    <li><b>Two independent locks on Shield 11</b> — config (blank gateway <b>on Router 2's WAN</b>) <i>and</i> the hardware-MAC block.</li>
     <li><b>4 vCPUs — never 2 or 6</b> on a Win11 host (observed on WHPX/NEM-mode hosts).</li>
     <li><b>Stock gear, nothing proprietary, offline-first</b> — the kit's whole appeal is ordinary hardware with
       one setting changed.</li>
