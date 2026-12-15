@@ -111,7 +111,7 @@ Win10 PC picks one by intent:
   Win10 **fleet sits plain-DHCP behind Router 2**, whose **WAN gateway is left blank** (that one field is the
   airgap — the fleet keeps a real gateway, the bridge), and each box **RDPs into a disposable Win11 Pro VM**
   for safe internet. The Win10 renders nothing from the web; the throwaway VM takes all the risk.
-  **Anchor guide: `Have Your AI Read This First`** (the VM/RDP build manual). This is the **active front.**
+  **Anchor guide: the combined `Build It With Your AI` guide** (`graphics/build_with_your_ai.html`, Track-2 rebuilt on the current Shield 11 Kit; the old `Have Your AI Read This First` endpoint-model guide was purged 2026-12-14). This is the **active front.**
 
 One line: Track 1 = *start the machine over for one new job (wipe)*. Track 2 = *keep it exactly as it
 is, make its internet safe (don't wipe)*.
@@ -124,7 +124,7 @@ behind a small router whose WAN gateway is blank. **The old "endpoint model" —
 gateway + IPv6-off on the Win10 box's OWN NIC — is SUPERSEDED and must never appear in current docs** (it was
 purged from the technical reference 2026-12-14, commit `7dfaf4b`; it keeps trying to creep back — do not
 reintroduce it). (The security reasoning, red-teams, and the whole road to Track 2 live in
-`10-11 Buddy System.md`, `The Switchboard and the Sausage.md`, `The Owned Canvas.md`, and `HISTORY.md`
+`HISTORY.md` (the standalone dead-branch exploration docs were purged 2026-12-14; their reasoning is preserved there)
 — reasoning/history, not the current build. The current Track-2 delivery is plain RDP; Microsoft
 already solved the video+audio+input problem, so don't rebuild it.)
 
@@ -312,8 +312,7 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   (Others confirmed NOT in the Build Guide or RDP v6 PDFs.)
 - **HARVEST-AND-WEED:** as each stray Drive file's substance lands in the reference, note it so Jim gets a final
   weed list. Mined so far: `Repurpose an Old Win10 PC…` (→ R·A/R·B/R·C/App A), `Win 10 App Ideas` (→ R·D),
-  `RDP Compatibility Settings` (→ S·B/App C), `Have Your AI Read This First` (→ S·A/S·B/S·E — but KEEP: it's the
-  illustrated end-user AI-guided manual), `VISION` (→ A), the WAN-to-LAN explainer (→ S·C),
+  `RDP Compatibility Settings` (→ S·B/App C), `Have Your AI Read This First` (→ S·A/S·B/S·E; superseded by the combined `build_with_your_ai.html`, purged 2026-12-14), `VISION` (→ A), the WAN-to-LAN explainer (→ S·C),
   `Win10 Fleet Buying Chart.png` (→ **S·E**, inserted as the figure 2026-12-14), and
   `Shield 11 — Build Guide v0.1` (→ **S·A/S·B** — substance already captured; folded in only the ~80 GB-disk +
   Win11-ISO-URL prerequisites, filtered out Guest Additions; **safe to archive** 2026-12-14). Still thin:
@@ -410,8 +409,7 @@ remaining step before the multi-seat manual section.
   the effect in plain words: **each VM acts like a completely independent computer with its own IP address
   and everything, oblivious of the main PC and the other VMs — as far as it's concerned, it's its own PC.**
   **⚠ AIRGAP LIVES AT THE BRIDGE ROUTER'S WAN (blank gateway), NOT on the Win10 box's NIC** — the Win10 boxes
-  are plain DHCP behind the bridge. (The "Have Your AI Read This First" keep-file teaches the *older endpoint*
-  airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it. Don't conflate.)
+  are plain DHCP behind the bridge. (An older Track-2 guide, now purged, once taught the *endpoint* airgap — blank gateway set on each Win10 NIC, no bridge router; the Kit/drawing supersedes it, and the combined `build_with_your_ai.html` is the current Track-2 guide. Don't reintroduce the endpoint model.)
 - **⭐ CANONICAL SYSTEM DRAWING (2026-12-14):** Jim's screenshot-based drawing **"Keeping Windows 10 PC's
   Running by using Windows 11 Virtual Machine Hosts"** — `Win10_RDP_Airgap_Diagram_2_router.jpg`. Shows the
   hardened build end to end: INTERNET → edge router → **switch** → {Win11 host (DHCP), Router 2 WAN (static,
@@ -446,11 +444,10 @@ anyoneWithLink` — closed.)*
 ## THE MAP — where everything lives
 
 - **Deep docs (read the one your task touches):** `VISION.md` (the why) · the two anchor guides
-  (`Repurpose an Old Win10 PC - With Your AI`, `Have Your AI Read This First`) · `RDP Compatibility
+  (`Repurpose an Old Win10 PC - With Your AI` = Track 1; the combined `graphics/build_with_your_ai.html` = Track 2) · `RDP Compatibility
   Settings.md` (the Shield 11 settings bible) · `Win 10 App Ideas.md` (Track-1 kiosk/broadcaster
   catalog) · `Universal Display Engine.md` + the `Universal Display Engine/` build (Track-1 payload) ·
-  `10-11 Buddy System.md`, `The Switchboard and the Sausage.md`, `The Owned Canvas.md`, `middleman.md`
-  (Track-2 security reasoning + the road to RDP — reasoning/history, not current build).
+  the dead-branch Track-2 reasoning (Buddy System, Switchboard, Owned Canvas, middleman) now lives only in `HISTORY.md` — the standalone docs were purged 2026-12-14.
 - **`HISTORY.md`** — dated session logs, dead branches (go2rtc/broadcast/Party PC, Video Cabinet, the
   UDE build log), superseded framings, the pitch jar. Read only when digging.
 - **`START HERE - paste on resume.md`** — the orientation prompt Jim pastes on resume.
