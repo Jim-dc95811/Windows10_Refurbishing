@@ -298,7 +298,7 @@ house style navy #16324f + gold #a9772a, Inter/Inter Display/DejaVu installed lo
   R·B: OOBE "I don't have internet/limited setup" · "Who's going to use this PC" local account · Python installer
   "Add to PATH" ticked · WebView2 install. R·C: `ncpa.cpl` IPv4 blank-gateway (+IPv6 untick) — this is the
   **config** shot now, NOT "proof". **The `ping 8.8.8.8` "General failure" shot is DROPPED** (Jim, 2026-12-14: a
-  failed ping proves nothing + is ugly — hollow proof). S·B: VM Remote Desktop → On · `mstsc` Local Resources seal
+  failed ping proves nothing + is ugly — hollow proof). S·B: VM Remote Desktop → On · Remote Desktop Connection's Local Resources seal
   (Clipboard/Printers/Drives/PnP unchecked) · **the VM desktop on the Win10 screen over RDP (money-shot proof)**.
   S·C: Router 2 WAN Static+blank-gateway (config shot). S·D: edge-router MAC-block entry — ✅ IN HAND 2026-12-14
   (`ref_img/mac_block_isp_proof.png`, Jim's Zyxel ISP router MAC-denying the Netgear WNR2000v5, proven working).
@@ -363,7 +363,7 @@ remaining step before the multi-seat manual section.
   vCPUs** on a Win11 host in WHPX/NEM mode (= Windows' own hypervisor is hosting VirtualBox — Hyper-V/VBS/Core Isolation on; VBox flags it with a green-turtle icon); 2 and 6
   hang, 1/3/4/5/7 boot — **use 4.** Also locked there: **5 GB RAM + 4 vCPU per VM**; the reverse-RDP
   **seal** (clipboard/drive/printer redirection OFF, so a popped VM can't attack the Win10 client back
-  down the session) **is set in the `mstsc` GUI, no `.rdp` files**; guest never sleeps; browser
+  down the session) **is set in the Remote Desktop Connection GUI, no `.rdp` files**; guest never sleeps; browser
   graphics-acceleration OFF (the ugly-web-text fix); rename each clone (NetBIOS clash); VRDP stays OFF
   (it's VirtualBox's own console-mirror with a broken 22,050 Hz audio channel, NOT a remote-desktop
   host — we RDP into the guest's own Windows instead; detail in `RDP Compatibility Settings.md`).
@@ -396,7 +396,7 @@ remaining step before the multi-seat manual section.
   = its own lease); and that **Router 2's WAN static address is derived from the range that DHCP handed the
   Win 11 host** (read that lease's range → place the WAN static in it). [3] **Tie the VM DHCP addresses to
   RDP setup** — the device summary should make explicit that **each VM's assigned address must be known to set
-  up the Win 10 RDP sessions** (read it via `ipconfig` in the VM; each Win 10 box's `mstsc` targets its VM's
+  up the Win 10 RDP sessions** (read it via `ipconfig` in the VM; each Win 10 box's Remote Desktop Connection targets its VM's
   address). The summary should also carry a **note (Jim's call, 2026-12-14): reserving each VM's DHCP address
   — a DHCP reservation so the lease can't move and break the saved RDP target — is an OPTION TO CONSIDER FOR
   LONG-TERM USE.** (Resolved from an open question to a noted long-term-use option; include it in the summary
