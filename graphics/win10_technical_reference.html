@@ -230,7 +230,6 @@
       <div class="row"><span class="c">S·D</span><span>The hardening (switch + MAC)</span></div>
       <div class="row"><span class="c">S·E</span><span>Sizing &amp; the kit</span></div>
       <div class="row"><span class="c">S·N</span><span>Shield 11 landmines</span></div>
-      <div class="row"><span class="c">S·PKT</span><span>Packet Analysis — the airgap proven at the wire</span></div>
     </div>
     <div class="grp">
       <div class="gh">Appendices</div>
@@ -729,8 +728,7 @@
   <p class="lane p">Proof of Operation</p>
   <p>A Win10 box behind Router 2 can open an RDP session to a VM, but <code>ping 8.8.8.8</code> from that box
   <b>fails</b> — a quick functional check: it reaches the avatars, nothing beyond. <i>(If the fleet can't open
-  RDP to a VM at all, the router isn't routing to its WAN subnet without a gateway — use a verified model.)</i>
-  The proof at the wire is the packet capture in <b>S·PKT</b>.</p>
+  RDP to a VM at all, the router isn't routing to its WAN subnet without a gateway — use a verified model.)</i></p>
 
   <!-- S·D -->
   <h3 class="pgtop"><span class="sn">S·D</span>The hardening (switch + MAC failsafe)</h3>
@@ -818,38 +816,6 @@
     <li><b>Gateway blank + static on Router 2's WAN</b> — DHCP hands back a working gateway and the airgap dies.</li>
     <li><b>RAM is a cliff.</b> Don't sell a seat count the host's physical RAM can't hold.</li>
   </ul>
-
-  <!-- S·PKT -->
-  <h3 class="navybar pgtop"><span class="sn">S·PKT</span>Packet Analysis — the airgap, proven at the wire</h3>
-  <p>A screenshot of a settings page shows <i>intent</i>; a packet capture shows <i>behavior</i>. For the people
-  standing this up — a shop, an IT tech — the wire is the honest proof, because it can't be staged: one capture,
-  one clock, no cuts. A single take on the Win10 box shows both halves of the Shield 11 claim at once —
-  <b>sealed from the WAN, wired to the avatar.</b></p>
-
-  <p class="lane i">How it's captured — one take</p>
-  <ol>
-    <li>Start the capture on the Win10 box's wired adapter <b>first</b> — record, <i>then</i> bring the link up — so
-      you catch its very first reach for the outside world.</li>
-    <li>Let Windows' connectivity probes fire and die; give it a few seconds to give up.</li>
-    <li>Open <b>Remote Desktop Connection</b> to the avatar VM and let the Remote Desktop session run.</li>
-    <li>Stop the capture. The whole story is in one file.</li>
-  </ol>
-
-  <p class="lane t">What the capture shows — two phases, one timeline</p>
-  <ul>
-    <li><b>Reaching out, going nowhere.</b> On link-up the box runs its connectivity checks and tries to find a way
-      off its own subnet. It reaches its gateway — Router 2's LAN — fine (that ARP <i>is</i> answered), but Router 2
-      has nowhere to forward the traffic (its WAN gateway is blank), so the <b>DNS and connectivity probes get no
-      answer</b> and <b>nothing ever egresses to the internet</b>. The dead end is one hop upstream, at Router 2.</li>
-    <li><b>Reaching the avatar, instantly.</b> Moments later a <b>TCP&nbsp;3389 (RDP) stream to the avatar's
-      address</b> opens and flows steadily (reached through Router 2) — the real workload, carried without ever
-      touching the internet.</li>
-  </ul>
-
-  <div class="law"><span class="k">What this proves — and what it doesn't</span>It proves isolation <i>at the wire</i>
-  for the capture window, plus live local reach to the avatar. It is the behavior obeying the setting — it does not by
-  itself claim the box can <i>never</i> reach the internet; the blank-gateway config (S·C) is what guarantees that. The
-  two sit together: here is the one setting, and here is the wire honoring it.</div>
 
 </section>
 
