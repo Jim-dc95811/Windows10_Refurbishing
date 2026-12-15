@@ -571,8 +571,8 @@
   <p class="part-intro">The Win10 machine keeps all its software and <b>never touches the internet.</b> A
   disposable <b>Windows 11 Pro VM — the avatar —</b> does the browsing; the person sits at their Win10 box,
   opens <b>Remote Desktop Connection</b>, and drives the avatar over Remote Desktop. If a VM is ever compromised you throw it
-  away and clone a fresh one in minutes; the Win10 box is untouched. Delivery is <b>stock <b>Remote Desktop Connection</b>
-  RDP</b> — one Microsoft-synchronized stream (video + audio + input), nothing to re-sync, nothing home-built.</p>
+  away and clone a fresh one in minutes; the Win10 box is untouched. Delivery is <b>stock Remote Desktop</b> — one
+  Microsoft-synchronized stream (video + audio + input), nothing to re-sync, nothing home-built.</p>
 
   <figure class="avoid">
     <img class="shot" src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 network: internet to an edge router, a switch feeding the Windows 11 host and a second router whose WAN is static with a blank gateway, and the Windows 10 fleet on an auto-separated LAN behind Router 2 connecting back to the VMs by Remote Desktop.">
@@ -726,9 +726,10 @@
   silently. Static + blank gateway, or it isn't Shield 11.</div>
 
   <p class="lane p">Proof of Operation</p>
-  <p>A Win10 box behind Router 2 can open an RDP session to a VM, but <code>ping 8.8.8.8</code> from that box
-  <b>fails</b> — a quick functional check: it reaches the avatars, nothing beyond. <i>(If the fleet can't open
-  RDP to a VM at all, the router isn't routing to its WAN subnet without a gateway — use a verified model.)</i></p>
+  <p>A Win10 box behind Router 2 opens an RDP session to its VM and drives it normally — proof the router is
+  routing to its directly-wired WAN subnet with a blank gateway — while the box has no road to the internet of
+  its own: it reaches the avatars, and nothing beyond. <i>(If the fleet can't open RDP to a VM at all, the
+  router isn't routing to its WAN subnet without a gateway — use a verified model.)</i></p>
 
   <!-- S·D -->
   <h3 class="pgtop"><span class="sn">S·D</span>The hardening (switch + MAC failsafe)</h3>

@@ -14,13 +14,16 @@ doc = SRC.read_text(encoding="utf-8")
 inlined = [0]
 def _inline(m):
     pre, path, post = m.group(1), m.group(2), m.group(3)
-    f = IMGDIR / pathlib.Path(path).name
+    f = SRC.parent / path                     # resolve relative to the graphics dir (ref_img/ or root)
     if not f.exists():
         return m.group(0)
+    ext = f.suffix.lower().lstrip('.')
+    mime = 'image/jpeg' if ext in ('jpg', 'jpeg') else f'image/{ext}'
     b64 = base64.b64encode(f.read_bytes()).decode()
     inlined[0] += 1
-    return f'{pre}data:image/png;base64,{b64}{post}'
-doc = re.sub(r'(<img[^>]*\bsrc=")(ref_img/[^"]+)("[^>]*>)', _inline, doc)
+    return f'{pre}data:{mime};base64,{b64}{post}'
+# inline every LOCAL image — ref_img screenshots AND the root system diagram — picking MIME by extension
+doc = re.sub(r'(<img[^>]*\bsrc=")((?:ref_img/)?[^"]+\.(?:png|jpg|jpeg|gif|webp|svg))("[^>]*>)', _inline, doc)
 
 # ---------- 2. slug helper + id injection on headings ----------
 def slug(code):
