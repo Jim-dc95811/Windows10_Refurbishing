@@ -20,6 +20,12 @@
 
 ## Evicted / dated entries (newest first)
 
+### 2026-12-14 — harvest pass (closed): Drive loose-files → tech-reference capture
+
+The one-at-a-time harvest of the Drive loose files into the tech-reference source — now CLOSED (superseded by the finished reference and the tonight status in `CLAUDE.md`). Preserved:
+
+> **🔄 HARVEST PASS (2026-12-14).** Jim went through the Google Drive loose files **ONE AT A TIME**, confirming everything of value was captured in the tech reference **before purging the loose files**. **WORKFLOW:** harvest each file's value into the reference SOURCE (`graphics/win10_technical_reference.html`), common-sense-filtered; at the **END of the batch** regenerate the single HTML (`make_html_reference.py`) and hand it over; Jim **print-to-PDFs it in Edge** and uploads a **NEW VERSION to the SAME Drive file** (id `19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno`, via *Manage versions*) so the link + the site pointer never change. **DONE this pass:** `Win10 Fleet Buying Chart.png` (→ **S·E**, inserted as the figure); `Shield 11 — Build Guide v0.1` (→ **S·A/S·B**, substance already captured, safe to archive); `RDP Compatibility Settings v6` (→ **S·N** blank-password + USB-3.0-no-ExtPack gotchas, **S·A** powercfg never-sleep fallback, **App C** completed with the Display/Experience RDP tabs + the no-updates-needed/CredSSP-2018 line; safe to archive); `Repurposing Windows 10 Devices field guide` (the **PC-P25 project's** refurb guide — Track-1-conformant but P25-appliance-scoped; generic spine already in R·A/R·B/R·C/App A; Jim: App A "complete enough," **nothing folded**; ⚠ a **live deliverable of the P25 project** — archivable for THIS project, but **archive ≠ delete**). **✅ HARVEST BATCH CLOSED** (Jim: "we have now gone through them all, time to render") — all Drive loose files gone through; the reference source held every harvested part. *(The S·PKT packet section and the batch-b deliverable referenced in the original log were later removed/superseded — see CLAUDE.md tonight status.)*
+
 ### 2026-12-13 — the self-healing CLAUDE.md system went into effect  *(first entry under the new regime)*
 
 The front door (`CLAUDE.md`) was split from a ~167 KB append-only archive into a lean ~2,600-word front
