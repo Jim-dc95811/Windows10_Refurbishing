@@ -76,6 +76,12 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **HARVEST BATCH CLOSED + REFERENCE RE-RENDERED (2026-12-14, Jim: "gone through them all, time to render").**
+  All Drive loose files harvested; regenerated the deliverable via `make_html_reference.py` (S·PKT section +
+  the MAC-block shot now folded in; 12 images, 6.67 MB) and handed Jim `Win10 System Technical Reference
+  12-14b.html` to Edge-PDF → upload as a NEW VERSION of the existing Drive file (id `19IMc…`) so the link holds.
+  **STILL OPEN (needs Jim):** the S·C tested-router name; the 10 remaining gap screenshots; then the "safe to
+  weed" list.
 - **Combined "Build it WITH your AI" guide — BUILT + DELIVERED (2026-12-14).** Jim: "These 2 need to be
   combined and updated." The two anchor guides merged into ONE separate companion (his AskUserQuestion pick) to
   the big reference: `graphics/build_with_your_ai.html` — self-contained HTML, house style, @media print for
