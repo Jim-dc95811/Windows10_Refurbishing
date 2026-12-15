@@ -251,7 +251,7 @@
       <tr><td><b>EOL</b></td><td>End of life / end of support — Windows 10's was <b>October 14, 2025</b>; no more security updates.</td></tr>
       <tr><td><b>VM</b></td><td>Virtual Machine — a whole computer running as software inside another (here, a Windows 11 guest).</td></tr>
       <tr><td><b>VirtualBox</b></td><td>Oracle's free hypervisor — the software that runs the VMs. The Shield 11 route is built on it.</td></tr>
-      <tr><td><b>RDP</b> / <code>mstsc</code></td><td>Remote Desktop Protocol — Microsoft's built-in way to drive one Windows machine from another; the client is <code>mstsc</code>. One synchronized video+audio+input stream.</td></tr>
+      <tr><td><b>RDP</b></td><td>Remote Desktop Protocol — Microsoft's built-in way to drive one Windows machine from another; the client is the <b>Remote Desktop Connection</b> app. One synchronized video+audio+input stream.</td></tr>
       <tr><td><b>avatar</b></td><td>This project's word for the disposable Windows 11 VM the Win10 drives — it meets the web so the Win10 never does.</td></tr>
       <tr><td><b>WAN / LAN</b></td><td>A router's outside port (WAN, toward the internet) and its inside network (LAN, the local devices).</td></tr>
       <tr><td><b>fleet</b></td><td>The group of Windows 10 machines behind Router 2 in a Shield 11 kit — the boxes that drive the avatars.</td></tr>
@@ -282,7 +282,7 @@
       <tr><td><b>The payload</b> (UDE / kiosk / map / tool)</td><td>The one job the frozen box actually does.</td><td>Repurpose</td><td>This project, or your own build</td><td>On the box, online-once window.</td></tr>
       <tr><td><b>VirtualBox</b></td><td>The hypervisor that runs the disposable avatars.</td><td>Shield 11</td><td><code>virtualbox.org</code> → Windows hosts</td><td>On the Win11 host.</td></tr>
       <tr><td><b>Windows 11 Pro ISO</b></td><td>The avatar OS — must be Pro (only Pro hosts RDP).</td><td>Shield 11</td><td><code>microsoft.com/software-download/windows11</code></td><td>On the Win11 host.</td></tr>
-      <tr><td><code>mstsc</code> (Remote Desktop Connection)</td><td>Drives the avatar from the Win10 box.</td><td>Shield 11</td><td>Built into every Windows — nothing to install.</td><td>Already there.</td></tr>
+      <tr><td><b>Remote Desktop Connection</b></td><td>Drives the avatar from the Win10 box.</td><td>Shield 11</td><td>Built into every Windows — nothing to install.</td><td>Already there.</td></tr>
     </tbody>
   </table>
 </section>
@@ -571,8 +571,8 @@
   <div class="part-rule"></div>
   <p class="part-intro">The Win10 machine keeps all its software and <b>never touches the internet.</b> A
   disposable <b>Windows 11 Pro VM — the avatar —</b> does the browsing; the person sits at their Win10 box,
-  opens <code>mstsc</code>, and drives the avatar over Remote Desktop. If a VM is ever compromised you throw it
-  away and clone a fresh one in minutes; the Win10 box is untouched. Delivery is <b>stock <code>mstsc</code>
+  opens <b>Remote Desktop Connection</b>, and drives the avatar over Remote Desktop. If a VM is ever compromised you throw it
+  away and clone a fresh one in minutes; the Win10 box is untouched. Delivery is <b>stock <b>Remote Desktop Connection</b>
   RDP</b> — one Microsoft-synchronized stream (video + audio + input), nothing to re-sync, nothing home-built.</p>
 
   <figure class="avoid">
@@ -662,13 +662,13 @@
       <figure class="avoid"><img class="shot" src="ref_img/vm_remote_desktop_on.png" alt="Inside the VM: Settings, System, Remote Desktop toggled On, PC name TasterVM"><figcaption>Inside the avatar VM: <b>Settings &rarr; System &rarr; Remote Desktop &rarr; On</b>. The PC name (here <code>TasterVM</code>) is what the Win10 box connects to.</figcaption></figure></li>
     <li><b>In the VM</b>, open Command Prompt, run <code>ipconfig</code>, and note the <b>IPv4 Address</b>
       (looks like <code>192.168.x.x</code>) — that's the number you connect to.</li>
-    <li><b>On the Win10 box</b>, open Remote Desktop Connection (search <code>mstsc</code>), type the VM's IP,
+    <li><b>On the Win10 box</b>, open <b>Remote Desktop Connection</b> from the Start menu, type the VM's IP,
       and sign in with the VM's user name and password.</li>
   </ol>
 
   <p class="lane o">Post-Installation Optimization</p>
   <p class="varies">Your equipment could vary — set the seal on every Win10 client that will reach a VM.</p>
-  <p>In <code>mstsc</code> → <b>Show Options → Local Resources</b> (no <code>.rdp</code> files):</p>
+  <p>In <b>Remote Desktop Connection</b> → <b>Show Options → Local Resources</b> (set it here in the app, not a saved <code>.rdp</code> file):</p>
   <ul>
     <li>Under <b>Local devices and resources</b>, uncheck <b>Clipboard</b> and <b>Printers</b>.</li>
     <li>Click <b>More…</b>, then uncheck <b>Drives</b>, <b>Video capture devices</b>, and <b>Other supported PnP
@@ -676,7 +676,7 @@
     <li><b>Remote audio</b> (Settings…): "Play on this computer," "Do not record."</li>
     <li><b>Keyboard:</b> "Apply Windows key combinations: On the remote computer (full screen only)."</li>
   </ul>
-  <div class="needshot"><b>Screenshot needed —</b> the <code>mstsc</code> <i>Local Resources</i> tab with Clipboard/Printers unchecked, and the <i>More…</i> dialog with Drives / Video capture / Other PnP unchecked — the seal.</div>
+  <div class="needshot"><b>Screenshot needed —</b> the <b>Remote Desktop Connection</b> <i>Local Resources</i> tab with Clipboard/Printers unchecked, and the <i>More…</i> dialog with Drives / Video capture / Other PnP unchecked — the seal.</div>
 
   <p class="lane p">Proof of Operation</p>
   <p>The VM's desktop — video, sound, keyboard and mouse — appears on the Windows 10 screen, driven over one
@@ -809,7 +809,7 @@
     <li><b>The VM must be Pro, not Home</b> — Home can't host Remote Desktop.</li>
     <li><b>The VM account needs a password</b> — RDP refuses a blank-password local account.</li>
     <li><b>USB 3.0 (xHCI) without the Extension Pack</b> — the VM can refuse to start; leave USB on the default controller.</li>
-    <li><b>The seal is client-side, no <code>.rdp</code> files</b> — set it in the <code>mstsc</code> GUI on the Win10 box.</li>
+    <li><b>The seal is client-side, no <code>.rdp</code> files</b> — set it in the <b>Remote Desktop Connection</b> app on the Win10 box.</li>
     <li><b>Guest never sleeps</b> — Modern Standby drops the RDP session.</li>
     <li><b>Browser graphics-acceleration OFF</b> in the VM — the ugly-web-text fix.</li>
     <li><b>VRDP ≠ RDP</b> — leave VirtualBox's VRDP off; use the guest's own Windows Remote Desktop.</li>
@@ -831,7 +831,7 @@
     <li>Start the capture on the Win10 box's wired adapter <b>first</b> — record, <i>then</i> bring the link up — so
       you catch its very first reach for the outside world.</li>
     <li>Let Windows' connectivity probes fire and die; give it a few seconds to give up.</li>
-    <li>Open <code>mstsc</code> to the avatar VM and let the Remote Desktop session run.</li>
+    <li>Open <b>Remote Desktop Connection</b> to the avatar VM and let the Remote Desktop session run.</li>
     <li>Stop the capture. The whole story is in one file.</li>
   </ol>
 
@@ -851,12 +851,6 @@
   itself claim the box can <i>never</i> reach the internet; the blank-gateway config (S·C) is what guarantees that. The
   two sit together: here is the one setting, and here is the wire honoring it.</div>
 
-  <p class="lane p">Proof of Operation</p>
-  <div class="needshot"><b>Screenshot needed —</b> Jim's single Wireshark capture on the Win10 box, annotated into its
-  two phases: (1) the failed reach for the outside world (connectivity/DNS probes with no answer — the gateway, Router 2,
-  is reached but has no road out), and (2) the live TCP&nbsp;3389 RDP stream to the avatar. → <code>ref_img/shield11_packet_capture.png</code>.
-  <br><b>Fill from the real capture, do not invent:</b> the exact probe hostnames, the VM's address, and the port-3389
-  endpoints come from Jim's file; the exact Microsoft NCSI probe hostnames get sourced before any are labeled.</div>
 </section>
 
 <!-- ========================= NOTES — SHIELD 11 ========================= -->
@@ -913,7 +907,7 @@
   </table>
 
   <h3><span class="sn">App&nbsp;C</span>RDP settings reference (every checkbox)</h3>
-  <p>Set on the <b>Win10 client</b>, in <code>mstsc</code> → <b>Show Options</b> (no <code>.rdp</code> files). The
+  <p>Set on the <b>Win10 client</b>, in <b>Remote Desktop Connection</b> → <b>Show Options</b> (set it in the app, not a saved <code>.rdp</code> file). The
   seal lives on the <b>Local Resources</b> tab:</p>
   <table>
     <thead><tr><th style="width:230px">Control</th><th>Setting</th></tr></thead>

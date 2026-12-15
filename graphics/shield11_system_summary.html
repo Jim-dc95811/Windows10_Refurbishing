@@ -87,7 +87,7 @@
     <h2>A &middot; Win&nbsp;10 &rarr; its avatar VM — the RDP leg (TCP&nbsp;3389). Stays switch-local; never touches the edge router.</h2>
     <div class="body">
       <ol start="1">
-        <li>User at a Win&nbsp;10 box (<code>10.1.1.1</code>) opens <code>mstsc</code> and connects to its VM
+        <li>User at a Win&nbsp;10 box (<code>10.1.1.1</code>) opens <b>Remote Desktop Connection</b> and connects to its VM
           (<code>192.168.2.201</code>). That address isn't on the Win&nbsp;10's <code>10.1.1.x</code> subnet,
           so the Win&nbsp;10 hands the packet to <b class="navy">its gateway — the bridge router's LAN</b>.
           <i>(In the Kit the Win&nbsp;10 does have a gateway — the bridge; the dead end is one hop further.)</i></li>
@@ -221,9 +221,9 @@
     <p>The user's <b class="navy">real work machines, and the whole point of the kit</b> — they keep every
     Windows-only program. In the kit they're <b>plain DHCP clients</b> on the bridge router's LAN (the
     opposite range the router auto-assigned), so there is <b>no per-box network surgery</b>. The user sits
-    here and runs <b>Remote Desktop (<code>mstsc</code>, TCP&nbsp;3389)</b> to drive a VM — browsing safely
+    here and runs <b>Remote Desktop Connection (TCP&nbsp;3389)</b> to drive a VM — browsing safely
     through the avatar while the box itself has <b>literally no route to the internet</b>. To set up each
-    session you point <code>mstsc</code> at a specific VM, so <b class="navy">that VM's address has to be
+    session you point <b>Remote Desktop Connection</b> at a specific VM, so <b class="navy">that VM's address has to be
     known</b> — you read it in the VM (<code>ipconfig</code>) and that's the number its Win&nbsp;10 box
     connects to.</p>
   </div>

@@ -418,7 +418,7 @@
   keeps a saved connection from breaking if a lease moves.)</p>
 
   <h4>2 · Connect from the Win&nbsp;10 box</h4>
-  <p>On the Win&nbsp;10 machine: <b>Start → type <code>mstsc</code> → Enter</b> (Remote Desktop Connection,
+  <p>On the Win&nbsp;10 machine: <b>open Remote Desktop Connection from the Start menu</b> (Remote Desktop Connection,
   built into every Windows — nothing to install). Enter the VM's IP, sign in with the VM's user name and
   password. The VM's desktop appears on the Win&nbsp;10 screen — video, sound, keyboard and mouse in one
   connection, nothing to sync. That one connection is why Remote Desktop is used instead of anything
@@ -427,7 +427,7 @@
   <h4>3 · Seal the connection — set redirection OFF, on the Win&nbsp;10 side</h4>
   <p>The seal stops a compromised VM from reaching back into the Win&nbsp;10 box through the Remote Desktop
   session. Set it <b>on the Win&nbsp;10 (client) side, in the Remote Desktop Connection window itself — no
-  <code>.rdp</code> files.</b> In <code>mstsc</code> → <b>Show Options → Local Resources</b> tab:</p>
+  <code>.rdp</code> files.</b> In <b>Remote Desktop Connection</b> → <b>Show Options → Local Resources</b> tab:</p>
   <ul>
     <li>Under <b>Local devices and resources</b>, uncheck <b>Clipboard</b> and <b>Printers</b>.</li>
     <li>Click <b>More…</b>, then uncheck <b>Drives</b>, <b>Video capture devices</b>, and <b>Other supported

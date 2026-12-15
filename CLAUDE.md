@@ -79,6 +79,14 @@ plus every later eviction.
   documented, sourcing it" and read 2+ authoritative sources (vendor's own docs first) before
   answering. "Researched" is not one hit. If you can't find it, say "I couldn't find it." Never ship an
   untested feel-answer to Jim's real machine. His backstop if you slip: **"source it."**
+- **⛔ NEVER write `mstsc` or any command line for Remote Desktop — Jim does it by GUI and has used `mstsc`
+  ZERO times.** Remote Desktop is the **Remote Desktop Connection** app, opened from the Start menu; the
+  seal is set in its **Show Options → Local Resources** tab (GUI), not a saved `.rdp` file. This is a
+  recurring ghost: Jim corrects it, a later session reinserts `mstsc`, and days later it's back (purged
+  from every doc 2026-12-14, commit pending). If you catch yourself typing `mstsc`, that's the ghost —
+  stop and write "Remote Desktop Connection." Same class as the endpoint-airgap ghost: a correction that
+  must stay dead. (Reflects the standing GUI-only preference — command lines are for one-off shell steps,
+  never for a GUI action.)
 
 ---
 
