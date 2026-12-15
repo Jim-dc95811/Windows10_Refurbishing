@@ -64,9 +64,11 @@ small **travel router is the antenna** (owns the Wi-Fi, hands out addresses, is 
 Ethernet hauls them ~100 m apart, so compute lives in a cool closet and the RF lives at the glass.
 The **phone renders** in broadcaster mode, so the per-format libraries are JS served from the box and
 run in the phone's browser — which means coverage ≈ the same whether the box shows on its own screen
-(WebView2) or broadcasts. Network is Jim's proven **asymmetric airgap**: box static `192.168.137.1`
-with a dead-end gateway (`.137.233`, doesn't exist → no route off-LAN = airgapped by its own config);
-router `.137.2`, DHCP for phones, WAN optional. The QR sticker carries `http://192.168.137.1:<port>/`
+(WebView2) or broadcasts. Network is the lone kiosk's own **self-airgap** (one isolated box — NOT the Shield 11
+fleet model): box static `192.168.137.1` with a dead-end gateway (`.137.233`, doesn't exist → no route
+off-LAN = airgapped by its own config); router `.137.2`, DHCP for phones, WAN optional. (Why on-box here:
+a single kiosk airgaps itself so the router's WAN can still feed the phones; Shield 11 instead puts the
+wall on a router's WAN and never blanks a box's own gateway.) The QR sticker carries `http://192.168.137.1:<port>/`
 forever. (Full detail: Win 10 App Ideas.md "the engine & build" + this doc's broadcaster section.)
 
 ### The engine's own anatomy

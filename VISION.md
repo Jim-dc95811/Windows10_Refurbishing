@@ -106,9 +106,10 @@ this is a focused, honest run at it.
 - **Default browser, Python only when it must.** Nearly everything renders in the browser. The box's
   Python does only the specialist jobs a browser can't — tiling a gigapixel image or a map pyramid —
   and caches every result so it's done once.
-- **Walled off on purpose.** The box takes a static address with a dead-end gateway and its own Wi-Fi
-  radio off: it can serve the local network but has no route to the internet. The airgap is enforced on
-  the box itself, not trusted to a firewall rule. Phones on the box's little network still reach the
+- **Walled off on purpose.** As a single isolated box (not the Shield 11 fleet), it airgaps itself: a
+  static address with a dead-end gateway and its own Wi-Fi radio off, so it serves the local network but
+  has no route to the internet — enforced on the box itself, not trusted to a firewall rule. (The Shield 11
+  fleet puts that wall on a router's WAN instead; a lone box does it on its own NIC.) Phones on the box's little network still reach the
   map; the box never reaches out.
 - **The only thing that ever crosses in is light.** A QR code carries a destination or a document
   reference as *pixels a camera reads* — an optical one-way hop, no cable, no pairing, no network path

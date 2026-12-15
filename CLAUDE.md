@@ -123,7 +123,12 @@ Track-1 solo appliance is simply kept **offline** (off the network), and one tha
 behind a small router whose WAN gateway is blank. **The old "endpoint model" — a static IP + blank/dead-end
 gateway + IPv6-off on the Win10 box's OWN NIC — is SUPERSEDED and must never appear in current docs** (it was
 purged from the technical reference 2026-12-14, commit `7dfaf4b`; it keeps trying to creep back — do not
-reintroduce it). (The security reasoning, red-teams, and the whole road to Track 2 live in
+reintroduce it). **EXCEPTION (recorded 2026-12-14):** a *single isolated kiosk* (the standalone
+appliance / Universal Display Engine) legitimately airgaps itself on its own NIC — a box static + a
+dead-end gateway so the box walls itself while its router's WAN can still feed phones. `UDE.md` +
+`VISION.md` carry this, now explicitly **scoped** as the lone-box self-airgap and called out as distinct
+from Shield 11. That is the proven appliance's real mechanism and is correct there — do NOT "purge" it as
+the ghost. The ghost is only the *unscoped* on-NIC airgap applied to the Shield 11 fleet. (The security reasoning, red-teams, and the whole road to Track 2 live in
 `HISTORY.md` (the standalone dead-branch exploration docs were purged 2026-12-14; their reasoning is preserved there)
 — reasoning/history, not the current build. The current Track-2 delivery is plain RDP; Microsoft
 already solved the video+audio+input problem, so don't rebuild it.)

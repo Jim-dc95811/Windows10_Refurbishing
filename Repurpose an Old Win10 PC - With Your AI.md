@@ -172,8 +172,9 @@ data screen, a dedicated tool). The pattern is the same whatever the job:
    the freeze.
 2. **Make it autostart** — set the one app to launch on boot, set auto-login, so power-on → running, no
    clicks.
-3. **Take it offline and freeze it** — static address with a dead-end gateway (or just no network at all),
-   and disable Windows Update. The whole point: the box goes offline and **stays frozen**, so the usual
+3. **Take it offline and freeze it** — pull it off the network entirely, or (if it still has to serve
+   phones) sit it behind a small router whose WAN is left blank — the wall goes on the router, never on
+   the box's own gateway — and disable Windows Update. The whole point: the box goes offline and **stays frozen**, so the usual
    "unsupported Windows 10 is risky" problem is designed out — the risk needs a network the box never has.
 
 > **A vendor-driver note for the online window.** If the job needs a device with its own driver (a GPS
