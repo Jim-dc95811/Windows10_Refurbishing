@@ -37,8 +37,9 @@ sequence of planned steps survives a compaction (this file is that capture).
 1. **Boot Shield11-2** (the VirtualBox linked clone of the golden Shield 11), confirm its own IP, RDP into it
    from a 2nd Win10 → prove two simultaneous seats. *(last bench gate before the
    multi-seat section can be written. Needs Jim's hands on the HP — I guide, he drives.)*
-2. **Write the multi-seat section of `Have Your AI Read This First`** once move 1 is
-   proven. *(the manual's one known gap.)*
+2. **Add the proven multi-seat result** once move 1 is proven — into the new combined guide
+   (`graphics/build_with_your_ai.html`) and/or the System Technical Reference. *(The combined guide already
+   covers multi-seat conceptually — linked clone per seat; this is the "2 simultaneous seats PROVEN" receipt.)*
 3. **Two Drive follow-ups for Jim:** (a) clean `RDP Compatibility Settings v6.pdf` is now on Drive —
    Jim deletes the old connector-locked `v5.pdf` (still has the one Taster line; I can't trash it).
    (b) `Shield 11 - Build Guide v0.1.pdf` interior needs **Jim's source file** (title's done; the
@@ -75,6 +76,16 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **Combined "Build it WITH your AI" guide — BUILT + DELIVERED (2026-12-14).** Jim: "These 2 need to be
+  combined and updated." The two anchor guides merged into ONE separate companion (his AskUserQuestion pick) to
+  the big reference: `graphics/build_with_your_ai.html` — self-contained HTML, house style, @media print for
+  Edge→PDF, render-verified desktop + 390px phone. Track 1 = the conformant Repurpose playbook; **Track 2
+  REBUILT on the current Shield 11 Kit** (fleet behind Router 2, airgap at Router 2 WAN, switch-offload,
+  MAC-block, one-rule, WAN-to-LAN) pulled from the vetted `shield11_system_summary.html`. Delivered via
+  SendUserFile (bridge not linked this session). **NEXT:** Jim Edge-PDFs it + uploads to Drive, then the 2
+  source anchor-guide files are weedable (archive ≠ delete). Full detail in CLAUDE.md CURRENT STATE. Also
+  flagged there: CLAUDE.md's own two-track *spine summary* still carries the OLD endpoint-airgap wording for
+  Track 2 — Jim's call whether to correct the spine.
 - **Canonical system drawing is now Jim's screenshot build** `Win10_RDP_Airgap_Diagram_2_router.jpg`
   ("Keeping Windows 10 PC's Running…") — switch-offload + MAC-block failsafe. Repo snapshot in `graphics/`;
   Jim holds the full-res master (hand-maintained, not code-generated), goes on Drive. My clean-line SVG

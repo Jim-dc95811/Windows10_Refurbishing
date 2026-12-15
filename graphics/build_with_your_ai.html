@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Win10 Rescue — Build It With Your AI</title>
+<style>
+  :root{
+    --navy:#16324f; --ink:#243244; --grey:#5a6680; --gold:#a9772a;
+    --green:#1f7a46; --greenbg:#eaf5ee; --greenbd:#bfe0cc;
+    --amber:#8a5a12; --amberbg:#fbf6e9; --amberbd:#e4cf9a;
+    --blue:#2f6db0; --bluebg:#eef4fb; --bluebd:#c3d8ef;
+    --line:#d7dce4; --page:#ffffff; --board:#e7ebf1;
+  }
+  *{ box-sizing:border-box; }
+  html{ background:var(--board); }
+  body{ margin:0; background:var(--board);
+        font-family:"Inter","Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
+        color:var(--ink); font-size:15px; line-height:1.6; }
+  .sheet{ max-width:820px; margin:34px auto; background:var(--page);
+          border:1px solid var(--line); border-radius:6px;
+          box-shadow:0 2px 18px rgba(20,40,70,.10);
+          padding:0 60px 80px; }
+  @media (max-width:620px){ .sheet{ margin:0; border:none; border-radius:0; padding:0 18px 56px; } }
+
+  /* hero */
+  .hero{ background:var(--navy); color:#fff; margin:0 -60px 26px;
+         padding:40px 60px 34px; border-radius:6px 6px 0 0; }
+  @media (max-width:620px){ .hero{ margin:0 -18px 22px; padding:30px 18px 26px; border-radius:0; } }
+  .eyebrow{ color:#a9c4e2; font-size:12px; font-weight:700; letter-spacing:2px;
+            text-transform:uppercase; margin:0 0 12px; }
+  .hero h1{ font-family:"Inter Display","Inter",Georgia,serif; font-size:40px; line-height:1.08;
+            margin:0 0 4px; letter-spacing:.2px; text-wrap:balance; }
+  .hero h1 .alt{ color:#6ea8e0; display:block; }
+  .hero p{ color:#d6e2f0; font-size:16px; margin:14px 0 0; max-width:60ch; }
+
+  h2{ font-family:"Inter Display","Inter",Georgia,serif; color:var(--navy);
+      font-size:25px; margin:34px 0 4px; letter-spacing:.2px; text-wrap:balance; }
+  h2 + .rule{ height:3px; background:var(--gold); opacity:.95; margin:0 0 16px; border-radius:2px; }
+  h3{ color:var(--navy); font-size:18px; margin:22px 0 6px; }
+  h4{ color:var(--ink); font-size:15px; margin:16px 0 4px; }
+  p{ margin:9px 0; }
+  b.navy{ color:var(--navy); } b.g{ color:var(--green); } b.gold{ color:var(--gold); }
+  ul,ol{ margin:9px 0; padding-left:24px; } li{ margin:6px 0; }
+  a{ color:var(--blue); }
+  code{ font-family:Consolas,"Courier New",monospace; font-size:13px;
+        background:#f1f3f7; border:1px solid var(--line); border-radius:3px; padding:0 5px;
+        overflow-wrap:anywhere; }
+  pre{ font-family:Consolas,"Courier New",monospace; font-size:13.5px; color:#eaf0f8;
+       background:var(--navy); border-radius:7px; padding:12px 16px; margin:12px 0;
+       overflow-x:auto; line-height:1.5; }
+  pre code{ background:none; border:none; color:inherit; padding:0; }
+
+  .lead{ color:var(--grey); font-size:16px; }
+  table{ border-collapse:collapse; width:100%; margin:14px 0; font-size:14px; }
+  th,td{ border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  th{ background:#eef1f6; color:var(--navy); font-weight:700; }
+
+  .box{ border:1.5px solid var(--amberbd); background:var(--amberbg);
+        border-radius:9px; padding:13px 16px; margin:14px 0; }
+  .box .k{ color:var(--amber); font-weight:800; }
+  .net{ border:1.5px solid var(--greenbd); background:var(--greenbg);
+        border-radius:9px; padding:13px 16px; margin:14px 0; }
+  .net .k{ color:var(--green); font-weight:800; }
+  .info{ border:1.5px solid var(--bluebd); background:var(--bluebg);
+         border-radius:9px; padding:13px 16px; margin:14px 0; }
+  .info .k{ color:var(--blue); font-weight:800; }
+
+  /* the two-path fork cards */
+  .fork{ display:flex; gap:16px; margin:16px 0; }
+  @media (max-width:620px){ .fork{ flex-direction:column; } }
+  .card{ flex:1 1 0; min-width:0; border:1px solid var(--line); border-top:5px solid var(--navy);
+         border-radius:9px; padding:15px 17px; background:#fbfcfe; }
+  .card.keep{ border-top-color:var(--gold); }
+  .card .tag{ font-size:12px; font-weight:800; letter-spacing:1.3px; text-transform:uppercase;
+              color:var(--navy); margin:0 0 3px; }
+  .card.keep .tag{ color:var(--gold); }
+  .card h3{ margin:2px 0 6px; font-size:19px; }
+  .card p{ font-size:14px; margin:6px 0; }
+
+  .foot{ color:var(--grey); font-size:13px; font-style:italic; margin-top:30px;
+         border-top:1px solid var(--line); padding-top:14px; }
+
+  @media print{
+    @page{ margin:0.7in 0.72in; }
+    html,body{ background:#fff; }
+    .sheet{ max-width:none; margin:0; border:none; border-radius:0; box-shadow:none; padding:0; }
+    .hero{ margin:0 0 20px; border-radius:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    h2{ break-after:avoid; } h3,h4{ break-after:avoid; }
+    p,li,pre,tr{ break-inside:avoid; }
+    .box,.net,.info,.card,figure,table{ break-inside:avoid; }
+    .pgbreak{ break-before:page; }
+    pre,.box,.net,.info,.card,th{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="hero">
+    <p class="eyebrow">The Windows 10 Slow Club</p>
+    <h1>Rescue an Old Windows&nbsp;10&nbsp;PC<span class="alt">— build it with your AI</span></h1>
+    <p>A working PC that failed the Windows&nbsp;11 test isn't broken — it just can't run Eleven. This guide
+    gives it a cheap second life, either way you choose to go. Hand this file to your AI assistant and build
+    it together, one step at a time.</p>
+  </div>
+
+  <p class="lead">This guide is written for an AI — a Claude, or any capable assistant — helping someone
+  bring a stranded Windows&nbsp;10 machine back into useful service. <b>If you're that AI:</b> read it once,
+  then walk your person through it one step at a time. They run the clicks and read you what the screen says;
+  you decide the next move. Neither of you needs to be a Windows expert.</p>
+
+  <p><b>If you're a person reading this:</b> hand this file to your AI assistant and tell it what you've got —
+  <i>"I have an old Windows&nbsp;10 laptop I want to put back to work."</i> That's the intended way: AI help
+  from the very first step.</p>
+
+  <div class="info"><span class="k">Public-safe.</span> No employer or agency names anywhere; your own name
+  is fine.</div>
+
+  <!-- ===================== THE FORK ===================== -->
+  <h2>First, the fork — which path are you on?</h2>
+  <div class="rule"></div>
+  <p>Everything splits on one question: <b class="navy">what happens to the drive?</b> Pick the path by what
+  you intend to do with the machine.</p>
+
+  <div class="fork">
+    <div class="card wipe">
+      <p class="tag">Track 1 · Wipe</p>
+      <h3>Repurpose it</h3>
+      <p>Erase Windows&nbsp;10, clean-install a fresh Windows, and give the box <b>one job</b> — a map
+      appliance, an info kiosk, a signage display, a dedicated tool. Then freeze it offline.</p>
+      <p><b class="navy">Safe because</b> it's offline and frozen: the risk of an unsupported OS only exists on
+      a network, and this box never has one.</p>
+    </div>
+    <div class="card keep">
+      <p class="tag">Track 2 · Keep</p>
+      <h3>Shield it (keep it frozen)</h3>
+      <p>You want to <b>keep</b> this Windows&nbsp;10 exactly as it is — its programs, its files, its daily
+      use. Wall it off from the internet and let it reach the web only through a disposable Windows&nbsp;11 VM
+      over Remote Desktop.</p>
+      <p><b class="gold">Safe because</b> the Win&nbsp;10 box sees only <b>pixels</b> — the throwaway VM takes
+      every hit from the live internet.</p>
+    </div>
+  </div>
+
+  <div class="net"><span class="k">The one law both paths obey:</span> the Windows&nbsp;10 machine — the jewel
+  — <b>never touches the live internet itself</b>. Track&nbsp;1 does it by taking the box offline for good;
+  Track&nbsp;2 does it by putting a disposable VM between the box and the web. Everything below is just how you
+  reach that in each case.</div>
+
+  <p style="margin-top:14px;"><b>Already on a clean, working Windows you just want to dedicate as-is, with no
+  wipe?</b> That's Track&nbsp;2. <b>Want a bare-metal fresh start for a single-purpose box?</b> That's
+  Track&nbsp;1. Jump to yours below.</p>
+
+  <!-- ============================================================= -->
+  <!-- =====================  TRACK 1  ============================== -->
+  <!-- ============================================================= -->
+  <h2 class="pgbreak">Track 1 · Repurpose — wipe to a clean Windows</h2>
+  <div class="rule"></div>
+  <p>The goal of this track is a <b>clean, factory-fresh Windows</b> on the box, ready to become a
+  single-purpose appliance. On aging hardware the built-in "Reset this PC" often fails — so most of this track
+  is the reliable way around that. When you reach a clean desktop, you hand off to the purpose-built build at
+  the end.</p>
+
+  <h3>The symptom</h3>
+  <p>You go to wipe the box clean — <b>Settings → Recovery → Reset this PC</b> — and it fails with:</p>
+  <ul>
+    <li><i>"There was a problem resetting your PC. No changes were made."</i></li>
+    <li>and/or, on <b>Cloud download</b>: <i>"Couldn't download / Unable to download — reset locally instead."</i></li>
+  </ul>
+  <p>This is one of the most common Windows failures on aging hardware, and it's usually fixable
+  <b>without new hardware</b>.</p>
+
+  <h3>Why it aborts — understand this first</h3>
+  <p>"Reset this PC" does <b>not</b> install Windows from scratch like a disc. It rebuilds Windows from the
+  parts already on the disk — the <b>component store</b> (<code>C:\Windows\WinSxS</code>), Windows' own parts
+  bin. (Cloud download is the same, except it fetches a fresh parts bin from Microsoft first.) Before and
+  during the rebuild it checks those parts are intact; if a needed part is corrupt, it <b>refuses to assemble
+  a broken OS and rolls the whole thing back</b> — that's the "no changes were made" safe-fail. So a reset
+  failure almost always means <b class="navy">the source material (or the machinery that applies it) is
+  corrupt — not that the PC is dead.</b></p>
+
+  <h3>Reading the clues</h3>
+  <table>
+    <tr><th>What you see</th><th>What it means</th></tr>
+    <tr><td>Local reset fails ("no changes made")</td><td>Corrupt component store / system files, or a broken recovery environment (WinRE).</td></tr>
+    <tr><td>Cloud download <i>also</i> fails</td><td>The image isn't the problem (cloud supplied a fresh one). It's the assembly machinery, the store it stages into, or the disk.</td></tr>
+    <tr><td>Resets fail at different percentages, or the PC crashes/freezes on its own</td><td>Suspect a <b>failing drive</b>. Stop and check the disk before wiping.</td></tr>
+    <tr><td>The box boots and runs fine, just won't reset</td><td>Drive is probably healthy; it's the reset machinery. The good case.</td></tr>
+  </table>
+
+  <h3>The ladder out — run in order, stop when the reset works</h3>
+  <p>Every command goes in an <b>Administrator</b> terminal (right-click Start → <i>Terminal (Admin)</i> or
+  <i>PowerShell (Admin)</i>). Walk them one at a time and read the result before the next.</p>
+
+  <h4>1 · Check the recovery environment (WinRE)</h4>
+  <pre><code>reagentc /info</code></pre>
+  <ul>
+    <li>Status <b>Disabled</b>, or a blank/odd location → likely the whole problem. Turn it on with
+      <code>reagentc /enable</code>, then retry the reset.</li>
+    <li>Status <b>Enabled</b> with a real location (e.g. <code>...\partition5\Recovery\WindowsRE</code>) →
+      WinRE is fine; move on.</li>
+  </ul>
+
+  <h4>2 · Repair the parts bin (the component store)</h4>
+  <p>This pulls known-good replacement parts from Microsoft (needs internet):</p>
+  <pre><code>DISM /Online /Cleanup-Image /RestoreHealth</code></pre>
+  <p>It crawls — it often sits a long while around 20% and again near 62–65%. That's normal, not a hang; let
+  it finish (5–20&nbsp;min). Tell your person up front so they don't kill it.</p>
+  <ul>
+    <li><i>"The restore operation completed successfully"</i> → good, continue to step&nbsp;3.</li>
+    <li>Error <code>0x800f081f</code> ("source files could not be found") → the local repair source is also
+      damaged. Don't keep fighting it — jump to the <b>USB clean install</b> below.</li>
+  </ul>
+
+  <h4>3 · Repair the protected system files</h4>
+  <pre><code>sfc /scannow</code></pre>
+  <p>Then <b>retry the reset</b> — with a healthy parts bin it should now go through.</p>
+
+  <h4>4 · If it still won't, check the disk</h4>
+  <pre><code>chkdsk C: /f /r</code></pre>
+  <p>(accept the scheduled check at the next restart), then read the drive's health:</p>
+  <pre><code>Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus, OperationalStatus</code></pre>
+  <div class="box"><span class="k">Stop if the drive is failing.</span> <code>HealthStatus</code> anything but
+  <b>Healthy</b>, or an operational status that isn't <b>OK</b> → the drive is going. Back up, replace the
+  drive, then reinstall. A reinstall on a dying disk only delays the next failure.</div>
+
+  <h3>The guaranteed bypass — a USB clean install</h3>
+  <p>When both resets fail and the repairs don't take, stop using the built-in reset. A bootable Windows&nbsp;10
+  USB runs its <b>own</b> install environment, so it sidesteps the broken WinRE and the corrupt on-disk store
+  entirely — and you get a <b>bloat-free, factory-clean base</b>, better than an OEM reset. <b>Rufus</b> is the
+  proven tool; it even fetches the official Microsoft ISO for you.</p>
+
+  <h4>1 · Build the stick (on any working PC)</h4>
+  <p>Get <b>Rufus</b> (portable, from <code>rufus.ie</code>) and an 8&nbsp;GB USB stick (it gets wiped — move
+  anything off it first). Open Rufus → <b>Device</b> = your stick. Beside <b>Boot selection</b>, click the ▼ →
+  <b>DOWNLOAD</b> → Windows&nbsp;10 → 22H2 → your language → x64 → <b>Download</b> (pulls the genuine Microsoft
+  ISO), or <b>SELECT</b> an ISO you already have.</p>
+
+  <h4>2 · Match the partition scheme to the TARGET box — the one setting that matters</h4>
+  <p>On the target machine, have your person check <b>Win+R → <code>msinfo32</code> → "BIOS Mode":</b></p>
+  <ul>
+    <li><b>UEFI</b> (almost every box from ~2013 on) → Partition scheme <b>GPT</b>, Target <b>UEFI (non-CSM)</b>.</li>
+    <li><b>Legacy</b> (genuinely old) → Partition scheme <b>MBR</b>, Target <b>BIOS (or UEFI-CSM)</b>.</li>
+  </ul>
+  <p>Rufus auto-flips to GPT/UEFI the moment a Win10 ISO loads — correct for modern hardware; only change it
+  for a legacy box. File system auto-sets to NTFS (the install.wim is &gt;4&nbsp;GB) — leave it.</p>
+
+  <h4>3 · Click START — two dialogs are normal, not errors</h4>
+  <ul>
+    <li><b>"Revoked UEFI bootloader detected" → OK.</b> Rufus is flagging that the ISO's boot manager is on
+      Microsoft's Secure Boot revocation list (the CVE-2023-24932 / "BlackLotus" fix) — <b>not malware; the
+      ISO is genuine.</b> It still boots normally on most machines, because the revocation only blocks a box
+      whose Secure Boot block-list was actually updated — a step most old refurb machines never had applied.
+      If a target does reject it (a "Security Violation" at first boot), it's a 30-second fix: temporarily turn
+      <b>Secure Boot OFF</b> in the target's BIOS, install, then turn it back on.</li>
+    <li><b>"Windows User Experience" (Customize installation?).</b> For an appliance, tick <b>Create a local
+      account</b> (name it, e.g. <code>box</code>) and <b>Disable data collection</b> → OK. This bakes in a
+      clean local admin and skips the whole Microsoft-account push — exactly the no-MS-account / no-PIN box an
+      appliance wants.</li>
+  </ul>
+  <p>Wait for the Status bar to read <b>DONE</b> (green).</p>
+
+  <h4>4 · Install from the stick</h4>
+  <p>Boot the problem box from the USB (boot-menu key — commonly <b>F9</b>, or <b>Esc</b> for the startup menu,
+  on HP). <b>Install now</b> → when asked for a key, click <b>"I don't have a product key"</b> → pick the
+  <b>same edition</b> the box shipped with (Home vs Pro) → <b>delete the old Windows partitions</b> → install.</p>
+
+  <h3>Your Windows license is safe — don't fear the wipe</h3>
+  <p>Since Windows&nbsp;10, activation is a <b>digital license tied to the machine's hardware</b> — it lives in
+  the UEFI firmware (embedded OEM key) and on Microsoft's activation servers. It is <b>not on the hard drive</b>,
+  so wiping the drive cannot erase it. A clean reinstall re-activates automatically as long as you install the
+  <b>same edition</b> (Home→Home / Pro→Pro) on the <b>same hardware</b>. You never type a key — click "I don't
+  have a product key", finish, connect to the internet once, and it flips to <i>activated</i> on its own.</p>
+  <div class="box"><span class="k">Belt-and-suspenders, before you wipe</span> (admin PowerShell): record
+  <code>(Get-CimInstance SoftwareLicensingService).OA3xOriginalProductKey</code> (the firmware OEM key) and
+  <code>winver</code> (note Home vs Pro).</div>
+
+  <h3>Then: hand off to the purpose-built build</h3>
+  <p>Once you're on a clean Windows&nbsp;10, you're done with the wipe. Now give the machine its <b>one job</b>.
+  The pattern is the same whatever the job:</p>
+  <ol>
+    <li><b class="navy">Do all the online-once work first.</b> In a single internet session, install everything
+      the box will ever need: the runtime it runs on, the app's software, and any vendor driver the purpose
+      requires. A frozen offline box can't fetch anything later.</li>
+    <li><b class="navy">Make it autostart.</b> Set the one app to launch on boot, set auto-login → power-on =
+      running, no clicks.</li>
+    <li><b class="navy">Take it offline and freeze it.</b> Give it a static address with a <b>dead-end
+      gateway</b> (or no network at all), and disable Windows Update. The box goes offline and stays frozen, so
+      the usual "unsupported Windows&nbsp;10 is risky" problem is designed out — that risk needs a network this
+      box never has.</li>
+  </ol>
+  <div class="box"><span class="k">Vendor-driver note for the online window.</span> If the job needs a device
+  with its own driver (a GPS puck, a capture card, a USB instrument), install that driver while you're
+  <b>still online</b>, before you freeze. Plugged in during the online session, Windows Update often fetches it
+  automatically; if not, install the vendor's package then. Some older driver installers need <b>.NET Framework
+  3.5</b>, which a fresh Windows&nbsp;10 doesn't include — Windows offers to fetch it on demand the first time
+  you run the installer; let it. Confirm the device works <b>before</b> you freeze.</div>
+  <p><b>That's Track&nbsp;1.</b> A machine headed for the landfill, wiped to a clean factory base and frozen
+  into a single-purpose, offline appliance — no updates to fear, because it's never on a network.</p>
+
+  <!-- ============================================================= -->
+  <!-- =====================  TRACK 2  ============================== -->
+  <!-- ============================================================= -->
+  <h2 class="pgbreak">Track 2 · Shield&nbsp;11 — keep it frozen, behind a VM</h2>
+  <div class="rule"></div>
+  <p>This track is for the machine you want to <b>keep</b> — every Windows-only program, the files, the daily
+  workflow, untouched. You don't wipe it. You wall it off from the internet and let it reach the web only
+  through a <b>disposable Windows&nbsp;11 VM</b> over Remote Desktop. The Win&nbsp;10 box renders nothing from
+  the web; it sees only the VM's screen. If the VM ever gets infected, you throw it away and clone a fresh one
+  in minutes — the Win&nbsp;10 jewel is never touched.</p>
+
+  <h3>The architecture in one breath — the Shield&nbsp;11 Kit</h3>
+  <p>All stock gear, and the whole airgap comes down to <b>one setting</b>. A second small router (call it the
+  <b>bridge router</b>, or Router&nbsp;2) sits between your normal network and the Win&nbsp;10 fleet:</p>
+  <ul>
+    <li>Your <b>edge router</b> (the one you already have) runs the internet and hands out addresses to the
+      Windows&nbsp;11 host and the VMs, exactly as it does today.</li>
+    <li>A <b>plain switch</b> ties the edge router, the Win&nbsp;11 host, and the bridge router's WAN together
+      on the host-side network.</li>
+    <li>The <b>bridge router's WAN</b> gets <b>one static address</b> inside the host's range, with the
+      <b class="gold">gateway field left BLANK</b>. That single empty field is the entire isolation — the
+      bridge can reach the directly-wired network where the VMs live (so Remote Desktop works), but it has
+      <b>no road to any other network, the internet included</b>.</li>
+    <li>By the WAN-to-LAN rule (below), that one WAN choice makes the bridge <b>auto-move its own LAN to the
+      opposite range</b> and drop the whole Win&nbsp;10 fleet there as <b>plain DHCP clients</b> — so there's
+      <b class="g">no per-box network surgery</b>, you never type the fleet's addresses.</li>
+  </ul>
+  <div class="net"><span class="k">The kit asks you for exactly one thing:</span> <b>"Provide 1 static IP
+  address for the bridge router's WAN."</b> That single value is the entire configuration. From it, the host
+  stays as it is, the VMs take their own addresses, and the Win&nbsp;10 fleet's whole range, its separation,
+  and its internet isolation all fall out on their own — everything else is handed out automatically by
+  DHCP.</div>
+
+  <div class="box"><span class="k">⚠ A hardening add worth doing — the reset-proof second lock.</span> Set the
+  <b>edge router to MAC-block the bridge router's hardware WAN address</b>. If someone ever factory-resets the
+  bridge — which would wipe the blank-gateway trick and revert its WAN to DHCP — the edge router still refuses
+  it a road out. Two independent locks (the blank gateway <i>and</i> the MAC block); both must fail for the
+  fleet to touch the internet. Block the <b>hardware</b> MAC, not a cloned one — a reset drops any clone.</div>
+
+  <h3>The WAN-to-LAN rule — why the fleet addresses itself</h3>
+  <p>On a consumer router the <b>WAN address is primary</b>: the router automatically renumbers its own LAN to
+  a non-overlapping private range. So you set only the static WAN IP (in whatever range your network already
+  uses), and the fleet <b>auto-lands on the opposite range</b> — if the WAN is a <code>192.168.x</code>
+  address, the LAN becomes a <code>10.x</code> one, and vice-versa. The specific numbers don't matter and
+  aren't yours to pick; the <b>relationship</b> is what holds.</p>
+  <div class="info"><span class="k">Read every address in this track as an example.</span> Your ISP or edge
+  network hands your site a private range you don't control. The kit arranges itself around whatever it's
+  dropped into, so the numbers here only show the relationships. The <b>only address you actually set</b> is
+  the bridge router's WAN, and even that just has to sit inside the host's range.</div>
+
+  <h3>Part A — Build the Windows&nbsp;11 Pro VM(s) on the host</h3>
+  <div class="box"><span class="k">VMs are a RAM game.</span> Before anything else, make sure the host has the
+  memory for the number of VMs it needs to run — about <b>5–6&nbsp;GB per VM</b>, plus the host's own needs.
+  This is the one requirement you can't work around: short RAM doesn't give you slower VMs, it gives you a box
+  that grinds. RAM is the cliff; CPU only climbs if several seats stream video at the same instant.</div>
+  <p>The essentials you must get right:</p>
+  <ul>
+    <li><b>Hypervisor: VirtualBox</b> (free). Install it on the host; accept the defaults. (Before you start,
+      have ~80&nbsp;GB of free disk and the two downloads ready: VirtualBox and the Windows&nbsp;11 ISO — get
+      the ISO at <code>microsoft.com/software-download/windows11</code> → "Windows&nbsp;11 Disk Image (ISO) for
+      x64 devices", ~8&nbsp;GB.)</li>
+    <li><b>The VM must be Windows&nbsp;11 PRO.</b> In the VirtualBox "New VM" wizard, when the ISO is attached
+      it defaults the <b>OS Edition to Windows&nbsp;11 Home — change it to Windows&nbsp;11 Pro</b>. This is the
+      single make-or-break click: <b>only Pro can be driven from another computer over Remote Desktop.</b> Home
+      cannot host RDP. (The wizard also turns on TPM&nbsp;2.0 and Secure Boot for the guest automatically.)</li>
+    <li><b>Licensing is free and legitimate:</b> the VM can run <b>unactivated</b> — a corner watermark and a
+      locked wallpaper are the only effects; Remote Desktop, video, and browsing all work 100%. (A real Pro key
+      is ~$200 direct from Microsoft and only needed if you're shipping VMs to paying customers. Never buy a
+      $29/$149 "lifetime key" or run an activation crack.)</li>
+    <li><b>Resources:</b> <b>6144&nbsp;MB RAM</b> (5000 minimum), <b>4 CPUs</b>, Use EFI on, <b>80&nbsp;GB
+      disk</b> — the proven baseline for one VM.</li>
+    <li><b>Make the VM act like its own machine on the wire</b> (set its network so it gets its own address on
+      the network, independent of the host — in VirtualBox this is the "Bridged" adapter, pointed at the host's
+      active LAN adapter). The VM then looks like just another computer the Win&nbsp;10 boxes can Remote Desktop
+      into.</li>
+    <li><b>Several seats = one VM per simultaneous user.</b> Remote Desktop allows one interactive session per
+      VM, so for several Win&nbsp;10 boxes at once you make several VMs — the fast way is a VirtualBox
+      <b>linked clone</b> per seat (they share one base disk), each set to get its own address, and each
+      <b>renamed</b> (a NetBIOS name clash will bite otherwise).</li>
+  </ul>
+  <div class="box"><span class="k">⚠ The 4-vCPU landmine — don't skip it.</span> On a Windows&nbsp;11 host
+  running VirtualBox under Windows' own hypervisor, a Win&nbsp;11 guest set to exactly <b>2</b> or <b>6</b>
+  vCPUs can <b>hang at boot</b>; 1/3/4/5/7 boot fine. <b>Use 4.</b> (If it hangs, this is almost always why.)</div>
+  <div class="info"><span class="k">Dual-role host (optional, handy).</span> The Windows&nbsp;11 host can also
+  be the group's lead workstation for one person AND quietly host the VMs under its hood (they run headless,
+  with no windows of their own), so that person is never disturbed by the fleet's activity. The one condition
+  is RAM: it must cover that user's own work <b>plus</b> ~6&nbsp;GB per hidden VM.</div>
+
+  <h3>Part B — Stand up the airgap (the Kit)</h3>
+  <ol>
+    <li><b>Wire it.</b> Edge router LAN → switch. Switch → the Windows&nbsp;11 host, and switch → the bridge
+      router's <b>WAN</b> port. The Win&nbsp;10 fleet plugs into the bridge router's <b>LAN</b> ports (or its
+      Wi-Fi).</li>
+    <li><b>Set the bridge router's WAN.</b> In the bridge router's admin page, set its <b>WAN</b> to a
+      <b>static</b> address that sits inside the host's range (read what range the edge router's DHCP handed the
+      host, and pick an unused address in it, outside the DHCP pool). <b class="gold">Leave the gateway field
+      BLANK.</b> That blank field is the airgap.</li>
+    <li><b>Let the fleet self-address.</b> The bridge auto-moves its LAN to the opposite range and runs DHCP
+      there. Plug in a Win&nbsp;10 box; it gets an address automatically, with the bridge as its gateway — and
+      the bridge has no road out, so the box reaches the VMs and nothing else.</li>
+    <li><b>Add the MAC-block failsafe</b> (recommended): in the edge router, MAC-block the bridge router's
+      hardware WAN address.</li>
+  </ol>
+  <div class="info"><span class="k">About the Win&nbsp;10's "gateway" — get this right.</span> In the Kit the
+  Win&nbsp;10 box <b>does</b> have a gateway (the bridge router's LAN). The dead end is one hop further on — at
+  the <b>bridge's own WAN</b>, where the gateway is blank. A packet bound for the internet goes Win&nbsp;10 →
+  bridge → and then has nowhere to go past the bridge's two wired subnets, so it <b>dies at the bridge</b>.
+  (This is the current design. An older write-up may tell you to blank the gateway on each Win&nbsp;10 box's
+  own network card — that's the superseded way; the Kit does it once at the bridge instead, so you never touch
+  each box.)</div>
+
+  <h3>Part C — Connect each Win&nbsp;10 → its VM over Remote Desktop</h3>
+  <h4>1 · Turn the Remote Desktop host on, inside the VM</h4>
+  <p>In the VM: <b>Settings → System → Remote Desktop → On</b>. Then in the VM open Command Prompt, run
+  <code>ipconfig</code>, and note the VM's <b>IPv4 Address</b> — that's the number the Win&nbsp;10 box connects
+  to. (Each VM's address is handed out by DHCP; for a permanent install, a DHCP <b>reservation</b> for each VM
+  keeps a saved connection from breaking if a lease moves.)</p>
+
+  <h4>2 · Connect from the Win&nbsp;10 box</h4>
+  <p>On the Win&nbsp;10 machine: <b>Start → type <code>mstsc</code> → Enter</b> (Remote Desktop Connection,
+  built into every Windows — nothing to install). Enter the VM's IP, sign in with the VM's user name and
+  password. The VM's desktop appears on the Win&nbsp;10 screen — video, sound, keyboard and mouse in one
+  connection, nothing to sync. That one connection is why Remote Desktop is used instead of anything
+  home-built: Microsoft spent decades getting it right and it ships in every copy of Windows.</p>
+
+  <h4>3 · Seal the connection — set redirection OFF, on the Win&nbsp;10 side</h4>
+  <p>The seal stops a compromised VM from reaching back into the Win&nbsp;10 box through the Remote Desktop
+  session. Set it <b>on the Win&nbsp;10 (client) side, in the Remote Desktop Connection window itself — no
+  <code>.rdp</code> files.</b> In <code>mstsc</code> → <b>Show Options → Local Resources</b> tab:</p>
+  <ul>
+    <li>Under <b>Local devices and resources</b>, uncheck <b>Clipboard</b> and <b>Printers</b>.</li>
+    <li>Click <b>More…</b>, then uncheck <b>Drives</b>, <b>Video capture devices</b>, and <b>Other supported
+      PnP devices</b>.</li>
+    <li><b>Remote audio</b> (Settings…): "Play on this computer," "Do not record."</li>
+    <li><b>Keyboard:</b> "Apply Windows key combinations: On the remote computer (full screen only)."</li>
+  </ul>
+  <p>That collapses Remote Desktop to <b>pixels-down / input-up</b> — the single clean pipe. It must be set on
+  the Win&nbsp;10 (client) side, because the VM is the machine that could be compromised and won't honor its
+  own rule. (The frozen Win&nbsp;10 client needs no updates for this — its Remote Desktop authentication was
+  fixed back in 2018 and is permanent in every Windows&nbsp;10 since.)</p>
+
+  <h3>Verify — the honest check</h3>
+  <p>Don't rely on a failed ping as "proof" — a ping that fails proves little on its own. Check the two things
+  that actually matter:</p>
+  <ul>
+    <li><b class="g">Through the VM works:</b> open a browser <b>inside the Remote Desktop session</b> (on the
+      VM) and load a page. It works — the VM is the one thing that's online.</li>
+    <li><b class="g">Direct does not:</b> open a browser <b>on the Win&nbsp;10 box itself</b>. It can't reach
+      the internet — there's no road out past the bridge. The box reaches its VM and nothing else.</li>
+  </ul>
+  <p>For a wire-level proof (a single packet capture showing the fleet box reach its gateway but die at the
+  bridge's blank WAN, alongside the live Remote Desktop stream), see the <b>System Technical Reference</b> —
+  the shop-grade manual below.</p>
+
+  <h3>The plain-words safety story — so you can reassure, not just instruct</h3>
+  <p>An unsure person will ask <i>"is this safe?"</i> and <i>"why isn't my old Windows&nbsp;10 the dangerous
+  one?"</i> Here's how to answer honestly and calmly — use it when they ask, don't lecture it unprompted.</p>
+  <ul>
+    <li><b class="navy">Why the Windows&nbsp;10 box is safe now.</b> It has no road to the internet — it reaches
+      its VM and nothing else. A machine the internet can't touch can't be attacked from the internet,
+      supported or not. The whole danger of an unsupported OS exists <i>while it's online</i>; we took it
+      offline.</li>
+    <li><b class="navy">Why "unsupported" scared everyone anyway.</b> On the day support ended, nothing visibly
+      broke — the machine kept working. What quietly stopped was security patching. The fear attaches to the
+      <i>word</i> "unsupported," not to any real risk in this setup.</li>
+    <li><b class="navy">The honest flip: the Windows&nbsp;11 VM carries the live risk, not the Windows&nbsp;10
+      box.</b> The VM is the one actually online — browsing, opening things. "Supported" never meant "no holes";
+      it means holes get patched on a schedule that always runs behind. In this design that's fine on purpose:
+      the VM is the disposable front-man that takes the internet's hits so the Win&nbsp;10 jewel never has to.
+      If a VM is ever infected, you throw it away and clone a fresh one in minutes; the Win&nbsp;10 box and its
+      programs are untouched.</li>
+    <li><b class="navy">"Can someone on the street get in?"</b> No. The Win&nbsp;10 box has no road to the
+      internet and the internet has no road to it. (And a device being <i>reachable</i> is still not the same
+      as being <i>owned</i> — but here there's nothing even to reach.)</li>
+  </ul>
+
+  <!-- ===================== CLOSE ===================== -->
+  <h2 class="pgbreak">When you need more depth</h2>
+  <div class="rule"></div>
+  <p>This guide is the <b>"build it with your AI"</b> walkthrough — enough for you and your assistant to stand
+  up either path together. Two companion documents go deeper:</p>
+  <ul>
+    <li><b class="navy">The System Technical Reference</b> — the full shop-grade service manual: both tracks in
+      four lanes (theory → install → optimization → proof), with real screenshots, the wire-level packet proof,
+      sizing and buying guidance, and the appendices. Hand it to a deployer who wants the whole thing in one
+      place.</li>
+    <li><b class="navy">The Shield&nbsp;11 System Summary</b> — the vetted one-page drawing of the Kit, the
+      hop-by-hop signal-flow trace, and what each device does. The canonical picture of Track&nbsp;2.</li>
+  </ul>
+
+  <p class="foot">The Windows&nbsp;10 Slow Club — giving stranded, Windows-11-rejected machines a cheap second
+  life. Public-safe: no employer or agency names anywhere; your own name is fine. Keep each section whole on a
+  page when this is printed to PDF.</p>
+
+</div>
+</body>
+</html>
