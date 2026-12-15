@@ -83,7 +83,7 @@ plus every later eviction.
   ZERO times.** Remote Desktop is the **Remote Desktop Connection** app, opened from the Start menu; the
   seal is set in its **Show Options → Local Resources** tab (GUI), not a saved `.rdp` file. This is a
   recurring ghost: Jim corrects it, a later session reinserts `mstsc`, and days later it's back (purged
-  from every doc 2026-12-14, commit pending). If you catch yourself typing `mstsc`, that's the ghost —
+  from every doc 2026-12-14, done). If you catch yourself typing `mstsc`, that's the ghost —
   stop and write "Remote Desktop Connection." Same class as the endpoint-airgap ghost: a correction that
   must stay dead. (Reflects the standing GUI-only preference — command lines are for one-off shell steps,
   never for a GUI action.)
