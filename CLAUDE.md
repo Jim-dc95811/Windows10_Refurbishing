@@ -147,7 +147,11 @@ name** each time. **DONE this pass:** `Win10 Fleet Buying Chart.png` (→ **S·E
 `Shield 11 — Build Guide v0.1` (→ **S·A/S·B**, substance already captured, safe to archive),
 `RDP Compatibility Settings v6` (→ **S·N** blank-password + USB-3.0-no-ExtPack gotchas, **S·A** powercfg never-sleep
 fallback, **App C** completed with the Display/Experience `mstsc` tabs + the no-updates-needed/CredSSP-2018 line;
-safe to archive). **CURRENT FILE:** awaiting Jim's next. (HTML handoff is HELD until Jim says the batch is done.)
+safe to archive),
+`Repurposing Windows 10 Devices field guide` (the **PC-P25 project's** refurb guide — conforms to Track-1 but is
+P25-appliance-scoped; generic spine already in R·A/R·B/R·C/App A; Jim: App A "complete enough," **nothing folded**.
+⚠ it's a **live deliverable of the P25 project** — for THIS project archivable, but **archive ≠ delete**).
+**CURRENT FILE:** awaiting Jim's next. (HTML handoff is HELD until Jim says the batch is done.)
   - **⛔ POISON-FRUIT RULE (Jim, 2026-12-14, after a real miss):** BEFORE harvesting any Drive file, FIRST confirm
     it conforms to the **current vetted architecture** (Shield 11 = Win10 fleet airgapped behind Router 2, renders
     **nothing**, sees **pixels only** over RDP, **no route to the internet**). A file built on a **superseded model
