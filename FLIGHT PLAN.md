@@ -76,6 +76,8 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **SELF-HEAL pass (2026-12-15):** CLAUDE.md Current State was a session stale + claimed "10 files" on Drive (actually 4). Compressed the one Current State block lean (promoted the audit + `de0c0d4` lead, kept the live ACTIVE FRONT + open items + durable Shield 11 facts), fixed the Drive count to 4, evicted the completed 2026-12-14 reference-build + audit detail to `HISTORY.md` verbatim. Verified the diff = a single hunk (spine/MAP/REFERENCE untouched).
+- **BROAD TRI-SURFACE AUDIT (2026-12-14 night → `de0c0d4`):** swept Drive + live site + repo vs the vetted System Summary. Public surfaces CLEAN. Jim consciously LEFT two cosmetics (mstsc-in-the-drawing = "nuisance"; "front-man" in the Reference/guide = "idc"). The one fix: scoped the endpoint-airgap ghost in the 3 Track-1 docs (Repurpose freeze → vetted doctrine; UDE/VISION → scoped as the standalone-kiosk self-airgap, distinct from Shield 11) + spine EXCEPTION note.
 - **HARVEST BATCH CLOSED + REFERENCE RE-RENDERED (2026-12-14, Jim: "gone through them all, time to render").**
   All Drive loose files harvested; regenerated the deliverable via `make_html_reference.py` (S·PKT section +
   the MAC-block shot now folded in; 12 images, 6.67 MB) and handed Jim `Win10 System Technical Reference
