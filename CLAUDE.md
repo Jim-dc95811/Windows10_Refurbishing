@@ -99,17 +99,23 @@ Win10 PC picks one by intent:
   Payloads a Track-1 box can run: the **Universal Display Engine** (`Universal Display Engine.md` + the
   `Universal Display Engine/` build — an offline browser that renders any file), the "Claude
   broadcaster" Wi-Fi/QR kiosk (`Win 10 App Ideas.md`).
-- **TRACK 2 — KEEP FROZEN, BEHIND A WIN11 VM (don't wipe).** Preserve the Win10 exactly as-is, airgap it
-  (static IP / dead-end gateway / IPv6 off), and let it **RDP into a disposable bridged Win11 Pro VM**
+- **TRACK 2 — KEEP FROZEN, BEHIND A WIN11 VM (don't wipe).** Preserve the Win10 exactly as-is; the whole
+  Win10 **fleet sits plain-DHCP behind Router 2**, whose **WAN gateway is left blank** (that one field is the
+  airgap — the fleet keeps a real gateway, the bridge), and each box **RDPs into a disposable Win11 Pro VM**
   for safe internet. The Win10 renders nothing from the web; the throwaway VM takes all the risk.
   **Anchor guide: `Have Your AI Read This First`** (the VM/RDP build manual). This is the **active front.**
 
 One line: Track 1 = *start the machine over for one new job (wipe)*. Track 2 = *keep it exactly as it
 is, make its internet safe (don't wipe)*.
 
-**Shared, proven infrastructure both tracks lean on:** the **dead-end-gateway airgap** — a static IP
-with a blank/dead-end gateway and IPv6 OFF, so the box has no route off its own subnet. Host-enforced,
-not a firewall rule to trust. (The security reasoning, red-teams, and the whole road to Track 2 live in
+**Shared, proven infrastructure both tracks lean on — ONE airgap mechanism:** a **blank gateway on a
+ROUTER'S WAN, never on a PC's own NIC.** Shield 11 (Track 2) blanks Router 2's WAN and leaves the fleet
+plain DHCP (the box keeps a real gateway — the bridge; the dead end is one hop up at Router 2's WAN). A
+Track-1 solo appliance is simply kept **offline** (off the network), and one that must serve phones sits
+behind a small router whose WAN gateway is blank. **The old "endpoint model" — a static IP + blank/dead-end
+gateway + IPv6-off on the Win10 box's OWN NIC — is SUPERSEDED and must never appear in current docs** (it was
+purged from the technical reference 2026-12-14, commit `7dfaf4b`; it keeps trying to creep back — do not
+reintroduce it). (The security reasoning, red-teams, and the whole road to Track 2 live in
 `10-11 Buddy System.md`, `The Switchboard and the Sausage.md`, `The Owned Canvas.md`, and `HISTORY.md`
 — reasoning/history, not the current build. The current Track-2 delivery is plain RDP; Microsoft
 already solved the video+audio+input problem, so don't rebuild it.)
@@ -155,7 +161,7 @@ P25-appliance-scoped; generic spine already in R·A/R·B/R·C/App A; Jim: App A 
 
 **🆕 COMBINED "BUILD IT WITH YOUR AI" GUIDE — BUILT + DELIVERED (2026-12-14), awaiting Jim's Edge-PDF + Drive upload.** Jim: "These 2 need to be combined and updated" — the two anchor guides (`Repurpose an Old Win10 PC - With Your AI` = Track 1, conformant/current; `Have Your AI Read This First` = Track 2, built on the SUPERSEDED endpoint-airgap model). Decision (AskUserQuestion): keep the combined guide as a **SEPARATE companion** to the big System Technical Reference (different audience — the AI-assisted DIY/champion; the reference stays the shop-deployer manual). Built `graphics/build_with_your_ai.html` — one self-contained HTML, house style (navy/gold, framed column, @media print for Edge), render-verified desktop + 390px phone (no overflow). Track 1 = the conformant Repurpose content verbatim-in-spirit (Reset-fail ladder → Rufus clean install → license-safe → hand-off to the frozen-offline build; its per-box endpoint airgap is CORRECT for a standalone frozen box). **Track 2 REBUILT on the current vetted Shield 11 Kit** (fleet plain-DHCP behind Router 2; airgap = Router 2 WAN blank gateway; VM "acts like its own machine"; switch-offload; MAC-block failsafe; the one-rule = "1 static IP for the bridge WAN"; WAN-to-LAN rule). Pulled the exact Kit wording from the vetted `graphics/shield11_system_summary.html`, NOT memory. Honest framing kept consistent with the reference: NOT poison (same pixels-only goal, older mechanism) → updated the mechanism; dropped the hollow `ping 8.8.8.8` "win" proof (replaced with browse-through-VM-works / direct-browse-fails + pointer to the reference's packet proof); Win10 "does have a gateway (the bridge); dead end is the bridge's blank WAN" (the A2 correction, not the endpoint "no gateway on the NIC"). Delivered via SendUserFile (bridge not linked this session, so not in Downloads — Jim saves from the card). **Disposition of the 2 source files: folded into the combined companion → weedable once Jim confirms the combined guide (archive ≠ delete).** Landmine logged: an unclosed `<div class="net">` (closed with `</p>`) silently swallowed the whole document with a green bg — a Playwright `.closest()`/height check caught it, not the eye.
 
-**⚠ STALE-FRAMING FLAG FOR JIM (noticed 2026-12-14, NOT yet changed — surfacing, not barrelling):** CLAUDE.md's own TWO-TRACK-STRUCTURE summary (≈line 103 + the "Shared infrastructure" para ≈line 110) still describes the **Track-2** airgap as the OLD **endpoint** model ("airgap it — static IP / dead-end gateway / IPv6 off" *on the box*, "box has no route off its own subnet, host-enforced"). That's correct for **Track 1** (standalone frozen box) but SUPERSEDED for **Track 2**, where the vetted Kit puts the fleet plain-DHCP behind Router 2 and the airgap at Router 2's WAN (the box DOES have a gateway — the bridge). The Current-State/System-Summary are right; the two-track *spine summary* lags. Jim's call whether to correct the spine wording (didn't rewrite the canonical spine unprompted).
+**✅ ENDPOINT-AIRGAP PURGE — DONE 2026-12-14 (Jim ordered it; commit `7dfaf4b`).** The superseded **endpoint model** (static IP + blank/dead-end gateway + IPv6-off on a Win10 box's OWN NIC) is now purged from the technical reference AND from this file's spine (Track-2 line + "Shared infrastructure" para, above). Method: three cold general-purpose audit agents vs the vetted **System Summary** (`graphics/shield11_system_summary.html` = 100% correct ground truth) — **Section Two (Shield 11) came back clean**; the rot was all in Part A's fork law, Section One (R·C/R·D/R·N), the Repurpose Notes, App B's Repurpose table, App D's laws, and the §0.2 gateway glossary. All rewritten to the **one mechanism: blank gateway on a router's WAN, never a PC NIC** (solo appliance = offline; phone-serving box = behind a blank-WAN router). **LESSON (Jim, emphatic): an old config left in current docs is a "project killer" — it lingers and re-infects every resuming Claude's reasoning. The endpoint model keeps trying to creep back (it resurfaced in a Claude's chat gap-list even after the doc was partly fixed). If you catch yourself writing "blank gateway on the box's NIC" anywhere, STOP — that's the ghost. The deliverable `Win10_System_Technical_Reference.html` was regenerated clean; Jim re-renders to PDF (Edge) and uploads a new version to the same Drive file on his go.**
   - **⛔ POISON-FRUIT RULE (Jim, 2026-12-14, after a real miss):** BEFORE harvesting any Drive file, FIRST confirm
     it conforms to the **current vetted architecture** (Shield 11 = Win10 fleet airgapped behind Router 2, renders
     **nothing**, sees **pixels only** over RDP, **no route to the internet**). A file built on a **superseded model
