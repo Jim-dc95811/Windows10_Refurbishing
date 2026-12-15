@@ -381,7 +381,7 @@
         <li><b>Legacy</b> → Partition scheme <b>MBR</b>, Target system <b>BIOS (or UEFI-CSM)</b>.</li>
       </ul>
       NTFS is chosen automatically for the large install image.
-      <figure class="avoid"><img class="shot" src="ref_img/rufus_gpt_uefi.png" alt="Rufus configured with the ISO selected, GPT and UEFI non CSM"><figcaption>The UEFI case: ISO selected, <b>GPT / UEFI (non CSM)</b> set. For a Legacy-BIOS target, choose <b>MBR / BIOS (or UEFI-CSM)</b> instead.</figcaption></figure></li>
+      <figure class="avoid"><img class="shot" src="ref_img/rufus_gpt_uefi.png" alt="Rufus configured with the ISO selected, GPT and UEFI non CSM"><figcaption>The UEFI case: ISO selected, <b>GPT / UEFI (non CSM)</b> set. For a Legacy-BIOS target, choose <b>MBR / BIOS (or UEFI-CSM)</b> instead.</figcaption></figure><figure class="avoid"><img class="shot" src="ref_img/fg-001.png" alt="Rufus set to MBR partition scheme, BIOS or UEFI-CSM target"><figcaption>The Legacy-BIOS case: <b>MBR / BIOS (or UEFI-CSM)</b> — only for a genuinely old target.</figcaption></figure></li>
     <li>Click <b>START</b>. Rufus first offers a <b>"Windows User Experience"</b> customization box — tick
       <b>Create a local account</b> (give it a name) and <b>Disable data collection</b>. This bakes a clean local
       admin into the install, so the target later boots <i>straight to a desktop</i> with no Microsoft account
@@ -426,7 +426,7 @@
       manual first boot instead: at the OOBE network screen choose <b>"I don't have internet" → "Continue with
       limited setup,"</b> and the first account you make at <b>"Who's going to use this PC?"</b> is automatically
       the local administrator.)</i>
-      <div class="needshot"><b>Screenshot needed —</b> the Rufus <i>"Windows User Experience"</i> box with <i>Create a local account</i> + <i>Disable data collection</i> ticked (and/or, for the fallback, the manual OOBE "limited setup" screen).</div></li>
+      <figure class="avoid"><img class="shot" src="ref_img/fg-007.png" alt="Rufus Windows User Experience box with Create a local account and Disable data collection ticked"><figcaption>Rufus's <i>Windows User Experience</i> box — tick <b>Create a local account</b> and <b>Disable data collection</b> for a clean local-admin install.</figcaption></figure></li>
     <li><b>Connect the internet and install, in one window:</b>
       <ul>
         <li><b>Python 3</b> from <code>python.org</code> — on the first installer screen tick
@@ -594,8 +594,9 @@
   <p>Before you start: <b>~80 GB of free disk</b> and internet for the two downloads — <b>VirtualBox</b> and the
   <b>Windows 11 ISO</b> (get the ISO at <code>microsoft.com/software-download/windows11</code> → "Windows 11 Disk
   Image (ISO) for x64 devices," ~8 GB).</p>
+  <figure class="avoid"><img class="shot" src="ref_img/bg-001.png" alt="Downloading the Windows 11 ISO from microsoft.com"><figcaption>Grab the official Windows 11 ISO from Microsoft's own download page.</figcaption></figure>
   <ol>
-    <li>Install <b>VirtualBox</b> (virtualbox.org → Windows hosts), accepting defaults, then click <b>New</b>.</li>
+    <li>Install <b>VirtualBox</b> (virtualbox.org → Windows hosts), accepting defaults, then click <b>New</b>.<figure class="avoid"><img class="shot" src="ref_img/vbox_manager_open.png" alt="VirtualBox Manager open, ready to create a new VM"><figcaption>VirtualBox Manager — accept the install defaults, then <b>New</b>.</figcaption></figure></li>
     <li>Name it <code>Taster VM</code> and attach the Windows 11 ISO.
       <figure class="avoid"><img class="shot" src="ref_img/vm_name_iso.png" alt="New VM wizard with name Taster VM and the Windows 11 ISO attached"><figcaption>Name set and the Windows 11 ISO attached.</figcaption></figure></li>
     <li><b>Change the edition to Pro.</b> Click the <b>OS Edition</b> dropdown — it sits on Windows 11 Home —
@@ -603,6 +604,8 @@
       <figure class="avoid"><img class="shot" src="ref_img/vm_os_edition_pro.png" alt="OS Edition dropdown open, Windows 11 Pro among the choices"><figcaption>The single make-or-break click: <b>OS Edition → Windows 11 Pro.</b> Leave it on Home and the Remote Desktop step at the end will not work.</figcaption></figure></li>
     <li>Set an account for the VM (user + password you'll sign in with), then give it hardware:
       <b>6144 MB RAM, 4 CPUs, Use EFI on, 80 GB disk.</b> Review the Summary.
+      <figure class="avoid"><img class="shot" src="ref_img/bg-005.png" alt="VirtualBox unattended install: set VM username and password"><figcaption>Set the VM's own user name and password for the unattended install.</figcaption></figure>
+      <figure class="avoid"><img class="shot" src="ref_img/bg-006.png" alt="VirtualBox specify virtual hardware: RAM and CPU"><figcaption>The proven hardware — 6144 MB RAM and 4 CPUs.</figcaption></figure>
       <figure class="avoid"><img class="shot" src="ref_img/vm_hardware_summary.png" alt="VirtualBox New VM Summary screen showing 6144 MB, 4 processors, EFI, 80 GB disk"><figcaption>The Summary screen — confirm the proven baseline: 6144 MB RAM, 4 processors, EFI on, 80 GB disk.</figcaption></figure></li>
     <li>Click <b>Finish</b>. The VM installs Windows 11 unattended and lands on the desktop by itself. A small
       "Activate Windows" watermark is normal — leave it.</li>
@@ -651,7 +654,7 @@
   <p class="lane i">Install</p>
   <ol>
     <li><b>In the VM</b>, open <b>Settings → System → Remote Desktop</b> and switch it <b>On</b>.
-      <div class="needshot"><b>Screenshot needed —</b> the VM's <i>Settings → System → Remote Desktop</i> toggled <b>On</b> ("Remote Desktop is enabled").</div></li>
+      <figure class="avoid"><img class="shot" src="ref_img/vm_remote_desktop_on.png" alt="Inside the VM: Settings, System, Remote Desktop toggled On, PC name TasterVM"><figcaption>Inside the avatar VM: <b>Settings &rarr; System &rarr; Remote Desktop &rarr; On</b>. The PC name (here <code>TasterVM</code>) is what the Win10 box connects to.</figcaption></figure></li>
     <li><b>In the VM</b>, open Command Prompt, run <code>ipconfig</code>, and note the <b>IPv4 Address</b>
       (looks like <code>192.168.x.x</code>) — that's the number you connect to.</li>
     <li><b>On the Win10 box</b>, open Remote Desktop Connection (search <code>mstsc</code>), type the VM's IP,
@@ -742,7 +745,7 @@
     <li>Put a plain unmanaged <b>switch</b> between the edge router and the two devices (Win11 host + Router 2).</li>
     <li>In the <b>edge router</b>, add one access-control rule: <b>MAC-block Router 2's WAN hardware MAC</b> from
       the internet.
-      <div class="needshot"><b>Screenshot needed —</b> the edge router's MAC-filter / access-control page with Router 2's WAN hardware MAC blocked.</div></li>
+      <figure class="avoid"><img class="shot" src="ref_img/mac_block_clean.png" alt="Zyxel edge router MAC Filter set to Deny Router 2's WAN hardware MAC"><figcaption>The edge router's MAC filter set to <b>Deny</b> Router 2's WAN hardware MAC — the reset-proof second lock.</figcaption></figure></li>
   </ol>
 
   <p class="lane o">Post-Installation Optimization</p>
