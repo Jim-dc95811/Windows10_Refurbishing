@@ -689,8 +689,10 @@
   <p class="lane t">Theory of Operation</p>
   <p>Two stock router behaviors do all the work. <b>(1) The dead-end gateway.</b> A router reaches a network it's
   directly wired to by ARP — no gateway needed — but anything else goes to its default gateway. Leave the
-  gateway blank and it keeps its path to the directly-connected VM subnet while losing its road to everything
-  else, the internet included. That is the entire isolation, in one empty field. <b>(2) The WAN-to-LAN rule.</b>
+  gateway blank — or, if the firmware won't accept a blank field (many NETGEAR models reject it), point it at a
+  <b>fictitious address that doesn't exist on the subnet</b> — and the router keeps its path to the
+  directly-connected VM subnet while losing its road to everything else, the internet included. A gateway that
+  isn't there is a dead end exactly like a blank one. That is the entire isolation, in one field. <b>(2) The WAN-to-LAN rule.</b>
   On a consumer router the WAN address is primary; the router won't let its LAN overlap its WAN, so when the
   WAN lands in a range <b>most consumer routers renumber</b> their own LAN to a non-overlapping one (verify yours did):</p>
   <div class="flip">
@@ -702,7 +704,7 @@
   range the ISP already handed the host, and the fleet auto-lands on the opposite range, far apart, nothing
   typed. The kit arranges itself around whatever network it's dropped into.</p>
   <div class="needshot"><b>Use a verified router —</b> this route depends on Router 2 routing LAN → its
-  directly-connected WAN subnet <i>with a blank gateway</i>, and renumbering its LAN on overlap. Both are
+  directly-connected WAN subnet <i>with a blank (or fictitious) gateway</i>, and renumbering its LAN on overlap. Both are
   firmware-specific, so build the kit on a model you've confirmed does them. <i>(Name the kit's tested router
   model here.)</i></div>
 
@@ -711,23 +713,34 @@
     <li>Read whatever range the edge network hands your <b>Win11 host</b> (say <code>192.168.x</code>).</li>
     <li>In <b>Router 2's</b> admin, set its <b>WAN</b> to a <b>Static</b>, <b>unused</b> address in that same
       range — outside the edge router's DHCP pool and not the Win11 host's — with the <b>gateway field left
-      blank</b>. Leave the LAN and DHCP at default.
-      <div class="needshot"><b>Screenshot needed —</b> Router 2's WAN settings page: <i>Static</i> IP set, <i>gateway field blank.</i></div></li>
+      blank</b>. If the firmware won't accept a blank gateway (many NETGEAR models reject it), put a
+      <b>fictitious address that doesn't exist on the subnet</b> (e.g. <code>&hellip;.233</code>) in the gateway
+      field — and in the DNS field too, if it forces one; a non-existent gateway is a dead end exactly like a
+      blank one. Leave the LAN and DHCP at default.
+      <figure style="margin:14px 0">
+        <img class="shot" src="ref_img/router2_wan_fictitious_gateway.png" alt="NETGEAR WNR2000v5 Internet Setup page: Use Static IP Address 192.168.2.43, subnet mask 255.255.255.0, Gateway IP Address 192.168.2.233 annotated 'numbers used are not legit', DNS servers set to 192.168.2.233, Router MAC Address set to Use Default Address.">
+        <figcaption>Router 2 (a NETGEAR) with its <b>WAN set Static</b>: a WAN IP in the host's range, and the
+        <b>gateway pointed at a fictitious <code>.233</code> that nothing on the subnet answers</b> — this firmware
+        won't take a blank gateway, so a dead address does the same job (the DNS is pointed at the same dead
+        <code>.233</code> for good measure). <b>Router MAC = Use Default Address</b>, so the edge router's
+        MAC-block (S·D) catches Router 2's real hardware MAC. The numbers are examples — the WAN and the fake
+        gateway are both unused addresses in the host's range.</figcaption>
+      </figure></li>
   </ol>
 
   <p class="lane o">Post-Installation Optimization</p>
-  <p class="varies">Your equipment could vary — router admin pages differ by brand; the one setting (static WAN, blank gateway) is the same everywhere.</p>
+  <p class="varies">Your equipment could vary — router admin pages differ by brand; the one setting (static WAN, blank — or fictitious — gateway) is the same everywhere.</p>
   <ul>
     <li>Confirm the fleet <b>auto-landed on the opposite range</b> (e.g. <code>10.x</code>) with no manual entry.</li>
     <li>Leave stock <b>NAT</b> on — it even hides the fleet behind the one WAN address, for free.</li>
   </ul>
-  <div class="law"><span class="k">Law · the gateway field stays blank</span>The whole wall is that one empty
-  field. If Router 2's WAN is ever left on <b>DHCP</b>, it is handed a working gateway and the airgap is gone
-  silently. Static + blank gateway, or it isn't Shield 11.</div>
+  <div class="law"><span class="k">Law · the gateway field is a dead end</span>The whole wall is that one
+  field — blank, or a fictitious address nothing answers. If Router 2's WAN is ever left on <b>DHCP</b>, it is handed a working gateway and the airgap is gone
+  silently. Static + a dead-end gateway (blank, or a fictitious address that doesn't exist on the subnet), or it isn't Shield 11.</div>
 
   <p class="lane p">Proof of Operation</p>
   <p>A Win10 box behind Router 2 opens an RDP session to its VM and drives it normally — proof the router is
-  routing to its directly-wired WAN subnet with a blank gateway — while the box has no road to the internet of
+  routing to its directly-wired WAN subnet with a dead-end (blank or fictitious) gateway — while the box has no road to the internet of
   its own: it reaches the avatars, and nothing beyond. <i>(If the fleet can't open RDP to a VM at all, the
   router isn't routing to its WAN subnet without a gateway — use a verified model.)</i></p>
 
@@ -865,7 +878,7 @@
   <table>
     <thead><tr><th style="width:170px">Device</th><th>Setting</th></tr></thead>
     <tbody>
-      <tr><td><b>Router 2 · WAN</b></td><td><b>Static</b>, an <b>unused</b> address in the range the ISP/edge handed the host (outside the edge DHCP pool); <b>gateway field BLANK.</b> (The one base-airgap setting in the whole kit.)</td></tr>
+      <tr><td><b>Router 2 · WAN</b></td><td><b>Static</b>, an <b>unused</b> address in the range the ISP/edge handed the host (outside the edge DHCP pool); <b>gateway field BLANK — or a fictitious, non-existent address (e.g. <code>&hellip;.233</code>) if the router rejects blank.</b> (The one base-airgap setting in the whole kit.)</td></tr>
       <tr><td><b>Router 2 · LAN</b></td><td>Leave default — it auto-renumbers to a non-overlapping range (the WAN-to-LAN rule). DHCP to the fleet stays on.</td></tr>
       <tr><td><b>Edge router</b></td><td>Default DHCP/NAT. Add one rule: <b>MAC-block Router 2's WAN hardware MAC</b> from the internet.</td></tr>
       <tr><td><b>Win11 host</b></td><td>Normal DHCP from the edge router (it's online by design — it runs the avatars).</td></tr>
