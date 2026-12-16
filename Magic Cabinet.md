@@ -149,8 +149,13 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
   **`Magic Cabinet/`** (see `Magic Cabinet/BUILD_LOG.md` and `README.md`). Capture → tile → dirty-detect →
   SSE transport → buffered paint → N viewers, all proven on real captured content, with the wire-format
   contract frozen in brick 1 and reused unchanged all the way to brick 4.
-- **Measured numbers:** static/normal screen = **free (0 Mbps)**; full-motion full-screen = **~240 Mbps
-  @1080p30** with naive per-tile JPEG (24% of a gig LAN) → **~35 Mbps (3.5%)** once the moving region is
+- **The real-world number:** a **video playing in a window on a static screen = ~5 Mbps (0.5% of a gig
+  LAN)** coalesced — the honest operating cost of what a crew actually does (only the window ships; the
+  static page sends nothing). Static screen = 0; full-screen worst-case motion = 35 Mbps coalesced. The
+  whole realistic range is a rounding error on a gig LAN.
+- **Measured numbers (full detail):** static/normal screen = **free (0 Mbps)**; full-motion full-screen =
+  **~240 Mbps @1080p30** with naive per-tile JPEG (24% of a gig LAN) → **~35 Mbps (3.5%)** once the moving
+  region is
   **coalesced** into one JPEG (measured 6.8× win — the obvious optimization; the real lever, since JPEG
   *quality* barely moves it). So full-motion is only ~4× a real codec (~8 Mbps) while staying dumb +
   universal + own-both-ends, and the **free LAN makes even the naive number free** (24% vs 0.8%) — the

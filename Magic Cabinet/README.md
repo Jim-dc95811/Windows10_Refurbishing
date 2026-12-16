@@ -21,7 +21,9 @@ wire-format contract, every finding and number) → the brick files below.
 
 ## The headline numbers (measured, not claimed)
 
-- **Static / normal screen:** 0 tiles change → **0 Mbps**. Free.
+- **Static / normal screen** (reading, a form, a map at rest): **0 Mbps**. Free.
+- **A video in a window (the real use case):** **~5 Mbps = 0.5% of a gig LAN** (coalesced; only the window
+  region ships, the static page sends nothing). This is the number that actually matters.
 - **Full-motion full-screen** (every tile changing): **~240 Mbps @1080p30** with *naive* per-tile JPEG
   (24% of a gig LAN) → **~35 Mbps (3.5%)** once you **coalesce** the moving region into one JPEG (measured
   6.8× win; the obvious optimization). So full-motion costs ~4× a real codec's ~8 Mbps while staying dumb +

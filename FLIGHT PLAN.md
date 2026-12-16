@@ -91,6 +91,17 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET — MEASUREMENT SUITE + FULL ROADMAP + HONEST CORRECTIONS (2026-12-16, unattended).** On top
+  of the pipe (below): measured the cost spectrum and spec'd the hardware path. **Real-world number: a video
+  in a window on a static screen = ~5 Mbps (0.5% of a gig LAN) coalesced** — the honest operating cost;
+  static = 0; full-screen worst case = 35 Mbps coalesced / 237 naive. **Findings:** JPEG *quality* is a weak
+  lever (q25→q85 only 221→255 Mbps); **coalescing the moving region into one JPEG is the real lever (6.8×)**
+  → hybrid rule (tile static, coalesce motion = RDP mixed-mode), and **DDA dirty-rects give the regions
+  free**. **Honest DRM correction:** the OS blacks out premium DRM video at the capture layer (DDA/WGC), so
+  "DRM included" was walked back to "everything the OS doesn't protect from capture" (nearly all real
+  content; not Netflix-class). **Audio** documented (WASAPI loopback → Web Audio, A/V sync via the shared
+  buffer). **Full roadmap in `Magic Cabinet/HARDWARE_BRICKS.md`:** brick 3b (DXcam/DXGI capture + DDA-rect
+  coalescing), brick 5 (VM + WebView2 + airgap), brick 6 (input back-channel to ditch RDP). All sourced.
 - **MAGIC CABINET — SOFTWARE PIPE CLOSED, BRICKS 2–4 BUILT + PROVEN (2026-12-16, unattended after Jim left
   for work).** Brick 2 = real SSE transport + per-tile PNG + first measured bytes (`brick2_hub.py` +
   `brick2_viewer.html`): ~0.86 Mbps/viewer light scene = 0.17% of a gig LAN. Brick 3 = real screen capture
