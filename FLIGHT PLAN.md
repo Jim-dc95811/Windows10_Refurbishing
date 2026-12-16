@@ -55,8 +55,11 @@ sequence of planned steps survives a compaction (this file is that capture).
   Inherits the Shield 11 airgap for free (leg C, pixels only). One-to-many = free (produce once, fan the
   same bytes; buffer gives sync). Honest edge: smooth full-motion needs the encode to *average* 1.0× over
   the buffer or it drains; raw full-screen (~1.5 Gbps) is the only thing a gig LAN won't carry — never
-  needed. **Software pipe PROVEN end-to-end (bricks 1–4, 2026-12-16) — see `Magic Cabinet/`.** Remaining =
-  hardware (brick 3b DXGI capture; brick 5 real VM + WebView2 viewer + Shield 11 airgap).
+  needed. **NOW ACTIVE BENCH (2026-12-16). Software pipe PROVEN (bricks 1–4b) AND brick 5 CAPTURE PROVEN ON
+  THE REAL VM** — DXGI/dxcam binds the VirtualBox virtual display (the one hardware unknown = YES), and the
+  live mirror draws in the browser at `localhost:8810` (loopback). **NEXT = cross-machine:** a 2nd machine's
+  browser at the VM's LAN IP `:8810` (likely a Windows Firewall inbound-allow for python on 8810), then the
+  owned WebView2 viewer + full-motion-over-LAN numbers. See `Magic Cabinet/` + CLAUDE.md Current State.
 - **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
   yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
   race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.
@@ -91,6 +94,14 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET — BRICK 5 CAPTURE PROVEN ON THE REAL VM (2026-12-16, live with Jim).** The one genuine
+  hardware unknown — does DXGI Desktop Duplication bind a *virtual* VirtualBox display — is now **YES**:
+  `dxcam.create()` + `grab()` → a real non-black 1280×720 frame on `TasterVM2` (the scary traceback was just a
+  missing `cv2`; `pip install opencv-python` fixed it, cv2 does the JPEG encode now). `brick5_vm_hub.py`
+  (brick 4b's pipe, capture swapped to real dxcam + coalescing) served the live mirror on `:8810` and 3 Edge
+  viewers drew it (`connected ✓`, 61→206 KB/s, hall-of-mirrors). Capture→coalesce→SSE→buffered paint→N viewers
+  proven on real VM content, loopback. NEXT = cross-machine (2nd browser at the VM LAN IP, firewall allow),
+  then the owned WebView2 viewer + full-motion-over-LAN numbers.
 - **MAGIC CABINET — MEASUREMENT SUITE + FULL ROADMAP + HONEST CORRECTIONS (2026-12-16, unattended).** On top
   of the pipe (below): measured the cost spectrum and spec'd the hardware path. **Real-world number: a video
   in a window on a static screen = ~5 Mbps (0.5% of a gig LAN) coalesced** — the honest operating cost;
