@@ -315,3 +315,76 @@ behind the buffer. Run `python3 brick4b_hybrid_hub.py [url]`, open `http://local
 **This is the production-shaped reference for brick 5** — not the naive per-tile demo. Static content free,
 a moving window streamed as one region, fan-out to N viewers, deep buffer, all on the frozen-but-generalized
 contract.
+
+---
+
+## Brick 5 — DONE (2026-12-16)  ·  real VM capture, proven live on hardware
+
+**File:** `brick5_vm_hub.py` (brick 4b's pipe, capture swapped to real **dxcam/DXGI Desktop Duplication**).
+Proven live on Jim's VirtualBox guest `TasterVM2` (Win11), desktop 1280×720:
+- **The one hardware unknown resolved YES** — DDA binds the *virtual* VirtualBox display: `dxcam.create()` +
+  `grab()` → a real non-black frame `((720,1280,3), brightness 39)`. (First traceback was only a missing
+  `cv2` at color-convert; capture had already succeeded. `pip install opencv-python` fixed it; cv2 does the
+  JPEG encode, no Pillow.)
+- **Loopback** (3 Edge viewers on the VM), **cross-machine** (HP host `192.168.2.43` → `192.168.2.104:8810`,
+  no firewall rule needed), and **full-motion YouTube** VM→host, smooth + synced. Then proven to a **Win10
+  box behind Router 2** (the real Shield 11 airgap leg) and the Win11 host. Jim: "kicked windows rdp's ass."
+
+**The honest edge showed up exactly as predicted:** big rapid full-screen changes out-run the producer and
+the viewer gaps, then catches up when motion slows — transient bursts, buffer draining and refilling. Cranking
+the buffer UP made it worse (deeper buffer = longer queue = more in-flight decodes + more backlog). "Sticks
+hard, won't release without a refresh."
+
+---
+
+## Brick 5 freeze — ROOT CAUSE from a Wireshark capture (2026-12-16)
+
+Jim captured a stuck session (`cabinetshark.pcapng`, HP host ↔ VM `:8810`). Parsed it with a hand-rolled
+pcapng/TCP reader (no tshark/scapy in the sandbox). **The capture rules out the whole network/TCP story:**
+- **One healthy connection the entire time** (client port 51143, alive 9.3 s → end of capture, **no FIN, no
+  RST**). The lone `RST` at 18.57 s was on a *different, already-dead* connection (51141, client-closed at
+  9.3 s) — a red herring.
+- **The viewer's advertised TCP receive window never shrank** — steady ~130 KB (win-scale 8), never near
+  zero. So TCP back-pressure is NOT the mechanism; the browser's network stack kept reading fine.
+- **Signature of the stall:** server→client data arrives in bursts with multi-second gaps, then a **1.9 MB
+  catch-up flush on the same live connection**. That is an **unbounded application-level backlog**: under
+  heavy motion the producer out-produces the viewer's decode/paint; the slack is absorbed in the client
+  socket buffer **and the producer's unbounded `cl.q` deque**; latency grows without bound; nothing ever
+  **sheds** it. Only a manual refresh (new connection + fresh keyframe) discards the backlog and recovers.
+
+**Conclusion:** the fix is app-level flow control / drop-to-live on both ends, NOT anything network-level.
+(Browser Hardware Acceleration is a viewer-paint lever worth having ON, but it is not the root and won't cure
+the hard-stick by itself.)
+
+---
+
+## Brick 6 — the SELF-HEALING rev (2026-12-16)  ·  built, lint-clean, awaiting bench
+
+**Files:** `brick6_vm_hub.py` + `brick6_viewer.html`. Same capture+coalesce pipe; adds the flow control the
+pcap demanded. Drop-in replacement on `:8810`.
+
+**Producer (`brick6_vm_hub.py`):**
+- **Bounded per-client queue (`CAP_FRAMES=3`).** A client whose send queue backs up is **resynced to the
+  current whole frame with one keyframe** (drop-to-live) instead of accumulating deltas — so a slow viewer
+  gets whole-frame refreshes at its own pace (graceful MJPEG-like degradation), never a growing backlog.
+  Legal because every delta is a self-contained absolute region image, so dropping deltas + repainting via
+  keyframe leaves no stale pixels.
+- **Keyframe encoded only on demand** (join or resync), not every frame → removes a full-frame JPEG encode
+  per iteration under motion (real producer-CPU win; brick 5 encoded `last_full` every frame).
+- **Guarded capture loop** — one bad grab/encode can't kill the producer thread.
+
+**Viewer (`brick6_viewer.html`):**
+- **Drop-to-live:** if the play queue grows past `MAXQ=10` the viewer is behind → it ignores the buffer and
+  catches up to the newest frame instead of replaying history (`HARDQ=60` hard memory cap).
+- **Never freezes on a bad/slow image:** `img.onerror` marks a region done; a head frame whose images haven't
+  decoded within `DECODE_WAIT_MS=250` is drawn with what's ready and dropped — no infinite head-of-line block
+  (that unbounded `.every(complete && naturalWidth)` wait was the hard-stick in brick 4b/5's viewer).
+- **Watchdog:** no bytes for `STALL_MS=3000` → the stream is silently dead → `es.close()` + reopen (the manual
+  refresh, automated).
+- On-screen readout now shows queue depth, ms-since-last-draw, catch-up skips, and stream reopens, so the
+  self-healing is visible.
+
+Lint: `python3 -m py_compile brick6_vm_hub.py` OK; viewer `<script>` `node --check` OK. **Bench test pending**
+(Jim's VM). Expected: heavy motion still can't be shown at full fidelity on a GPU-less VM (that's the honest
+throughput edge), but it should now **degrade to a lower-fps live picture and self-recover** instead of
+freezing until a refresh.
