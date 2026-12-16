@@ -390,3 +390,35 @@ throughput edge), but it should now **degrade to a lower-fps live picture and se
 freezing until a refresh.
 
 **✅ PROVEN LIVE 2026-12-16** — deployed to the VM (Win10 behind Router 2 + the host): Jim: "working incredibly well, not a single stuck, almost seamless." The brick-5 hard-stick is gone; under heavy motion it drops to a lower-fps live picture (catch-up skips) instead of freezing. (Deploy gotcha that bit once: only `brick6_vm_hub.py` got curled the first time — the hub 404s `GET /` with "put brick6_viewer.html next to this script" until the viewer file is pulled into the same folder. Confirmed from the `error404.pcapng` capture.)
+
+---
+
+## Audio — PROVEN (2026-12-16)  ·  the cabinet now carries picture + sound
+
+**File:** `cabinet_audio.py` (+ a 🔊 Listen button added to `brick6_viewer.html`). An **isolated** service:
+own process, own port **:8811**, zero shared state with the video pipe (same wall as the family's Lookout
+audio). Captures the VM's system audio via **WASAPI loopback** (PyAudioWPatch) and streams raw PCM over a
+hand-rolled stdlib WebSocket to the viewer's Web Audio API (gapless, ~300 ms jitter buffer to roughly match
+the video buffer). 48 kHz / 16-bit / stereo ≈ **1.5 Mbps** — a rounding error next to the video.
+
+**Two bugs in the first cut, both caught from Wireshark, both now fixed:**
+1. **Capture stalled after ~3 s.** The pcap (`audio.pcapng`) showed server→client audio flowing fine for ~3 s
+   then stopping, while the **browser's TCP receive window stayed wide open the whole time** (~130 KB) — so
+   the browser was NOT the bottleneck; the **server stopped producing**. Cause: a **blocking `stream.read()`
+   on a WASAPI loopback stream stalls**. Fix: the **PyAudioWPatch callback API** (`stream_callback=`), which
+   is exactly what both sourced examples use (the ChronoMonochrome gist + `pawp_record_wasapi_loopback.py`) —
+   a blocking read on a loopback stream is the documented trap. The callback must return fast, so it only
+   fans PCM into per-client queues; it never touches a socket.
+2. **Synchronous `sendall` in the capture path.** A slow/stuck client could wedge the capture. Fix:
+   **decoupled per-client sender threads** with a 2 s socket send-timeout and a bounded drop-oldest queue —
+   a slow client drops audio (stale audio is useless) and is dropped on timeout; capture never blocks. This
+   is the family's proven Lookout-audio design (lock-free fan-out + stuck-listener drop).
+
+**Proven:** WS handshake + frame-header framing unit-tested against the RFC 6455 vector (accept hash + 7/16/64
+-bit length, incl. the 8192 B binary audio frame). Live on the VM → viewer: `smoothaudio.pcapng` shows steady
+~1.5 Mbps for the full 14.6 s, **no stall, no FIN/RST** (one tiny dip-and-bump the drop-oldest queue smoothed).
+Jim: *"flawless… you have destroyed the rdp experience."* The ~2 s startup wobble = the jitter buffer priming.
+
+**A/V sync** is rough-aligned (audio jitter buffer ~= the 300 ms video buffer); exact lip-sync is a tunable, not
+built. Audio DRM caveat mirrors the video one (protected-audio paths can be blocked from loopback; rare in the
+field use case).

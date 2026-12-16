@@ -94,6 +94,13 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET — AUDIO PROVEN (2026-12-16, live with Jim). The cabinet now carries picture + sound.**
+  `cabinet_audio.py` = isolated service (`:8811`, WASAPI loopback → stdlib WS → viewer 🔊 Listen → Web Audio).
+  First cut stalled after ~3 s (pcap: server stopped producing, browser window stayed open) — cause = a
+  **blocking `stream.read()` on a WASAPI loopback stream stalls**; fix = the **callback API** (both sourced
+  PyAudioWPatch examples use it) + **decoupled per-client senders that drop audio, never block capture**
+  (Lookout design). Live: steady ~1.5 Mbps, no stall. Jim: *"flawless… you have destroyed the rdp
+  experience."* WS framing unit-tested vs RFC 6455. Open doors: WebView2 viewer, brick 3b, brick 7 (input).
 - **MAGIC CABINET — BRICK 6 SELF-HEALING MIRROR PROVEN (2026-12-16, live with Jim).** Brick 5 froze on heavy
   motion ("sticks hard, needs refresh"). A Wireshark capture ruled out the network (one healthy connection,
   viewer TCP window never shrank) → root cause = **unbounded app-level backlog** (producer out-produces viewer,
