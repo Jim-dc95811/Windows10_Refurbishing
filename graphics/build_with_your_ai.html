@@ -319,7 +319,7 @@
     <li>A <b>plain switch</b> ties the edge router, the Win&nbsp;11 host, and the bridge router's WAN together
       on the host-side network.</li>
     <li>The <b>bridge router's WAN</b> gets <b>one static address</b> inside the host's range, with the
-      <b class="gold">gateway field left BLANK</b>. That single empty field is the entire isolation — the
+      <b class="gold">gateway field left BLANK</b> (or a <b class="gold">fictitious address that doesn't exist</b>, if the router won't take blank). That single dead field is the entire isolation — the
       bridge can reach the directly-wired network where the VMs live (so Remote Desktop works), but it has
       <b>no road to any other network, the internet included</b>.</li>
     <li>By the WAN-to-LAN rule (below), that one WAN choice makes the bridge <b>auto-move its own LAN to the
@@ -335,7 +335,7 @@
   <div class="box"><span class="k">⚠ A hardening add worth doing — the reset-proof second lock.</span> Set the
   <b>edge router to MAC-block the bridge router's hardware WAN address</b>. If someone ever factory-resets the
   bridge — which would wipe the blank-gateway trick and revert its WAN to DHCP — the edge router still refuses
-  it a road out. Two independent locks (the blank gateway <i>and</i> the MAC block); both must fail for the
+  it a road out. Two independent locks (the dead-end gateway <i>and</i> the MAC block); both must fail for the
   fleet to touch the internet. Block the <b>hardware</b> MAC, not a cloned one — a reset drops any clone.</div>
 
   <h3>The WAN-to-LAN rule — why the fleet addresses itself</h3>
@@ -404,7 +404,7 @@
   </ol>
   <div class="info"><span class="k">About the Win&nbsp;10's "gateway" — get this right.</span> In the Kit the
   Win&nbsp;10 box <b>does</b> have a gateway (the bridge router's LAN). The dead end is one hop further on — at
-  the <b>bridge's own WAN</b>, where the gateway is blank. A packet bound for the internet goes Win&nbsp;10 →
+  the <b>bridge's own WAN</b>, where the gateway is a dead end (blank, or a fictitious address nothing answers). A packet bound for the internet goes Win&nbsp;10 →
   bridge → and then has nowhere to go past the bridge's two wired subnets, so it <b>dies at the bridge</b>.
   (This is the current design. An older write-up may tell you to blank the gateway on each Win&nbsp;10 box's
   own network card — that's the superseded way; the Kit does it once at the bridge instead, so you never touch
@@ -450,7 +450,7 @@
       the internet — there's no road out past the bridge. The box reaches its VM and nothing else.</li>
   </ul>
   <p>For a wire-level proof (a single packet capture showing the fleet box reach its gateway but die at the
-  bridge's blank WAN, alongside the live Remote Desktop stream), see the <b>System Technical Reference</b> —
+  bridge's dead-end WAN — blank or fictitious gateway — alongside the live Remote Desktop stream), see the <b>System Technical Reference</b> —
   the shop-grade manual below.</p>
 
   <h3>The plain-words safety story — so you can reassure, not just instruct</h3>

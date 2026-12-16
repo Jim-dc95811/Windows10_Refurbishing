@@ -64,7 +64,7 @@
     <li><b class="navy">To anything else</b> &mdash; it hands the packet to its <b>default gateway</b>, the
         one road out. No gateway, no road.</li>
   </ul>
-  <p>Leave the gateway field <b class="navy">blank</b> and the router loses its road out. It can still reach
+  <p>Leave the gateway field <b class="navy">blank</b> — or, on firmware that won't accept blank, point it at a <b class="navy">fictitious address that doesn't exist on the subnet</b> — and the router loses its road out. It can still reach
   every host on the subnets it is directly connected to, but it has <b>no way to forward a packet to any
   other network &mdash; the internet included.</b></p>
   <p>That is the entire isolation, in one empty field. The Win&nbsp;10 fleet keeps a clean path to the
@@ -109,7 +109,7 @@
       <li>Read whatever range the <b class="navy">ISP / edge network</b> already hands your
           <b class="navy">Win&nbsp;11 host</b> &mdash; say, <code>192.168.x</code>.</li>
       <li>Give the bridge router's <b class="navy">WAN</b> a static address in <b>that same range</b>, with
-          the <b>gateway left blank</b>.</li>
+          the <b>gateway left blank</b> (or a fictitious, non-existent address if the router rejects blank).</li>
       <li>The router then automatically drops the <b class="g">Win&nbsp;10 fleet</b> onto the
           <b>opposite range</b> (<code>10.x</code>) &mdash; far apart, no overlap, nothing typed.</li>
     </ol>
@@ -120,7 +120,7 @@
 
   <div class="callout">
     <span class="k">The one setting:</span> a single static WAN IP, chosen to sit in the host's range, with
-    the gateway left blank. From that one field the fleet's network, its separation, and its internet
+    the gateway left blank (or set to a fictitious, non-existent address). From that one field the fleet's network, its separation, and its internet
     isolation all fall out automatically &mdash; the router simply doing what routers do.
   </div>
 

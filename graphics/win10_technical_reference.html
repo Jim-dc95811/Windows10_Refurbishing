@@ -320,10 +320,10 @@
   <div class="law"><span class="k">The one shared invariant</span>Both routes rest on the same trick — a
   machine with <b>no route to the internet</b> can't be reached from it. Repurpose achieves that by keeping
   the box <b>offline</b> — it runs its one job with no live network at all (and where it must serve a LAN, that
-  LAN sits behind a router whose WAN gateway is blank, exactly as below). Shield 11
+  LAN sits behind a router whose WAN gateway is a dead end, exactly as below). Shield 11
   achieves it with a <b>dead-end gateway on Router 2's WAN</b> (a static WAN address with the gateway field
-  left blank), walling the whole fleet behind that router off from the internet while the Win10 boxes stay
-  ordinary DHCP clients. The one airgap mechanism — a <b>blank gateway on a router's WAN, never on a PC's own
+  left blank — or, where the firmware rejects blank, a fictitious address that doesn't exist), walling the whole fleet behind that router off from the internet while the Win10 boxes stay
+  ordinary DHCP clients. The one airgap mechanism — a <b>dead-end gateway on a router's WAN, never on a PC's own
   NIC</b> — is enforced in the configuration, not trusted to a firewall rule. Past
   that single idea, the two routes diverge completely.</div>
 
@@ -575,8 +575,8 @@
   Microsoft-synchronized stream (video + audio + input), nothing to re-sync, nothing home-built.</p>
 
   <figure class="avoid">
-    <img class="shot" src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 network: internet to an edge router, a switch feeding the Windows 11 host and a second router whose WAN is static with a blank gateway, and the Windows 10 fleet on an auto-separated LAN behind Router 2 connecting back to the VMs by Remote Desktop.">
-    <figcaption>The Shield 11 kit end to end — all stock gear. The <b>base airgap is one setting</b> (Router 2's static WAN with a blank gateway, built in S·C); the <b>switch</b> and the <b>MAC-block</b> hardening shown here are added in S·D. The five segments below build it piece by piece.</figcaption>
+    <img class="shot" src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 network: internet to an edge router, a switch feeding the Windows 11 host and a second router whose WAN is static with a dead-end gateway, and the Windows 10 fleet on an auto-separated LAN behind Router 2 connecting back to the VMs by Remote Desktop.">
+    <figcaption>The Shield 11 kit end to end — all stock gear. The <b>base airgap is one setting</b> (Router 2's static WAN with a dead-end — blank or fictitious — gateway, built in S·C); the <b>switch</b> and the <b>MAC-block</b> hardening shown here are added in S·D. The five segments below build it piece by piece.</figcaption>
   </figure>
 
   <p class="part-intro" style="margin-top:12px">The five segments, in build order: <b>the avatar VM → the RDP
@@ -870,7 +870,7 @@
     <thead><tr><th style="width:170px">Case</th><th>Setting</th></tr></thead>
     <tbody>
       <tr><td><b>Solo appliance</b></td><td>No network at all — Ethernet unplugged, Wi-Fi off (or both adapters disabled in <code>ncpa.cpl</code>). Isolation is the absence of a connection; nothing is set on the box's NIC.</td></tr>
-      <tr><td><b>Kiosk that serves phones</b></td><td>Box and phones on a small router's LAN; the <b>router's WAN gateway left BLANK</b> — the same one-field airgap as Shield 11. The box is a plain client.</td></tr>
+      <tr><td><b>Kiosk that serves phones</b></td><td>Box and phones on a small router's LAN; the <b>router's WAN gateway left BLANK (or fictitious)</b> — the same one-field airgap as Shield 11. The box is a plain client.</td></tr>
       <tr><td><b>The box's own NIC</b></td><td>Left alone — plain DHCP, or off. <b>Never</b> a static IP with a blanked gateway on the box itself.</td></tr>
     </tbody>
   </table>
@@ -908,8 +908,8 @@
   <h3><span class="sn">App&nbsp;D</span>The laws — build discipline</h3>
   <ul>
     <li><b>Everything online happens before the freeze</b> (Repurpose). A frozen box can't fetch later.</li>
-    <li><b>The airgap is one blank gateway field — on a router's WAN, never on a PC's NIC.</b> Shield 11 blanks Router 2's WAN and leaves the fleet plain DHCP; a Repurpose box is simply offline, or behind a blank-WAN router. Never blank a Win10 box's own gateway.</li>
-    <li><b>Two independent locks on Shield 11</b> — config (blank gateway <b>on Router 2's WAN</b>) <i>and</i> the hardware-MAC block.</li>
+    <li><b>The airgap is one dead-end gateway field (blank, or a fictitious non-existent address) — on a router's WAN, never on a PC's NIC.</b> Shield 11 dead-ends Router 2's WAN gateway and leaves the fleet plain DHCP; a Repurpose box is simply offline, or behind a dead-end-WAN router. Never put a dead-end gateway on a Win10 box's own NIC.</li>
+    <li><b>Two independent locks on Shield 11</b> — config (dead-end gateway <b>on Router 2's WAN</b>) <i>and</i> the hardware-MAC block.</li>
     <li><b>4 vCPUs — never 2 or 6</b> on a Win11 host (observed on WHPX/NEM-mode hosts).</li>
     <li><b>Stock gear, nothing proprietary, offline-first</b> — the kit's whole appeal is ordinary hardware with
       one setting changed.</li>

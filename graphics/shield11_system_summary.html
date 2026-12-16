@@ -208,8 +208,7 @@
   <div class="dev">
     <h2 class="dev-h">The VM Bridge Router <span class="ip">· WAN = the one address you set; LAN = auto-assigned</span></h2>
     <p>The second router, and the <b class="navy">airgap</b>. You give its <b>WAN one static address that
-    sits inside the host's range</b>, with the <b class="gold">gateway field left BLANK</b> — that single
-    empty field is the entire isolation. The bridge can still reach its own directly-wired WAN subnet (where
+    sits inside the host's range</b>, with the <b class="gold">gateway field left BLANK</b> (or, if the firmware won't take blank — many NETGEAR models don't — a <b class="gold">fictitious address that doesn't exist on the subnet</b>) — that single dead field is the entire isolation. The bridge can still reach its own directly-wired WAN subnet (where
     the VMs live), so RDP works, but it has <b>no road to any other network, the internet included</b>. And
     by the WAN-to-LAN rule, that one WAN choice makes the router <b>auto-move its own LAN to the opposite
     range</b> and drop the whole Win&nbsp;10 fleet there — <b class="g">you never type the fleet's
