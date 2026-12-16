@@ -229,6 +229,7 @@
       <div class="row"><span class="c">S·C</span><span>The airgap (Router 2 WAN)</span></div>
       <div class="row"><span class="c">S·D</span><span>The hardening (switch + MAC)</span></div>
       <div class="row"><span class="c">S·E</span><span>Sizing &amp; the kit</span></div>
+      <div class="row"><span class="c">S·F</span><span>Tuning the host for speed</span></div>
       <div class="row"><span class="c">S·N</span><span>Shield 11 landmines</span></div>
     </div>
     <div class="grp">
@@ -576,11 +577,11 @@
 
   <figure class="avoid">
     <img class="shot" src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 network: internet to an edge router, a switch feeding the Windows 11 host and a second router whose WAN is static with a dead-end gateway, and the Windows 10 fleet on an auto-separated LAN behind Router 2 connecting back to the VMs by Remote Desktop.">
-    <figcaption>The Shield 11 kit end to end — all stock gear. The <b>base airgap is one setting</b> (Router 2's static WAN with a dead-end — blank or fictitious — gateway, built in S·C); the <b>switch</b> and the <b>MAC-block</b> hardening shown here are added in S·D. The five segments below build it piece by piece.</figcaption>
+    <figcaption>The Shield 11 kit end to end — all stock gear. The <b>base airgap is one setting</b> (Router 2's static WAN with a dead-end — blank or fictitious — gateway, built in S·C); the <b>switch</b> and the <b>MAC-block</b> hardening shown here are added in S·D. The six segments below build it piece by piece.</figcaption>
   </figure>
 
-  <p class="part-intro" style="margin-top:12px">The five segments, in build order: <b>the avatar VM → the RDP
-  seal → the airgap → the hardening → sizing &amp; the kit.</b> Each runs the four lanes.</p>
+  <p class="part-intro" style="margin-top:12px">The six segments, in build order: <b>the avatar VM → the RDP
+  seal → the airgap → the hardening → sizing &amp; the kit → tuning the host for speed.</b> Each runs the four lanes.</p>
 
   <!-- S·A -->
   <h3 class="pgtop"><span class="sn">S·A</span>The avatar VM</h3>
@@ -850,6 +851,60 @@
   <p>Several avatars run at once on one host, and Task Manager shows it isn't strained.</p>
   <figure class="avoid"><img class="shot" src="ref_img/vm_two_clones_running.png" alt="VirtualBox Manager with Taster VM and a linked clone both running"><figcaption>Two linked clones running at once on one host — each Bridged, its own address, one RDP seat.</figcaption></figure>
   <figure class="avoid"><img class="shot" src="ref_img/host_task_manager.png" alt="Task Manager showing light CPU and memory use"><figcaption>The host under that load — light CPU, headroom to spare.</figcaption></figure>
+
+  <!-- S·F -->
+  <h3 class="pgtop"><span class="sn">S·F</span>Tuning the host for speed</h3>
+  <p class="seg-sub">A handful of free settings on the host box — and the VM's acceleration — that keep every avatar snappy.</p>
+
+  <p class="lane t">Theory of Operation</p>
+  <p>S·A built the avatar and set its per-VM basics (4 CPUs, Bridged, never-sleep). This pass tunes the layer
+  <i>underneath</i> it: the Windows host the avatars actually run on, and VirtualBox's own hardware acceleration.
+  Two host habits quietly rob speed — the antivirus re-scans every write the avatars make to their virtual
+  disks, and the host's power plan can throttle or doze the whole box out from under a live fleet — and
+  VirtualBox leaves a couple of free acceleration switches off by default. None of it is risky or exotic; every
+  item below is a built-in setting, no hypervisor surgery.</p>
+
+  <p class="lane i">Install</p>
+  <p><b>On the Windows host:</b></p>
+  <ol>
+    <li><b>Keep antivirus off the virtual disks.</b> <b>Windows Security → Virus &amp; threat protection → Manage
+      settings → Exclusions → Add an exclusion → Folder</b>, and add the VirtualBox VMs folder (default
+      <code>C:\Users\&lt;you&gt;\VirtualBox VMs</code>). Otherwise Defender re-scans every write a busy avatar
+      makes to its virtual disk — a constant, invisible drag.
+      <figure class="avoid"><img class="shot" src="ref_img/host_defender_exclusion.png" alt="Windows Security Exclusions with the folder C:\Users\dc958\VirtualBox VMs added as a Folder exclusion"><figcaption>The host's AV told to leave the avatars' disks alone — <b>Exclusions → Folder → the VirtualBox VMs folder.</b></figcaption></figure></li>
+    <li><b>Full power, never sleep.</b> <b>Control Panel → Power Options</b>, select <b>High performance</b>; then
+      <b>Change plan settings → Put the computer to sleep → Never.</b> This is the <i>host box</i> (separate from
+      the guest's own never-sleep in S·A) — if the host dozes, it drops every live seat at once.
+      <figure class="avoid"><img class="shot" src="ref_img/host_power_plan.png" alt="Power Options with High performance selected"><figcaption>Host power plan set to <b>High performance.</b></figcaption></figure>
+      <figure class="avoid"><img class="shot" src="ref_img/host_sleep_never.png" alt="Edit Plan Settings with Put the computer to sleep set to Never"><figcaption>And the host set to <b>sleep: Never</b> — an avatar host must stay awake.</figcaption></figure></li>
+  </ol>
+  <p><b>On each VM</b> (VirtualBox → the VM → <b>Settings</b>, with the VM powered off):</p>
+  <ol start="3">
+    <li><b>System → Acceleration:</b> <b>Paravirtualization Interface = Hyper-V</b> and <b>Nested Paging on</b> —
+      the two free switches that let the guest's memory and paging run near the host's own speed.</li>
+    <li><b>Display → Graphics Controller = VBoxSVGA, Video Memory 128 MB</b>; <b>Storage controller = SATA</b>,
+      with the whole kit living on an <b>SSD</b>.</li>
+    <li><b>Install Guest Additions</b> once in the base image — the <code>VBoxGuestAdditions.iso</code> already
+      sits on the VM's optical drive, so just run it from inside the guest — and every linked clone inherits
+      smooth display, window-resizing and input.</li>
+  </ol>
+  <figure class="avoid"><img class="shot" src="ref_img/host_vbox_details_system.png" alt="VirtualBox Details for TasterVM2: System 5000 MB base memory, 4 processors, Acceleration Nested Paging and Hyper-V Paravirtualization; Display VBoxSVGA 128 MB; Storage SATA with Taster VM.vdi and VBoxGuestAdditions.iso; Network Bridged Adapter"><figcaption>The avatar's Details pane with the tuning in place — <b>4 processors</b>, <b>Acceleration: Nested Paging, Hyper-V Paravirtualization</b>, <b>Display VBoxSVGA 128 MB</b>, <b>SATA</b> storage with the Guest Additions ISO mounted, and the <b>Bridged</b> adapter from S·A.</figcaption></figure>
+
+  <p class="lane o">Post-Installation Optimization</p>
+  <p class="varies">Your equipment could vary — scale each VM's CPU and RAM to the host you sized in S·E, and keep the whole kit on an SSD.</p>
+  <ul>
+    <li><b>An SSD host disk is the single biggest felt difference</b> — virtual-disk I/O on a spinning drive is
+      the usual answer to "why is it slow."</li>
+    <li><b>Guest Additions goes in the base/golden image before you clone</b>, not into each clone after — linked
+      clones inherit it for free.</li>
+    <li><b>Don't over-hand CPUs</b> — leave the host a couple of cores. Over-subscribing slows everything; it does
+      not make one VM faster.</li>
+  </ul>
+
+  <p class="lane p">Proof of Operation</p>
+  <p>A running avatar's <b>Resource Use</b> tab shows the guest's CPU load low and its RAM within the allotment —
+  the tuned host carrying the seat with headroom to spare.</p>
+  <figure class="avoid"><img class="shot" src="ref_img/host_resource_use.png" alt="VirtualBox Resource Use tab for a running TasterVM2: CPU Guest Load 17 percent, RAM 2.72 GB used of 4.86 GB, light network and disk IO"><figcaption>The <b>Resource Use</b> tab on a running avatar — guest CPU load low, RAM well within its allotment, headroom everywhere.</figcaption></figure>
 
   <!-- S·N -->
   <h3 class="navybar pgtop"><span class="sn">S·N</span>Shield 11 landmines</h3>
