@@ -16,6 +16,7 @@ wire-format contract, every finding and number) → the brick files below.
 | 2 | `brick2_hub.py` + `brick2_viewer.html` | **real transport** (SSE) + per-tile PNG + **first measured bytes/sec** | `python3 brick2_hub.py` → open `http://localhost:8808/` in two tabs *(needs Pillow)* |
 | 3 | `brick3_capture_measure.py` + `brick3_scene_*.html` | **real screen capture** + **honest full-motion cost** | `python3 brick3_capture_measure.py` *(needs Pillow + Playwright chromium)* |
 | 4 | `brick4_capture_hub.py` | the **whole pipe end-to-end on real content** (brick-2 viewer reused verbatim) | `python3 brick4_capture_hub.py [url]` → open `http://localhost:8809/` *(needs Pillow + Playwright)* |
+| 4b | `brick4b_hybrid_hub.py` + `brick4b_viewer.html` | the **production-shaped pipe**: wire-format v2 (dirty **rectangles**) + connected-components **coalescing** + JPEG. Static page sent once, a video window = **1 region ~2 Mbps live** | `python3 brick4b_hybrid_hub.py [url]` → `http://localhost:8810/` *(needs Pillow + Playwright)* |
 
 `*_proof.png` = the headless proof screenshot for each brick.
 

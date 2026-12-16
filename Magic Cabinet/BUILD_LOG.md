@@ -290,3 +290,28 @@ The full triad:
 
 Everything a crew actually does is a rounding error on a gig LAN. The magic cabinet is cheap not just in
 theory but across the whole realistic range — measured, capture to paint.
+
+---
+
+## Brick 4b — DONE (2026-12-16)  ·  the production-shaped hybrid pipe, proven live
+
+**Files:** `brick4b_hybrid_hub.py` + `brick4b_viewer.html`. Builds the measured coalescing (brick 3c) into
+the live pipe and generalizes the wire format: **contract v2 = dirty RECTANGLES, not fixed tiles.** The
+producer hash-detects dirty tiles, **coalesces them with connected-components** into dirty regions, encodes
+**one JPEG per region**, and sends `{x,y,w,h,jpeg}`; the viewer `drawImage`s each region at its (x,y) from
+behind the buffer. Run `python3 brick4b_hybrid_hub.py [url]`, open `http://localhost:8810/`. Proof:
+`brick4b_proof.png`.
+
+**Proven (headless harness, 2 viewers, all 6 checks PASS) on the video-in-a-window scene:**
+- **Coalescing works live: 1 region per frame** — the connected-components correctly found the single
+  moving video window as one region (not 170 tiles). Static page = sent once as a keyframe, then nothing.
+- **~2 Mbps/viewer live** (9 fps capture; the real-world operating point), two viewers in sync behind the
+  buffer, full screen reconstructed (static text + the live window).
+- **Wire format v2 generalizes brick 1 cleanly:** `{col,row}` tiles → `{x,y,w,h}` regions; the viewer's
+  `drawImage(img, x, y)` handles any rect. This is the shape **DDA hands you natively**, so the coalescer +
+  rect-viewer **carry straight to the real OS-capture producer (brick 3b)** — only the hash dirty-detector
+  gets replaced by DDA's dirty-rects.
+
+**This is the production-shaped reference for brick 5** — not the naive per-tile demo. Static content free,
+a moving window streamed as one region, fan-out to N viewers, deep buffer, all on the frozen-but-generalized
+contract.
