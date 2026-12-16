@@ -388,3 +388,5 @@ Lint: `python3 -m py_compile brick6_vm_hub.py` OK; viewer `<script>` `node --che
 (Jim's VM). Expected: heavy motion still can't be shown at full fidelity on a GPU-less VM (that's the honest
 throughput edge), but it should now **degrade to a lower-fps live picture and self-recover** instead of
 freezing until a refresh.
+
+**✅ PROVEN LIVE 2026-12-16** — deployed to the VM (Win10 behind Router 2 + the host): Jim: "working incredibly well, not a single stuck, almost seamless." The brick-5 hard-stick is gone; under heavy motion it drops to a lower-fps live picture (catch-up skips) instead of freezing. (Deploy gotcha that bit once: only `brick6_vm_hub.py` got curled the first time — the hub 404s `GET /` with "put brick6_viewer.html next to this script" until the viewer file is pulled into the same folder. Confirmed from the `error404.pcapng` capture.)

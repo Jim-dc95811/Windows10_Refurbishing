@@ -94,6 +94,17 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET — BRICK 6 SELF-HEALING MIRROR PROVEN (2026-12-16, live with Jim).** Brick 5 froze on heavy
+  motion ("sticks hard, needs refresh"). A Wireshark capture ruled out the network (one healthy connection,
+  viewer TCP window never shrank) → root cause = **unbounded app-level backlog** (producer out-produces viewer,
+  nothing sheds the pile). Fix (`brick6_vm_hub.py` + `brick6_viewer.html`): producer **bounds each client's
+  queue + resyncs a slow viewer with a keyframe** (drop-to-live, keyframe on demand); viewer **catches up to
+  live, drops a wedged frame instead of head-of-line-freezing, auto-reopens a dead stream**. Live on Win10
+  behind Router 2 + host: *"not a single stuck, almost seamless."* Honest: under heavy bursts it drops to a
+  lower-fps **live** picture (skips), not full fidelity. **Naming fix: this rev is "brick 6"; the input
+  back-channel is now "brick 7."** Open/optional: audio (WASAPI→Web Audio), the owned WebView2 viewer, brick 3b
+  (DDA dirty-rects = CPU win + full-motion fidelity lever), tune CAP_FRAMES/MAXQ. pcap root-cause + brick 6 in
+  `Magic Cabinet/BUILD_LOG.md`.
 - **MAGIC CABINET — BRICK 5 CAPTURE PROVEN ON THE REAL VM (2026-12-16, live with Jim).** The one genuine
   hardware unknown — does DXGI Desktop Duplication bind a *virtual* VirtualBox display — is now **YES**:
   `dxcam.create()` + `grab()` → a real non-black 1280×720 frame on `TasterVM2` (the scary traceback was just a

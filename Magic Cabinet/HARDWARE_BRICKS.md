@@ -135,7 +135,9 @@ code path, driven by the size/shape of the dirty region DDA reports.
 
 ---
 
-## Brick 6 (later) — the input back-channel: replacing RDP
+## Brick 7 (later) — the input back-channel: replacing RDP
+
+*(Renamed from "brick 6": the self-healing mirror rev took the name brick 6 — `brick6_vm_hub.py` + `brick6_viewer.html`, proven 2026-12-16. The input back-channel is brick 7.)*
 
 Today RDP is the control-plane crutch beside the mirror. To eventually **ditch RDP**, the viewer sends
 input back to the VM window:
