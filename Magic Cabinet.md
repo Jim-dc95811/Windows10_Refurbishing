@@ -145,10 +145,15 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
 
 ## Status
 
-- **The SOFTWARE PIPE IS PROVEN end to end (bricks 1–4, 2026-12-16).** Build + journal in
+- **The SOFTWARE PIPE IS PROVEN end to end (bricks 1–4, plus brick 4b, 2026-12-16).** Build + journal in
   **`Magic Cabinet/`** (see `Magic Cabinet/BUILD_LOG.md` and `README.md`). Capture → tile → dirty-detect →
   SSE transport → buffered paint → N viewers, all proven on real captured content, with the wire-format
-  contract frozen in brick 1 and reused unchanged all the way to brick 4.
+  contract frozen in brick 1 and reused unchanged all the way to brick 4. **Brick 4b** then shipped the
+  production-shaped version: wire-format v2 (dirty **rectangles**, not fixed tiles) + connected-components
+  **coalescing** + JPEG, proven live on the video-in-a-window scene (1 region/frame, ~2 Mbps live).
+- **Research & sources (all documented):** prior art above (RBI / RemoteFX mixed-mode / video-walls / the
+  deep-buffer-is-ours) with links; the hardware, audio and DRM research in `Magic Cabinet/HARDWARE_BRICKS.md`
+  (DXcam/DDA, WASAPI loopback, the DRM-blackout caveat); the measured findings in `Magic Cabinet/BUILD_LOG.md`.
 - **The real-world number:** a **video playing in a window on a static screen = ~5 Mbps (0.5% of a gig
   LAN)** coalesced — the honest operating cost of what a crew actually does (only the window ships; the
   static page sends nothing). Static screen = 0; full-screen worst-case motion = 35 Mbps coalesced. The
@@ -161,9 +166,10 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
   universal + own-both-ends, and the **free LAN makes even the naive number free** (24% vs 0.8%) — the
   "own both ends / threw out the walls" thesis, now a number. **The hybrid rule:** tile the static screen,
   coalesce a moving region (= RDP's mixed-mode, measured).
-- **Remaining = hardware, not design-risk:** brick 3b (fast real OS capture via **DXGI Desktop
-  Duplication**, for true 30–60 fps) and brick 5 (producer on a disposable Win11 VM, viewer = the owned
-  **WebView2** window, riding the Shield 11 airgap, measured over the real LAN).
+- **Remaining = hardware, not design-risk** (full sourced spec in `Magic Cabinet/HARDWARE_BRICKS.md`):
+  brick 3b (fast real OS capture via **DXGI Desktop Duplication**, for true 30–60 fps), brick 5 (producer on
+  a disposable Win11 VM, viewer = the owned **WebView2** window, riding the Shield 11 airgap, measured over
+  the real LAN), and brick 6 (an input back-channel to eventually replace the RDP crutch).
 - The fork is settled: dumb-and-universal; RDP kept as a crutch beside the mirror; remux on the shelf.
 - Relationship to the repo: this doc is the **vision/framework**; `Magic Cabinet/` is the build;
   `Video Forwarding.md` is the narrow remux optimization held in reserve.
