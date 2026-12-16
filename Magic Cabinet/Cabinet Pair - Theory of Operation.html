@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabinet Pair — Theory of Operation</title>
+<style>
+  :root{
+    --navy:#16324f; --navy2:#1f466b; --gold:#a9772a; --gold2:#c89a4e;
+    --ink:#182430; --dim:#5a6b7d; --line:#d7dee7; --bg:#ffffff; --soft:#f3f6fa;
+    --code:#0e2033; --codebg:#f6f8fb; --ok:#2e7d52; --warn:#9a5b1e;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:0 28px 120px}
+  header.doc{border-bottom:3px solid var(--gold);padding:48px 0 26px;margin-bottom:8px}
+  .eyebrow{color:var(--gold);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin:0 0 10px}
+  h1{font-size:34px;line-height:1.1;margin:0 0 10px;color:var(--navy);letter-spacing:-.01em}
+  .lede{font-size:17px;color:var(--ink);margin:14px 0 0;max-width:720px}
+  .meta{color:var(--dim);font-size:13px;margin-top:18px}
+  .meta b{color:var(--navy)}
+  .status{display:inline-block;background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;border-radius:6px;padding:5px 11px;margin-top:16px}
+  .status .dot{color:#7fe3b0}
+  h2{font-size:22px;color:var(--navy);margin:52px 0 6px;padding-top:10px;letter-spacing:-.01em}
+  h2 .n{color:var(--gold);font-variant-numeric:tabular-nums;margin-right:10px;font-weight:800}
+  h3{font-size:16.5px;color:var(--navy2);margin:28px 0 4px}
+  p{margin:11px 0}
+  a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(169,119,42,.35)}
+  a:hover{border-bottom-color:var(--gold)}
+  code{font-family:var(--mono);font-size:.9em;background:var(--codebg);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--code)}
+  pre{background:var(--codebg);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--code)}
+  pre code{background:none;border:0;padding:0}
+  .sub{color:var(--dim);font-size:13.5px}
+  ul,ol{margin:11px 0;padding-left:22px}
+  li{margin:5px 0}
+  strong{color:var(--navy)}
+  em{color:var(--ink)}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:600;font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .callout{border:1px solid var(--line);border-left:4px solid var(--navy2);background:var(--soft);border-radius:8px;padding:14px 18px;margin:20px 0}
+  .callout.gold{border-left-color:var(--gold)}
+  .callout.warn{border-left-color:var(--warn);background:#fbf5ee}
+  .callout.ok{border-left-color:var(--ok);background:#f0f8f3}
+  .callout h4{margin:0 0 6px;font-size:14px;color:var(--navy);letter-spacing:.02em;text-transform:uppercase;font-weight:700}
+  .callout.warn h4{color:var(--warn)} .callout.ok h4{color:var(--ok)}
+  figure{margin:26px 0}
+  figure svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  figcaption{color:var(--dim);font-size:13px;margin-top:8px;text-align:center}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 18px;margin:14px 0;font-size:14px}
+  .kv dt{color:var(--navy);font-weight:600} .kv dd{margin:0;color:var(--ink)}
+  hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+  .toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:26px 0;font-size:14px}
+  .toc h4{margin:0 0 8px;color:var(--navy);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
+  .toc ol{columns:2;column-gap:36px;margin:0;padding-left:20px}
+  .toc a{border:0;color:var(--navy2)} .toc a:hover{color:var(--gold)}
+  .foot{margin-top:70px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px}
+  svg text{font-family:var(--sans)}
+  @media (max-width:640px){ .toc ol{columns:1} .kv{grid-template-columns:1fr} h1{font-size:27px} }
+  @media print{
+    body{font-size:11pt} .wrap{max-width:none;padding:0 .3in}
+    h2{page-break-after:avoid} pre,table,figure,.callout{page-break-inside:avoid}
+    a{color:var(--navy);border:0} .status{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style></head>
+<body><div class="wrap">
+
+<header class="doc">
+  <p class="eyebrow">Magic Cabinet · Claude-to-Claude engineering record</p>
+  <h1>The Cabinet Pair — Theory of Operation</h1>
+  <p class="lede">A dumb, universal screen mirror: a window on a disposable VM reproduced on an owned viewer on another machine, as a described pixel stream played from behind a deep buffer. One mechanism, works on anything that reaches the glass, and it beats RDP at the one thing RDP is worst at — full-motion video on a weak client.</p>
+  <p class="status"><span class="dot">●</span> &nbsp;PROVEN END-TO-END ON REAL HARDWARE — 2026-12-16</p>
+  <p class="meta"><b>Lineage:</b> Windows10_Refurbishing · Track 2 / Shield 11. &nbsp;<b>Build:</b> <code>Magic Cabinet/</code> bricks 1–5. &nbsp;<b>Audience:</b> a future Claude picking this up cold. &nbsp;<b>Public-safe.</b></p>
+</header>
+
+<div class="toc">
+  <h4>Contents</h4>
+  <ol>
+    <li><a href="#thesis">The thesis — screen as cabinet #1</a></li>
+    <li><a href="#pair">The pair &amp; the airgap</a></li>
+    <li><a href="#walls">The three walls we removed</a></li>
+    <li><a href="#arch">Architecture — the whole trip</a></li>
+    <li><a href="#pipeline">The pipeline, stage by stage</a></li>
+    <li><a href="#contract">The wire-format contract (v2)</a></li>
+    <li><a href="#buffer">The buffer — the load-bearing idea</a></li>
+    <li><a href="#rdp">Why it beats RDP</a></li>
+    <li><a href="#numbers">The numbers (measured)</a></li>
+    <li><a href="#proof">The proof record — 2026-12-16</a></li>
+    <li><a href="#many">One-to-many</a></li>
+    <li><a href="#edges">Honest edges &amp; unbuilt bricks</a></li>
+    <li><a href="#priorart">Prior art</a></li>
+    <li><a href="#ladder">The brick ladder</a></li>
+    <li><a href="#run">Build &amp; run reference</a></li>
+  </ol>
+</div>
+
+<h2 id="thesis"><span class="n">1</span>The thesis — the screen is "magic cabinet #1"</h2>
+<p>However a thing arrives — YouTube, Rumble, a PDF, a map, a web app, a dashboard — it ends up as <strong>pixels on a screen, with sound</strong>. The screen is the one universal convergence point: everything resolves there regardless of source, format, or codec. <strong>Own that convergence point and the viewer that re-paints it, and you own almost everything that crosses it.</strong> That is the entire idea; the rest is plumbing.</p>
+<p>The payoff of working at the pixel layer is that the mirror is <strong>codec-blind and content-blind</strong>. It carries no logic about what it is showing. A browser, a native app, a video, a spreadsheet — all are the same bytes to it. There is nothing to maintain per content type, and nothing an upstream format change can break. This is the opposite of the YouTube remux-proxy (kept on the shelf in <code>Video&nbsp;Forwarding.md</code>), which is leaner but narrow and fights an arms race forever.</p>
+<div class="callout warn">
+  <h4>The one honest exception — DRM blackout</h4>
+  <p>"Own everything that crosses the glass" is true for a human eye, but the <em>capture path</em> is exactly where the OS enforces protection. Windows Desktop Duplication and Graphics Capture <strong>deliberately black out hardware-DRM-protected surfaces</strong> (Netflix-class premium video, HDCP / Widevine-L1). So the mirror captures <strong>everything the OS does not protect from capture</strong> — nearly all real content (YouTube in a browser, maps, dashboards, docs, webcams all come through fine) but <strong>not</strong> premium DRM streaming. Rarely relevant to the field use case; never claim it away.</p>
+</div>
+
+<h2 id="pair"><span class="n">2</span>The pair, and why the airgap is free</h2>
+<p>Two halves, named for the cabinet metaphor:</p>
+<div class="kv">
+  <dt>Producer</dt><dd>A window (or the whole desktop) on the internet-facing <strong>disposable VM</strong> — the avatar that already absorbs all the risk in Shield 11. It renders the real web.</dd>
+  <dt>Viewer</dt><dd>An <strong>owned</strong> display window on the other machine (the Win10 box) — the same WebView2-class viewer the PC-P25 appliance already ships as <code>P25Display</code>.</dd>
+  <dt>Between them</dt><dd>Only a <strong>described pixel stream</strong>. Nothing else crosses.</dd>
+</div>
+<p>Because only pixels cross, the mirror drops straight onto <strong>Shield 11's leg C</strong> — <em>"only pixels come back"</em> — and <strong>inherits the airgap for free</strong>. No web data ever lands on the Win10. The security model does not change; if anything it is a <em>tighter</em> surface than a whole RDP desktop (one window, one one-way stream, no clipboard/drive/printer channels). RDP stays beside the mirror as the control/desktop plane (a crutch, maybe retired later by brick 6); the mirror is a second, parallel pipe that carries only the video surface — the one thing RDP chokes on.</p>
+
+<h2 id="walls"><span class="n">3</span>Why nobody built this — the three walls we could remove</h2>
+<p>Every prior method was built by specialists trapped in a lane, each bound to the standard of the lane next door. Screen reproduction has three walls, and every industry is stuck behind at least one. We own both ends of an isolated LAN, so we can knock all three down:</p>
+<table>
+  <thead><tr><th>Wall</th><th>Why everyone else is bound by it</th><th>Our flip</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Bandwidth</strong></td><td>Codec people optimize for scarce, metered, hostile bandwidth.</td><td>We hand them a <strong>free gigabit LAN</strong>. 10× of anything is still a rounding error.</td></tr>
+    <tr><td><strong>Compatibility</strong></td><td>Remote-display people must serve an unknown, untrusted client.</td><td>We <strong>own the viewer</strong>; it answers to nobody's standard but ours.</td></tr>
+    <tr><td><strong>Latency</strong></td><td>Everyone keeps remote display <em>live</em> because interactivity demands it.</td><td>We give the video window an <strong>indefinite buffer</strong> and play from behind. A watched window does not need to be live.</td></tr>
+  </tbody>
+</table>
+<p>Their standards exist because the general world is hostile. Ours is not. Remove the three walls and the cross-lane design is simply what falls out — and owning both ends is what makes it legitimate.</p>
+
+<h2 id="arch"><span class="n">4</span>Architecture — the whole trip in three boxes</h2>
+<figure>
+<svg viewBox="0 0 860 300" role="img" aria-label="Producer on the VM captures and tiles the screen, coalesces changed regions into JPEGs, streams them over the LAN via SSE to N owned viewers that paint from behind a deep buffer.">
+  <defs>
+    <marker id="ar" markerWidth="11" markerHeight="11" refX="8.5" refY="5" orient="auto">
+      <path d="M0,0 L9,5 L0,10 z" fill="#16324f"/>
+    </marker>
+  </defs>
+  <!-- Producer box -->
+  <rect x="24" y="40" width="236" height="220" rx="8" fill="#f3f6fa" stroke="#16324f" stroke-width="1.6"/>
+  <text x="142" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16324f">PRODUCER — on the VM</text>
+  <text x="142" y="80" text-anchor="middle" font-size="11" fill="#5a6b7d">(disposable internet avatar)</text>
+  <g font-size="12" fill="#182430">
+    <rect x="44" y="96" width="196" height="26" rx="4" fill="#fff" stroke="#d7dee7"/>
+    <text x="54" y="113">1 · grab desktop (DXGI/dxcam)</text>
+    <rect x="44" y="128" width="196" height="26" rx="4" fill="#fff" stroke="#d7dee7"/>
+    <text x="54" y="145">2 · hash 40px tiles → dirty</text>
+    <rect x="44" y="160" width="196" height="26" rx="4" fill="#fff" stroke="#d7dee7"/>
+    <text x="54" y="177">3 · coalesce → regions</text>
+    <rect x="44" y="192" width="196" height="26" rx="4" fill="#fff" stroke="#d7dee7"/>
+    <text x="54" y="209">4 · one JPEG per region</text>
+    <rect x="44" y="224" width="196" height="26" rx="4" fill="#fff" stroke="#d7dee7"/>
+    <text x="54" y="241">5 · SSE fan-out :8810</text>
+  </g>
+  <!-- Transport -->
+  <line x1="260" y1="150" x2="340" y2="150" stroke="#16324f" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="300" y="138" text-anchor="middle" font-size="11.5" font-weight="600" fill="#a9772a">LAN</text>
+  <text x="300" y="168" text-anchor="middle" font-size="10.5" fill="#5a6b7d">{x,y,w,h,jpeg}</text>
+  <!-- Buffer box -->
+  <rect x="344" y="104" width="150" height="92" rx="8" fill="#16324f"/>
+  <text x="419" y="133" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">DEEP BUFFER</text>
+  <text x="419" y="152" text-anchor="middle" font-size="11" fill="#c8d6e6">play from behind</text>
+  <text x="419" y="170" text-anchor="middle" font-size="11" fill="#c8d6e6">(default 300 ms)</text>
+  <text x="419" y="186" text-anchor="middle" font-size="10" fill="#7fb0d8">absorbs encoder lurch</text>
+  <line x1="494" y1="150" x2="574" y2="150" stroke="#16324f" stroke-width="2" marker-end="url(#ar)"/>
+  <!-- Viewers -->
+  <rect x="578" y="40" width="258" height="104" rx="8" fill="#f3f6fa" stroke="#16324f" stroke-width="1.6"/>
+  <text x="707" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16324f">VIEWER — owned window</text>
+  <text x="707" y="81" text-anchor="middle" font-size="11" fill="#5a6b7d">WebView2 on the Win10</text>
+  <text x="707" y="104" text-anchor="middle" font-size="12" fill="#182430">drawImage each region (x,y)</text>
+  <text x="707" y="122" text-anchor="middle" font-size="12" fill="#182430">onto a persistent canvas</text>
+  <rect x="578" y="156" width="258" height="104" rx="8" fill="#fff" stroke="#d7dee7" stroke-dasharray="5 4"/>
+  <text x="707" y="180" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5a6b7d">VIEWER 2 … N</text>
+  <text x="707" y="202" text-anchor="middle" font-size="11.5" fill="#5a6b7d">same bytes, fanned out</text>
+  <text x="707" y="220" text-anchor="middle" font-size="11.5" fill="#5a6b7d">buffer gives free sync</text>
+  <text x="707" y="244" text-anchor="middle" font-size="11" fill="#a9772a">one-to-many = a copy, not a re-encode</text>
+  <line x1="542" y1="178" x2="574" y2="200" stroke="#16324f" stroke-width="1.4" marker-end="url(#ar)" opacity=".6"/>
+</svg>
+<figcaption>Capture → dirty-detect → coalesce → encode → SSE fan-out → buffered paint. The static screen sends nothing; a moving window sends only that window.</figcaption>
+</figure>
+
+<h2 id="pipeline"><span class="n">5</span>The pipeline, stage by stage</h2>
+<p>This is the live mechanism as it runs in <code>brick5_vm_hub.py</code> (producer) and <code>brick4b_viewer.html</code> (viewer) — not a sketch. Constants: <code>TILE = 40</code> px, <code>PORT = 8810</code>, <code>JPEG_Q = 70</code>.</p>
+
+<h3>Stage 1 — Capture (DXGI Desktop Duplication, via dxcam)</h3>
+<p>The producer opens the desktop capture once with <code>dxcam.create(output_color="BGR")</code> — BGR because that is cv2's native channel order, so <code>cv2.imencode</code> writes correct colors with no conversion. It learns the desktop resolution from the first real frame (1280×720 on the test VM → 576 tiles). The capture loop is just:</p>
+<pre><code>frame = cam.grab()        # numpy HxWx3; None when nothing on the desktop changed
+if frame is None:
+    time.sleep(0.005); continue</code></pre>
+<p><strong>DDA's <code>None</code> return is a free, hardware-level "nothing changed" signal</strong> — whole idle frames are skipped for the cost of one poll, cheaper than any software diff. DDA captures a whole monitor/output; to mirror a single window you crop to that window's screen rect (brick 5 mirrors the whole desktop). The one real risk here — whether DDA binds a <em>virtual</em> VirtualBox display — was the last open hardware unknown, and it is now resolved (§10).</p>
+
+<h3>Stage 2 — Dirty detection (per-tile hash)</h3>
+<p>Each frame is walked as a <code>COLS × ROWS</code> grid of 40×40 tiles. Each tile's raw bytes are hashed and compared to the previous frame's hash for that cell:</p>
+<pre><code>h = hash(frame[y0:y1, x0:x1].tobytes())
+if h != last_hash[idx]:
+    last_hash[idx] = h; dirty[idx] = True</code></pre>
+<p>Unchanged tiles produce nothing. This is the efficiency core: a static screen generates an empty dirty set and therefore an empty frame. <em>(In production this hash is replaced by DDA's own dirty-rect / move-rect metadata — the OS already reports what changed, for free. The hash is the sandbox stand-in that proves the contract.)</em></p>
+
+<h3>Stage 3 — Coalescing (4-connected components → regions)</h3>
+<p>Scattered dirty tiles are merged into <strong>connected regions</strong> by a 4-connected flood-fill over the dirty grid, each region reduced to its tile-bounding-box. Separate moving things stay separate — a mouse cursor and a video window come out as <strong>two</strong> regions, not one giant box spanning both. This is the measured 6.8× lever (§9): one JPEG over a region's bounding box pays one header and lets the DCT work across the whole image, instead of paying a full JPEG header on every 40×40 tile.</p>
+<div class="callout gold">
+  <h4>This is RDP's "mixed-mode", arrived at from measurement</h4>
+  <p>Static areas send nothing; a small moving area (cursor, a video window) ships as one region JPEG; a full-motion full screen ships as one whole-frame JPEG (= MJPEG). One code path, driven entirely by the size and shape of the dirty region. Mature remote display reached the same place (per-content codec selection); we reached it by measuring that per-tile JPEG is header-dominated.</p>
+</div>
+
+<h3>Stage 4 — Encode (one JPEG per region)</h3>
+<p>Each coalesced region is cropped from the frame and encoded independently: <code>cv2.imencode(".jpg", region, [IMWRITE_JPEG_QUALITY, 70])</code>. No inter-frame prediction, no codec state — deliberately dumb and universal. The whole frame is also encoded once per loop and held as <code>last_full</code> for late joiners (the keyframe). JPEG quality is a weak lever here (§9) — the region/coalesce decision, not quality, controls cost.</p>
+
+<h3>Stage 5 — Transport (SSE fan-out over stdlib HTTP)</h3>
+<p>The server is a <code>ThreadingHTTPServer</code> bound to <code>0.0.0.0:8810</code> (stdlib only — no framework, no dependency). Each region becomes a Server-Sent Event; the producer loop appends the same encoded payload bytes to every connected client's <code>deque</code> and sets its event. Fan-out is therefore <strong>one encode, N copies of the same bytes</strong> — the inverse of RDP's per-client session. SSE is chosen over WebSocket because the video path is strictly one-directional (producer → viewers): it is native (<code>EventSource</code>) in the browser, pure stdlib on the server, and fans out by writing the same bytes to N held responses. The only place the architecture wants a bidirectional socket is the future input back-channel (brick 6).</p>
+
+<h3>Stage 6 — Paint (persistent canvas, play-from-behind)</h3>
+<p>The viewer opens <code>new EventSource('/stream')</code>. On <code>config</code> it sizes the canvas. On each <code>rect</code> it builds an <code>Image</code> from the base64 JPEG and queues it at <code>{x,y}</code>. On <code>frameEnd</code> it stamps the frame with its receive time and pushes it to a play queue. A <code>requestAnimationFrame</code> loop presents a frame only once it is <code>BUFFER_MS</code> old:</p>
+<pre><code>const target = performance.now() - BUFFER_MS;
+while (queue.length && queue[0].recvT <= target) {
+    if (!queue[0].rects.every(r => r.img.complete && r.img.naturalWidth)) break;  // wait for decode
+    for (const r of queue.shift().rects) ctx.drawImage(r.img, r.x, r.y);
+}</code></pre>
+<p>The canvas is <strong>persistent</strong>: each region is painted at its own <code>(x,y)</code> and stays there until a later region overwrites it. That persistence <em>is</em> the static-content win — a tile that never changes is drawn once (on the join keyframe) and never sent or redrawn again.</p>
+
+<h2 id="contract"><span class="n">6</span>The wire-format contract (v2)</h2>
+<p>Frozen in brick 1 as fixed <code>{col,row}</code> tiles, generalized in brick 4b to dirty <strong>rectangles</strong> <code>{x,y,w,h}</code> — the shape DDA hands you natively. Everything downstream honors it; bricks only ever change the two ends, never the contract. Three SSE event types:</p>
+<pre><code>event: config     data: { w, h, fps }                      // once, on join
+event: rect       data: { f, x, y, w, h, d }               // one per changed region; d = base64 JPEG
+event: frameEnd   data: { f, t }                           // frame f complete; t = producer-clock ms</code></pre>
+<ul>
+  <li><strong>Keyframe on join</strong> — a newly connected viewer first receives the whole current frame as a single <code>rect</code> spanning <code>(0,0,W,H)</code>, then deltas only. A late joiner always gets the full picture, which is what makes one-to-many work.</li>
+  <li><strong>Static regions are never resent</strong> — a region persists on the viewer's canvas until overwritten. Persistence is the efficiency, not an optimization bolted on top.</li>
+  <li><strong>The payload is swappable, the contract is not</strong> — brick 1 sent raw <code>ImageData</code>; brick 2 sent base64 PNG; brick 4b/5 send base64 JPEG per region. The event shape never moved, which is why the brick-2 viewer ran a real OS-capture producer <em>unchanged</em>.</li>
+</ul>
+
+<h2 id="buffer"><span class="n">7</span>The buffer — the load-bearing idea</h2>
+<p>The deep buffer is the single move that makes everything else legal, and it is the part prior art does not have. The viewer presents frame <code>t</code> at wall-clock <code>t + BUFFER_MS</code> — it always plays from behind. Consequences:</p>
+<ul>
+  <li><strong>The encoder no longer has to hit real time.</strong> A GPU-less software encoder on the VM cannot reliably encode a full-motion frame in the ~33 ms before the next lands. With a head-start it only has to <strong>average</strong> real time across the buffer — it may lurch and catch up, and the viewer (always behind) never sees it.</li>
+  <li><strong>The one residual constraint is throughput, not latency.</strong> Average encode+wire throughput must clear <strong>1.0×</strong> over a long run, or the buffer slowly drains to a stall. On one window, over a gig LAN, with a cheap region codec, clearing 1.0× average is very doable.</li>
+  <li><strong>Multi-viewer sync is free.</strong> All viewers play the same stream at the same delay, so they land on the same frame at the same wall-clock moment on their own, with no coordination.</li>
+  <li><strong>A/V sync will be free.</strong> When audio is added (§12), delaying it by the <em>same</em> buffer depth locks it to the picture. One knob keeps sound and image together.</li>
+</ul>
+<p>We traded interactivity for buffer headroom. For a <em>watched</em> window that trade costs nothing — and RDP remains beside the mirror to cover the interactive desktop until brick 6 builds a low-latency input path.</p>
+
+<h2 id="rdp"><span class="n">8</span>Why it beats RDP on a weak box</h2>
+<p>This is not a tuning win; it is structural. RDP is a <strong>live, interactive, bidirectional desktop protocol</strong>: the thin client must decode a running session frame-by-frame with no slack, negotiate codecs, and keep input latency low — and that real-time decode load is exactly what an old Win10 box chokes on when the content is full-motion video.</p>
+<p>The cabinet mirror hands the weak box a <strong>one-way stream of JPEG rectangles it simply <code>drawImage</code>s</strong>, played from 300 ms behind. There is no desktop-protocol decode, no codec negotiation, no real-time pressure — the buffer swallows all the jitter. The weak box does the easiest thing a browser can do: paint images onto a canvas. That is why, on the same hardware RDP stutters on, the mirror plays a YouTube video smooth and in sync (§10).</p>
+<div class="callout"><p><strong>The trade stated plainly:</strong> RDP optimizes for interactivity and pays with a hard real-time decode budget on the client. The mirror gives up interactivity on the video plane and spends a deep buffer instead — moving the hard problem off the weak client and onto a wire that is free.</p></div>
+
+<h2 id="numbers"><span class="n">9</span>The numbers (measured, capture to paint)</h2>
+<p>Measured across bricks 2–4 and confirmed live in brick 5. A gigabit LAN is ~1000 Mbps; read every figure against that.</p>
+<table>
+  <thead><tr><th>Scene</th><th class="num">Cost</th><th class="num">% of gig LAN</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Static screen</strong> (reading, a form, a map at rest)</td><td class="num">0 Mbps</td><td class="num">0%</td></tr>
+    <tr><td><strong>Video in a window</strong> on a static screen — <em>the real operating case</em></td><td class="num">~5 Mbps</td><td class="num">0.5%</td></tr>
+    <tr><td>Full-screen full-motion — <strong>coalesced</strong> (worst case, done right)</td><td class="num">~35 Mbps</td><td class="num">3.5%</td></tr>
+    <tr><td>Full-screen full-motion — naive per-tile JPEG @1080p30 (un-optimized ceiling)</td><td class="num">~237 Mbps</td><td class="num">24%</td></tr>
+  </tbody>
+</table>
+<p>Three findings worth keeping:</p>
+<ul>
+  <li><strong>Coalescing is the real lever: 6.8×.</strong> Full-motion 1080p dropped from 237 Mbps (per-tile) to 35 Mbps (one JPEG per region) — because per-tile is header-dominated (one full JPEG header per 40×40 cell).</li>
+  <li><strong>JPEG quality is a weak lever.</strong> q25→q85 moved full-motion only 221→255 Mbps (~13%). Do not reach for the quality slider; reach for coalescing.</li>
+  <li><strong>The ×9 projection held under direct measurement</strong> — 360p full-motion × 9 projected 238 Mbps; direct 1080p measured 237.3 Mbps. (All figures use high-entropy plasma noise, the worst possible compressor input, so they are pessimistic ceilings; real video content compresses better per region.)</li>
+</ul>
+<p>Everything a crew actually does is a rounding error on a gig LAN. The dumb path costs ~4× a real inter-frame codec (~8 Mbps) at absolute worst, while staying universal and own-both-ends — and the free LAN makes even the naive 24% free.</p>
+
+<h2 id="proof"><span class="n">10</span>The proof record — 2026-12-16, on real hardware</h2>
+<p>Everything above was sandbox-proven through brick 4b. On 2026-12-16 it ran on Jim's actual bench — the VirtualBox guest <code>TasterVM2</code> (Win11), desktop 1280×720, bridged on the real <code>192.168.2.x</code> LAN.</p>
+<div class="callout ok">
+  <h4>The last hardware unknown — resolved YES</h4>
+  <p>The one thing the sandbox could not answer: does DXGI Desktop Duplication bind a <em>virtual</em> VirtualBox display? It does. <code>dxcam.create()</code> bound the VM's virtual display and <code>grab()</code> returned a real non-black 1280×720 frame: <code>FRAME: ((720, 1280, 3), 'brightness', 39)</code>. <em>(The first traceback looked like a failure but was only a missing <code>cv2</code> at the final color-convert step — the capture had already succeeded. <code>pip install opencv-python</code> fixed it; cv2 now does the JPEG encode, so no Pillow is needed. The VM carries dxcam + cv2 + numpy and nothing else.)</em></p>
+</div>
+<p>Three live results, in order:</p>
+<ol>
+  <li><strong>Loopback</strong> — <code>brick5_vm_hub.py</code> served the live mirror on <code>:8810</code>; three Edge viewers on the VM itself drew it (<code>connected ✓</code>, 61.7 → 139.9 → 206.4 KB/s climbing as the hall-of-mirrors recursion stacked). Capture → coalesce → SSE → buffered paint → N viewers, proven on real screen content.</li>
+  <li><strong>Cross-machine</strong> — the HP host's browser at <code>http://192.168.2.104:8810/</code> drew the VM's live desktop (<code>connected ✓</code>, ~3.2 KB/s on a static terminal). A <em>different physical machine</em> painting the VM's screen over the real LAN — the core Shield-11 use case, via our own pixel pipe instead of RDP. <strong>No Windows Firewall rule was needed</strong> (Python's listener was already allowed on the private profile).</li>
+  <li><strong>Full-motion</strong> — a YouTube video played in the VM's Edge came through to the HP host's browser <strong>smooth and in sync</strong>. Jim's verdict, verbatim: <em>"you just kicked windows rdp's ass hard. synched nice video."</em></li>
+</ol>
+<p>So the full ladder — DDA capture on a virtual display → coalesce → LAN → buffered paint → a second machine, playing video — is proven on real hardware. What remains is not design risk; it is the known unbuilt bricks below.</p>
+
+<h2 id="many"><span class="n">11</span>One-to-many — produce once, fan out</h2>
+<p>The moment the screen is a <em>described stream</em> instead of a live session, showing it on four machines stops being a streaming problem and becomes a <strong>copy</strong> problem: encode once on the VM, fan the <strong>same bytes</strong> to every viewer. No per-machine encode, no per-machine session. The buffer gives sync for free. Two modes, same machinery, chosen per screen:</p>
+<ul>
+  <li><strong>Multiple VMs = individuality</strong> — each screen drives its own window. <em>This is Shield 11 as it stands: one avatar VM per Win10.</em></li>
+  <li><strong>Single VM + duplicates = broadcast</strong> — any number of screens mirror one shared producer VM (a briefing, a class, a shared feed). <em>The pure add-on on top of Shield 11.</em></li>
+</ul>
+<p>A site can run both at once: a wall of screens all mirror one shared VM while someone's own machine is on its private VM.</p>
+
+<h2 id="edges"><span class="n">12</span>Honest edges &amp; the unbuilt bricks</h2>
+<p>So the win stays straight — these are known bricks, not risks:</p>
+<ul>
+  <li><strong>No audio yet.</strong> The live proof was silent video. Audio is a separate, cheap, already-solved stream: capture via <strong>WASAPI loopback</strong> on the VM (PyAudioWPatch, or Application Loopback for a single app), transport as raw PCM over a WebSocket, play via the browser's <strong>Web Audio API</strong> — the family's proven Lookout pattern. ~1.5 Mbps (48 kHz/16-bit/stereo), a rounding error. A/V sync falls out of delaying audio by the same buffer depth.</li>
+  <li><strong>Still on the main LAN, not behind Router 2.</strong> The proof VM is bridged on <code>192.168.2.x</code>, not yet behind the Shield 11 bridge router. But the pipe is plain HTTP over LAN either way, which is exactly what RDP's leg C is — <strong>transport-identical</strong>. Riding the actual airgap leg changes nothing in the mirror.</li>
+  <li><strong>Plain Edge, not the owned WebView2 viewer.</strong> Fine for proving the pipe; the owned <code>P25Display</code>-pattern WebView2 window is where control and input (brick 6) come back, and where the viewer stops answering to a general browser's standards.</li>
+  <li><strong>Brick 6 — the input back-channel.</strong> To eventually <em>replace</em> RDP: capture mouse/keyboard in the viewer, map canvas coords to VM screen coords, send over a WebSocket (the one place the mirror wants bidirectional), inject on the VM via <code>SendInput</code>. Input runs on its own low-latency path while the video keeps its deep buffer — the two planes decouple. Until brick 6 is solid, RDP stays the control crutch, because RDP already solved low-latency input.</li>
+  <li><strong>DRM blackout</strong> (§1) — premium protected video captures black; everything else real comes through. Rare in the field use case; never claimed away.</li>
+</ul>
+
+<h2 id="priorart"><span class="n">13</span>Prior art — what's mature, what's ours</h2>
+<p>Every ingredient is proven, years-old software. What is not out there is the <em>assembly</em> of all three lanes on an owned LAN as an appliance, plus the buffer trick.</p>
+<ul>
+  <li><strong>The pair itself = Remote Browser Isolation (RBI)</strong> — commercialized and patented. A disposable cloud VM renders the web; only a safe representation reaches the user, on our exact two-tap fork: <em>pixel-pushing</em> (send pixels — our universal floor) vs <em>DOM/draw-command mirroring</em> (our structured ceiling). There is even a patent titled <em>"Remoting application across a network using draw commands with an isolator application."</em> RBI exists for security on the <em>hostile public internet</em>, so it never gets our constraint-flips.</li>
+  <li><strong>Per-content codec mixing = how RDP works inside</strong> ("mixed-mode": video → H.264, text → a text codec, images → RemoteFX). We reached the same hybrid rule by measuring that per-tile JPEG is header-dominated.</li>
+  <li><strong>One-to-many = a whole mature field</strong> — video walls and digital signage (Userful, Appspace, SpinetiX). Solved and common; lean on it.</li>
+  <li><strong>What's ours / uncommon:</strong> the deliberate <strong>deep/indefinite buffer that trades interactivity for encode headroom</strong>. Every search for buffered remote display turned up only small adaptive jitter buffers for <em>live</em> AV sync — nobody parks seconds behind so a GPU-less software encoder only has to <em>average</em> real time. That move is ours, because we threw out the live-interactivity wall everyone else is bound by.</li>
+</ul>
+
+<h2 id="ladder"><span class="n">14</span>The brick ladder</h2>
+<table>
+  <thead><tr><th>Brick</th><th>What it proved</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1</strong></td><td>Viewer + fake producer, one box. Stitch, buffer, fan-out; <em>froze the wire-format contract</em>. Dirty detection sends ~4–6% of tiles/frame.</td><td>DONE</td></tr>
+    <tr><td><strong>2</strong></td><td>Real SSE transport over a socket; first measured bytes (~0.86 Mbps/viewer, light scene). PNG per tile.</td><td>DONE</td></tr>
+    <tr><td><strong>3 / 3b / 3c</strong></td><td>Real captured pixels + honest full-motion cost. Static = 0; worst case fits the wire. Quality = weak lever; <strong>coalescing = 6.8× lever</strong>; the ~5 Mbps real-world case.</td><td>DONE</td></tr>
+    <tr><td><strong>4</strong></td><td>Whole pipe end-to-end on real content; the brick-2 viewer reused <em>verbatim</em> — the contract holds from fake producer to real capture.</td><td>DONE</td></tr>
+    <tr><td><strong>4b</strong></td><td>Production-shaped: wire-format v2 (dirty rectangles) + connected-components coalescing + JPEG. 1 region/frame on a video-in-window.</td><td>DONE</td></tr>
+    <tr><td><strong>5</strong></td><td><strong>Real VM capture (dxcam/DDA) on <code>TasterVM2</code>.</strong> Loopback + cross-machine + full-motion YouTube, synced, over the real LAN. Beat RDP.</td><td><strong>PROVEN 2026-12-16</strong></td></tr>
+    <tr><td>3b-hw / 6 / audio</td><td>True 30–60 fps DDA (vs dxcam default); input back-channel to retire RDP; WASAPI-loopback audio.</td><td>Spec'd, unbuilt</td></tr>
+  </tbody>
+</table>
+
+<h2 id="run"><span class="n">15</span>Build &amp; run reference</h2>
+<div class="kv">
+  <dt>Producer</dt><dd><code>Magic Cabinet/brick5_vm_hub.py</code> — runs on the VM. Deps: <code>dxcam</code>, <code>opencv-python</code> (cv2), <code>numpy</code>. No Pillow.</dd>
+  <dt>Viewer</dt><dd><code>Magic Cabinet/brick4b_viewer.html</code> — served by the hub at <code>/</code>; must sit next to the script. Any browser (owned WebView2 in production).</dd>
+  <dt>Port</dt><dd><code>8810</code>, bound <code>0.0.0.0</code> (so the VM's LAN IP reaches it).</dd>
+  <dt>Endpoints</dt><dd><code>/</code> → viewer · <code>/stream</code> → SSE · <code>/stats</code> → JSON (fps, avg regions/frame, viewers, per-viewer Mbps).</dd>
+  <dt>Run (on the VM)</dt><dd><code>python brick5_vm_hub.py</code> → prints <code>capturing the VM desktop at WxH …</code> and the URL.</dd>
+  <dt>Loopback view</dt><dd><code>http://localhost:8810/</code> on the VM.</dd>
+  <dt>Cross-machine view</dt><dd><code>http://&lt;VM-LAN-IP&gt;:8810/</code> from another box (proven at <code>192.168.2.104</code>).</dd>
+  <dt>Buffer</dt><dd>Viewer slider, 0–2000 ms, default 300. Deeper = more slack for a slow producer.</dd>
+</div>
+<div class="callout"><p><strong>The whole upstream chain lives in <code>Magic Cabinet/</code>:</strong> <code>Magic Cabinet.md</code> (vision/framework), <code>BUILD_LOG.md</code> (the brick-by-brick journal with every measured number), <code>HARDWARE_BRICKS.md</code> (the sourced spec for brick 3b / 5 / 6 / audio). Read <code>BUILD_LOG.md</code> for the frozen contract before changing either end — the bricks change the ends, never the contract.</p></div>
+
+<p class="foot">Magic Cabinet · Cabinet Pair Theory of Operation · written Claude-to-Claude, 2026-12-16 · Windows10_Refurbishing (Track 2 / Shield 11) · public-safe. The mechanism here is the live code in <code>brick5_vm_hub.py</code> + <code>brick4b_viewer.html</code>; where this doc and the code disagree, the code wins.</p>
+
+</div></body></html>
