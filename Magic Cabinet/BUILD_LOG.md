@@ -162,3 +162,37 @@ the one hard rectangle.
 **Net:** static = free; full-motion = fits a gig LAN with room to spare; the buffer (brick-1/2) lets the
 producer *average* 30 fps rather than hit it live. The magic-cabinet mirror is now measured from capture to
 paint and it holds.
+
+---
+
+## Brick 4 — DONE (2026-12-16)  ·  the whole pipe, end to end, on real content
+
+**File:** `brick4_capture_hub.py` (needs Pillow + Playwright). Same hub as brick 2, but the producer
+**captures real rendered pixels** (brick 3's capture) instead of PIL-drawing, and serves them over SSE to
+the **brick-2 viewer, reused verbatim** — `brick2_viewer.html`, not a line changed. Run
+`python3 brick4_capture_hub.py [url-or-file]` (defaults to the brick-3 motion scene), open
+`http://localhost:8809/` in two tabs. Proof: `brick4_proof.png`.
+
+**Proven (headless harness, 2 real network viewers, all 6 checks PASS):**
+- capture → tile → dirty-detect → PNG → **SSE → two browser viewers painting from behind the buffer**, on
+  **real full-motion content** (144/144 tiles changing), ~300 ms behind, in sync, ~0.9 MB/s/viewer PNG.
+- The viewer needed **zero changes** from brick 2 — the clearest possible proof that the wire-format
+  contract frozen in brick 1 holds all the way from a fake in-page producer to a real screen-capture
+  producer. (The proof screenshot's panel even still says "Brick 2" because it *is* the brick-2 viewer.)
+
+**This closes the software pipe (bricks 1–4):** fake producer → real transport + measurement → real
+capture + honest cost → real capture through the real transport to the real viewer. Capture → tile →
+socket → buffered paint → N viewers is proven on arbitrary screen content, with measured bytes that fit a
+gig LAN with room to spare.
+
+**What is NOT yet proven (needs Jim's hardware — the honest edge of what the sandbox can do):**
+- **Brick 3b — fast real OS capture.** All capture here is `page.screenshot()` (~5–7 fps, a sandbox
+  artifact, NOT the mirror's limit). A real producer on a Windows VM uses **DXGI Desktop Duplication** (the
+  OS desktop-capture API) to pull frames at 30–60 fps cheaply. That one function swap is the only unproven
+  performance piece; everything downstream of it is proven.
+- **Brick 5 — the real deployment.** Producer on a disposable Win11 VM, viewer = the owned **WebView2**
+  window (the P25 appliance `P25Display` pattern — same Chromium core that ran these viewers), riding the
+  **Shield 11 airgap** (leg C, only tiles/pixels cross). Then measure full-motion over the real LAN with the
+  buffer absorbing the capture/encode jitter.
+
+Both remaining bricks are hardware-tied, not design-risk: the contract and the whole pipe above are proven.
