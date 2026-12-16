@@ -196,3 +196,25 @@ gig LAN with room to spare.
   buffer absorbing the capture/encode jitter.
 
 Both remaining bricks are hardware-tied, not design-risk: the contract and the whole pipe above are proven.
+
+---
+
+## Addendum to brick 3 (2026-12-16) — direct 1080p measurement + a tool fix
+
+Made `brick3_capture_measure.py` resolution-parametric (`python3 brick3_capture_measure.py 1920x1080`) and
+measured full 1080p directly instead of trusting the ×9 area projection.
+
+- **The ×9 projection was validated:** 360p full-motion JPEG = 26.4 Mbps → projected ×9 = **238 Mbps**;
+  **direct 1080p measurement = 237.3 Mbps** (within 0.3%). The headline number holds under real capture at
+  real resolution, not just projection.
+- **Measured 1080p full-motion worst case:** PNG **290 Mbps (29% of a gig LAN)**, JPEG **237 Mbps (24%)**.
+  Static 1080p = **0 Mbps**. Confirms: normal screens free, worst-case full-motion fits with room to spare.
+- **Honest self-correction (a real finding):** my first 1080p run printed an absurd **2618 Mbps / 262%** —
+  a *reporting bug*, not a real cost: the `line()` helper hardcoded a ×9 "1080p projection" that double-counted
+  when the input was *already* 1080p. Fixed `line()` to report Mbps at the actual capture resolution, and to
+  show the ×9 projection *only* on the 360p run. Lesson logged: a projection baked into a measurement tool
+  lies the moment the tool runs at the projected size.
+- Caveats unchanged: the scene is high-entropy plasma (worst case for compression, so 237 Mbps is a ceiling —
+  real video compresses better per tile); headless capture fps collapses at 1080p (0.7 fps — a
+  `page.screenshot()` artifact, not the mirror's limit; real OS capture via DXGI is cheap). Bytes are
+  normalized to 30 fps throughout.

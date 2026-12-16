@@ -66,12 +66,14 @@ def measure(page, label):
     avg_jpg = sum(f[2] for f in ss) / len(ss)
 
     def line(name, per_frame_bytes):
-        bps30 = per_frame_bytes * 30
-        mbps_360 = bps30 * 8 / 1e6
-        mbps_1080 = mbps_360 * 9                       # 1080p ~= 9x the pixel area of 360p
-        return ("    %-5s  %8.1f KB/frame   %7.1f Mbps @360p   %7.1f Mbps @1080p   (%.1f%% / %.1f%% of a gig LAN)"
-                % (name, per_frame_bytes/1024, mbps_360, mbps_1080,
-                   bps30*max(1,1)/GIG_BYTES*100, bps30*9/GIG_BYTES*100))
+        bps30 = per_frame_bytes * 30                   # bytes/sec normalized to 30 fps
+        mbps = bps30 * 8 / 1e6                          # Mbps at THIS capture resolution (W x H)
+        pct = bps30 / GIG_BYTES * 100
+        s = "    %-5s  %8.1f KB/frame   %7.1f Mbps @%dx%d   (%.1f%% of a gig LAN)" % (
+            name, per_frame_bytes / 1024, mbps, W, H, pct)
+        if (W, H) == (640, 360):                        # only the 360p run shows a 1080p projection
+            s += "   [x9 area -> ~%.0f Mbps @1080p]" % (mbps * 9)
+        return s
 
     print("\n== %s ==" % label)
     print("  captured %d frames at %.1f fps (headless; projections normalize to 30 fps)" % (FRAMES, cap_fps))
@@ -83,11 +85,15 @@ def measure(page, label):
 
 
 def main():
+    global W, H, COLS, ROWS
+    if len(sys.argv) > 1 and "x" in sys.argv[1]:            # optional:  python3 brick3_...py 1920x1080
+        W, H = map(int, sys.argv[1].lower().split("x"))
+        COLS, ROWS = W // TILE, H // TILE
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": W, "height": H})
         print("Magic Cabinet brick 3 - real screen-capture producer, honest byte cost")
-        print("frame %dx%d, tile %d -> %d tiles; 1080p projection = x9 pixel area" % (W, H, TILE, COLS*ROWS))
+        print("frame %dx%d, tile %d -> %d tiles" % (W, H, TILE, COLS*ROWS))
 
         pg.goto("file://" + os.path.join(HERE, "brick3_scene_static.html"))
         pg.wait_for_timeout(400)
