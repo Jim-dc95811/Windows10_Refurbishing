@@ -114,3 +114,43 @@ separate, cheap, already-solved stream.
 **Net:** audio is a small, known, cheap add-on that rides the exact same own-both-ends + deep-buffer model
 as the video. It does not change the bandwidth story or the architecture — it's one more stream behind the
 same buffer.
+
+---
+
+## Brick 3b note — use DDA's dirty-rects to coalesce (measured 6.8× win)
+
+Brick 3c measured that **coalescing a moving region into one JPEG is ~6.8× smaller** than per-tile
+(full-motion 1080p: 237 → **35 Mbps**). The input that makes coalescing robust — *which* rectangles
+changed — is exactly what **Desktop Duplication hands you for free** as dirty-rect + move-rect metadata.
+So brick 3b should, per frame: take DDA's dirty rects → (optionally merge nearby ones) → encode **each
+region as one JPEG** → send `{x, y, w, h, jpeg}` updates. This is why no synthetic coalescer was built in
+the sandbox: a hand-rolled dirty-rect finder would just be thrown away when DDA provides the real ones.
+The wire format generalizes cleanly from brick-1's fixed `{col,row,pix}` tiles to `{x,y,w,h,pix}` regions —
+the tile grid was the mechanism proof; **dirty-rectangles is the production contract**, and the viewer's
+`drawImage(img, x, y)` already handles arbitrary rects.
+
+**Hybrid encode rule (the measured design):** static areas → nothing; a small moving area (cursor, a video
+window) → that region as one JPEG; a full-motion full screen → the whole frame as one JPEG (= MJPEG). One
+code path, driven by the size/shape of the dirty region DDA reports.
+
+---
+
+## Brick 6 (later) — the input back-channel: replacing RDP
+
+Today RDP is the control-plane crutch beside the mirror. To eventually **ditch RDP**, the viewer sends
+input back to the VM window:
+- **Viewer side (browser/WebView2):** capture `mousemove/down/up/wheel` and `keydown/up`, map coordinates
+  from the painted canvas back to VM screen coordinates, send over a back-channel (a WebSocket — the one
+  place the mirror genuinely wants bidirectional, vs SSE's one-way video). Cheap: input is a trickle.
+- **VM side:** a small agent injects the events into the captured window — Windows **`SendInput`**
+  (`win32api`/`ctypes`), or a higher-level driver (e.g. `pywinauto`/`pyautogui`) for the first cut.
+- **Latency:** input is the ONE thing that wants low latency (the video can stay deeply buffered; the
+  cursor cannot). So brick 6 likely runs input on its own low-latency path while the video keeps its deep
+  buffer — the two planes decouple. This is also exactly why RDP stays the crutch until brick 6 is solid:
+  RDP already solved low-latency input, and there's no reason to rebuild that until the display path proves
+  out.
+- **Airgap:** unchanged — input flows Win10 → VM (the same direction as the RDP control already allowed);
+  no web data reaches the Win10.
+
+Out of scope until bricks 3b + 5 prove the display path on real hardware. Listed so the full road — mirror
+beside RDP (now) → mirror replaces RDP (brick 6) — is on record.
