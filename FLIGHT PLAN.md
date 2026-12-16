@@ -46,13 +46,21 @@ sequence of planned steps survives a compaction (this file is that capture).
    screenshot pages still say Taster).
 
 ## PARKED / LATER (not next, don't lose)
-- **VIDEO FORWARDING POC (on Jim's go) — full design in `Video Forwarding.md`.** Simplest-first: a
-  tiny Python re-server using **yt-dlp** to fetch/remux a video → serve HLS/MP4 over the LAN → a
-  **WebView2 `<video>`+hls.js** player on the Win10 (built like the P25 Appliance `P25Display`).
-  Prove the pipe with a **direct MP4** first (trivial), then a non-DRM YouTube clip. If YouTube's
-  URL-signing arms race bites, don't fight it — **run Invidious or Piped on the VM** (the whole
-  architecture already built) or add a **browser-tap** (mitmproxy / MV3 extension) to ride the real
-  browser. DRM (Widevine) = can't be done, skip it. Airgap holds (Win10 only ever talks to the VM).
+- **THE MAGIC CABINET — dumb-universal screen mirror (on Jim's go) — full vision in `Magic Cabinet.md`.**
+  Fork SETTLED 2026-12-16: build the **dumb universal pixel path**, NOT the YouTube remux. Producer = a
+  browser-like window on the disposable VM → grab pixels @30fps → tile → cheap-compress → send only
+  changed tiles (the TPKX dirty-tile engine). Transport = plain LAN stream + deep/indefinite buffer +
+  fan-out to N viewers. Viewer = the owned WebView2-class window (like the P25 appliance `P25Display`) →
+  paint tiles, play from behind the buffer. RDP stays as a crutch beside the mirror (maybe ditched later).
+  Inherits the Shield 11 airgap for free (leg C, pixels only). One-to-many = free (produce once, fan the
+  same bytes; buffer gives sync). Honest edge: smooth full-motion needs the encode to *average* 1.0× over
+  the buffer or it drains; raw full-screen (~1.5 Gbps) is the only thing a gig LAN won't carry — never
+  needed. **Nothing built; frame agreed in words.** First POC when greenlit: prove the pipe end-to-end on
+  a cheap single-window tile stream (static/UI first, then motion).
+- **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
+  yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
+  race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.
+  (Invidious/Piped on the VM = the whole architecture already built, if ever wanted.)
 - Pressure-test the **reverse-RDP seal** (redirection-off) against a *popped* Shield 11 VM
   attacking back down the session at the Win10 client — is the seal the whole wall or
   just the easy 80%? Resolve before it ships to a crew.
@@ -83,6 +91,7 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET VISION CAPTURED + FORK SETTLED (2026-12-16).** A long dream/brainstorm with Jim crystallized the video-over-Shield-11 idea into something bigger: the **magic cabinet pair** — a browser-like window on the disposable VM mirrored to an owned viewer on the Win10, shipping a cheap described pixel stream over the free LAN, played from behind a deep buffer. Universal (anything that reaches a screen, DRM included), because we own both ends and threw out the three walls (bandwidth → free gig LAN, compatibility → own the viewer, latency → indefinite buffer). Jim's call: **dumb-and-universal over clever-and-narrow** — the YouTube remux is demoted to a shelf optimization. Researched prior art (RBI = the closest twin, commercial + patented; RDP RemoteFX mixed-mode; video walls for one-to-many; the deep-buffer-trades-interactivity move is the uncommon/ours part). Captured whole in new doc **`Magic Cabinet.md`**; CLAUDE.md Current State + MAP updated; `Video Forwarding.md` reframed as the shelf. **Exploration only, nothing built.**
 - **VIDEO-FORWARDING VISION CAPTURED (2026-12-16).** A long reasoning session with Jim on making big video playable on a Shield 11 Win10 box (plain RDP chokes — hardware limit). Captured whole in new doc **`Video Forwarding.md`** + CLAUDE.md Current State pointer: the remux-proxy architecture (VM repacks+relabels, Win10 WebView2 `<video>`+hls.js player, receiver's buffer smooths), the two relaxations (perfect-LAN kills ABR, no-latency kills real-time pressure), and the deep-dive prior art (**Invidious/Piped = this exact architecture already built**, yt-dlp, ffmpeg `-c copy`, hls.js/shaka, mitmproxy/MV3 browser-tap; DRM = hard wall). **Exploration only, nothing built.** Next move if Jim greenlights: the simplest-first POC below.
 - **HOST-OPTIMIZATION walkthrough shipped as reference segment S·F (2026-12-16, commit `c5e8738`).** Live one-step-at-a-time loop on the Win11 host → folded the kept levers (Defender exclusion, host power/sleep, per-VM accel, Guest Additions) + 5 real screenshots into Section-Two **S·F "Tuning the host for speed."** Jim re-rendered + uploaded the Reference PDF to Drive. Native-VT-x / Page-Fusion ruled OUT (24H2 VBS UEFI-locked). Detail in `HISTORY.md`.
 - **RDP CONNECTION-RELIABILITY TUNING → reference S·B after-install lane (2026-12-15).** Over 4 turns of sourced research (Microsoft docs; research gate) Jim set, on the Win11 **Pro avatar**: keep-alive + **Automatic reconnection = Enabled** (Connections) and the active-but-idle limit = **Disabled** (Session Time Limits); plus the **Win10-Home no-gpedit route** — Registry Editor `fClientDisableUDP=1` as the UDP-off fallback (Home can't host RDP, so it's client-only; all client knobs are in the Remote Desktop Connection GUI). His 3 shots cropped from one composite → `ref_img/rdp_connections_both_enabled.png` (**replaces** the retired keep-alive-only `rdp_keepalive_gpedit.png`), `rdp_idle_limit_disabled.png`, `rdp_udp_registry_home.png`; incorporated into **S·B's Post-Installation Optimization lane** with GUI instructions + the "why" (NAT idle-drop; host-side on the avatar not the Win10 box; Home = client-only). Self-contained HTML regenerated (25 imgs, 14.95 MB), committed, delivered via SendUserFile. **NEXT (Jim):** Edge-PDF → upload as a new version of the Drive Reference (id `19IMc…`). *(S·B's seal money-shot + Local Resources `.needshot`s still pending — Jim's to shoot.)*
