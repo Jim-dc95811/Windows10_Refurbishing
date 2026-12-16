@@ -677,6 +677,43 @@
   </ul>
   <div class="needshot"><b>Screenshot needed —</b> the <b>Remote Desktop Connection</b> <i>Local Resources</i> tab with Clipboard/Printers unchecked, and the <i>More…</i> dialog with Drives / Video capture / Other PnP unchecked — the seal.</div>
 
+  <p><b>Keep the session from dropping.</b> Remote Desktop silently drops a session that sits idle — most often the
+  session's path ages out at the pod's NAT (Router 2), and plain RDP doesn't notice until you click and find a dead
+  window. (If you've seen a session survive only while Task Manager is left open on the avatar, that's exactly this: the
+  constant screen updates kept the path warm. The settings below do it automatically.) Two policies fix it and a third
+  backs them up. They go <b>on the avatar (the Win11 Pro VM), not the Win10 box</b> — the avatar is the Remote Desktop
+  <i>host</i>, and only Pro editions carry the Group Policy editor. On the avatar, open the <b>Local Group Policy
+  Editor</b> and go to <code>Computer Configuration → Administrative Templates → Windows Components → Remote Desktop
+  Services → Remote Desktop Session Host → Connections</code>:</p>
+  <ul>
+    <li><b>Configure keep-alive connection interval → Enabled</b>, interval <b>1</b> (minute). The host now sends a
+      heartbeat every minute that keeps the path fresh, so the session never goes quiet long enough to be dropped.</li>
+    <li><b>Automatic reconnection → Enabled.</b> The recovery half: if a session <i>does</i> drop, the client reconnects
+      on its own — up to 20 tries, 5 seconds apart — instead of leaving a dead window. Keep-alive prevents the drop; this
+      recovers from one that slips past.</li>
+  </ul>
+  <figure class="avoid"><img class="shot" src="ref_img/rdp_connections_both_enabled.png" alt="Local Group Policy Editor, Connections node, Configure keep-alive connection interval and Automatic reconnection both Enabled"><figcaption>On the avatar, under <b>Remote Desktop Session Host → Connections</b>: <b>keep-alive</b> and <b>Automatic reconnection</b> both <b>Enabled</b> — the drop fix and its recovery.</figcaption></figure>
+  <p>One folder down in the same editor, close the other door that can cut a session — the idle timer — at <code>… →
+  Remote Desktop Session Host → Session Time Limits</code>:</p>
+  <ul>
+    <li><b>Set time limit for active but idle Remote Desktop Services sessions → Disabled.</b> This is the <i>input</i>-idle
+      timer (no keyboard or mouse). Disabled means Windows can never time the session out for sitting still — so between
+      keep-alive and this, nothing on the Windows side will drop an open avatar session.</li>
+  </ul>
+  <figure class="avoid"><img class="shot" src="ref_img/rdp_idle_limit_disabled.png" alt="Local Group Policy Editor, Session Time Limits, active-but-idle limit set to Disabled"><figcaption>Same editor, <b>Session Time Limits</b>: the active-but-idle limit <b>Disabled</b> — belt-and-suspenders to keep-alive.</figcaption></figure>
+  <p><b>If a Win10 box is Home edition.</b> Home has no Group Policy editor — and it never needs one here: a Home box
+  can't <i>host</i> Remote Desktop (that's Pro/Enterprise only), so it is only ever the <i>client</i>, and every client
+  knob lives in the <b>Remote Desktop Connection</b> app itself (the seal on the <i>Local Resources</i> tab above;
+  "Reconnect if the connection is dropped" on the <i>Experience</i> tab). The one setting that could ever need the
+  registry is a fallback: if a session still drops after keep-alive, it is usually RDP's UDP path misbehaving across the
+  pod's NAT, and the cure is to force that client to TCP only. With no Group Policy editor, set it in the <b>Registry
+  Editor</b> — navigate the left-pane tree to <code>HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal
+  Services\Client</code> (create any missing <code>Terminal Services</code> or <code>Client</code> key with right-click →
+  <b>New → Key</b>), then right-click in the right pane → <b>New → DWORD (32-bit) Value</b>, name it
+  <b>fClientDisableUDP</b>, and set its value to <b>1</b>. That is the same change the Group Policy "Turn Off UDP On
+  Client" would make, written straight to the registry because Home has no editor for it.</p>
+  <figure class="avoid"><img class="shot" src="ref_img/rdp_udp_registry_home.png" alt="Registry Editor on Windows 10 Home at the Terminal Services Client key, fClientDisableUDP DWORD set to 1"><figcaption>Windows 10 <b>Home</b> (no Group Policy editor): the UDP-off fallback in the <b>Registry Editor</b> — <code>fClientDisableUDP = 1</code> under <code>…\Terminal Services\Client</code>.</figcaption></figure>
+
   <p class="lane p">Proof of Operation</p>
   <p>The VM's desktop — video, sound, keyboard and mouse — appears on the Windows 10 screen, driven over one
   connection, with the redirection seal in place.</p>
