@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e1420;color:#e7eef7;font:14px/1.6 system-ui,sans-serif}
+  .wrap{padding:28px 40px}
+  h1{color:#4fd1c5;margin:0 0 10px}
+  p{max-width:60%;color:#c7d3e2}
+  /* a video "window" playing on an otherwise static screen = the real use case */
+  #vid{position:absolute;right:48px;top:90px;width:640px;height:360px;border:3px solid #26344a;border-radius:8px;box-shadow:0 10px 40px #0008}
+</style></head><body>
+<div class="wrap">
+  <h1>A normal work screen with a video playing in a window</h1>
+  <p>This is the real case: the page sits still (zero tiles change) while a single video window moves. A tile mirror sends only the window's region — not the whole screen — so the cost is a fraction of full-screen motion.</p>
+  <p>Static text, a static layout, one moving rectangle. Measured against full-screen motion, this is what a crew actually watches: a feed, a camera, a clip, on a mostly-still desktop.</p>
+</div>
+<canvas id="vid" width="640" height="360"></canvas>
+<script>
+const cv=document.getElementById('vid'), x=cv.getContext('2d'), W=640, H=360;
+const img=x.createImageData(W,H), d=img.data; let t=0;
+function frame(){
+  t+=0.08;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4;
+    d[k]=128+127*Math.sin(i*0.03+t); d[k+1]=128+127*Math.sin(j*0.04-t*1.3); d[k+2]=128+127*Math.sin((i+j)*0.025+t*0.7); d[k+3]=255;}
+  x.putImageData(img,0,0);
+  x.fillStyle='#fff';x.beginPath();x.arc(W/2+Math.sin(t)*200,H/2+Math.cos(t*1.2)*120,26,0,7);x.fill();
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body></html>

@@ -16,8 +16,10 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 W, H, TILE = 1920, 1080, 40
-if len(sys.argv) > 1 and "x" in sys.argv[1]:
-    W, H = map(int, sys.argv[1].lower().split("x"))
+SCENE = "brick3_scene_motion.html"
+for a in sys.argv[1:]:                                    # [WxH] and/or [scene.html], any order
+    if a.endswith(".html"): SCENE = a
+    elif "x" in a: W, H = map(int, a.lower().split("x"))
 COLS, ROWS = W // TILE, H // TILE
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRAMES, SKIP, Q = 20, 3, 70
@@ -31,7 +33,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": W, "height": H})
-        pg.goto("file://" + os.path.join(HERE, "brick3_scene_motion.html")); pg.wait_for_timeout(400)
+        pg.goto("file://" + os.path.join(HERE, SCENE)); pg.wait_for_timeout(400)
         last = [None] * (COLS * ROWS)
         tiled, whole, changed = [], [], []
         for n in range(FRAMES):

@@ -267,3 +267,26 @@ one header and lets the DCT work across the whole image.
 a real inter-frame codec (~8 Mbps), while staying **dumb + universal + own-both-ends**. The naive per-tile
 ~240 Mbps is the un-optimized ceiling (still fits the LAN at 24%). Either way the free LAN wins; coalescing
 just makes the dumb path nearly as lean as a real codec without giving up universality.
+
+---
+
+## Brick 3 realistic case (2026-12-16) — the number that actually matters: ~5 Mbps
+
+The plasma tests were full-screen worst case (every pixel moving). The **real** use case is a video/feed
+playing **in a window** on an otherwise-static screen. Measured (`brick3c_coalesce.py 1920x1080
+brick3_scene_window.html`): a 640×360 video window on a static 1080p page.
+
+| | tiles changed | per-tile | **coalesced (1 JPEG over the window)** |
+|---|---|---|---|
+| video-in-a-window on a static 1080p screen | 170 / 1296 (13%) | 31 Mbps | **~5 Mbps = 0.5% of a gig LAN** |
+
+**This is the honest operating number.** A crew watching a feed/camera/clip in a window costs **~5 Mbps**
+— half a percent of the wire — because the static page sends nothing and only the window's region ships.
+The full triad:
+
+- **Static screen (reading, a form, a map at rest): 0 Mbps.** Free.
+- **A video in a window (the real case): ~5 Mbps (0.5% of a gig LAN).**
+- **Full-screen full-motion (worst case imaginable): ~35 Mbps coalesced / ~237 naive (3.5–24%).**
+
+Everything a crew actually does is a rounding error on a gig LAN. The magic cabinet is cheap not just in
+theory but across the whole realistic range — measured, capture to paint.
