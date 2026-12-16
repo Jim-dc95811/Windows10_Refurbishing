@@ -55,8 +55,8 @@ sequence of planned steps survives a compaction (this file is that capture).
   Inherits the Shield 11 airgap for free (leg C, pixels only). One-to-many = free (produce once, fan the
   same bytes; buffer gives sync). Honest edge: smooth full-motion needs the encode to *average* 1.0× over
   the buffer or it drains; raw full-screen (~1.5 Gbps) is the only thing a gig LAN won't carry — never
-  needed. **Nothing built; frame agreed in words.** First POC when greenlit: prove the pipe end-to-end on
-  a cheap single-window tile stream (static/UI first, then motion).
+  needed. **Software pipe PROVEN end-to-end (bricks 1–4, 2026-12-16) — see `Magic Cabinet/`.** Remaining =
+  hardware (brick 3b DXGI capture; brick 5 real VM + WebView2 viewer + Shield 11 airgap).
 - **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
   yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
   race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.
@@ -91,6 +91,18 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET — SOFTWARE PIPE CLOSED, BRICKS 2–4 BUILT + PROVEN (2026-12-16, unattended after Jim left
+  for work).** Brick 2 = real SSE transport + per-tile PNG + first measured bytes (`brick2_hub.py` +
+  `brick2_viewer.html`): ~0.86 Mbps/viewer light scene = 0.17% of a gig LAN. Brick 3 = real screen capture
+  (Playwright) + honest full-motion cost (`brick3_capture_measure.py` + scenes): static = **0 Mbps**,
+  full-motion worst case = **~240 Mbps @1080p30 JPEG = 24% of a gig LAN** (fits; ~30× a real codec but the
+  free LAN makes it free). Brick 4 = the whole pipe end-to-end on real captured content with the brick-2
+  viewer **reused verbatim** (`brick4_capture_hub.py`) — the frozen contract holds from fake producer to
+  real capture. All headless-harness-proven (6–7 checks each). Index: `Magic Cabinet/README.md`; journal:
+  `Magic Cabinet/BUILD_LOG.md`. **NEXT = hardware (Jim's bench), not design-risk:** brick 3b (swap
+  `page.screenshot()` for **DXGI Desktop Duplication** → real 30–60 fps capture) + brick 5 (producer on a
+  disposable Win11 VM, viewer = owned **WebView2** window = P25 `P25Display` pattern, ride the Shield 11
+  airgap leg C, measure full-motion over the real LAN).
 - **MAGIC CABINET — BRICK 1 BUILT + PROVEN (2026-12-16). Jim greenlit the build ("you are lead").** The
   viewer + a fake producer, one box, no network — `Magic Cabinet/brick1_viewer_demo.html` + build journal
   `Magic Cabinet/BUILD_LOG.md`. Headless Playwright harness, all 6 checks PASS: **dirty detection sends

@@ -138,7 +138,17 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
 
 ## Status
 
-- **Dream/brainstorm stage. Nothing built.** The fork is settled (dumb-and-universal; RDP kept as a crutch
-  beside the mirror; remux on the shelf) and the frame above is agreed in words.
-- Relationship to the repo: this doc is the **vision/framework**; `Video Forwarding.md` is the narrow
-  remux optimization held in reserve.
+- **The SOFTWARE PIPE IS PROVEN end to end (bricks 1–4, 2026-12-16).** Build + journal in
+  **`Magic Cabinet/`** (see `Magic Cabinet/BUILD_LOG.md` and `README.md`). Capture → tile → dirty-detect →
+  SSE transport → buffered paint → N viewers, all proven on real captured content, with the wire-format
+  contract frozen in brick 1 and reused unchanged all the way to brick 4.
+- **Measured numbers:** static/normal screen = **free (0 Mbps)**; full-motion full-screen worst case =
+  **~240 Mbps @1080p30 with dumb per-tile JPEG = ~24% of a gig LAN** (fits, room to spare). The dumb path
+  is ~30× heavier than a real codec (~8 Mbps) — which the **free LAN makes a non-issue** (24% vs 0.8%);
+  that's the "own both ends / threw out the walls" thesis, now a number.
+- **Remaining = hardware, not design-risk:** brick 3b (fast real OS capture via **DXGI Desktop
+  Duplication**, for true 30–60 fps) and brick 5 (producer on a disposable Win11 VM, viewer = the owned
+  **WebView2** window, riding the Shield 11 airgap, measured over the real LAN).
+- The fork is settled: dumb-and-universal; RDP kept as a crutch beside the mirror; remux on the shelf.
+- Relationship to the repo: this doc is the **vision/framework**; `Magic Cabinet/` is the build;
+  `Video Forwarding.md` is the narrow remux optimization held in reserve.

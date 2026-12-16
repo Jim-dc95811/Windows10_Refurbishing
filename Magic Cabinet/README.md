@@ -1,0 +1,36 @@
+# Magic Cabinet — the build
+
+The working build of the **Magic Cabinet** vision (dumb-universal screen mirror). Read in this order:
+**`../Magic Cabinet.md`** (the vision / why) → **`BUILD_LOG.md`** (the brick-by-brick journal, the
+wire-format contract, every finding and number) → the brick files below.
+
+> **Status (2026-12-16): the software pipe is PROVEN end to end (bricks 1–4).** What's left is
+> hardware-tied (fast OS capture, then the real VM + WebView2 viewer + Shield 11 airgap) — not
+> design-risk.
+
+## The bricks
+
+| # | File(s) | What it proves | Run it |
+|---|---|---|---|
+| 1 | `brick1_viewer_demo.html` | viewer + buffer + fan-out, and **froze the wire-format contract** | open the `.html` in any browser |
+| 2 | `brick2_hub.py` + `brick2_viewer.html` | **real transport** (SSE) + per-tile PNG + **first measured bytes/sec** | `python3 brick2_hub.py` → open `http://localhost:8808/` in two tabs *(needs Pillow)* |
+| 3 | `brick3_capture_measure.py` + `brick3_scene_*.html` | **real screen capture** + **honest full-motion cost** | `python3 brick3_capture_measure.py` *(needs Pillow + Playwright chromium)* |
+| 4 | `brick4_capture_hub.py` | the **whole pipe end-to-end on real content** (brick-2 viewer reused verbatim) | `python3 brick4_capture_hub.py [url]` → open `http://localhost:8809/` *(needs Pillow + Playwright)* |
+
+`*_proof.png` = the headless proof screenshot for each brick.
+
+## The headline numbers (measured, not claimed)
+
+- **Static / normal screen:** 0 tiles change → **0 Mbps**. Free.
+- **Full-motion full-screen, worst case** (every tile changing): **~240 Mbps @1080p30 with dumb per-tile
+  JPEG = ~24% of a gig LAN.** Fits with room to spare. (A real codec does it in ~8 Mbps; we pay ~30× to be
+  dumb + universal + own-both-ends — which the **free LAN makes free**: 24% vs 0.8%.)
+- Light content over the wire measured at **~0.86 Mbps/viewer**; one-to-many is the same bytes fanned to N.
+
+## What's left (needs Jim's hardware)
+
+- **Brick 3b** — swap `page.screenshot()` for **DXGI Desktop Duplication** (fast Windows OS capture) for
+  real 30–60 fps capture.
+- **Brick 5** — producer on a disposable Win11 VM; viewer = the owned **WebView2** window (P25 `P25Display`
+  pattern); ride the **Shield 11 airgap** (leg C, pixels only); measure full-motion over the real LAN with
+  the buffer absorbing jitter.
