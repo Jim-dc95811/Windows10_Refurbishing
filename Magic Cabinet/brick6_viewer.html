@@ -16,6 +16,7 @@
 <div class="bar">
   <label>Buffer: <b><span id="bv">300</span> ms</b> <input id="buf" type="range" min="0" max="2000" step="50" value="300"></label>
   <label class="big">receiving <b id="kbps">0</b> KB/s</label>
+  <button id="listen" style="background:#17202f;color:#e7eef7;border:1px solid #26344a;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer">🔊 Listen</button>
 </div>
 <canvas id="cv" width="1280" height="720"></canvas>
 <div class="stat" id="stat">waiting for stream…</div>
@@ -94,6 +95,35 @@ setInterval(()=>{
     `frames <b>${framesShown}</b> · queue <b>${queue.length}</b> · since last draw <b>${sinceDraw}</b> ms · `+
     `catch-up skips <b>${skips}</b> · stream reopens <b>${reopens}</b> · last frame <b>${lastRects}</b> region(s)`;
 },300);
+
+// ---- audio (ISOLATED: a separate WS service on :8811; the video pipe above is untouched) ----
+const AUDIO_BUF=0.30;        // ~match the video buffer for rough A/V alignment (tunable)
+let actx=null, aws=null, playhead=0, listening=false;
+const lbtn=document.getElementById('listen');
+function stopAudio(){ if(aws){ try{aws.close();}catch(_){} } aws=null; listening=false; lbtn.textContent='🔊 Listen'; }
+function listen(){
+  if(listening){ stopAudio(); return; }
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(_){}
+  let rate=48000, ch=2; playhead=0;
+  aws=new WebSocket('ws://'+location.hostname+':8811/');
+  aws.binaryType='arraybuffer';
+  aws.onopen =()=>{ listening=true; lbtn.textContent='🔊 Listening'; };
+  aws.onclose=()=>{ listening=false; lbtn.textContent='🔊 Listen'; };
+  aws.onerror=()=>{ listening=false; lbtn.textContent='🔊 Listen (no audio)'; };
+  aws.onmessage=(e)=>{
+    if(typeof e.data==='string'){ try{ const c=JSON.parse(e.data); rate=c.rate||rate; ch=c.channels||ch; }catch(_){} return; }
+    if(!actx) return;
+    const i16=new Int16Array(e.data); const frames=(i16.length/ch)|0;
+    if(frames<=0) return;
+    const buf=actx.createBuffer(ch, frames, rate);
+    for(let c=0;c<ch;c++){ const out=buf.getChannelData(c); for(let i=0;i<frames;i++) out[i]=i16[i*ch+c]/32768; }
+    const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
+    const now=actx.currentTime;
+    if(playhead < now+0.02) playhead = now+AUDIO_BUF;    // (re)prime the jitter buffer on start/underrun
+    src.start(playhead); playhead += buf.duration;
+  };
+}
+lbtn.onclick=listen;
 
 const buf=document.getElementById('buf'), bv=document.getElementById('bv');
 buf.oninput=()=>{ BUFFER_MS=+buf.value; bv.textContent=buf.value; };
