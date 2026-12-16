@@ -218,3 +218,25 @@ measured full 1080p directly instead of trusting the ×9 area projection.
   real video compresses better per tile); headless capture fps collapses at 1080p (0.7 fps — a
   `page.screenshot()` artifact, not the mirror's limit; real OS capture via DXGI is cheap). Bytes are
   normalized to 30 fps throughout.
+
+---
+
+## Brick 3 sweep (2026-12-16) — the JPEG-quality knob is a WEAK lever (useful finding)
+
+`brick3b_jpeg_sweep.py` swept JPEG quality on full-motion 1080p:
+
+| quality | KB/frame | Mbps @30fps | % gig |
+|---|---|---|---|
+| q25 | 899 | 221 | 22% |
+| q40 | 916 | 225 | 23% |
+| q55 | 932 | 229 | 23% |
+| q70 | 966 | 237 | 24% |
+| q85 | 1036 | 255 | 26% |
+
+**Finding (counter-intuitive, worth keeping):** dropping JPEG quality from 85 → 25 barely helped
+(255 → 221 Mbps, ~13%). **Per-tile JPEG is header-dominated** — each 40×40 tile is a full JPEG with fixed
+overhead, so quality can't shrink it much, and small tiles waste bytes on headers. So **quality is NOT the
+lever for full-motion.** If full-motion ever needs to be leaner than ~0.24 of a gig LAN (it doesn't, on a
+LAN), the real levers are: **larger changed-region encodes** (coalesce dirty tiles into one bigger JPEG =
+far fewer headers; DDA's dirty-rects give these for free), bigger tiles, or the **remux shelf**
+(`../Video Forwarding.md`). Noted so nobody reaches for the quality slider expecting it to save them.
