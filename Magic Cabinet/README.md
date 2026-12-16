@@ -22,9 +22,12 @@ wire-format contract, every finding and number) → the brick files below.
 ## The headline numbers (measured, not claimed)
 
 - **Static / normal screen:** 0 tiles change → **0 Mbps**. Free.
-- **Full-motion full-screen, worst case** (every tile changing): **~240 Mbps @1080p30 with dumb per-tile
-  JPEG = ~24% of a gig LAN.** Fits with room to spare. (A real codec does it in ~8 Mbps; we pay ~30× to be
-  dumb + universal + own-both-ends — which the **free LAN makes free**: 24% vs 0.8%.)
+- **Full-motion full-screen** (every tile changing): **~240 Mbps @1080p30** with *naive* per-tile JPEG
+  (24% of a gig LAN) → **~35 Mbps (3.5%)** once you **coalesce** the moving region into one JPEG (measured
+  6.8× win; the obvious optimization). So full-motion costs ~4× a real codec's ~8 Mbps while staying dumb +
+  universal + own-both-ends — and the **free LAN makes even the naive number free** (24% vs 0.8%).
+- **The hybrid rule:** tile the *static* screen (cheap dirty updates), coalesce a *moving region* into one
+  JPEG (kills per-tile header waste). That's RDP's mixed-mode, measured for our case.
 - Light content over the wire measured at **~0.86 Mbps/viewer**; one-to-many is the same bytes fanned to N.
 
 ## What's left (needs Jim's hardware)  ·  full spec: `HARDWARE_BRICKS.md`

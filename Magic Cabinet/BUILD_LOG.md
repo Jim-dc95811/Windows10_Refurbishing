@@ -240,3 +240,30 @@ lever for full-motion.** If full-motion ever needs to be leaner than ~0.24 of a 
 LAN), the real levers are: **larger changed-region encodes** (coalesce dirty tiles into one bigger JPEG =
 far fewer headers; DDA's dirty-rects give these for free), bigger tiles, or the **remux shelf**
 (`../Video Forwarding.md`). Noted so nobody reaches for the quality slider expecting it to save them.
+
+---
+
+## Brick 3 coalesce (2026-12-16) — the REAL full-motion lever, measured
+
+`brick3c_coalesce.py` — full-motion 1080p, JPEG q70, per-tile vs coalesced:
+
+| approach | KB/frame | Mbps @30fps | % gig |
+|---|---|---|---|
+| per-tile JPEG (N little headers) | 966 | 237 | 24% |
+| **coalesced region = one JPEG** | **142** | **35** | **3.5%** |
+
+**Coalescing the dirty region into ONE JPEG is 6.8× smaller than per-tile** on full motion. The per-tile
+approach wastes most of its bytes on 1,296 JPEG headers; one JPEG over the moving region's bounding box pays
+one header and lets the DCT work across the whole image.
+
+**This is the design, now measured — the hybrid / mixed-mode rule:**
+- **Static screen →** per-tile dirty updates (send only what moved; cheap; 0 when nothing moves).
+- **Moving region →** coalesce its dirty tiles into one region JPEG (for full motion that's the whole frame
+  = MJPEG; for a video-in-a-window that's just that window).
+- This is exactly what mature remote display does (RDP mixed-mode: a video region → one video codec, text →
+  a text codec), and **DDA's dirty-rect/move-rect metadata hands you the regions for free** (brick 3b).
+
+**Revised honest headline:** full-motion 1080p30 is **~35 Mbps coalesced (3.5% of a gig LAN)** — only ~4×
+a real inter-frame codec (~8 Mbps), while staying **dumb + universal + own-both-ends**. The naive per-tile
+~240 Mbps is the un-optimized ceiling (still fits the LAN at 24%). Either way the free LAN wins; coalescing
+just makes the dumb path nearly as lean as a real codec without giving up universality.

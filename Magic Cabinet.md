@@ -149,10 +149,13 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
   **`Magic Cabinet/`** (see `Magic Cabinet/BUILD_LOG.md` and `README.md`). Capture → tile → dirty-detect →
   SSE transport → buffered paint → N viewers, all proven on real captured content, with the wire-format
   contract frozen in brick 1 and reused unchanged all the way to brick 4.
-- **Measured numbers:** static/normal screen = **free (0 Mbps)**; full-motion full-screen worst case =
-  **~240 Mbps @1080p30 with dumb per-tile JPEG = ~24% of a gig LAN** (fits, room to spare). The dumb path
-  is ~30× heavier than a real codec (~8 Mbps) — which the **free LAN makes a non-issue** (24% vs 0.8%);
-  that's the "own both ends / threw out the walls" thesis, now a number.
+- **Measured numbers:** static/normal screen = **free (0 Mbps)**; full-motion full-screen = **~240 Mbps
+  @1080p30** with naive per-tile JPEG (24% of a gig LAN) → **~35 Mbps (3.5%)** once the moving region is
+  **coalesced** into one JPEG (measured 6.8× win — the obvious optimization; the real lever, since JPEG
+  *quality* barely moves it). So full-motion is only ~4× a real codec (~8 Mbps) while staying dumb +
+  universal + own-both-ends, and the **free LAN makes even the naive number free** (24% vs 0.8%) — the
+  "own both ends / threw out the walls" thesis, now a number. **The hybrid rule:** tile the static screen,
+  coalesce a moving region (= RDP's mixed-mode, measured).
 - **Remaining = hardware, not design-risk:** brick 3b (fast real OS capture via **DXGI Desktop
   Duplication**, for true 30–60 fps) and brick 5 (producer on a disposable Win11 VM, viewer = the owned
   **WebView2** window, riding the Shield 11 airgap, measured over the real LAN).
