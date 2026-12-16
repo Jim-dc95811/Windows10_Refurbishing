@@ -10,8 +10,9 @@ Claude is lead; Jim watches it run and steers. Nothing here ships until it's pro
 2. **Split producer ↔ viewer across a real transport** — a tiny stdlib hub (SSE or WebSocket) on one
    process, viewers as separate browser tabs/machines. Proves the LAN hop + real network fan-out, and
    lets us *measure actual bytes/sec* for the first time. ← **DONE (2026-12-16)**
-3. **Real screen-capture producer** — grab an actual window's pixels on a VM at 30fps → tile → the same
-   contract. This is the hardware-tied end; it just has to satisfy the contract brick 1 already froze.
+3. **Real screen-capture producer + honest full-motion cost** — capture arbitrary real rendered pixels,
+   tile → the same contract, and measure the hard case. ← **DONE (2026-12-16, in software via Playwright
+   capture; real OS capture is a brick-3b hardware swap)**
 4. **Integrate** — producer on a disposable VM, viewer = the owned WebView2 window (P25 `P25Display`
    pattern), riding the Shield 11 airgap (leg C). Then the honest full-motion + buffer measurement.
 
@@ -111,3 +112,53 @@ perfectly, it's pure stdlib on the server, native `EventSource` in the browser, 
 writing the same bytes to N held responses (the Lookout/splitter pattern). WebSocket (binary, bidirectional)
 is the obvious later swap if we want the ~25% base64 saving or a control back-channel — the contract doesn't
 change.
+
+---
+
+## Brick 3 — DONE (2026-12-16)  ·  the real-capture producer + the honest full-motion cost
+
+**Files:** `brick3_capture_measure.py` + two scene pages (`brick3_scene_static.html`,
+`brick3_scene_motion.html`). It captures **real rendered pixels** (headless Chromium via Playwright =
+"screen-grab whatever is on the glass"), tiles each frame, dirty-detects, and encodes the changed tiles
+as PNG *and* JPEG q70, measuring two scenes. This is the first brick on **real, arbitrary content** — the
+magic-cabinet universality claim (capture the *result*, not the source) — and it puts a real number on
+the one hard rectangle.
+
+**Measured (steady state, projected to 30 fps; 1080p = ×9 the 360p pixel area):**
+
+| scene | changed tiles/frame | PNG | JPEG q70 |
+|---|---|---|---|
+| **Static reading screen** | **0 / 144 (0%)** | **0 Mbps** | **0 Mbps** |
+| **Full-motion full-screen** (video stand-in) | **144 / 144 (100%)** | 32 Mbps @360p · **291 Mbps @1080p** (29% of gig) | 26 Mbps @360p · **238 Mbps @1080p** (24% of gig) |
+
+**What this proves — the thesis, measured end to end:**
+- **Normal screens are free.** A screen at rest sends *nothing*; the mirror costs only what moves.
+- **Even the worst case fits the wire.** Full-motion full-screen 1080p30, every tile changing, with
+  **dumb independent per-tile JPEG**, is ~**240 Mbps = 24% of a gig LAN** — comfortable, with 3/4 of the
+  wire still free (and that's *before* the buffer).
+
+**The honest tradeoff this exposes (write it down — it IS the design):**
+- A real video codec (H.264, inter-frame) does 1080p30 in ~**8 Mbps** — ~30× smaller than our ~240 Mbps.
+  We are *choosing* to pay 30× more to be **dumb + universal + own-both-ends** (no per-codec logic, works
+  on anything that reaches the glass, DRM included). On the open internet that trade would be insane; on a
+  **free gig LAN it costs 24% vs 0.8%** — i.e. it's free. **The free LAN is precisely what makes the dumb
+  choice the right one.** This is the whole "we own both ends, so we threw out the walls" argument, now a
+  number.
+- **JPEG barely beat PNG here (108 vs 131 KB/frame)** because the test scene is high-frequency *plasma
+  noise* — the worst possible input for any compressor. **Real video content compresses far better per
+  tile**, so ~240 Mbps is a *pessimistic ceiling*; real full-motion will land lower.
+
+**Honest limits of this brick (don't oversell it):**
+- Capture ran at ~7 fps (headless `page.screenshot()` is slow) — but bytes are normalized to 30 fps, which
+  is the honest projection. The 7 fps is a *sandbox capture-speed* artifact, **not** the mirror's limit: a
+  real producer uses a fast OS capture path (Windows DXGI Desktop Duplication), not browser screenshots.
+  That's **brick 3b** (the hardware swap) — this brick proves the *pixels→contract→bytes* path and the
+  cost; it does not yet prove 30 fps capture on a real VM.
+- The ×9 1080p projection is an area approximation, good enough to size the wire.
+- Per-tile encoding is independent (no inter-frame diff). That's deliberate (dumb/universal). If full-motion
+  ever needed to be leaner, the **shelf** options are: JPEG (done), the YouTube remux (`../Video
+  Forwarding.md`), or inter-frame — none needed as long as the LAN is free.
+
+**Net:** static = free; full-motion = fits a gig LAN with room to spare; the buffer (brick-1/2) lets the
+producer *average* 30 fps rather than hit it live. The magic-cabinet mirror is now measured from capture to
+paint and it holds.
