@@ -85,3 +85,32 @@ time it's pixels it's just pixels"). That is true for a **human looking at the g
 capture path**: the OS enforces protected-surface blackout exactly at DDA/WGC. So the accurate claim is:
 **the mirror captures anything the OS doesn't protect from capture — which is nearly everything real work
 needs, but not premium DRM video.** `../Magic Cabinet.md` has been corrected to say this.
+
+---
+
+## Audio — the "with sound" half (design, sourced)
+
+The magic cabinet is *pixels on a screen **with sound***. The bricks so far mirror video only; audio is a
+separate, cheap, already-solved stream.
+
+- **Capture (on the VM):** **WASAPI loopback** — Windows' documented "record what you hear" path
+  ([MS Loopback Recording](https://learn.microsoft.com/en-us/windows/win32/coreaudio/loopback-recording)).
+  In Python: **PyAudioWPatch** (a PortAudio/PyAudio fork with WASAPI loopback,
+  [PyPI](https://pypi.org/project/PyAudioWPatch)). For a *single app's* audio (just the browser-like
+  window), Win10 2004+ has **Application Loopback** capture
+  ([MS sample](https://learn.microsoft.com/en-us/samples/microsoft/windows-classic-samples/applicationloopbackaudio-sample/)).
+- **Transport + playback:** reuse the **family's proven pattern** — the Lookout already streamed raw PCM
+  over a WebSocket to the browser's **Web Audio API** and played it gaplessly (`lookout_audio.py`). Same
+  here: a second stream beside the tile stream, PCM → Web Audio in the viewer.
+- **Bandwidth is a non-issue:** 48 kHz / 16-bit / stereo PCM ≈ **1.5 Mbps** — a rounding error next to the
+  video (and next to a gig LAN). No codec needed; raw is fine (dumb/universal, same as the tiles).
+- **A/V sync falls out of the buffer for free:** delay the audio by the **same buffer depth** as the video.
+  Because both play from behind the same deep buffer, they stay locked — the identical mechanism that gave
+  multi-viewer sync (everyone plays the same stream at the same delay). One knob (buffer ms) keeps picture
+  and sound together.
+- **One caveat mirrors the video DRM one:** protected-audio paths can also be blocked from loopback for
+  DRM-protected content — same rare exception, same irrelevance to the field use case.
+
+**Net:** audio is a small, known, cheap add-on that rides the exact same own-both-ends + deep-buffer model
+as the video. It does not change the bandwidth story or the architecture — it's one more stream behind the
+same buffer.
