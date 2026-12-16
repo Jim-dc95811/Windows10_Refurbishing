@@ -89,7 +89,7 @@ def sender(cl):
     """One per client: drain its queue to the socket. A stuck socket times out
     and the client is dropped - it never blocks the capture callback."""
     try:
-        cl.conn.settimeout(2.0)
+        cl.conn.settimeout(10.0)     # generous: a video-burst stall must NOT trip this and kill audio
     except OSError:
         pass
     cfg_ready.wait(3.0)
