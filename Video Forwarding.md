@@ -123,3 +123,44 @@ in proven engines. For a proof-of-concept: **`yt-dlp` + a tiny Python HTTP re-se
 **run Invidious/Piped on the VM** (the whole thing, already built) or graduate to a **browser-tap**
 (let the real browser fight YouTube; you just copy the segments). Prove the pipe with a direct MP4
 first.
+
+---
+
+## FULL REFERENCE BANK (every link from the 2026-12-16 deep dive — banked so nothing's re-researched)
+
+**⭐ Prior art — self-hosted YouTube proxies (THIS architecture, already built, battle-tested):**
+- Invidious (Crystal; proxies media via `/videoplayback`, client never hits Google) — https://github.com/iv-org/invidious · https://en.wikipedia.org/wiki/Invidious
+- Piped — why: https://docs.piped.video/docs/why · architecture (frontend shaka-player + **Rust proxy** actix-web/reqwest carries content + Java backend): https://docs.piped.video/docs/architecture
+- Invidious vs Piped compared: https://selfhosting.sh/compare/invidious-vs-piped/
+
+**yt-dlp = the extraction engine + ready-made local re-servers:**
+- yt-dlp man page: https://man.archlinux.org/man/yt-dlp.1
+- yt-proxy (resolve → serve over HTTP): https://github.com/mejgun/yt-proxy
+- ytdlp2STRM (YouTube/Twitch/etc → STRM for media servers): https://github.com/fe80Grau/ytdlp2STRM
+- vroxy: https://github.com/techanon/vroxy
+- ydls (youtube-dl HTTP service, Go): https://pkg.go.dev/github.com/wader/ydls
+- mediaflow-proxy (media-stream proxy, examples): https://mhdzumair.github.io/mediaflow-proxy/usage/examples
+- @warren-bank/hls-proxy: https://www.npmjs.com/package/@warren-bank/hls-proxy
+- liveproxy: https://github.com/back-to/liveproxy
+
+**Remux = repack without re-encode (ffmpeg `-c copy` / transmux):**
+- ffmpeg `-c copy` explained: https://dev.to/javidjamae/ffmpeg-c-copy-explained-how-to-remux-video-without-re-encoding-3k79
+- remuxing glossary: https://transloadit.com/glossary/remuxing/
+- HLS → MP4 stream-copy walkthrough: https://shivankaul.com/blog/hls-to-mp4
+- DASH `.mpd` → segments → stitched MP4 (practical): https://dev.to/ai_ai_c7d6c56f61323774fca/inside-instagrams-dash-manifest-from-mpd-to-segment-to-stitched-mp4-118e
+
+**Player side (receiver) + format choice:**
+- Mux — HLS vs DASH (DASH ecosystem "more fragmented"): https://mux.com/articles/hls-vs-dash-what-s-the-difference-between-the-video-streaming-protocols
+- hls.js deep dive (most-adopted HLS player, MSE, split audio/video tracks): https://www.forasoft.com/learn/video-streaming/articles-streaming/hls-js-deep-dive
+- dash.js deep dive: https://www.forasoft.com/learn/video-streaming/articles-streaming/dash-js-deep-dive
+- Libraries: hls.js (`github.com/video-dev/hls.js`), shaka-player (`github.com/shaka-project/shaka-player`), dash.js (`github.com/Dash-Industry-Forum/dash.js`)
+
+**Browser-tap route (ride the real browser past YouTube's arms race):**
+- mitmproxy (Python MITM proxy): https://mitmproxy.org
+- Building an MV3 browser "stream inspector" extension (captures the segments the player fetched): https://builder.aws.com/content/3MRFThSTuHMKCC52x2hfhjQ8hKr/from-prompt-to-manifest-v3-lessons-learned-building-a-browser-stream-inspector-with-ai-coding-agents
+
+**Why RDP chokes on video (the hardware-limit sources — settled, don't re-litigate):**
+- AVD GPU acceleration (GPU-accelerated *frame encoding*; default is CPU): https://learn.microsoft.com/en-us/azure/virtual-desktop/graphics-enable-gpu-acceleration
+- Graphics encoding over RDP: https://learn.microsoft.com/en-us/azure/virtual-desktop/graphics-encoding
+- VirtualBox PCI passthrough (experimental, Linux-host-only → no GPU passthrough on this stack): https://docs.oracle.com/en/virtualization/virtualbox/6.0/admin/pcipassthrough.html
+- Multimedia Redirection (MMR) — the enterprise version of "send the stream to the client to decode," locked to AVD/Windows 365: https://learn.microsoft.com/en-us/azure/virtual-desktop/multimedia-redirection
