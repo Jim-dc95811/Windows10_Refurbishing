@@ -27,7 +27,7 @@ wire-format contract, every finding and number) → the brick files below.
   dumb + universal + own-both-ends — which the **free LAN makes free**: 24% vs 0.8%.)
 - Light content over the wire measured at **~0.86 Mbps/viewer**; one-to-many is the same bytes fanned to N.
 
-## What's left (needs Jim's hardware)
+## What's left (needs Jim's hardware)  ·  full spec: `HARDWARE_BRICKS.md`
 
 - **Brick 3b** — swap `page.screenshot()` for **DXGI Desktop Duplication** (fast Windows OS capture) for
   real 30–60 fps capture.

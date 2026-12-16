@@ -15,11 +15,18 @@ see it broke out of the box every previous method was trapped in, because **we o
 
 ## The thesis — the screen is "magic cabinet #1"
 
-However a thing arrives — YouTube, Rumble, a PDF, a web app, a DRM'd video — it ends up as **pixels on a
-screen with sound**. The screen is the one universal convergence point: everything resolves there,
-regardless of source, format, codec, or copy-protection (DRM is upstream of the glass; by the time it's
-drawn, it's just pixels). **Own that point and the viewer that paints it, and you own everything that
-crosses it.** That is the whole idea. The rest is plumbing.
+However a thing arrives — YouTube, Rumble, a PDF, a web app — it ends up as **pixels on a screen with
+sound**. The screen is the one universal convergence point: everything resolves there, regardless of
+source, format, or codec. **Own that point and the viewer that paints it, and you own (almost) everything
+that crosses it.** That is the whole idea. The rest is plumbing.
+
+**Honest DRM correction (2026-12-16, from brick-3b research):** "almost." It is true for a *human looking
+at the glass* that DRM is upstream of the pixels — but the **capture path is exactly where the OS enforces
+protection**. Windows Desktop Duplication / Graphics Capture **black out hardware-DRM-protected surfaces**
+(Netflix-class premium video), so the mirror captures **everything the OS doesn't protect from capture** —
+which is nearly all real content (YouTube in a browser, maps, dashboards, docs, webcams all come through
+fine) but **not** premium DRM streaming. Rarely relevant to the field use case; never claim it away. See
+`Magic Cabinet/HARDWARE_BRICKS.md`.
 
 ## What it is — the pair
 
