@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+Magic Cabinet/producer_log.csv
+Magic Cabinet/__pycache__/
