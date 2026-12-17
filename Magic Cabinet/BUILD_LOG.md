@@ -531,3 +531,26 @@ HTML + CLAUDE.md + FLIGHT PLAN updated with all of the above.
 
 **The method that keeps working:** known clip → loopback-first → producer self-measures → read the pcap. It
 killed three confident wrong fixes before any code shipped to the VM.
+
+---
+
+## 2026-12-17 (later) — THE A/B PASSED: HW accel OFF fixes the stutter
+
+Jim re-ran `brick3b_measure_hub.py` loopback on the VM, **Edge with hardware acceleration OFF** (the accel-ON
+run used a media player). CSV `95eccc20-producer_log.csv`, 1,362 frames over ~67.6 s.
+
+**Result — decisive.** During the full 60 s of playback (frames ~65–1324, ms ~4,700–64,500): **max `unacct`
+= 28.5 ms**, and almost every frame is 0–3 ms. The only `unacct` values >100 ms are 4 at clip-load startup
+(ms 617–4,717) and 2 after the clip ends (ms 65,279 = 650 ms, ms 67,666 = 474 ms — the desktop gone static,
+i.e. the *harmless* "nothing changed" None). **No multi-hundred-ms no-new-frame runs during playback.**
+
+Compare the accel-ON run: 14 `unacct` spikes >300 ms scattered through playback, max 4,161 ms. So the fix
+drops the in-playback blackouts from 14 (max 4.16 s) to **zero**.
+
+Cadence unchanged (interval ~45 ms ≈ 22 fps, regions 2–3 on the coalesced video window, grab/enc healthy) —
+confirming the producer speed was never the issue; HW-accel-off simply lets DDA SEE the frames.
+
+**Status: cause confirmed, fix settled.** VM content must render with hardware acceleration OFF. Next: the
+full cross-machine re-run (viewer on the HP) with accel off, to confirm the whole pipe under the fix; then
+bake the VM setting into the deployment recipe + Shield 11 docs. Theory-of-Operation §10 + CLAUDE.md +
+FLIGHT PLAN updated to CONFIRMED.

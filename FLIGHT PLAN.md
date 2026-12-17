@@ -62,20 +62,21 @@ sequence of planned steps survives a compaction (this file is that capture).
   pause-heartbeat `0ad8eef`), + **✅ A/V SYNC PROVEN (`125c97b`, viewer-only): audio drop-to-live** (`LEAD_MAX`=0.60
   cap + flush scheduled sources to ~live) — audio locks to video, settles clean, runs long with no stutter.
   **⭐ MILESTONE: the first PC-to-PC video+audio feed, end to end over the Shield 11 airgap leg (Jim: "This is huge").**
-  **⬅ ACTIVE NEXT = the HW-accel-off A/B (below).**
-- **⬅ CABINET STUTTER — ROOT CAUSE FOUND 2026-12-17: DDA doesn't see hardware-accelerated video.** The known-input
+  **⬅ ACTIVE NEXT = the cross-machine re-run with accel off (below).**
+- **✅ CABINET STUTTER — CAUSE FOUND + FIX CONFIRMED 2026-12-17: DDA doesn't see hardware-accelerated video.** The known-input
   campaign (brick 1 `df2d9b4` + instrumented producer `brick3b_measure_hub.py` `c1f6f60`) killed three guesses —
   viewer-async-decode (it's the producer, not the viewer), vectorize-the-hash (hash is ~1 ms, not the cost),
   producer-CPU-starvation (loopback: producer is FAST, 22 fps, zero frame-period stalls). **The real cause:** the
-  loopback log had **14 events where `dxcam.grab()` returned None for up to 4.16 s** — the capture got no new frame
-  while the clip played. Documented DDA limitation: a HW-accelerated video is on a GPU overlay the desktop surface
-  DDA reads never gets (sourced: screensnap.pro, OBS, pixelmetrics). **FIX (VM-side, pending A/B):** render content
+  accel-ON loopback log had **14 events where `dxcam.grab()` returned None for up to 4.16 s** — the capture got no new
+  frame while the clip played. Documented DDA limitation: a HW-accelerated video is on a GPU overlay the desktop
+  surface DDA reads never gets (sourced: screensnap.pro, OBS, pixelmetrics). **FIX — CONFIRMED by A/B:** render content
   on the VM with **hardware acceleration OFF** (Edge: System → *Use graphics acceleration* OFF + restart; VLC:
   HW decoding Disable). Dovetails with the existing Shield 11 "accel off for ugly RDP text" note — same setting,
-  now also REQUIRED for capture.
+  now also REQUIRED for capture. **A/B result:** accel OFF (Edge) → max `unacct` 28.5 ms across the full 60 s of
+  playback (vs 14 spikes >300 ms, max 4,161 ms, accel ON) — the multi-second blackouts are gone.
   **NEXT MOVES, in order:**
-  1. **Jim re-runs the loopback with the clip player's HW accel OFF** → the 14 no-new-frame spikes should drop to ~0 → cause confirmed.
-  2. **Re-run cross-machine** (viewer on HP) with accel off → confirm smooth end-to-end.
+  1. **✅ DONE — loopback A/B with HW accel OFF.** Spikes vanished during playback. Cause confirmed, fix settled.
+  2. **⬅ Re-run cross-machine** (viewer on HP) with accel off → confirm smooth end-to-end on the real path.
   3. **Bake "VM renders with HW accel off" into the deployment recipe + Shield 11 docs** (a VM setting, not code).
   4. Optional: add an explicit None-run/source-gap column to `brick3b` so before/after is unambiguous.
   5. Then the owned **WebView2 viewer** (foreground, `--disable-background-timer-throttling`), then **brick 7** (input).
