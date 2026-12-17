@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Cabinet — Brick 1 measurement viewer</title>
+<style>
+  :root{ --bg:#0e1420; --panel:#17202f; --line:#26344a; --fg:#e7eef7; --dim:#8aa0bd; --accent:#4fd1c5; --warn:#f0b454; --bad:#f06454; --good:#58d68d; }
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,sans-serif;padding:16px}
+  h1{font-size:16px;margin:0 0 2px} .sub{color:var(--dim);margin:0 0 12px;font-size:12.5px;max-width:860px}
+  .bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+  .bar label{color:var(--dim);font-size:12.5px} .bar b{color:var(--fg)} input[type=range]{vertical-align:middle;width:140px}
+  button{background:#17202f;color:#e7eef7;border:1px solid #26344a;border-radius:8px;padding:7px 14px;font:inherit;cursor:pointer}
+  canvas{display:block;background:#000;border:1px solid var(--line);border-radius:8px;max-width:100%;height:auto}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px;margin-top:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-variant-numeric:tabular-nums}
+  .card h2{margin:0 0 8px;font-size:12.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+  .row{display:flex;justify-content:space-between;margin:3px 0} .row b{color:var(--fg)}
+  .k{color:var(--dim)} .big{font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+  #conn{font-size:12px;color:var(--warn)}
+</style></head><body>
+<h1>Magic Cabinet — Brick 1: known-input measurement</h1>
+<p class="sub">Play <b>cabinet_test_clip.mp4</b> full-screen on the VM. This viewer measures the pipe against that known input: dropped/late video frames (burned-in counter), audio gaps, and the <b>flash→beep drift</b> (click 🔊 Listen so audio runs). The motion band ramps 0→70% over the minute, so one playthrough shows where it breaks. <span id="conn">connecting…</span></p>
+<div class="bar">
+  <label>Buffer: <b><span id="bv">300</span> ms</b> <input id="buf" type="range" min="0" max="2000" step="50" value="300"></label>
+  <label class="big" style="font-size:14px">receiving <b id="kbps">0</b> KB/s</label>
+  <button id="listen">🔊 Listen</button>
+  <button id="dl">⬇ Download CSV</button>
+  <button id="rst">reset stats</button>
+</div>
+<canvas id="cv" width="1280" height="720"></canvas>
+<div class="grid">
+  <div class="card"><h2>Video</h2>
+    <div class="row"><span class="k">drawn fps</span><b id="vfps">0</b></div>
+    <div class="row"><span class="k">frames drawn</span><b id="vdrawn">0</b></div>
+    <div class="row"><span class="k">frames missed (producer+client)</span><b id="vmiss">0</b></div>
+    <div class="row"><span class="k">worst gap between draws</span><b id="vgap">0 ms</b></div>
+    <div class="row"><span class="k">catch-up skips · reopens</span><b id="vskip">0 · 0</b></div>
+  </div>
+  <div class="card"><h2>Audio</h2>
+    <div class="row"><span class="k">beeps heard</span><b id="abeep">0</b></div>
+    <div class="row"><span class="k">beeps missed</span><b id="amiss">0</b></div>
+    <div class="row"><span class="k">worst silence gap</span><b id="agap">0 ms</b></div>
+    <div class="row"><span class="k">audio status</span><b id="astat">off</b></div>
+  </div>
+  <div class="card"><h2>A/V sync (flash→beep)</h2>
+    <div class="row"><span class="k">last drift</span><b id="dlast" class="big">— ms</b></div>
+    <div class="row"><span class="k">avg drift</span><b id="davg">— ms</b></div>
+    <div class="row"><span class="k">worst drift</span><b id="dworst">— ms</b></div>
+    <div class="row"><span class="k">pairs measured</span><b id="dn">0</b></div>
+    <div class="row"><span class="k" style="font-size:11px">+ = audio behind video</span><b></b></div>
+  </div>
+</div>
+<script>
+// ===================== brick 6 viewer core (UNCHANGED — so numbers reflect the product) =====
+let W=1280,H=720,BUFFER_MS=300;
+const MAXQ=10, HARDQ=60, DECODE_WAIT_MS=250, STALL_MS=3000;
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d',{willReadFrequently:true});
+let incoming=[], queue=[];
+let framesShown=0, skips=0, reopens=0, lastDraw=0, lastRects=0;
+let lastByte=performance.now(), bytesWin=[];
+let es=null;
+function bump(n){ bytesWin.push([performance.now(),n]); lastByte=performance.now(); }
+function onConfig(e){ const c=JSON.parse(e.data); W=c.w; H=c.h; cv.width=W; cv.height=H; bump(e.data.length); }
+function onRect(e){
+  const p=JSON.parse(e.data);
+  const r={x:p.x, y:p.y, img:new Image(), done:false};
+  r.img.onload =()=>{ r.done=true; };
+  r.img.onerror=()=>{ r.done=true; r.bad=true; };
+  r.img.src='data:image/jpeg;base64,'+p.d;
+  incoming.push(r); bump(e.data.length);
+  M.lastF=p.f;                               // remember hub frame id for this frame
+}
+function onFrameEnd(e){
+  const p=JSON.parse(e.data);
+  queue.push({recvT:performance.now(), rects:incoming, hubF:p.f, prodMs:p.t}); incoming=[];
+  if(queue.length>HARDQ) queue.splice(0, queue.length-HARDQ);
+  bump(e.data.length);
+}
+function connect(){
+  if(es){ try{es.close();}catch(_){} }
+  incoming=[]; queue=[];
+  es=new EventSource('/stream');
+  es.addEventListener('open', ()=>document.getElementById('conn').textContent='connected ✓');
+  es.addEventListener('error',()=>document.getElementById('conn').textContent='reconnecting…');
+  es.addEventListener('config', onConfig);
+  es.addEventListener('rect', onRect);
+  es.addEventListener('frameEnd', onFrameEnd);
+}
+connect();
+function drawFrame(f){
+  for(const r of f.rects) if(r.img.complete && r.img.naturalWidth) ctx.drawImage(r.img, r.x, r.y);
+  framesShown++; lastDraw=performance.now(); lastRects=f.rects.length;
+  measureVideo(f);                           // <-- instrument hook (after the real draw)
+}
+function play(){
+  const now=performance.now();
+  const behind = queue.length>MAXQ;
+  const target = behind ? now : now-BUFFER_MS;
+  let guard=0;
+  while(queue.length && queue[0].recvT<=target && guard++<300){
+    const f=queue[0];
+    if(!f.rects.every(r=>r.done)){ if(now - f.recvT < DECODE_WAIT_MS) break; }
+    queue.shift(); drawFrame(f); if(behind) skips++;
+  }
+  requestAnimationFrame(play);
+}
+requestAnimationFrame(play);
+setInterval(()=>{
+  const now=performance.now();
+  bytesWin=bytesWin.filter(([ts])=>now-ts<1000);
+  document.getElementById('kbps').textContent=(bytesWin.reduce((s,[,n])=>s+n,0)/1024).toFixed(1);
+  if(now-lastByte>STALL_MS){ reopens++; document.getElementById('conn').textContent='stream stalled — reopening…'; connect(); lastByte=now; }
+  paintReadout();
+},300);
+
+// ===================== MEASUREMENT (added; does not change the pipe behavior) =================
+const M = {
+  lastF:-1, drawn:0, missed:0, lastDrawnF:-1, worstGap:0, lastDrawT:0,
+  // flash (video marker)
+  prevLuma:0, lastFlashPerf:0, flashes:0, recentFlashes:[],
+  // beep (audio marker)
+  beeps:0, beepsMissed:0, worstSilence:0, lastBeepArr:0, prevRms:0,
+  // drift pairs
+  drifts:[], driftSum:0, driftWorst:0,
+  t0:performance.now(), log:[], paired:new Set()
+};
+function logrow(o){ if(M.log.length<40000){ o.ms=Math.round(performance.now()-M.t0); M.log.push(o); } }
+
+function measureVideo(f){
+  const now=performance.now();
+  // dropped frames = jumps in the hub frame id (producer drop-to-live resync + client skips)
+  if(M.lastDrawnF>=0 && f.hubF>M.lastDrawnF+1) M.missed += (f.hubF - M.lastDrawnF - 1);
+  M.lastDrawnF=f.hubF; M.drawn++;
+  if(M.lastDrawT){ const g=now-M.lastDrawT; if(g>M.worstGap) M.worstGap=g; }
+  M.lastDrawT=now;
+  // FLASH detect: mean luma of a 60x60 center block; rising edge = the white SYNC box appeared
+  let luma=0;
+  try{
+    const d=ctx.getImageData((W>>1)-30,(H>>1)-30,60,60).data;
+    let s=0; for(let i=0;i<d.length;i+=4) s+=(d[i]+d[i+1]+d[i+2]); luma=s/(d.length/4*3);
+  }catch(_){ }
+  if(M.prevLuma<170 && luma>=170){           // dark -> bright: a flash frame
+    M.lastFlashPerf=now; M.flashes++;
+    M.recentFlashes.push(now); if(M.recentFlashes.length>8) M.recentFlashes.shift();
+    logrow({type:'flash',hubF:f.hubF,prodMs:f.prodMs,drawGap:Math.round(now-(M.prevDrawFlash||now))});
+    M.prevDrawFlash=now;
+  }
+  M.prevLuma=luma;
+  logrow({type:'frame',hubF:f.hubF,prodMs:f.prodMs,recv:Math.round(f.recvT-M.t0),draw:Math.round(now-M.t0),
+          interDraw:Math.round(M.lastDrawT-(M.prevDrawT||M.lastDrawT)),queue:queue.length,luma:Math.round(luma)});
+  M.prevDrawT=now;
+}
+
+// called from the audio onmessage with the decoded chunk + its scheduled audible perf-time
+function measureAudio(i16, ch, rate, audibleStartPerf){
+  // peak over the chunk; a sharp onset from quiet = a beep
+  let peak=0, onset=-1;
+  for(let i=0;i<i16.length;i+=ch){ const v=Math.abs(i16[i]); if(v>peak) peak=v; }
+  const rms=peak/32768;
+  if(M.prevRms<0.08 && rms>=0.08){            // quiet -> loud: beep onset
+    // find onset sample for a tighter audible time
+    for(let i=0;i<i16.length;i+=ch){ if(Math.abs(i16[i])>0.08*32768){ onset=(i/ch); break; } }
+    const beepPerf = audibleStartPerf + (onset>0? onset/rate*1000 : 0);
+    M.beeps++;
+    if(M.lastBeepArr){ const g=beepPerf-M.lastBeepArr; if(g>M.worstSilence) M.worstSilence=g;
+      if(g>1500) M.beepsMissed += Math.round(g/1000)-1; }   // >1 beep interval missing => dropped beeps
+    M.lastBeepArr=beepPerf;
+    // pair with the nearest flash within +/-700ms
+    let best=null,bd=1e9;
+    for(const fp of M.recentFlashes){ const dd=beepPerf-fp; if(Math.abs(dd)<Math.abs(bd)){ bd=dd; best=fp; } }
+    if(best!==null && Math.abs(bd)<700 && !M.paired.has(best)){
+      M.paired.add(best);
+      M.drifts.push(bd); M.driftSum+=bd; if(Math.abs(bd)>Math.abs(M.driftWorst)) M.driftWorst=bd;
+      logrow({type:'drift',driftMs:Math.round(bd)});
+    }
+    logrow({type:'beep',beepPerf:Math.round(beepPerf-M.t0),rms:+rms.toFixed(3)});
+  }
+  M.prevRms=rms;
+}
+
+function paintReadout(){
+  const el=id=>document.getElementById(id);
+  const sec=(performance.now()-M.t0)/1000;
+  el('vfps').textContent = sec>0 ? (M.drawn/sec).toFixed(1) : '0';
+  el('vdrawn').textContent=M.drawn;
+  el('vmiss').textContent=M.missed;
+  el('vgap').textContent=Math.round(M.worstGap)+' ms';
+  el('vskip').textContent=skips+' · '+reopens;
+  el('abeep').textContent=M.beeps;
+  el('amiss').textContent=M.beepsMissed;
+  el('agap').textContent=Math.round(M.worstSilence)+' ms';
+  el('astat').textContent = wantAudio ? (aws?'listening':'reconnecting…') : 'off';
+  const n=M.drifts.length;
+  el('dn').textContent=n;
+  if(n){ el('dlast').textContent=Math.round(M.drifts[n-1])+' ms';
+         el('davg').textContent=Math.round(M.driftSum/n)+' ms';
+         el('dworst').textContent=Math.round(M.driftWorst)+' ms'; }
+}
+
+document.getElementById('dl').onclick=()=>{
+  const cols=['ms','type','hubF','prodMs','recv','draw','interDraw','queue','luma','beepPerf','rms','driftMs','drawGap'];
+  let out=cols.join(',')+'\n';
+  for(const r of M.log){ out+=cols.map(c=> r[c]===undefined?'':r[c]).join(',')+'\n'; }
+  const b=new Blob([out],{type:'text/csv'}); const u=URL.createObjectURL(b);
+  const a=document.createElement('a'); a.href=u; a.download='cabinet_brick1_log.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),2000);
+};
+document.getElementById('rst').onclick=()=>{
+  Object.assign(M,{lastDrawnF:-1,drawn:0,missed:0,worstGap:0,lastDrawT:0,prevLuma:0,lastFlashPerf:0,
+    flashes:0,recentFlashes:[],beeps:0,beepsMissed:0,worstSilence:0,lastBeepArr:0,prevRms:0,
+    drifts:[],driftSum:0,driftWorst:0,t0:performance.now(),log:[],paired:new Set()});
+  framesShown=0; skips=0; reopens=0;
+};
+
+// ===================== audio (brick 6 — UNCHANGED, plus the measure hook) ====================
+const AUDIO_BUF=0.30, LEAD_MAX=0.60;
+let actx=null, aws=null, wantAudio=false, aretry=null;
+const lbtn=document.getElementById('listen');
+function aBtn(t){ lbtn.textContent=t; }
+function aScheduleRetry(){ aBtn('🔊 reconnecting…'); if(aretry) return; aretry=setTimeout(()=>{ aretry=null; if(wantAudio) aOpen(); },1000); }
+function aOpen(){
+  let rate=48000, ch=2, playhead=0, srcs=[];
+  try{ if(actx) actx.resume(); }catch(_){}
+  try{ aws=new WebSocket('ws://'+location.hostname+':8811/'); }
+  catch(_){ aScheduleRetry(); return; }
+  aws.binaryType='arraybuffer';
+  aws.onopen =()=>{ aBtn('🔊 Listening'); };
+  aws.onerror=()=>{ try{aws.close();}catch(_){} };
+  aws.onclose=()=>{ aws=null; if(wantAudio) aScheduleRetry(); else aBtn('🔊 Listen'); };
+  aws.onmessage=(e)=>{
+    if(typeof e.data==='string'){ try{ const c=JSON.parse(e.data); rate=c.rate||rate; ch=c.channels||ch; }catch(_){} return; }
+    if(!actx) return;
+    const i16=new Int16Array(e.data); const frames=(i16.length/ch)|0;
+    if(frames<=0) return;
+    const buf=actx.createBuffer(ch, frames, rate);
+    for(let c=0;c<ch;c++){ const out=buf.getChannelData(c); for(let i=0;i<frames;i++) out[i]=i16[i*ch+c]/32768; }
+    const now=actx.currentTime, pnow=performance.now();
+    if(playhead < now+0.02 || playhead - now > LEAD_MAX){ for(const s of srcs){ try{s.stop();}catch(_){} } srcs.length=0; playhead = now + AUDIO_BUF; }
+    const startAc=playhead;
+    const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
+    src.onended=()=>{ const k=srcs.indexOf(src); if(k>=0) srcs.splice(k,1); };
+    src.start(playhead); playhead += buf.duration; srcs.push(src);
+    // audible perf-time of THIS chunk's start: map actx clock -> performance.now at this instant
+    const audibleStartPerf = pnow + (startAc - now)*1000;
+    try{ measureAudio(i16, ch, rate, audibleStartPerf); }catch(_){ }
+  };
+}
+function listen(){
+  if(wantAudio){ wantAudio=false; if(aretry){clearTimeout(aretry);aretry=null;} if(aws){try{aws.close();}catch(_){}} aws=null; aBtn('🔊 Listen'); return; }
+  wantAudio=true;
+  try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(_){}
+  aOpen();
+}
+lbtn.onclick=listen;
+const buf=document.getElementById('buf'), bv=document.getElementById('bv');
+buf.oninput=()=>{ BUFFER_MS=+buf.value; bv.textContent=buf.value; };
+</script></body></html>
