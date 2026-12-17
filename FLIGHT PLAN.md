@@ -19,8 +19,8 @@ sequence of planned steps survives a compaction (this file is that capture).
 
 ## ⭐ ACTIVE THREAD — Magic Cabinet: BROWSER-RECORD ladder (Jim's 4 rungs). Full state in CLAUDE.md Current State.
 **Pivot 2026-12-17 eve:** capture the video FROM INSIDE the VM's browser (getDisplayMedia tab-capture → MediaRecorder → .webm), not OS screen-capture (gdigrab+dshow = ffmpeg 6.0+ regression, ~1 fps). Delivery stays record-and-forward (deep buffer); the 5s transport device already proved transport+chunk+buffered replay across the LAN. Source doesn't matter once it's in the browser EXCEPT DRM (black to all). Rungs, one at a time:
-- **Rung 1 — record a tab to a file.** `Magic Cabinet/browser_record/` Browser Recorder **v2** built + tested here (record → POST → stdlib server writes real bytes → serves back; 271206 B exact, decodes). **AWAITING Jim's live run** (his only step = the getDisplayMedia "pick a tab" click). Confirm: saved size real, not 0.
-- **Rung 2 — replay on the same VM.** v2's "play it back" link does it; confirm it plays.
+- **Rung 1 — record a tab to a file.** ✅ **PROVEN on Jim's box 2026-12-17** (YouTube tab → real 9.4 MB VP9+Opus .webm). Hardened to **Browser Recorder v3** after a cold-agent review (truncated upload rejected, stream-to-disk, 127.0.0.1, robust Range, full-cleanup on Stop-sharing; 9/9 tests). `Magic Cabinet/browser_record/`.
+- **Rung 2 — replay on the same VM.** ✅ **PROVEN** (the .webm plays back; v3 serves it with Range/206). **NEXT UP = Rung 3.**
 - **Rung 3 — transport to another machine + play there.** Reuse the proven `transport_device` (chunk server + buffered `<video>`); browser-record supplies the file.
 - **Rung 4 — chunk so it reassembles at the far end.** Largely proven by transport_device; may need MediaRecorder timeslice chunks or webm→fragmented remux.
 - Custom WebView2 viewer (P25Display) enters rungs 3-4: owned auto-player + drops the share-prompt.
