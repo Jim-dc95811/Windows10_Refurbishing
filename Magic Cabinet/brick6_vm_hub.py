@@ -111,10 +111,22 @@ def _keyframe_payload(fnum, t):
 
 
 def _producer_loop():
+    last_send = time.time()
     while True:
         try:
             frame = cam.grab()                 # None when nothing changed on the desktop
             if frame is None:
+                # A static screen legitimately sends NO frames (that's the efficiency win) - but
+                # emit a ~1 Hz heartbeat so the viewer's stall-watchdog never mistakes "nothing
+                # changed" (e.g. a PAUSED video) for "stream dead" and reset. A truly dead link
+                # sends no heartbeats, so the watchdog still catches a real drop.
+                if time.time() - last_send > 1.0:
+                    hb = _sse("frameEnd", {"f": stats["frame"],
+                                           "t": round((time.time() - stats["t0"]) * 1000)}).encode()
+                    with clients_lock:
+                        for cl in clients:
+                            cl.q.append(hb); cl.ev.set()
+                    last_send = time.time()
                 time.sleep(0.005); continue
             latest[0] = frame
             t = round((time.time() - stats["t0"]) * 1000); fnum = stats["frame"]
@@ -156,6 +168,7 @@ def _producer_loop():
                     cl.ev.set()
 
             stats["bytes"] += len(delta); stats["frame"] += 1
+            last_send = time.time()
             time.sleep(1 / 30)                 # cap ~30 fps; buffer absorbs the rest
         except Exception:
             # one bad grab/encode must never kill the producer thread
