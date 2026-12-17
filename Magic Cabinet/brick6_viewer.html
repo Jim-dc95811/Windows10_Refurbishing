@@ -99,7 +99,8 @@ setInterval(()=>{
 // ---- audio (ISOLATED: a separate WS service on :8811; AUTO-RECONNECTS like the video) ----
 // User intent (wantAudio) is kept separate from the socket, so a drop re-dials itself —
 // a video burp that briefly freezes the main thread can't leave audio dead.
-const AUDIO_BUF=0.30;        // ~match the video buffer for rough A/V alignment (tunable)
+const AUDIO_BUF=0.30;        // target latency: ~match the video's 300 ms buffer so A/V line up
+const LEAD_MAX=0.60;         // if audio drifts more than this ahead of live, drop-to-live (like the video)
 let actx=null, aws=null, wantAudio=false, aretry=null;
 const lbtn=document.getElementById('listen');
 function aBtn(t){ lbtn.textContent=t; }
@@ -109,7 +110,7 @@ function aScheduleRetry(){
   aretry=setTimeout(()=>{ aretry=null; if(wantAudio) aOpen(); }, 1000);
 }
 function aOpen(){
-  let rate=48000, ch=2, playhead=0;
+  let rate=48000, ch=2, playhead=0, srcs=[];   // srcs = scheduled sources, so we can flush them on a drop-to-live
   try{ if(actx) actx.resume(); }catch(_){}
   try{ aws=new WebSocket('ws://'+location.hostname+':8811/'); }
   catch(_){ aScheduleRetry(); return; }
@@ -124,10 +125,14 @@ function aOpen(){
     if(frames<=0) return;
     const buf=actx.createBuffer(ch, frames, rate);
     for(let c=0;c<ch;c++){ const out=buf.getChannelData(c); for(let i=0;i<frames;i++) out[i]=i16[i*ch+c]/32768; }
-    const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
     const now=actx.currentTime;
-    if(playhead < now+0.02) playhead = now+AUDIO_BUF;        // (re)prime the jitter buffer on start/underrun
-    src.start(playhead); playhead += buf.duration;
+    if(playhead < now+0.02 || playhead - now > LEAD_MAX){    // underrun OR drifted too far ahead: drop-to-live
+      for(const s of srcs){ try{s.stop();}catch(_){} } srcs.length=0;
+      playhead = now + AUDIO_BUF;                            // (re)prime the jitter buffer at ~live
+    }
+    const src=actx.createBufferSource(); src.buffer=buf; src.connect(actx.destination);
+    src.onended=()=>{ const k=srcs.indexOf(src); if(k>=0) srcs.splice(k,1); };
+    src.start(playhead); playhead += buf.duration; srcs.push(src);
   };
 }
 function listen(){
