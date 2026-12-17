@@ -145,12 +145,15 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
 
 ## Status
 
-- **The SOFTWARE PIPE IS PROVEN end to end (bricks 1–4, plus brick 4b, 2026-12-16).** Build + journal in
-  **`Magic Cabinet/`** (see `Magic Cabinet/BUILD_LOG.md` and `README.md`). Capture → tile → dirty-detect →
-  SSE transport → buffered paint → N viewers, all proven on real captured content, with the wire-format
-  contract frozen in brick 1 and reused unchanged all the way to brick 4. **Brick 4b** then shipped the
-  production-shaped version: wire-format v2 (dirty **rectangles**, not fixed tiles) + connected-components
-  **coalescing** + JPEG, proven live on the video-in-a-window scene (1 region/frame, ~2 Mbps live).
+- **The PIPE IS PROVEN through brick 6 (real VM capture + the first PC-to-PC video+audio feed, 2026-12-16)
+  — BUT the SSE push transport it used is a DEAD BRANCH, and the fix is settled (2026-12-17).** On a real
+  LAN client the SSE push viewer compounds latency without bound (that was the jam). A known-input transport
+  A/B proved it's the push *class*, not a viewer bug: every push transport (MJPEG, SSE) ran away to ~4 s
+  under a slow client while **request/ack (one-frame-in-flight)** stayed ~18 ms. The request/ack probe
+  (`Magic Cabinet/frame_hub.py`) then held **~24 fps on the real Win10**. So the transport is now
+  request/ack, not SSE; everything up to it (dxcam capture → dirty-detect → coalesce → JPEG, wire-format
+  frozen in brick 1) is proven and carries over. Build + journal: `Magic Cabinet/BUILD_LOG.md` + the repo
+  `CLAUDE.md` Current State.
 - **Research & sources (all documented):** prior art above (RBI / RemoteFX mixed-mode / video-walls / the
   deep-buffer-is-ours) with links; the hardware, audio and DRM research in `Magic Cabinet/HARDWARE_BRICKS.md`
   (DXcam/DDA, WASAPI loopback, the DRM-blackout caveat); the measured findings in `Magic Cabinet/BUILD_LOG.md`.
@@ -166,10 +169,13 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
   universal + own-both-ends, and the **free LAN makes even the naive number free** (24% vs 0.8%) — the
   "own both ends / threw out the walls" thesis, now a number. **The hybrid rule:** tile the static screen,
   coalesce a moving region (= RDP's mixed-mode, measured).
-- **Remaining = hardware, not design-risk** (full sourced spec in `Magic Cabinet/HARDWARE_BRICKS.md`):
-  brick 3b (fast real OS capture via **DXGI Desktop Duplication**, for true 30–60 fps), brick 5 (producer on
-  a disposable Win11 VM, viewer = the owned **WebView2** window, riding the Shield 11 airgap, measured over
-  the real LAN), and brick 6 (an input back-channel to eventually replace the RDP crutch).
+- **Remaining = real-path micro steps on the box, not design-risk.** The sandbox is DONE (it proved the
+  transport class; it can't model a real browser/LAN). Next, one known-input send + a recording per rung:
+  (1) request/ack video-only on the real LAN client — measure send→paint lag AND whether it stays *current*
+  vs drifts; (2) add audio as its own pull step — measure the A/V offset alone (if it drifts, give audio a
+  producer-clock timestamp on one shared timeline); (3) only then wrap into the owned **WebView2** viewer.
+  Brick 7 (an input back-channel to retire the RDP crutch) comes after. Sourced hardware spec:
+  `Magic Cabinet/HARDWARE_BRICKS.md`.
 - The fork is settled: dumb-and-universal; RDP kept as a crutch beside the mirror; remux on the shelf.
 - Relationship to the repo: this doc is the **vision/framework**; `Magic Cabinet/` is the build;
   `Video Forwarding.md` is the narrow remux optimization held in reserve.

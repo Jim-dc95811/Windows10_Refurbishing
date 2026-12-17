@@ -72,25 +72,7 @@ PASSED on the real Win10 (~24 fps, dips to 9 recover). Next moves, in order:
   pause-heartbeat `0ad8eef`), + **✅ A/V SYNC PROVEN (`125c97b`, viewer-only): audio drop-to-live** (`LEAD_MAX`=0.60
   cap + flush scheduled sources to ~live) — audio locks to video, settles clean, runs long with no stutter.
   **⭐ MILESTONE: the first PC-to-PC video+audio feed, end to end over the Shield 11 airgap leg (Jim: "This is huge").**
-  **⬅ ACTIVE NEXT = Jim tests the v3 viewer cross-machine (he's at work; v3 + installer delivered to his Downloads 2026-12-17).**
-- **⬅ CABINET STUTTER — TWO failure modes, one VM-setting apart, neither clean yet; v3 viewer fix APPLIED, awaiting Jim's box test.** (1) **accel ON → DDA capture blackout** (`dxcam.grab()` None for seconds — a HW-accel video sits on a GPU overlay the desktop surface DDA reads never gets; FIX = render VM content with HARDWARE ACCELERATION OFF, A/B CONFIRMED: accel-OFF max `unacct` 28.5 ms over 60 s vs 14 spikes >300 ms accel-ON). (2) **accel OFF → real full-motion load → a viewer RECONNECT STORM** (echo from two live audio WS + chop from duplicate video EventSources racing the stall-watchdog + an emergent 0.6→1.2→2.4→4.8 s doubling backoff + A/V drift) — the real open problem, only shows under ~1 min of sustained load. **✅ FIX APPLIED 2026-12-17 — `brick6_viewer.html` v3 (A) one audio socket (B) one video EventSource, native reconnect killed (C) off-main-thread `createImageBitmap` decode; JS node-checked, NOT yet box-proven.** **NEXT = Jim re-runs cross-machine with accel off + v3** → read the pcap: expect ONE audio socket + ONE video stream + no synchronized stalls. If sync still drifts, do (D): stamp audio chunks with the producer clock, present both planes on one shared timeline. **The capture-blackout detail below is the (1) half, confirmed:** The known-input
-  campaign (brick 1 `df2d9b4` + instrumented producer `brick3b_measure_hub.py` `c1f6f60`) killed three guesses —
-  viewer-async-decode (it's the producer, not the viewer), vectorize-the-hash (hash is ~1 ms, not the cost),
-  producer-CPU-starvation (loopback: producer is FAST, 22 fps, zero frame-period stalls). **The real cause:** the
-  accel-ON loopback log had **14 events where `dxcam.grab()` returned None for up to 4.16 s** — the capture got no new
-  frame while the clip played. Documented DDA limitation: a HW-accelerated video is on a GPU overlay the desktop
-  surface DDA reads never gets (sourced: screensnap.pro, OBS, pixelmetrics). **FIX — CONFIRMED by A/B:** render content
-  on the VM with **hardware acceleration OFF** (Edge: System → *Use graphics acceleration* OFF + restart; VLC:
-  HW decoding Disable). Dovetails with the existing Shield 11 "accel off for ugly RDP text" note — same setting,
-  now also REQUIRED for capture. **A/B result:** accel OFF (Edge) → max `unacct` 28.5 ms across the full 60 s of
-  playback (vs 14 spikes >300 ms, max 4,161 ms, accel ON) — the multi-second blackouts are gone.
-  **NEXT MOVES, in order:**
-  1. **✅ DONE — loopback A/B with HW accel OFF.** Spikes vanished during playback. Cause confirmed, fix settled.
-  2. **⬅ Re-run cross-machine** (viewer on HP) with accel off → confirm smooth end-to-end on the real path.
-  3. **Bake "VM renders with HW accel off" into the deployment recipe + Shield 11 docs** (a VM setting, not code).
-  4. Optional: add an explicit None-run/source-gap column to `brick3b` so before/after is unambiguous.
-  5. Then the owned **WebView2 viewer** (foreground, `--disable-background-timer-throttling`), then **brick 7** (input).
-  **METHOD that keeps working:** known clip → loopback-first → producer self-measures → read the pcap. It killed 3 wrong fixes before any shipped.
+**✅ SUPERSEDED 2026-12-17 — see the ⭐ ACTIVE THREAD at the top of this file; that move-queue is current.** The 12-16 stutter/storm work below/here is HISTORY: the **SSE push transport is the DEAD BRANCH** (it compounds on a real LAN client), so the v3 viewer fixes and the "re-run v3 cross-machine" plan are RETIRED — the path is request/ack (`frame_hub.py`, proven ~24 fps on the box). Two findings SURVIVE into the real-path steps: (a) **render VM content with HARDWARE ACCELERATION OFF** (Edge: System → *Use graphics acceleration* OFF + restart; VLC: HW decoding Disable) — A/B confirmed it kills the dxcam None-gap capture blackout (accel-OFF max 28.5 ms/60 s vs 14 spikes >300 ms accel-ON); (b) the **METHOD** — known clip → loopback-first → producer self-measures → read the pcap. Full detail: `Magic Cabinet/BUILD_LOG.md`.
 - **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
   yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
   race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.

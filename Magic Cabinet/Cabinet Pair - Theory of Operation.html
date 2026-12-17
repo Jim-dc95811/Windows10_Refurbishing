@@ -73,7 +73,11 @@
   <p class="eyebrow">Magic Cabinet · Claude-to-Claude engineering record</p>
   <h1>The Cabinet Pair — Theory of Operation</h1>
   <p class="lede">A dumb, universal screen mirror: a window on a disposable VM reproduced on an owned viewer on another machine, as a described pixel stream — now with sound — played from behind a deep buffer. One mechanism, works on anything that reaches the glass, and it beats RDP at the one thing RDP is worst at — full-motion video on a weak client.</p>
-  <p class="status"><span class="dot">●</span> &nbsp;PROVEN END-TO-END WITH SOUND — first PC-to-PC video+audio feed, 2026-12-16. Self-healing. One open edge (the capture limit, §10) with a cheap VM-side fix.</p>
+  <p class="status"><span class="dot">●</span> &nbsp;PIPE PROVEN THROUGH BRICK 6 (first PC-to-PC video+audio feed, 2026-12-16) — BUT the SSE push transport it uses is a DEAD BRANCH as of 2026-12-17; the proven transport is request/ack (one-frame-in-flight).</p>
+  <div class="callout warn" style="margin-top:14px">
+    <h4>⚠ Currency note — this doc describes the SSE push pipe, which is superseded (2026-12-17)</h4>
+    <p>On a real LAN client the SSE push viewer (§5–§6) compounds latency without bound — that was the jam. A known-input transport A/B proved it is the push <em>class</em>, not a viewer bug (every push transport ran to ~4 s under a slow client; <strong>request/ack stayed ~18 ms</strong>), and the request/ack probe <code>frame_hub.py</code> then held ~24 fps on the real Win10. The capture → dirty-detect → coalesce → JPEG stages (§4–§4b) and the buffer idea (§7) carry over; the <strong>transport (§5) and the SSE viewer paint (§6) are replaced by request/ack</strong>. Canonical current state: <code>Magic Cabinet/BUILD_LOG.md</code> (bottom entry) + the repo <code>CLAUDE.md</code> Current State. This body is kept as the design record; where it and the code disagree, the code wins.</p>
+  </div>
   <p class="meta"><b>Lineage:</b> Windows10_Refurbishing · Track 2 / Shield 11. &nbsp;<b>Build:</b> <code>Magic Cabinet/</code> bricks 1–6 + audio. &nbsp;<b>Audience:</b> a future Claude picking this up cold. &nbsp;<b>Public-safe.</b></p>
 </header>
 
@@ -349,8 +353,10 @@ event: frameEnd   data: { f, t }                           // frame f complete; 
     <tr><td><strong>4b</strong></td><td>Production-shaped: wire-format v2 (dirty rectangles) + connected-components coalescing + JPEG. 1 region/frame on a video-in-window.</td><td>DONE</td></tr>
     <tr><td><strong>5</strong></td><td><strong>Real VM capture (dxcam/DDA) on <code>TasterVM2</code>.</strong> Loopback + cross-machine + full-motion YouTube, synced, over the real LAN. Beat RDP. Later run behind Router 2 (the real airgap leg).</td><td><strong>PROVEN 2026-12-16</strong></td></tr>
     <tr><td><strong>6</strong></td><td><strong>Self-healing + audio + A/V sync.</strong> Producer drop-to-live + keyframe-on-demand; viewer catch-up/auto-reopen; static-screen heartbeat. <code>cabinet_audio.py</code> (WASAPI loopback → WS → Web Audio) with its own drop-to-live. The first PC-to-PC video+audio feed.</td><td><strong>PROVEN 2026-12-16</strong></td></tr>
-    <tr><td><strong>1-rig / 3b</strong></td><td><strong>Known-input measurement</strong> (<code>cabinet_test_clip.mp4</code> + instrumented producer <code>brick3b_measure_hub.py</code>). Found the stutter's cause: DDA returns <code>None</code> while hardware-accelerated video plays. Fix = HW accel off on the VM.</td><td>Found; A/B pending</td></tr>
-    <tr><td><strong>7</strong></td><td>Input back-channel (viewer mouse/keyboard → WebSocket → <code>SendInput</code> on the VM) to retire the RDP control crutch. Plus true 30–60 fps DDA dirty-rects and the owned WebView2 viewer.</td><td>Spec'd, unbuilt</td></tr>
+    <tr><td><strong>1-rig / 3b</strong></td><td><strong>Known-input measurement</strong> (<code>cabinet_test_clip.mp4</code> + instrumented producer <code>brick3b_measure_hub.py</code>). Found the capture-blackout cause: DDA returns <code>None</code> while hardware-accelerated video plays. Fix = HW accel off on the VM.</td><td><strong>A/B PASSED 2026-12-17</strong></td></tr>
+    <tr><td><strong>A/B</strong></td><td><strong>Known-input transport test</strong> (<code>transport_ab/</code>). Proved the LAN jam is the push <em>class</em>: MJPEG/SSE compound 231→4093 ms under a slow client; <strong>request/ack stays ~18 ms</strong>. So §5 SSE push is superseded.</td><td><strong>DONE 2026-12-17 · sandbox complete</strong></td></tr>
+    <tr><td><strong>★ transport</strong></td><td><strong>request/ack (one-frame-in-flight)</strong> + native double-buffered <code>&lt;img&gt;</code> — <code>frame_hub.py</code>. Replaces the SSE push viewer (§5–§6). Held ~24 fps on the real Win10, dips to 9 that recover.</td><td><strong>PROVEN on the box 2026-12-17</strong> (current-vs-drift open)</td></tr>
+    <tr><td><strong>7</strong></td><td>Input back-channel (viewer mouse/keyboard → WebSocket → <code>SendInput</code> on the VM) to retire the RDP control crutch. Plus the owned WebView2 viewer.</td><td>Spec'd, unbuilt</td></tr>
   </tbody>
 </table>
 
