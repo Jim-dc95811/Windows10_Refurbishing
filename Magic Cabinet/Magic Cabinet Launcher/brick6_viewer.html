@@ -11,7 +11,7 @@
   .stat{color:var(--dim);font-size:12.5px;margin-top:10px;font-variant-numeric:tabular-nums} .stat b{color:var(--fg)}
   .big{color:var(--accent)} #conn{font-size:12px;color:var(--warn)}
 </style></head><body>
-<h1>Magic Cabinet — Brick 6: self-healing viewer</h1>
+<h1>Magic Cabinet — Brick 6: self-healing viewer <span style="color:#4fd1c5;font-size:12px">v3 · one socket per plane + off-thread decode</span></h1>
 <p class="sub">Catches up to <b>live</b> when it falls behind (never replays a backlog), gives up on a wedged frame instead of freezing, and auto-reopens a stalled stream. The producer resyncs a slow viewer with a keyframe, so dropping ahead never leaves stale pixels. <span id="conn">connecting…</span></p>
 <div class="bar">
   <label>Buffer: <b><span id="bv">300</span> ms</b> <input id="buf" type="range" min="0" max="2000" step="50" value="300"></label>
@@ -30,18 +30,18 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let incoming=[], queue=[];
 let framesShown=0, skips=0, reopens=0, lastDraw=0, lastRects=0;
 let lastByte=performance.now(), bytesWin=[];
-let es=null;
+let es=null, esState='idle';   // 'idle' | 'connecting' | 'open' — exactly ONE EventSource at a time
 
 function bump(n){ bytesWin.push([performance.now(),n]); lastByte=performance.now(); }
 
 function onConfig(e){ const c=JSON.parse(e.data); W=c.w; H=c.h; cv.width=W; cv.height=H; bump(e.data.length); }
 function onRect(e){
   const p=JSON.parse(e.data);
-  const r={x:p.x, y:p.y, img:new Image(), done:false};
-  r.img.onload =()=>{ r.done=true; };
-  r.img.onerror=()=>{ r.done=true; r.bad=true; };   // a broken region never blocks the frame
-  r.img.src='data:image/jpeg;base64,'+p.d;
-  incoming.push(r); bump(e.data.length);
+  const r={x:p.x, y:p.y, img:null, done:false};     // decode OFF the main thread (createImageBitmap)
+  incoming.push(r); bump(e.data.length);             // bump FIRST: keeps lastByte fresh even under heavy load
+  fetch('data:image/jpeg;base64,'+p.d).then(res=>res.blob()).then(b=>createImageBitmap(b))
+    .then(bmp=>{ r.img=bmp; r.done=true; })
+    .catch(()=>{ r.done=true; r.bad=true; });         // a broken region never blocks the frame
 }
 function onFrameEnd(e){
   queue.push({recvT:performance.now(), rects:incoming}); incoming=[];
@@ -49,11 +49,15 @@ function onFrameEnd(e){
   bump(e.data.length);
 }
 function connect(){
-  if(es){ try{es.close();}catch(_){} }
-  incoming=[]; queue=[];
+  if(es){ try{ es.onopen=es.onerror=null; es.close(); }catch(_){} es=null; }   // tear the old one down first
+  incoming=[]; queue=[]; esState='connecting';
   es=new EventSource('/stream');
-  es.addEventListener('open', ()=>document.getElementById('conn').textContent='connected ✓');
-  es.addEventListener('error',()=>document.getElementById('conn').textContent='reconnecting…');
+  es.addEventListener('open', ()=>{ esState='open'; lastByte=performance.now();
+                                     document.getElementById('conn').textContent='connected ✓'; });
+  es.addEventListener('error',()=>{                 // KILL the browser's native auto-reconnect so it can't race the watchdog
+    document.getElementById('conn').textContent='reconnecting…';
+    try{ es.close(); }catch(_){} es=null; esState='idle';   // a closed EventSource never self-reconnects; the watchdog reopens
+  });
   es.addEventListener('config', onConfig);
   es.addEventListener('rect', onRect);
   es.addEventListener('frameEnd', onFrameEnd);
@@ -61,7 +65,7 @@ function connect(){
 connect();
 
 function drawFrame(f){
-  for(const r of f.rects) if(r.img.complete && r.img.naturalWidth) ctx.drawImage(r.img, r.x, r.y);
+  for(const r of f.rects){ if(r.img){ ctx.drawImage(r.img, r.x, r.y); try{r.img.close();}catch(_){} } }  // free the bitmap
   framesShown++; lastDraw=performance.now(); lastRects=f.rects.length;
 }
 function play(){
@@ -86,7 +90,7 @@ setInterval(()=>{
   const now=performance.now();
   bytesWin=bytesWin.filter(([ts])=>now-ts<1000);
   document.getElementById('kbps').textContent=(bytesWin.reduce((s,[,n])=>s+n,0)/1024).toFixed(1);
-  if(now-lastByte>STALL_MS){                   // silent stall: do the refresh in code
+  if(esState!=='connecting' && (esState==='idle' || now-lastByte>STALL_MS)){   // one reopener; never while a connect is in flight
     reopens++; document.getElementById('conn').textContent='stream stalled — reopening…';
     connect(); lastByte=now;
   }
@@ -110,15 +114,19 @@ function aScheduleRetry(){
   aretry=setTimeout(()=>{ aretry=null; if(wantAudio) aOpen(); }, 1000);
 }
 function aOpen(){
+  if(aws && (aws.readyState===WebSocket.OPEN || aws.readyState===WebSocket.CONNECTING)) return;  // never two sockets at once
   let rate=48000, ch=2, playhead=0, srcs=[];   // srcs = scheduled sources, so we can flush them on a drop-to-live
   try{ if(actx) actx.resume(); }catch(_){}
-  try{ aws=new WebSocket('ws://'+location.hostname+':8811/'); }
+  let ws;
+  try{ ws=new WebSocket('ws://'+location.hostname+':8811/'); }
   catch(_){ aScheduleRetry(); return; }
-  aws.binaryType='arraybuffer';
-  aws.onopen =()=>{ aBtn('🔊 Listening'); };
-  aws.onerror=()=>{ try{aws.close();}catch(_){} };          // let onclose drive the retry
-  aws.onclose=()=>{ aws=null; if(wantAudio) aScheduleRetry(); else aBtn('🔊 Listen'); };
-  aws.onmessage=(e)=>{
+  aws=ws;
+  ws.binaryType='arraybuffer';
+  ws.onopen =()=>{ if(aws===ws) aBtn('🔊 Listening'); };
+  ws.onerror=()=>{ try{ws.close();}catch(_){} };            // close THIS socket, always (not whatever aws is now)
+  ws.onclose=()=>{ if(aws===ws){ aws=null; if(wantAudio) aScheduleRetry(); else aBtn('🔊 Listen'); } };
+  ws.onmessage=(e)=>{
+    if(aws!==ws){ try{ws.close();}catch(_){} return; }       // an orphaned socket evicts itself, stops feeding the AudioContext
     if(typeof e.data==='string'){ try{ const c=JSON.parse(e.data); rate=c.rate||rate; ch=c.channels||ch; }catch(_){} return; }
     if(!actx) return;
     const i16=new Int16Array(e.data); const frames=(i16.length/ch)|0;
