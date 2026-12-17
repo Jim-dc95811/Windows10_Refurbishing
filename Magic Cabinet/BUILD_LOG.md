@@ -612,3 +612,25 @@ The viewer diffs the two subagents pinned are now **in the file** (v3; producer 
 **Installer edition shipped.** `Magic_Cabinet_installer_edition.zip` → Jim's Downloads; repo copy `../Magic Cabinet/Magic Cabinet Launcher v3 (installer edition)/`. Contents: the v3 runtime (brick6_vm_hub.py, cabinet_audio.py, v3 brick6_viewer.html) + **`1 - Setup (first run, needs internet).bat`** + **`2 - Start Magic Cabinet.bat`** (the proven v2 launcher). Setup: detects Python (`py -3`/`python`), else winget `Python.Python.3.12` or opens python.org (**never a silent download-and-run — Defender PUA landmine**), two-pass (install Python → close+rerun), then `pip install dxcam opencv-python numpy PyAudioWPatch`, verifies imports PASS/FAIL via errorlevel+goto (**no paren `()` command-groups — the .bat abort landmine**), prints the HW-accel-OFF reminder, ends with `pause`.
 
 **NOT yet proven on the box** — Jim tests v3 cross-machine (accel OFF) when back; the acceptance test is the cross-machine pcap showing ONE audio socket + ONE video stream + no synchronized stalls.
+
+## 2026-12-17 (later) - ★ KNOWN-INPUT TRANSPORT A/B (sandbox) settles the Win10 jam: push transports compound, request/ack is bounded
+
+Jim's "sender sends a known package, receiver records what came out" idea, run entirely in the sandbox (no Windows/dxcam/browser) with a simulated 30fps producer feeding a KNOWN tagged frame sequence (seq + monotonic produce-time in each frame's first 16 bytes, padded to ~60KB like a 720p JPEG). Harness kept in `Magic Cabinet/transport_ab/` (cab_sender.py = both transports off one producer; cab_receiver.py = push-stream client with a `--slow-ms` knob = the weak Win10; frame_receiver.py = request/ack client). Sender+receiver share the host monotonic clock so (recv-produced) is a REAL latency.
+
+**Result (slow client = 60ms/frame processing, ~16fps capacity vs 30fps produced):**
+| transport | latency start -> end | verdict |
+|---|---|---|
+| naive MJPEG multipart (ship-latest each tick) | 231 -> **4093 ms** | compounds (stall) |
+| MJPEG + small SO_SNDBUF "drop" | 238 -> **4094 ms** | compounds - backlog just moves to the client RECV buffer |
+| SSE (brick6-style, CAP drop-to-live) | - | **hard hang** (server thread wedges in wfile.write; drop-to-live never runs) |
+| **/frame request-ack (one-in-flight)** | 18 -> **18 ms** | **BOUNDED** |
+
+Under a 2x-harsher client (120ms/frame, 8fps cap) request/ack STILL held 17ms, just delivered fewer frames (8fps). 
+
+**Root cause (not guessed - measured):** TCP is in-order and buffered on BOTH ends; once a consumer can't keep up, every PUSH transport accumulates a backlog read oldest-first, so no buffer/format/SO_SNDBUF tweak fixes it. The small-send-buffer "drop" failed because the backlog just relocates to the client's large recv buffer. The ONLY fix is app-level flow control = one frame in flight: client asks, server returns the NEWEST, client doesn't ask again until it has shown that one. Latency is then bounded to ~one frame regardless of client speed; fps degrades gracefully.
+
+**This is the documented idiom** (sourced, not invented): Vercel agent-browser's ack-pacing (`{"type":"ack","seq":N}`, "latest-first, skip frames produced while an earlier one is still being written"); the openmv shared-latest-slot server; getstream's "newest over complete beats latency drift" (our 0.6->4.8s doubling IS "latency drift"). Gotcha picked up: swapping one `<img>` src FLICKERS - must double-buffer (two stacked <img>s, opacity-swap on load).
+
+**So the buffer question is answered: NO** - a bigger viewer buffer can't fix a sustained receiver deficit; proven.
+
+**Deliverable: `frame_hub.py`** (road-A probe, replaces the now-deleted naive `mjpeg_test_hub.py` which the A/B proved compounds). Port 8821, standalone, touches nothing in brick6: dxcam full-frame -> `/frame` long-poll returns the newest capture; `/` serves a double-buffered native-`<img>` viewer (onload->next = one-in-flight, no JS decode, no canvas, no flicker) with an on-screen fps readout = the verdict. Delivered to Jim's Downloads as Magic_Cabinet_Frame_Probe.zip. The ONE thing the sandbox can't answer - does the Win10's native `<img>` decode hold a good fps - is exactly what the probe measures on the box. Honest ceiling if native decode is still too slow: WebRTC/H.264 (big build), not more JPEG.
