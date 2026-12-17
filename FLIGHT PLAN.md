@@ -55,11 +55,17 @@ sequence of planned steps survives a compaction (this file is that capture).
   Inherits the Shield 11 airgap for free (leg C, pixels only). One-to-many = free (produce once, fan the
   same bytes; buffer gives sync). Honest edge: smooth full-motion needs the encode to *average* 1.0× over
   the buffer or it drains; raw full-screen (~1.5 Gbps) is the only thing a gig LAN won't carry — never
-  needed. **NOW ACTIVE BENCH (2026-12-16). Software pipe PROVEN (bricks 1–4b) AND brick 5 CAPTURE PROVEN ON
-  THE REAL VM** — DXGI/dxcam binds the VirtualBox virtual display (the one hardware unknown = YES), and the
-  live mirror draws in the browser at `localhost:8810` (loopback). **NEXT = cross-machine:** a 2nd machine's
-  browser at the VM's LAN IP `:8810` (likely a Windows Firewall inbound-allow for python on 8810), then the
-  owned WebView2 viewer + full-motion-over-LAN numbers. See `Magic Cabinet/` + CLAUDE.md Current State.
+  needed. **NOW ACTIVE BENCH (2026-12-16). PROVEN end-to-end on real hardware over the Shield 11 airgap leg:**
+  software pipe (bricks 1–4b), brick 5 real-VM capture (dxcam binds the VirtualBox virtual display), cross-machine
+  (HP host browser drew the VM), full-motion YouTube in sync (*"kicked rdp's ass hard"*), brick 6 self-healing
+  (*"not a single stuck"*), + **audio** (picture+sound, *"flawless"*), + two follow-on fixes (burp-reconnect `1a3e370`,
+  pause-heartbeat `0ad8eef`). **⬅ NEXT (the resume point) = the A/V SYNC drop-to-live pass — VIEWER-ONLY.** Audio
+  drifts seconds behind video: video drops-to-live, audio plays everything continuously, and a burp flushes queued
+  audio into the future so the playhead races ahead and never sheds the lead. Fix in `brick6_viewer.html` only:
+  a `LEAD_MAX` cap + track scheduled sources in `srcs=[]` + on underrun/over-buffer **flush the scheduled sources
+  and jump the playhead back to ~live** (`AUDIO_BUF`≈300 ms = the video buffer). A tune, likely a couple iterations;
+  hub + audio service unchanged. (Earlier `LEAD_MAX`-only half-edit was reverted to keep the tree clean at `0ad8eef`
+  — redo it whole.) Full mechanism in CLAUDE.md Current State + `Magic Cabinet/BUILD_LOG.md`.
 - **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
   yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
   race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.
@@ -94,6 +100,15 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET — TWO FOLLOW-ON FIXES, both PROVEN (2026-12-16, Jim: "you fixed the audio problem, and the
+  pause problem").** (1) *Listen dropped on a video burp* (`1a3e370`): browser main-thread freeze during a video
+  catch-up stops reading the audio socket ~2 s → the old 2 s server send-timeout killed it. Fix = send-timeout
+  2 s→10 s + the 🔊 Listen button auto-reconnects (`wantAudio` intent kept off the socket). pcap `big_fails.pcapng`:
+  audio held one connection, 0 drops after. (2) *Receiver reset itself while the video was paused* (`0ad8eef`,
+  video hub only): a static screen sends 0 bytes (the efficiency win), the viewer's 3 s stall-watchdog read that as
+  dead and reopened every 3 s. Fix = producer sends a ~1 Hz heartbeat on static screens. **LANDMINE: a paused/static
+  screen is SUPPOSED to send ~0 bytes — heartbeat it, don't let a silence-watchdog kill it.** Still open after both:
+  the A/V **sync** drift (see NEXT).
 - **MAGIC CABINET — AUDIO PROVEN (2026-12-16, live with Jim). The cabinet now carries picture + sound.**
   `cabinet_audio.py` = isolated service (`:8811`, WASAPI loopback → stdlib WS → viewer 🔊 Listen → Web Audio).
   First cut stalled after ~3 s (pcap: server stopped producing, browser window stayed open) — cause = a
