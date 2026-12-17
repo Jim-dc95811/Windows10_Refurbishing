@@ -3,7 +3,7 @@
 <title>Browser Recorder</title>
 <style>
   html,body{margin:0;background:#0d1117;color:#e7eef7;font:15px/1.5 system-ui,Segoe UI,sans-serif}
-  #wrap{max-width:760px;margin:0 auto;padding:22px}
+  #wrap{max-width:780px;margin:0 auto;padding:22px}
   h1{font-size:18px;margin:0 0 4px}
   .sub{color:#8aa0bd;margin:0 0 18px}
   button{background:#1b6ef3;color:#fff;border:0;border-radius:9px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}
@@ -14,16 +14,17 @@
   #hud b{color:#e7eef7}
   ol{color:#c3d2e6;line-height:1.7} ol b{color:#fff}
   .ok{color:#49d38a} .warn{color:#f0b454}
+  a{color:#7fb0ff}
   code{background:#17202f;border:1px solid #26344a;border-radius:5px;padding:1px 6px}
 </style></head><body><div id="wrap">
 <h1>Browser Recorder</h1>
-<p class="sub">Records a browser tab — its video and its sound — into one <code>.webm</code> file.</p>
+<p class="sub">Records a browser tab — its video and its sound — and saves it on the box as one <code>.webm</code>.</p>
 
 <ol>
   <li>Open the video you want in <b>another tab</b> and start it playing (sound on).</li>
-  <li>Come back here and click <b>Record a tab</b>.</li>
-  <li>In the share box, choose the <b>Chrome/Edge Tab</b> option, pick that video's tab, and tick <b>Share tab audio</b>, then Share.</li>
-  <li>Let it run, then click <b>Stop</b>. Choose where to save the <code>.webm</code>.</li>
+  <li>Come back here, click <b>Record a tab</b>.</li>
+  <li>In the share box: pick the <b>Chrome/Edge Tab</b> option, choose that video's tab, tick <b>Share tab audio</b>, then Share.</li>
+  <li>Let it run, then click <b>Stop</b>. It saves automatically and gives you a <b>play it back</b> link.</li>
 </ol>
 
 <div class="row">
@@ -44,12 +45,11 @@ function pickMime(){
 function fmt(ms){ const s=Math.floor(ms/1000); return (s/60|0)+':'+String(s%60).padStart(2,'0'); }
 function tick(){
   const bytes=chunks.reduce((a,b)=>a+(b.size||0),0);
-  hud.innerHTML='recording <b>'+fmt(Date.now()-startT)+'</b> · <b>'+(bytes/1048576).toFixed(1)+'</b> MB · chunks <b>'+chunks.length+'</b>';
+  hud.innerHTML='recording <b>'+fmt(Date.now()-startT)+'</b> · <b>'+(bytes/1048576).toFixed(1)+'</b> MB';
 }
 async function start(){
-  try{
-    stream = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:30 }, audio:true });
-  }catch(e){ hud.innerHTML='<span class="warn">cancelled or blocked: '+e.message+'</span>'; return; }
+  try{ stream = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:30 }, audio:true }); }
+  catch(e){ hud.innerHTML='<span class="warn">cancelled or blocked: '+e.message+'</span>'; return; }
   chunks=[];
   const mime=pickMime();
   rec = new MediaRecorder(stream, mime? {mimeType:mime} : undefined);
@@ -59,7 +59,7 @@ async function start(){
   startT=Date.now(); timer=setInterval(tick,250); tick();
   recBtn.disabled=true; stopBtn.disabled=false;
   const vt=stream.getVideoTracks()[0];
-  if(vt) vt.addEventListener('ended', ()=>{ if(rec && rec.state!=='inactive') rec.stop(); });  // user hit the browser's "Stop sharing"
+  if(vt) vt.addEventListener('ended', ()=>{ if(rec && rec.state!=='inactive') rec.stop(); });
 }
 function stop(){
   if(rec && rec.state!=='inactive') rec.stop();
@@ -71,32 +71,28 @@ async function save(){
   const type = chunks[0] ? chunks[0].type : 'video/webm';
   const blob = new Blob(chunks, {type});
   const mb=(blob.size/1048576).toFixed(1);
-  const name='browser-recording.webm';
+  const name='recording-'+Date.now()+'.webm';
+  hud.innerHTML='saving <b>'+mb+'</b> MB to the box…';
   try{
-    if(window.showSaveFilePicker){
-      const h=await showSaveFilePicker({ suggestedName:name, types:[{description:'WebM video', accept:{'video/webm':['.webm']}}] });
-      const w=await h.createWritable(); await w.write(blob); await w.close();
-      hud.innerHTML='<span class="ok">saved '+mb+' MB</span>'; return;
-    }
-  }catch(e){ if(e.name==='AbortError'){ hud.innerHTML='save cancelled'; return; } }
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
-  hud.innerHTML='<span class="ok">downloaded '+mb+' MB</span>';
+    const r=await fetch('/save?name='+encodeURIComponent(name), {method:'POST', body:blob});
+    const j=await r.json();
+    const onDisk=(j.bytes/1048576).toFixed(1);
+    hud.innerHTML='<span class="ok">saved '+onDisk+' MB on the box</span> as '+j.name+
+      ' — <a href="/recordings/'+encodeURIComponent(j.name)+'" target="_blank">▶ play it back</a>';
+  }catch(e){ hud.innerHTML='<span class="warn">save failed: '+e.message+'</span>'; }
 }
 recBtn.onclick=start; stopBtn.onclick=stop;
 
-// ---- headless self-test hook (ignored in normal use): record a canvas stream for N ms, return blob info ----
+// headless self-test: record a canvas stream for ms, POST it to /save, return the server's reply
 window.__selfTest = (ms)=>new Promise(res=>{
   const cv=document.createElement('canvas'); cv.width=320; cv.height=180; const g=cv.getContext('2d'); let f=0;
   (function draw(){ g.fillStyle='#'+((f*7)%360).toString(16).padStart(3,'0'); g.fillRect(0,0,320,180);
-    g.fillStyle='#fff'; g.font='28px monospace'; g.fillText('FRAME '+f, 20, 100); f++; if(f<100000) requestAnimationFrame(draw); })();
-  const st=cv.captureStream(30); const cks=[];
-  const mime=pickMime(); const r=new MediaRecorder(st, mime?{mimeType:mime}:undefined);
+    g.fillStyle='#fff'; g.font='28px monospace'; g.fillText('FRAME '+f,20,100); f++; if(f<100000) requestAnimationFrame(draw); })();
+  const st=cv.captureStream(30); const cks=[]; const mime=pickMime();
+  const r=new MediaRecorder(st, mime?{mimeType:mime}:undefined);
   r.ondataavailable=e=>{ if(e.data&&e.data.size) cks.push(e.data); };
-  r.onstop=()=>{ const b=new Blob(cks,{type:cks[0]?cks[0].type:'video/webm'});
-    const v=document.createElement('video'); v.muted=true; v.src=URL.createObjectURL(b);
-    v.addEventListener('loadeddata',()=>res({size:b.size, type:b.type, w:v.videoWidth, h:v.videoHeight, chunks:cks.length}));
-    v.addEventListener('error',()=>res({size:b.size, type:b.type, error:'decode-failed', chunks:cks.length}));
-  };
+  r.onstop=async ()=>{ const b=new Blob(cks,{type:cks[0]?cks[0].type:'video/webm'});
+    const rr=await fetch('/save?name=selftest.webm',{method:'POST',body:b}); res(await rr.json()); };
   r.start(1000); setTimeout(()=>{ r.stop(); st.getTracks().forEach(t=>t.stop()); }, ms);
 });
 </script></div></body></html>
