@@ -8,7 +8,7 @@ echo    MAGIC CABINET  -  start the video hub + audio service
 echo ============================================================
 echo.
 
-REM --- all three files must sit in this folder (no paren-blocks; use goto) ---
+REM --- all three runtime files must sit in this folder (goto, no paren-blocks) ---
 if not exist "%~dp0brick6_vm_hub.py"   goto :missing
 if not exist "%~dp0cabinet_audio.py"   goto :missing
 if not exist "%~dp0brick6_viewer.html" goto :missing
@@ -25,39 +25,41 @@ goto :end
 :havepy
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 
-REM --- one timestamped log pair per run (the built-in error logger) ---
-for /f %%T in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HHmmss"') do set "TS=%%T"
-set "VLOG=%~dp0logs\video_hub_%TS%.log"
-set "ALOG=%~dp0logs\audio_%TS%.log"
+REM ------------------------------------------------------------
+REM  Each service runs in its OWN window as a DIRECT child of cmd
+REM  (no pipe), so closing that window stops the service.
+REM  Python is run with -u (UNBUFFERED) and its stdout+stderr are
+REM  redirected to a log file -- that is the built-in error logger,
+REM  and -u makes it write live instead of buffering to nothing.
+REM  The windows run from THIS folder, so the relative paths below
+REM  resolve here and carry no spaces (nothing to quote).
+REM ------------------------------------------------------------
 
-echo Starting VIDEO HUB  (port 8810)
-echo    log: %VLOG%
-start "Magic Cabinet - VIDEO HUB :8810" powershell -NoProfile -NoExit -Command "%PY% '%~dp0brick6_vm_hub.py' 2>&1 | Tee-Object -FilePath '%VLOG%'"
+echo Starting VIDEO HUB  (port 8810)   log: logs\video_hub.log
+start "Magic Cabinet - VIDEO HUB :8810" cmd /k "%PY% -u brick6_vm_hub.py 1>logs\video_hub.log 2>&1"
 
-echo Starting AUDIO      (port 8811)
-echo    log: %ALOG%
-start "Magic Cabinet - AUDIO :8811" powershell -NoProfile -NoExit -Command "%PY% '%~dp0cabinet_audio.py' 2>&1 | Tee-Object -FilePath '%ALOG%'"
+echo Starting AUDIO      (port 8811)   log: logs\audio.log
+start "Magic Cabinet - AUDIO :8811" cmd /k "%PY% -u cabinet_audio.py 1>logs\audio.log 2>&1"
 
 echo.
 echo ------------------------------------------------------------
-echo  Both services are starting in their own windows.
+echo  Two service windows just opened (titled VIDEO HUB / AUDIO).
+echo  They look mostly blank ON PURPOSE - all their output, and any
+echo  crash traceback, is written to the log files, not the screen:
+echo       %~dp0logs\video_hub.log
+echo       %~dp0logs\audio.log
+echo  (fresh each run; open them if something misbehaves.)
 echo.
 echo  OPEN THE MAP on the viewing machine:
-echo     http://THIS-VM-LAN-IP:8810/
-echo     (on this VM itself you can use http://localhost:8810/ )
+echo       http://THIS-VM-LAN-IP:8810/
+echo       (on this VM itself:  http://localhost:8810/ )
 echo.
 echo  REMINDER - the player showing the content on THIS VM must have
-echo  HARDWARE ACCELERATION OFF, or the capture cannot see the video:
-echo     Edge/Chrome: Settings - System and performance -
-echo                  turn OFF "Use graphics acceleration when available", restart.
+echo  HARDWARE ACCELERATION OFF or the capture cannot see the video
+echo  (Edge/Chrome: Settings - System - "Use graphics acceleration" OFF, restart).
 echo.
-echo  THE ERROR LOG for this run (full output + any crash traceback):
-echo     %VLOG%
-echo     %ALOG%
-echo  If a service window vanished on its own, open its log to see why
-echo  (a "ModuleNotFoundError" there means a pip install is needed).
-echo.
-echo  TO STOP: close the two service windows (or press Ctrl+C in each).
+echo  TO STOP a service: CLOSE its window (that now kills it cleanly),
+echo  or press Ctrl+C inside it.
 echo ------------------------------------------------------------
 echo.
 goto :end
