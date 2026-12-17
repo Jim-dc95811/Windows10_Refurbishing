@@ -20,6 +20,17 @@
 
 ## Evicted / dated entries (newest first)
 
+### 2026-12-17 (later) — Magic Cabinet: the v3 SSE-push viewer + its reconnect-storm diagnosis (SUPERSEDED by road A / request-ack)
+
+The whole **push-stream viewer line is a dead branch** as of 2026-12-17: tested on the Win10 and it did NOT improve ("not getting better, messing up right away", pcap `badupfront.pcapng` on confirmed-v3). The known-input A/B (logged in the live CLAUDE.md test log + `BUILD_LOG.md`) then proved WHY: *every* push transport (naive MJPEG, SO_SNDBUF-tuned MJPEG, SSE) compounds latency under a slow client because TCP buffers the backlog and it's read oldest-first; only **request/ack (one-frame-in-flight)** stays bounded. So the SSE+canvas+audio-WS viewer (`brick6_viewer.html`) and its storm-fix work below are history — `frame_hub.py` replaces it.
+
+Kept here for the record (the diagnosis was correct about the storm; it just wasn't the root cause — the transport class was):
+- **The reconnect storm (accel OFF → full-motion load):** the viewer reopened sockets WITHOUT closing the old ones → two live audio WS = echo; duplicate video EventSources (the browser's NATIVE auto-reconnect racing the manual stall-watchdog) = chop; an emergent doubling backoff (each surviving dup stream doubles main-thread JPEG-decode load → doubles the stall) = "fine for a minute, then limps." Root-caused by two subagents + the WHATWG SSE spec.
+- **v3 viewer fix (A+B+C), applied then abandoned:** (A) one audio socket — `aOpen()` guards OPEN/CONNECTING, local `ws`, `if(aws===ws)` handler guards; (B) one EventSource — `error` `.close()`s + nulls to kill the native reconnect, watchdog sole reopener with a `connecting` guard; (C) off-main-thread decode via `createImageBitmap`.
+- **DURABLE LANDMINE (carries forward):** a native `EventSource` auto-reconnects unless you `.close()` it — a manual watchdog will race it; always close before reopen. (Not a problem for road A, which has no EventSource.)
+- **DURABLE for when audio returns — the (D) A/V-sync cure:** "both planes fine but drift apart" is a NAMED, SOLVED bug — one shared clock + per-item timestamps, both planes on ONE timeline (WebRTC RTCP-SR; MPEG PTS/PCR; pjsip). Our old audio carried NO media timestamp (played FIFO) = the sync gap. When audio is folded back onto the request/ack viewer, stamp audio chunks with the producer clock and present video+audio on one timeline.
+- **The installer edition** (`Magic_Cabinet_installer_edition.zip` + `Magic Cabinet/Magic Cabinet Launcher v3 (installer edition)/`) shipped the v3 push viewer — superseded; a road-A installer replaces it when the product viewer is rebuilt.
+
 ### 2026-12-17 — Magic Cabinet: the 12-16 brick-by-brick build narrative (evicted from CLAUDE.md Current State)
 
 The Magic Cabinet pixel-mirror was built and shown working under light/brief load across 2026-12-16 (brick 5 real-VM dxcam capture → cross-machine → full-motion YouTube → the Shield-11 airgap leg → brick 6 self-healing → audio → A/V sync → the first PC-to-PC video+audio feed). The full blow-by-blow, every measured number, and every landmine also lives in `Magic Cabinet/BUILD_LOG.md` (canonical build journal). It was evicted from the front door on 2026-12-17 when the Current State was healed down to the lean storm-diagnosis + v3-fix block. **The 12-16 'flawless' runs were BRIEF and un-instrumented — never proven steady-state** (confirmed 2026-12-17; the load-duration reconnect storm is the open problem the v3 viewer fix targets). Verbatim evicted text below.

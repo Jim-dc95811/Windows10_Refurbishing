@@ -17,6 +17,16 @@ hammer destroys is the plan beyond the next step — so that plan lives here.
 Build the missing half of the continuity system — capture the *move-queue* so the
 sequence of planned steps survives a compaction (this file is that capture).
 
+## ⭐ ACTIVE THREAD — Magic Cabinet (road A / request-ack). Full TEST LOG + FUTURE TESTS in CLAUDE.md Current State.
+Transport problem SOLVED in principle: the SSE **push** viewer is a DEAD BRANCH (compounded latency
+under the weak client); the proven path is **request/ack (one-frame-in-flight)** — probe `Magic Cabinet/frame_hub.py`
+PASSED on the real Win10 (~24 fps, dips to 9 recover). Next moves, in order:
+- **A. Jim confirms current-vs-drift** on the probe (choppy-but-live = full win; drifting-seconds-behind = look again).
+- **B. Rebuild the product viewer on request/ack** (retire SSE+canvas `brick6_viewer.html` → the `frame_hub.py` `<img>` pattern) → re-test full-motion + Shield-11 airgap leg.
+- **C. Fold audio back** on ONE shared timeline (per-chunk producer timestamps — the (D) cure in HISTORY).
+- **D. Confirm VM HW accel OFF** (kills the dxcam None-gap dips). Then optional: lower JPEG q/res; owned WebView2 viewer; brick 7 input back-channel.
+*(The Master-File / Shield-11 moves below are a separate, still-open thread — not displaced by this.)*
+
 ## NEXT MOVES (in order)
 0. **THE MASTER FILE — "one file, the whole bag" shop manual (ACTIVE, 2026-12-14). FULL SPEC IS IN CLAUDE.md's
    CURRENT STATE — read it; this is the short pointer.** Source `graphics/win10_technical_reference.html` →
