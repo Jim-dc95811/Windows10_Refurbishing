@@ -6,6 +6,14 @@ narrow optimization kept on the shelf. Public-safe. Track 2 / Shield 11 lineage.
 
 ---
 
+> **⚡ UPDATE 2026-12-17 — the transport pivoted and is PROVEN.** The product is **record-and-forward**,
+> not the live described-pixel-stream this doc below describes. The video is a *recording being watched*
+> (ffmpeg → muxed 5s MP4 chunks → native `<video>` replay behind a deep buffer), so latency and A/V-sync
+> are non-issues. **PROVEN perfect on the real VM→Win10 LAN (video-only first rung).** The live
+> dxcam/dirty-tile → JPEG → SSE/request-ack mechanism described in the body below is a **DEAD BRANCH**
+> (evicted to `HISTORY.md`); read the body for the thesis and the bandwidth thinking, not for the current
+> build. Current status is at the bottom + in `CLAUDE.md`.
+
 ## The one line
 
 A **browser-like window on a disposable VM**, whose contents are **mirrored to an owned viewer on the
@@ -145,37 +153,25 @@ Every ingredient is proven, mature, years-in-the-making software. What I could *
 
 ## Status
 
-- **The PIPE IS PROVEN through brick 6 (real VM capture + the first PC-to-PC video+audio feed, 2026-12-16)
-  — BUT the SSE push transport it used is a DEAD BRANCH, and the fix is settled (2026-12-17).** On a real
-  LAN client the SSE push viewer compounds latency without bound (that was the jam). A known-input transport
-  A/B proved it's the push *class*, not a viewer bug: every push transport (MJPEG, SSE) ran away to ~4 s
-  under a slow client while **request/ack (one-frame-in-flight)** stayed ~18 ms. The request/ack probe
-  (`Magic Cabinet/frame_hub.py`) then held **~24 fps on the real Win10**. So the transport is now
-  request/ack, not SSE; everything up to it (dxcam capture → dirty-detect → coalesce → JPEG, wire-format
-  frozen in brick 1) is proven and carries over. Build + journal: `Magic Cabinet/BUILD_LOG.md` + the repo
-  `CLAUDE.md` Current State.
-- **Research & sources (all documented):** prior art above (RBI / RemoteFX mixed-mode / video-walls / the
-  deep-buffer-is-ours) with links; the hardware, audio and DRM research in `Magic Cabinet/HARDWARE_BRICKS.md`
-  (DXcam/DDA, WASAPI loopback, the DRM-blackout caveat); the measured findings in `Magic Cabinet/BUILD_LOG.md`.
-- **The real-world number:** a **video playing in a window on a static screen = ~5 Mbps (0.5% of a gig
-  LAN)** coalesced — the honest operating cost of what a crew actually does (only the window ships; the
-  static page sends nothing). Static screen = 0; full-screen worst-case motion = 35 Mbps coalesced. The
-  whole realistic range is a rounding error on a gig LAN.
-- **Measured numbers (full detail):** static/normal screen = **free (0 Mbps)**; full-motion full-screen =
-  **~240 Mbps @1080p30** with naive per-tile JPEG (24% of a gig LAN) → **~35 Mbps (3.5%)** once the moving
-  region is
-  **coalesced** into one JPEG (measured 6.8× win — the obvious optimization; the real lever, since JPEG
-  *quality* barely moves it). So full-motion is only ~4× a real codec (~8 Mbps) while staying dumb +
-  universal + own-both-ends, and the **free LAN makes even the naive number free** (24% vs 0.8%) — the
-  "own both ends / threw out the walls" thesis, now a number. **The hybrid rule:** tile the static screen,
-  coalesce a moving region (= RDP's mixed-mode, measured).
-- **Remaining = real-path micro steps on the box, not design-risk.** The sandbox is DONE (it proved the
-  transport class; it can't model a real browser/LAN). Next, one known-input send + a recording per rung:
-  (1) request/ack video-only on the real LAN client — measure send→paint lag AND whether it stays *current*
-  vs drifts; (2) add audio as its own pull step — measure the A/V offset alone (if it drifts, give audio a
-  producer-clock timestamp on one shared timeline); (3) only then wrap into the owned **WebView2** viewer.
-  Brick 7 (an input back-channel to retire the RDP crutch) comes after. Sourced hardware spec:
-  `Magic Cabinet/HARDWARE_BRICKS.md`.
-- The fork is settled: dumb-and-universal; RDP kept as a crutch beside the mirror; remux on the shelf.
+- **SETTLED + PROVEN (2026-12-17): the design is RECORD-AND-FORWARD, and it played perfect video at the far
+  end on the real VM→Win10 LAN** (Jim: "complete success"). The video is a recording being watched, so
+  latency and sync stop mattering: a deep buffer absorbs paint hiccups, and sync is built in because
+  video+audio are recorded into ONE muxed stream. Device = `Magic Cabinet/transport_device/` (ffmpeg cuts
+  the source into independently-playable muxed 5s MP4s; a stdlib range server serves them; a double-buffered
+  native `<video>` player replays them in order, looping). Video-only first rung proven; next = audio +
+  continuous. Build + journal: `Magic Cabinet/BUILD_LOG.md` + the repo `CLAUDE.md` Current State.
+- **The live described-pixel-stream transport (dxcam dirty-tile → coalesced JPEG → SSE, then request/ack
+  `frame_hub.py`) is a DEAD BRANCH** — a low-latency push can't cross the LAN smoothly (TCP buffers a
+  backlog read oldest-first; the browser's event buffer hides it from server+TCP). The whole investigation,
+  and why record-and-forward replaced it, is in `HISTORY.md`. The bandwidth math earlier in this doc belongs
+  to that mechanism — read it for the thesis, not the current build.
+- **Workflow (Jim):** RDP for all control, **no audio on RDP**; to watch a video, start it muted in RDP,
+  minimize RDP, and watch the record-and-forward copy on the Win10 browser — an RDP drop never touches the
+  video. It inherits the Shield 11 airgap for free (media only, no route back).
+- **Research & sources (all documented):** prior art above (RBI / RemoteFX mixed-mode / deep-buffer) with
+  links; the industry video-transport survey (progressive download / HLS-DASH / RTSP — ~90% of HLS/DASH
+  machinery is for the public internet + unknown clients + scale + loss, all deletable when you own both
+  ends on a clean LAN) in `BUILD_LOG.md`; hardware/audio/DRM research in `Magic Cabinet/HARDWARE_BRICKS.md`.
+- The fork is settled: record-and-forward for video; RDP kept beside it for control; remux on the shelf.
 - Relationship to the repo: this doc is the **vision/framework**; `Magic Cabinet/` is the build;
   `Video Forwarding.md` is the narrow remux optimization held in reserve.

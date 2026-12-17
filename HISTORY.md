@@ -1,3 +1,40 @@
+# 2026-12-17 (later) — EVICTED: the push / request-ack LAN investigation (dead branch, superseded by record-and-forward)
+
+The Magic Cabinet video plane was chased as a low-latency *push/pull* stream for days before the
+record-and-forward pivot (2026-12-17) retired the whole line. Kept here so it isn't re-attempted.
+
+**What was tried, and why each failed on the real LAN:**
+- **SSE push viewer** (`brick6_vm_hub.py` + `brick6_viewer.html`): dxcam producer, 40px dirty-tile hash,
+  4-connected-components JPEG regions, pushed over Server-Sent Events. Jammed on a real LAN client.
+  Root cause pinned by code review + pcap: the producer's drop-to-live (`CAP_FRAMES=3`) keyed off the
+  SERVER-side queue only; the browser drains the socket into its own internal SSE event buffer, so TCP
+  never back-pressures, the server queue stays empty, and drop-to-live never sees the client fall behind.
+  The backlog lived in the browser's undispatched-event buffer — invisible to server and TCP (pcap showed
+  healthy TCP, window never shrank, picture still lagging). EventSource has no backpressure by design (WHATWG).
+  The v3 viewer fixes (one socket per plane, off-thread `createImageBitmap` decode) were correct about an
+  earlier echo/chop storm but did not cure the stall — the stall was the push *class*, not a viewer bug.
+- **request/ack (one-frame-in-flight)** = `frame_hub.py` (:8821, `/frame` long-poll-newest + double-buffered
+  `<img>`). Sandbox A/B (known tagged frames + a receiver reporting what came out) showed it was the only
+  BOUNDED transport: over a slow 60ms client, naive MJPEG drifted 231→4093ms, SO_SNDBUF-tuned MJPEG 4094ms
+  (backlog just relocates to the client recv buffer), SSE hard-hung; request/ack held ~17-18ms even under a
+  120ms client (8.4 fps, graceful). On the real Win10 it ran ~24 fps with split-second dips to ~9 that
+  recover. It WORKED, but record-and-forward is simpler and needs no custom transport, so the product does
+  not use it.
+- The 2026-12-16 "flawless, kicked RDP's ass" PC-to-PC runs were real but brief/un-instrumented; the
+  10-min-clean run was the SSE edition on the host→VM path (proves capture/encode/content/audio, NOT the LAN).
+
+**The lesson that carried forward:** a low-latency push can't cross the LAN smoothly because TCP buffers a
+backlog read oldest-first and the browser's event buffer hides it. Record-and-forward sidesteps all of it:
+treat the video as a recording with a deep buffer, and the LAN (gigabit vs ~5 Mbps video) races ~200x ahead
+so the buffer never drains. Code for the dead branch is still in `Magic Cabinet/` (`frame_hub.py`,
+`brick6_*`, `transport_ab/`, `cabinet_audio.py`) for reference; it is not the product path.
+
+**SSE-hub cache landmine (dead-branch-specific):** that hub served its viewer HTML with no `Cache-Control`,
+so a browser ran a stale cached viewer over the identical localhost URL — a "no improvement" that was really
+a cached page. Generalized lesson kept in CLAUDE.md: hard-reload after changing any served HTML.
+
+---
+
 # HISTORY.md — Windows10_Refurbishing archive
 
 > **What this is.** The dated session logs, dead-end branches, superseded framings, and deep build

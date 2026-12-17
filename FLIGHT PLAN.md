@@ -17,14 +17,20 @@ hammer destroys is the plan beyond the next step — so that plan lives here.
 Build the missing half of the continuity system — capture the *move-queue* so the
 sequence of planned steps survives a compaction (this file is that capture).
 
-## ⭐ ACTIVE THREAD — Magic Cabinet (road A / request-ack). Full TEST LOG + FUTURE TESTS in CLAUDE.md Current State.
-Transport problem SOLVED in principle: the SSE **push** viewer is a DEAD BRANCH (compounded latency
-under the weak client); the proven path is **request/ack (one-frame-in-flight)** — probe `Magic Cabinet/frame_hub.py`
-PASSED on the real Win10 (~24 fps, dips to 9 recover). Next moves, in order:
-- **A. Jim confirms current-vs-drift** on the probe (choppy-but-live = full win; drifting-seconds-behind = look again).
-- **B. Rebuild the product viewer on request/ack** (retire SSE+canvas `brick6_viewer.html` → the `frame_hub.py` `<img>` pattern) → re-test full-motion + Shield-11 airgap leg.
-- **C. Fold audio back** on ONE shared timeline (per-chunk producer timestamps — the (D) cure in HISTORY).
-- **D. Confirm VM HW accel OFF** (kills the dxcam None-gap dips). Then optional: lower JPEG q/res; owned WebView2 viewer; brick 7 input back-channel.
+## ⭐ ACTIVE THREAD — Magic Cabinet video plane = RECORD-AND-FORWARD, PROVEN on the real LAN. Full TEST LOG in CLAUDE.md Current State.
+**PIVOT + WIN (2026-12-17):** the video plane is a *recording being watched*, not a live stream — so latency
+and A/V-sync stop mattering (deep buffer absorbs hiccups; sync is built in because v+a are muxed into one
+stream). The 5-second transport device (`Magic Cabinet/transport_device/`: ffmpeg → independently-playable
+muxed 5s MP4s; stdlib range server; double-buffered native `<video>` player) played **perfect video at the
+far end on the real VM→Win10 path** (Jim: "complete success"). The LAN path that jammed every push/request-ack
+attempt plays flawlessly this way. **Both SSE push AND request/ack (frame_hub) are DEAD BRANCHES for video.**
+Workflow (Jim): RDP for control (no audio on RDP); watch the record-and-forward copy on the Win10 browser.
+Next moves, in order:
+- **A. Add audio to the recorder** — one-line `-f dshow -i audio="<device>"` (drop `-an`) + go continuous
+  (`-segment_wrap`, drop `-t 20`). Needs Jim's Windows audio-loopback device name (`ffmpeg -list_devices true -f dshow -i dummy`).
+- **B. Wrap into the product viewer** (the record-and-forward player, not the dead SSE/request-ack bricks)
+  → re-test full-motion + the Shield-11 airgap leg (pixels-only, leg C).
+- **C. Confirm VM browser HW accel OFF** (gdigrab can't see HW-accelerated video). Bake "HW accel OFF" into the deploy recipe.
 *(The Master-File / Shield-11 moves below are a separate, still-open thread — not displaced by this.)*
 
 ## NEXT MOVES (in order)

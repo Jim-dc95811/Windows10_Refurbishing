@@ -4,14 +4,32 @@ The working build of the **Magic Cabinet** vision (dumb-universal screen mirror)
 **`../Magic Cabinet.md`** (the vision / why) → **`BUILD_LOG.md`** (the brick-by-brick journal, the
 wire-format contract, every finding and number) → the brick files below.
 
-> **Status (2026-12-17): the pipe works; the TRANSPORT was the problem, and it's settled.** Bricks 1–6
-> are proven (incl. real VM capture + the first PC-to-PC video+audio feed, 2026-12-16). But the **SSE push
-> viewer is a DEAD BRANCH** — on a real LAN client it compounds latency without bound (the jam). The proven
-> replacement is **request/ack (one-frame-in-flight)**: `frame_hub.py` held ~24 fps on the real Win10. See
-> `BUILD_LOG.md` (bottom entry) and the repo `CLAUDE.md` Current State for the full test log. What's left is
-> **real-path micro steps on the box**, not design-risk.
+> **Status (2026-12-17): the product is RECORD-AND-FORWARD, and it played perfect video at the far end on
+> the real VM→Win10 LAN.** The current build is **`transport_device/`** (ffmpeg → independently-playable
+> muxed 5s MP4 chunks → stdlib range server → double-buffered native `<video>` replay behind a deep buffer).
+> The video is a recording being watched, so latency and A/V-sync are non-issues. **The bricks below
+> (dxcam dirty-tile → coalesced JPEG → SSE, then request/ack `frame_hub.py`) are the SUPERSEDED
+> live-pixel-stream investigation** — a low-latency push can't cross the LAN smoothly; the whole trail and
+> why record-and-forward replaced it is in `../HISTORY.md`. They stay here only as reference. Next rung =
+> audio + continuous. Full log: `BUILD_LOG.md` + the repo `CLAUDE.md` Current State.
 
-## The bricks
+## The product path — `transport_device/` (CURRENT)
+
+Record-and-forward, proven perfect on the real VM→Win10 LAN (2026-12-17, video-only first rung).
+
+| File | What it is | Run it |
+|---|---|---|
+| `transport_device/Record 5s chunks on the VM.bat` | ffmpeg: capture this screen → independently-playable muxed 5s MP4 chunks (keyframe per boundary) | on the VM *(needs ffmpeg)* |
+| `transport_device/transport_server.py` | stdlib range-capable server: `/chunks` (sorted list) + `/media/<name>` | `python3 transport_server.py --dir chunks --port 8822` *(no deps)* |
+| `transport_device/player.html` | double-buffered native `<video>`: polls `/chunks`, plays in order, pre-loads next, swaps on `ended`, loops | open `http://<vm-ip>:8822/` on the Win10 box |
+| `transport_device/test_replay.py` | headless Playwright proof of the replay/loop half (3/3 chunks, transitions on the 5s boundaries, 0 errors) | `python3 test_replay.py` |
+
+**Next rung = audio:** add `-f dshow -i audio="<device>"` to the recorder (drop `-an`) + go continuous
+(`-segment_wrap`, drop `-t 20`). Find the device with `ffmpeg -list_devices true -f dshow -i dummy`.
+
+---
+
+## The bricks — SUPERSEDED live-pixel-stream investigation (reference only; see `../HISTORY.md`)
 
 | # | File(s) | What it proves | Run it |
 |---|---|---|---|
