@@ -17,22 +17,15 @@ hammer destroys is the plan beyond the next step — so that plan lives here.
 Build the missing half of the continuity system — capture the *move-queue* so the
 sequence of planned steps survives a compaction (this file is that capture).
 
-## ⭐ ACTIVE THREAD — Magic Cabinet video plane = RECORD-AND-FORWARD, PROVEN on the real LAN. Full TEST LOG in CLAUDE.md Current State.
-**PIVOT + WIN (2026-12-17):** the video plane is a *recording being watched*, not a live stream — so latency
-and A/V-sync stop mattering (deep buffer absorbs hiccups; sync is built in because v+a are muxed into one
-stream). The 5-second transport device (`Magic Cabinet/transport_device/`: ffmpeg → independently-playable
-muxed 5s MP4s; stdlib range server; double-buffered native `<video>` player) played **perfect video at the
-far end on the real VM→Win10 path** (Jim: "complete success"). The LAN path that jammed every push/request-ack
-attempt plays flawlessly this way. **Both SSE push AND request/ack (frame_hub) are DEAD BRANCHES for video.**
-Workflow (Jim): RDP for control (no audio on RDP); watch the record-and-forward copy on the Win10 browser.
-Next moves, in order:
-- **A. Add audio to the recorder** — one-line `-f dshow -i audio="<device>"` (drop `-an`) + go continuous
-  (`-segment_wrap`, drop `-t 20`). Needs Jim's Windows audio-loopback device name (`ffmpeg -list_devices true -f dshow -i dummy`).
-- **B. Wrap into the product viewer** (the record-and-forward player, not the dead SSE/request-ack bricks)
-  → re-test full-motion + the Shield-11 airgap leg (pixels-only, leg C).
-- **C. Confirm VM browser HW accel OFF** (gdigrab can't see HW-accelerated video). Bake "HW accel OFF" into the deploy recipe.
+## ⭐ ACTIVE THREAD — Magic Cabinet: BROWSER-RECORD ladder (Jim's 4 rungs). Full state in CLAUDE.md Current State.
+**Pivot 2026-12-17 eve:** capture the video FROM INSIDE the VM's browser (getDisplayMedia tab-capture → MediaRecorder → .webm), not OS screen-capture (gdigrab+dshow = ffmpeg 6.0+ regression, ~1 fps). Delivery stays record-and-forward (deep buffer); the 5s transport device already proved transport+chunk+buffered replay across the LAN. Source doesn't matter once it's in the browser EXCEPT DRM (black to all). Rungs, one at a time:
+- **Rung 1 — record a tab to a file.** `Magic Cabinet/browser_record/` Browser Recorder **v2** built + tested here (record → POST → stdlib server writes real bytes → serves back; 271206 B exact, decodes). **AWAITING Jim's live run** (his only step = the getDisplayMedia "pick a tab" click). Confirm: saved size real, not 0.
+- **Rung 2 — replay on the same VM.** v2's "play it back" link does it; confirm it plays.
+- **Rung 3 — transport to another machine + play there.** Reuse the proven `transport_device` (chunk server + buffered `<video>`); browser-record supplies the file.
+- **Rung 4 — chunk so it reassembles at the far end.** Largely proven by transport_device; may need MediaRecorder timeslice chunks or webm→fragmented remux.
+- Custom WebView2 viewer (P25Display) enters rungs 3-4: owned auto-player + drops the share-prompt.
+- **Housekeeping:** bridge to 'jims' IS connected (verify with get_device_info); ask Jim which connected folder = the VM's Z:. preferences.md near its 16 KB cap — condense soon.
 *(The Master-File / Shield-11 moves below are a separate, still-open thread — not displaced by this.)*
-
 ## NEXT MOVES (in order)
 0. **THE MASTER FILE — "one file, the whole bag" shop manual (ACTIVE, 2026-12-14). FULL SPEC IS IN CLAUDE.md's
    CURRENT STATE — read it; this is the short pointer.** Source `graphics/win10_technical_reference.html` →
