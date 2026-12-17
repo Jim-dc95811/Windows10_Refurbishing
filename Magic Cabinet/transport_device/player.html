@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5-second transport device — player</title>
+<style>
+  html,body{margin:0;background:#0d1117;color:#e7eef7;font:14px/1.5 system-ui,Segoe UI,sans-serif}
+  #wrap{max-width:900px;margin:0 auto;padding:16px}
+  h1{font-size:16px;margin:0 0 10px}
+  #stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border:1px solid #26344a;border-radius:8px;overflow:hidden}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .08s}
+  video.show{opacity:1}
+  .bar{display:flex;gap:16px;align-items:center;margin:12px 0;flex-wrap:wrap}
+  button{background:#17202f;color:#e7eef7;border:1px solid #26344a;border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer}
+  #hud{font-variant-numeric:tabular-nums;color:#8aa0bd}
+  #hud b{color:#e7eef7}
+  .note{color:#8aa0bd;font-size:12.5px;margin-top:8px}
+</style></head><body><div id="wrap">
+<h1>5-second transport device — record → ship → replay</h1>
+<div id="stage">
+  <video id="vA" playsinline preload="auto"></video>
+  <video id="vB" playsinline preload="auto"></video>
+</div>
+<div class="bar">
+  <button id="start">▶ Start</button>
+  <label><input type="checkbox" id="loop" checked> loop</label>
+  <span id="hud">waiting for chunks…</span>
+</div>
+<p class="note">Plays short recorded chunks back to back from a deep-buffered native player. The next chunk is pre-loaded while the current one plays, so the seam is hidden. Audio + video are one muxed stream, so sync is built in.</p>
+<script>
+const v=[document.getElementById('vA'),document.getElementById('vB')];
+let names=[], act=0, idx=0, started=false, wantMuted=false;
+const transitions=[], errors=[];
+v.forEach((e,i)=>{ e._pos=-1;
+  e.addEventListener('error',()=>{ errors.push({el:i,pos:e._pos,code:(e.error&&e.error.code)}); });
+  e.addEventListener('ended',()=>{ if(i===act) advance(); });
+});
+function url(p){ return '/media/'+names[p]; }
+function nextPos(p){ let n=p+1; if(n>=names.length){ n = document.getElementById('loop').checked ? 0 : -1; } return n; }
+function loadInto(el,p){ if(p<0||p>=names.length) return false; if(el._pos===p) return true; el._pos=p; el.src=url(p); el.muted=wantMuted; el.load(); return true; }
+function show(i){ v[i].classList.add('show'); v[1-i].classList.remove('show'); }
+function preload(){ const np=nextPos(idx); loadInto(v[1-act], np); }       // keep the inactive element primed with the next chunk
+function advance(){
+  const np=nextPos(idx);
+  if(np<0){ setHud(); return; }                 // no more chunks, not looping -> stop
+  loadInto(v[1-act], np);                        // ensure it's the next chunk (handles wrap)
+  const nextEl=v[1-act];
+  act=1-act; idx=np; show(act);
+  transitions.push({to:idx,pos:names[idx],t:performance.now()});
+  nextEl.muted=wantMuted; nextEl.play().catch(()=>{});
+  preload(); setHud();
+}
+function begin(){
+  if(!names.length) return;
+  started=true; idx=0; loadInto(v[act],0); show(act);
+  v[act].muted=wantMuted; v[act].play().catch(()=>{}); preload(); setHud();
+}
+function setHud(){
+  const e=v[act];
+  document.getElementById('hud').innerHTML =
+    'chunk <b>'+(idx+1)+'</b> of <b>'+names.length+'</b> · t <b>'+(e.currentTime||0).toFixed(1)+
+    '</b>/'+(isFinite(e.duration)?e.duration.toFixed(1):'?')+'s · transitions <b>'+transitions.length+'</b>'+
+    (errors.length?' · <span style="color:#f0b454">errors '+errors.length+'</span>':'');
+}
+async function poll(){
+  try{ const r=await fetch('/chunks',{cache:'no-store'}); const j=await r.json();
+       if(Array.isArray(j.chunks)) names=j.chunks; }catch(_){}
+  if(started) preload();                          // new chunks may have arrived
+  setHud();
+}
+setInterval(poll,1000); poll();
+setInterval(setHud,250);
+document.getElementById('start').onclick=()=>{ wantMuted=false; if(!started) begin(); else { v[act].muted=false; v[act].play().catch(()=>{}); } };
+// headless test hooks
+window.__start=(muted)=>{ wantMuted=!!muted; if(!started) begin(); else { v[act].muted=wantMuted; v[act].play().catch(()=>{}); } };
+window.__state=()=>({started,idx,chunk:names[idx],n:names.length,names:names.slice(),
+  activeTime:v[act].currentTime,activeDur:v[act].duration,activePos:v[act]._pos,
+  transitions:transitions.length,trail:transitions.slice(-8),errors:errors.slice()});
+</script></div></body></html>
