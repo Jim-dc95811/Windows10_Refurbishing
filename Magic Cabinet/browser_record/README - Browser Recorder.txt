@@ -1,25 +1,23 @@
-BROWSER RECORDER v3   (record a browser tab to a file, play it back -- rungs 1+2)
+BROWSER RECORDER v4   (record a tab, replay here, then serve it to another machine)
 
-WHAT IT DOES
-  Records a browser tab -- its picture AND its sound -- into one .webm, saved on
-  the box, with a "play it back" link. The browser hands over the real video it
-  is already playing; no desktop screen-capture.
+TWO STEPS, TWO .bat FILES (use them in order):
 
-HARDENING IN v3 (over v2)
-  - a short / interrupted upload is now REJECTED, never saved as a good file
-    (the page shows "save FAILED" and refuses to trust it);
-  - the upload streams straight to disk (no holding a whole long recording in RAM);
-  - the file is written to a .part and only renamed when the full byte count arrives;
-  - the page double-checks the saved size matches what it sent;
-  - server listens on 127.0.0.1 only; the .bat falls back to  py  automatically.
+  1 - Record a tab.bat
+      Opens the recorder at http://localhost:8823/ on THIS machine. Record a
+      browser tab (video + its sound) -> it saves a .webm in the "recordings"
+      folder and gives you a "play it back" link (plays here = rungs 1 and 2).
 
-RUN IT  (on the VM, in Edge or Chrome)
-  1. Open the video you want in ANOTHER tab and start it playing, sound on.
-  2. Double-click  "Start Browser Recorder.bat"  -- a tab opens at
-     http://localhost:8823/ .
-  3. Click  "Record a tab".
-  4. In the share box: pick the  Chrome/Edge Tab  option, choose your video's
-     tab, tick  "Share tab audio", click Share.
-  5. Let it run, click  Stop . It shows the real size saved + a  "play it back"  link.
+  2 - Serve to another machine.bat
+      Serves everything in the "recordings" folder to OTHER machines on the LAN.
+      It prints the address to open (http://<this-box-IP>:8824/). If Windows
+      Firewall prompts the first time, click Allow.
 
-The .webm lands in the  recordings  folder next to this program.
+RUNG 3 (play it on a DIFFERENT machine):
+  a. Record something with step 1 (if you haven't already).
+  b. Double-click  "2 - Serve to another machine.bat"  and note the address it prints.
+  c. On the OTHER machine (e.g. the Win10 box that RDPs into this one), open a
+     browser to that address. It lists your recordings and plays the newest,
+     pulled over the LAN and buffered.
+
+Notes: the other machine must be able to reach this box's IP (the same way RDP
+does). If python is not found, the .bat falls back to  py  automatically.
