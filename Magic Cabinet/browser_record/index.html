@@ -55,27 +55,33 @@ async function start(){
   rec = new MediaRecorder(stream, mime? {mimeType:mime} : undefined);
   rec.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
   rec.onstop = save;
+  rec.onerror = ev=>{ hud.innerHTML='<span class="warn">recorder error: '+((ev.error&&ev.error.name)||'unknown')+'</span>'; stop(); };
   rec.start(1000);
   startT=Date.now(); timer=setInterval(tick,250); tick();
   recBtn.disabled=true; stopBtn.disabled=false;
   const vt=stream.getVideoTracks()[0];
-  if(vt) vt.addEventListener('ended', ()=>{ if(rec && rec.state!=='inactive') rec.stop(); });
+  if(vt) vt.addEventListener('ended', stop);   // "Stop sharing" from the browser bar -> full cleanup
 }
 function stop(){
-  if(rec && rec.state!=='inactive') rec.stop();
+  if(rec && rec.state!=='inactive') rec.stop();      // fires onstop -> save()
   if(stream) stream.getTracks().forEach(t=>t.stop());
-  clearInterval(timer);
+  if(timer){ clearInterval(timer); timer=null; }
   recBtn.disabled=false; stopBtn.disabled=true;
 }
 async function save(){
   const type = chunks[0] ? chunks[0].type : 'video/webm';
   const blob = new Blob(chunks, {type});
+  if(!blob.size){ hud.innerHTML='<span class="warn">nothing was recorded (0 bytes) — not saved</span>'; return; }
   const mb=(blob.size/1048576).toFixed(1);
   const name='recording-'+Date.now()+'.webm';
   hud.innerHTML='saving <b>'+mb+'</b> MB to the box…';
   try{
     const r=await fetch('/save?name='+encodeURIComponent(name), {method:'POST', body:blob});
     const j=await r.json();
+    if(!j.ok || j.bytes!==blob.size){                // trust nothing unless the whole file landed
+      hud.innerHTML='<span class="warn">save FAILED ('+(j.error||('on disk '+(j.bytes||0)+' B vs sent '+blob.size+' B'))+') — do NOT use this file</span>';
+      return;
+    }
     const onDisk=(j.bytes/1048576).toFixed(1);
     hud.innerHTML='<span class="ok">saved '+onDisk+' MB on the box</span> as '+j.name+
       ' — <a href="/recordings/'+encodeURIComponent(j.name)+'" target="_blank">▶ play it back</a>';
@@ -92,7 +98,8 @@ window.__selfTest = (ms)=>new Promise(res=>{
   const r=new MediaRecorder(st, mime?{mimeType:mime}:undefined);
   r.ondataavailable=e=>{ if(e.data&&e.data.size) cks.push(e.data); };
   r.onstop=async ()=>{ const b=new Blob(cks,{type:cks[0]?cks[0].type:'video/webm'});
-    const rr=await fetch('/save?name=selftest.webm',{method:'POST',body:b}); res(await rr.json()); };
+    const rr=await fetch('/save?name=selftest.webm',{method:'POST',body:b});
+    const j=await rr.json(); j.sent=b.size; res(j); };
   r.start(1000); setTimeout(()=>{ r.stop(); st.getTracks().forEach(t=>t.stop()); }, ms);
 });
 </script></div></body></html>
