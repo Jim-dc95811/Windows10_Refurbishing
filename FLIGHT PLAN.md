@@ -59,13 +59,16 @@ sequence of planned steps survives a compaction (this file is that capture).
   software pipe (bricks 1–4b), brick 5 real-VM capture (dxcam binds the VirtualBox virtual display), cross-machine
   (HP host browser drew the VM), full-motion YouTube in sync (*"kicked rdp's ass hard"*), brick 6 self-healing
   (*"not a single stuck"*), + **audio** (picture+sound, *"flawless"*), + two follow-on fixes (burp-reconnect `1a3e370`,
-  pause-heartbeat `0ad8eef`). **⬅ NEXT (the resume point) = the A/V SYNC drop-to-live pass — VIEWER-ONLY.** Audio
-  drifts seconds behind video: video drops-to-live, audio plays everything continuously, and a burp flushes queued
-  audio into the future so the playhead races ahead and never sheds the lead. Fix in `brick6_viewer.html` only:
-  a `LEAD_MAX` cap + track scheduled sources in `srcs=[]` + on underrun/over-buffer **flush the scheduled sources
-  and jump the playhead back to ~live** (`AUDIO_BUF`≈300 ms = the video buffer). A tune, likely a couple iterations;
-  hub + audio service unchanged. (Earlier `LEAD_MAX`-only half-edit was reverted to keep the tree clean at `0ad8eef`
-  — redo it whole.) Full mechanism in CLAUDE.md Current State + `Magic Cabinet/BUILD_LOG.md`.
+  pause-heartbeat `0ad8eef`), + **✅ A/V SYNC PROVEN (`125c97b`, viewer-only): audio drop-to-live** (`LEAD_MAX`=0.60
+  cap + flush scheduled sources to ~live) — audio locks to video, settles clean, runs long with no stutter.
+  **⭐ MILESTONE: the first PC-to-PC video+audio feed, end to end over the Shield 11 airgap leg (Jim: "This is huge").**
+  **NEXT = nothing required; it's working.** All remaining items are optional polish (see PARKED).
+- **CABINET — INTERMITTENT STARTUP STUTTER (later, Jim: "work on intermittent bugs later").** First ~10 s only:
+  pcap `696b6884-newlog.pcapng` shows the audio *connection* perfect (0 drops) but the audio *server stops sending*
+  up to 4.8 s, timed with the *video* reconnecting 3× — the one JS main thread pins on synchronous video-JPEG decode
+  during heavy catch-up and starves the audio socket read. Clears itself once both streams settle. **The one real
+  lever = async video decode (`createImageBitmap`) in `brick6_viewer.html`** so the thread stays free during catch-up.
+  Bounded, but deliberately not done while the transient self-clears.
 - **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
   yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
   race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.
@@ -100,6 +103,12 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **⭐ MAGIC CABINET — A/V SYNC PROVEN → FIRST PC-TO-PC VIDEO+AUDIO FEED (2026-12-16, `125c97b`, Jim: "This is
+  huge. First pc to pc video/audio feed").** Audio got its own drop-to-live (`LEAD_MAX`=0.60 cap + flush scheduled
+  `AudioBufferSourceNode`s to ~live when underrun/over-buffer), so it can't creep behind the video; both sit ~300 ms
+  behind live. Viewer-only (`brick6_viewer.html`); hub + audio service unchanged. Live: locks to video, settles
+  clean, runs long with no stutter. Known intermittent startup stutter parked (see PARKED; pcap root-caused to
+  one-thread video/audio contention).
 - **MAGIC CABINET — TWO FOLLOW-ON FIXES, both PROVEN (2026-12-16, Jim: "you fixed the audio problem, and the
   pause problem").** (1) *Listen dropped on a video burp* (`1a3e370`): browser main-thread freeze during a video
   catch-up stops reading the audio socket ~2 s → the old 2 s server send-timeout killed it. Fix = send-timeout

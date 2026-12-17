@@ -422,3 +422,27 @@ Jim: *"flawless… you have destroyed the rdp experience."* The ~2 s startup wob
 **A/V sync** is rough-aligned (audio jitter buffer ~= the 300 ms video buffer); exact lip-sync is a tunable, not
 built. Audio DRM caveat mirrors the video one (protected-audio paths can be blocked from loopback; rare in the
 field use case).
+
+## A/V sync — PROVEN (2026-12-16)  ·  first PC-to-PC video+audio feed, end to end
+After audio first-light, Jim: *"the sync is still an issue… audio several seconds behind video."* Root: the
+**video** drops-to-live (jumps to newest frame when behind) while the **audio** played everything continuously —
+and a video burp froze the browser main-thread, so the queued audio WS messages then flushed all at once and
+playback scheduled the whole pile into the future → the audio **playhead raced ahead and never shed the lead** →
+it crept to seconds behind.
+
+**Fix (`125c97b`, `brick6_viewer.html` only — hub + audio service unchanged):** give the audio its own
+drop-to-live. `const LEAD_MAX=0.60`; track scheduled sources in `srcs=[]`; in the audio `onmessage`, on underrun
+(`playhead < now+0.02`) OR over-buffer (`playhead - now > LEAD_MAX`), `stop()` the scheduled sources, clear `srcs`,
+and reprime `playhead = now + AUDIO_BUF` (≈300 ms = the video buffer). Both planes then sit ~300 ms behind live and
+track each other. node --check clean; JS extracted + checked before push.
+
+**Live result:** audio locks to video and **settles clean, runs long with no stutter** (Jim: *"it gets on a roll
+and seems to settle… going a long time now without a stutter"* → *"This is huge. First pc to pc video/audio feed"*).
+
+**Known intermittent, parked (Jim: "work on intermittent bugs later").** pcap `696b6884-newlog.pcapng` (20 s):
+AUDIO `:8811` connection perfect — 0 SYN/FIN/RST — but the audio **server stops sending** up to **4.8 s**, only in
+the first ~10 s, timed with VIDEO `:8810` **reconnecting 3×** (RSTs). Read: during heavy catch-up the single JS
+main thread pins on synchronous video-JPEG decode and stops reading the audio socket → drop-not-block audio server
+drops that window = a gap. Two real-time streams contend for one thread; video wins while bursts are heavy; then
+both reach steady state and run clean. **The one real lever if the startup stutter ever matters: async video decode
+(`createImageBitmap`) to free the main thread during catch-up** — deliberately not done; the transient self-clears.
