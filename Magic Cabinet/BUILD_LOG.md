@@ -1,3 +1,27 @@
+
+## 2026-12-17 (latest) — RECORD-AND-FORWARD PROVEN ON THE REAL LAN (the pivot works)
+
+The 5-second transport device played **perfect video at the far end** on the real VM->Win10 path
+(Jim: "complete success, perfect replayed video at the far end"). This is the whole Magic Cabinet
+video problem reframed and solved: the video plane is a RECORDING being watched, not a live stream,
+so latency and A/V-sync stop mattering -- a deep buffer absorbs paint hiccups and sync is built in
+(video+audio muxed into one stream). The LAN path that jammed every push/request-ack attempt plays
+flawlessly this way.
+
+Device (`Magic Cabinet/transport_device/`): ffmpeg `-f segment -segment_time 5` with keyframes forced
+at each boundary cuts the source into independently-playable muxed 5s MP4s; a stdlib ThreadingHTTPServer
+(range-capable) serves `/chunks` (sorted list) + `/media/<name>`; `player.html` is two stacked `<video>`
+elements that pre-load the next chunk and swap on `ended`, looping. Video-only first rung; proven headless
+in the sandbox (3/3 chunks, transitions on the 5s boundaries, 0 errors, real frames decode+differ) then
+proven for real VM->Win10.
+
+Workflow (Jim): RDP for all control, NO audio on RDP; to watch a video, start it muted in RDP, minimize
+RDP, watch the record-and-forward copy on the Win10 browser -- an RDP drop never touches the video.
+
+Both SSE push and request/ack (frame_hub) are DEAD BRANCHES for the video plane (chased milliseconds that
+do not matter here). Next rung: add the VM system audio to the recorder (`-f dshow -i audio="<device>"`,
+drop `-an`) + continuous recording (`-segment_wrap`, drop `-t 20`). The one fiddly piece is the Windows
+audio-loopback device name (`ffmpeg -list_devices true -f dshow -i dummy` to find it).
 # Magic Cabinet — build log
 
 *The running build journal. Vision lives in `../Magic Cabinet.md`; this is the brick-by-brick trail.
