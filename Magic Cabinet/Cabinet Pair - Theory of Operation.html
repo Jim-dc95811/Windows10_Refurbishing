@@ -72,9 +72,9 @@
 <header class="doc">
   <p class="eyebrow">Magic Cabinet · Claude-to-Claude engineering record</p>
   <h1>The Cabinet Pair — Theory of Operation</h1>
-  <p class="lede">A dumb, universal screen mirror: a window on a disposable VM reproduced on an owned viewer on another machine, as a described pixel stream played from behind a deep buffer. One mechanism, works on anything that reaches the glass, and it beats RDP at the one thing RDP is worst at — full-motion video on a weak client.</p>
-  <p class="status"><span class="dot">●</span> &nbsp;PROVEN END-TO-END ON REAL HARDWARE — 2026-12-16</p>
-  <p class="meta"><b>Lineage:</b> Windows10_Refurbishing · Track 2 / Shield 11. &nbsp;<b>Build:</b> <code>Magic Cabinet/</code> bricks 1–5. &nbsp;<b>Audience:</b> a future Claude picking this up cold. &nbsp;<b>Public-safe.</b></p>
+  <p class="lede">A dumb, universal screen mirror: a window on a disposable VM reproduced on an owned viewer on another machine, as a described pixel stream — now with sound — played from behind a deep buffer. One mechanism, works on anything that reaches the glass, and it beats RDP at the one thing RDP is worst at — full-motion video on a weak client.</p>
+  <p class="status"><span class="dot">●</span> &nbsp;PROVEN END-TO-END WITH SOUND — first PC-to-PC video+audio feed, 2026-12-16. Self-healing. One open edge (the capture limit, §10) with a cheap VM-side fix.</p>
+  <p class="meta"><b>Lineage:</b> Windows10_Refurbishing · Track 2 / Shield 11. &nbsp;<b>Build:</b> <code>Magic Cabinet/</code> bricks 1–6 + audio. &nbsp;<b>Audience:</b> a future Claude picking this up cold. &nbsp;<b>Public-safe.</b></p>
 </header>
 
 <div class="toc">
@@ -89,7 +89,7 @@
     <li><a href="#buffer">The buffer — the load-bearing idea</a></li>
     <li><a href="#rdp">Why it beats RDP</a></li>
     <li><a href="#numbers">The numbers (measured)</a></li>
-    <li><a href="#proof">The proof record — 2026-12-16</a></li>
+    <li><a href="#proof">Proof — hardware, audio, sync &amp; the open edge</a></li>
     <li><a href="#many">One-to-many</a></li>
     <li><a href="#edges">Honest edges &amp; unbuilt bricks</a></li>
     <li><a href="#priorart">Prior art</a></li>
@@ -102,8 +102,12 @@
 <p>However a thing arrives — YouTube, Rumble, a PDF, a map, a web app, a dashboard — it ends up as <strong>pixels on a screen, with sound</strong>. The screen is the one universal convergence point: everything resolves there regardless of source, format, or codec. <strong>Own that convergence point and the viewer that re-paints it, and you own almost everything that crosses it.</strong> That is the entire idea; the rest is plumbing.</p>
 <p>The payoff of working at the pixel layer is that the mirror is <strong>codec-blind and content-blind</strong>. It carries no logic about what it is showing. A browser, a native app, a video, a spreadsheet — all are the same bytes to it. There is nothing to maintain per content type, and nothing an upstream format change can break. This is the opposite of the YouTube remux-proxy (kept on the shelf in <code>Video&nbsp;Forwarding.md</code>), which is leaner but narrow and fights an arms race forever.</p>
 <div class="callout warn">
-  <h4>The one honest exception — DRM blackout</h4>
-  <p>"Own everything that crosses the glass" is true for a human eye, but the <em>capture path</em> is exactly where the OS enforces protection. Windows Desktop Duplication and Graphics Capture <strong>deliberately black out hardware-DRM-protected surfaces</strong> (Netflix-class premium video, HDCP / Widevine-L1). So the mirror captures <strong>everything the OS does not protect from capture</strong> — nearly all real content (YouTube in a browser, maps, dashboards, docs, webcams all come through fine) but <strong>not</strong> premium DRM streaming. Rarely relevant to the field use case; never claim it away.</p>
+  <h4>Two capture-layer exceptions — DRM blackout, and hardware-accelerated video</h4>
+  <p>"Own everything that crosses the glass" is true for a human eye, but the <em>capture path</em> (DXGI Desktop Duplication, DDA) does not see two kinds of surface, and both are fixed at the source, not in our code:</p>
+  <ul>
+    <li><strong>DRM blackout (hard stop).</strong> DDA and Graphics Capture <strong>deliberately black out hardware-DRM-protected surfaces</strong> (Netflix-class premium video, HDCP / Widevine-L1). No workaround; rarely relevant to the field use case.</li>
+    <li><strong>Hardware-accelerated video overlay (fixable, and it was the stutter).</strong> A GPU-accelerated video player draws straight to a hardware overlay surface that is never composited into the desktop surface DDA reads — so <code>grab()</code> returns <code>None</code> (or black) for <em>seconds</em> while the video plays. This is <strong>why "YouTube in a browser comes through fine" is only true with the player's hardware acceleration OFF.</strong> The whole-industry fix (OBS, screen recorders) is the same: turn the <em>player's</em> hardware acceleration off, so the video renders onto the normal desktop surface DDA captures. On the VM that means Edge/Chrome → <em>Use graphics acceleration</em> OFF; VLC → <em>Hardware-accelerated decoding</em> Disable. See §10 for how this was found by measurement and the A/B that confirms it.</li>
+  </ul>
 </div>
 
 <h2 id="pair"><span class="n">2</span>The pair, and why the airgap is free</h2>
@@ -113,7 +117,7 @@
   <dt>Viewer</dt><dd>An <strong>owned</strong> display window on the other machine (the Win10 box) — the same WebView2-class viewer the PC-P25 appliance already ships as <code>P25Display</code>.</dd>
   <dt>Between them</dt><dd>Only a <strong>described pixel stream</strong>. Nothing else crosses.</dd>
 </div>
-<p>Because only pixels cross, the mirror drops straight onto <strong>Shield 11's leg C</strong> — <em>"only pixels come back"</em> — and <strong>inherits the airgap for free</strong>. No web data ever lands on the Win10. The security model does not change; if anything it is a <em>tighter</em> surface than a whole RDP desktop (one window, one one-way stream, no clipboard/drive/printer channels). RDP stays beside the mirror as the control/desktop plane (a crutch, maybe retired later by brick 6); the mirror is a second, parallel pipe that carries only the video surface — the one thing RDP chokes on.</p>
+<p>Because only pixels cross, the mirror drops straight onto <strong>Shield 11's leg C</strong> — <em>"only pixels come back"</em> — and <strong>inherits the airgap for free</strong>. No web data ever lands on the Win10. The security model does not change; if anything it is a <em>tighter</em> surface than a whole RDP desktop (one window, one one-way stream, no clipboard/drive/printer channels). RDP stays beside the mirror as the control/desktop plane (a crutch, maybe retired later by brick 7); the mirror is a second, parallel pipe that carries only the video surface — the one thing RDP chokes on.</p>
 
 <h2 id="walls"><span class="n">3</span>Why nobody built this — the three walls we could remove</h2>
 <p>Every prior method was built by specialists trapped in a lane, each bound to the standard of the lane next door. Screen reproduction has three walls, and every industry is stuck behind at least one. We own both ends of an isolated LAN, so we can knock all three down:</p>
@@ -179,7 +183,7 @@
 </figure>
 
 <h2 id="pipeline"><span class="n">5</span>The pipeline, stage by stage</h2>
-<p>This is the live mechanism as it runs in <code>brick5_vm_hub.py</code> (producer) and <code>brick4b_viewer.html</code> (viewer) — not a sketch. Constants: <code>TILE = 40</code> px, <code>PORT = 8810</code>, <code>JPEG_Q = 70</code>.</p>
+<p>This is the live mechanism as it runs in <code>brick6_vm_hub.py</code> (producer) and <code>brick6_viewer.html</code> (viewer) — not a sketch; brick 6 is brick 5's pipe hardened to self-heal (§10). Audio rides a <strong>separate, isolated service</strong>, <code>cabinet_audio.py</code> on <code>:8811</code> (§10), with zero shared state with this video pipe. Video constants: <code>TILE = 40</code> px, <code>PORT = 8810</code>, <code>JPEG_Q = 70</code>.</p>
 
 <h3>Stage 1 — Capture (DXGI Desktop Duplication, via dxcam)</h3>
 <p>The producer opens the desktop capture once with <code>dxcam.create(output_color="BGR")</code> — BGR because that is cv2's native channel order, so <code>cv2.imencode</code> writes correct colors with no conversion. It learns the desktop resolution from the first real frame (1280×720 on the test VM → 576 tiles). The capture loop is just:</p>
@@ -206,7 +210,7 @@ if h != last_hash[idx]:
 <p>Each coalesced region is cropped from the frame and encoded independently: <code>cv2.imencode(".jpg", region, [IMWRITE_JPEG_QUALITY, 70])</code>. No inter-frame prediction, no codec state — deliberately dumb and universal. The whole frame is also encoded once per loop and held as <code>last_full</code> for late joiners (the keyframe). JPEG quality is a weak lever here (§9) — the region/coalesce decision, not quality, controls cost.</p>
 
 <h3>Stage 5 — Transport (SSE fan-out over stdlib HTTP)</h3>
-<p>The server is a <code>ThreadingHTTPServer</code> bound to <code>0.0.0.0:8810</code> (stdlib only — no framework, no dependency). Each region becomes a Server-Sent Event; the producer loop appends the same encoded payload bytes to every connected client's <code>deque</code> and sets its event. Fan-out is therefore <strong>one encode, N copies of the same bytes</strong> — the inverse of RDP's per-client session. SSE is chosen over WebSocket because the video path is strictly one-directional (producer → viewers): it is native (<code>EventSource</code>) in the browser, pure stdlib on the server, and fans out by writing the same bytes to N held responses. The only place the architecture wants a bidirectional socket is the future input back-channel (brick 6).</p>
+<p>The server is a <code>ThreadingHTTPServer</code> bound to <code>0.0.0.0:8810</code> (stdlib only — no framework, no dependency). Each region becomes a Server-Sent Event; the producer loop appends the same encoded payload bytes to every connected client's <code>deque</code> and sets its event. Fan-out is therefore <strong>one encode, N copies of the same bytes</strong> — the inverse of RDP's per-client session. SSE is chosen over WebSocket because the video path is strictly one-directional (producer → viewers): it is native (<code>EventSource</code>) in the browser, pure stdlib on the server, and fans out by writing the same bytes to N held responses. The only place the architecture wants a bidirectional socket is the future input back-channel (brick 7).</p>
 
 <h3>Stage 6 — Paint (persistent canvas, play-from-behind)</h3>
 <p>The viewer opens <code>new EventSource('/stream')</code>. On <code>config</code> it sizes the canvas. On each <code>rect</code> it builds an <code>Image</code> from the base64 JPEG and queues it at <code>{x,y}</code>. On <code>frameEnd</code> it stamps the frame with its receive time and pushes it to a play queue. A <code>requestAnimationFrame</code> loop presents a frame only once it is <code>BUFFER_MS</code> old:</p>
@@ -234,9 +238,9 @@ event: frameEnd   data: { f, t }                           // frame f complete; 
   <li><strong>The encoder no longer has to hit real time.</strong> A GPU-less software encoder on the VM cannot reliably encode a full-motion frame in the ~33 ms before the next lands. With a head-start it only has to <strong>average</strong> real time across the buffer — it may lurch and catch up, and the viewer (always behind) never sees it.</li>
   <li><strong>The one residual constraint is throughput, not latency.</strong> Average encode+wire throughput must clear <strong>1.0×</strong> over a long run, or the buffer slowly drains to a stall. On one window, over a gig LAN, with a cheap region codec, clearing 1.0× average is very doable.</li>
   <li><strong>Multi-viewer sync is free.</strong> All viewers play the same stream at the same delay, so they land on the same frame at the same wall-clock moment on their own, with no coordination.</li>
-  <li><strong>A/V sync will be free.</strong> When audio is added (§12), delaying it by the <em>same</em> buffer depth locks it to the picture. One knob keeps sound and image together.</li>
+  <li><strong>A/V sync is free — now proven (§10).</strong> Audio got its own drop-to-live keyed to the same ~300 ms depth (a <code>LEAD_MAX</code>=0.60 s cap; on underrun or over-buffer it flushes and resets the playhead to the buffer depth), so sound and picture both sit the same distance behind live and track each other. Same knob, same idea the buffer promised.</li>
 </ul>
-<p>We traded interactivity for buffer headroom. For a <em>watched</em> window that trade costs nothing — and RDP remains beside the mirror to cover the interactive desktop until brick 6 builds a low-latency input path.</p>
+<p>We traded interactivity for buffer headroom. For a <em>watched</em> window that trade costs nothing — and RDP remains beside the mirror to cover the interactive desktop until brick 7 builds a low-latency input path.</p>
 
 <h2 id="rdp"><span class="n">8</span>Why it beats RDP on a weak box</h2>
 <p>This is not a tuning win; it is structural. RDP is a <strong>live, interactive, bidirectional desktop protocol</strong>: the thin client must decode a running session frame-by-frame with no slack, negotiate codecs, and keep input latency low — and that real-time decode load is exactly what an old Win10 box chokes on when the content is full-motion video.</p>
@@ -262,7 +266,7 @@ event: frameEnd   data: { f, t }                           // frame f complete; 
 </ul>
 <p>Everything a crew actually does is a rounding error on a gig LAN. The dumb path costs ~4× a real inter-frame codec (~8 Mbps) at absolute worst, while staying universal and own-both-ends — and the free LAN makes even the naive 24% free.</p>
 
-<h2 id="proof"><span class="n">10</span>The proof record — 2026-12-16, on real hardware</h2>
+<h2 id="proof"><span class="n">10</span>The proof record — hardware, audio, sync, and the one open edge</h2>
 <p>Everything above was sandbox-proven through brick 4b. On 2026-12-16 it ran on Jim's actual bench — the VirtualBox guest <code>TasterVM2</code> (Win11), desktop 1280×720, bridged on the real <code>192.168.2.x</code> LAN.</p>
 <div class="callout ok">
   <h4>The last hardware unknown — resolved YES</h4>
@@ -274,7 +278,37 @@ event: frameEnd   data: { f, t }                           // frame f complete; 
   <li><strong>Cross-machine</strong> — the HP host's browser at <code>http://192.168.2.104:8810/</code> drew the VM's live desktop (<code>connected ✓</code>, ~3.2 KB/s on a static terminal). A <em>different physical machine</em> painting the VM's screen over the real LAN — the core Shield-11 use case, via our own pixel pipe instead of RDP. <strong>No Windows Firewall rule was needed</strong> (Python's listener was already allowed on the private profile).</li>
   <li><strong>Full-motion</strong> — a YouTube video played in the VM's Edge came through to the HP host's browser <strong>smooth and in sync</strong>. Jim's verdict, verbatim: <em>"you just kicked windows rdp's ass hard. synched nice video."</em></li>
 </ol>
-<p>So the full ladder — DDA capture on a virtual display → coalesce → LAN → buffered paint → a second machine, playing video — is proven on real hardware. What remains is not design risk; it is the known unbuilt bricks below.</p>
+<p>So the full ladder — DDA capture on a virtual display → coalesce → LAN → buffered paint → a second machine, playing video — is proven. The days after pushed it to a self-healing, sound-carrying feed, and then a known-input campaign found the one real edge.</p>
+
+<h3>Brick 6 — the self-healing mirror</h3>
+<p>Brick 5's only flaw under a heavy burst was a freeze that needed a manual refresh. A Wireshark capture showed it was <strong>not the network</strong> (one healthy TCP connection, the viewer's receive window never shrank) but an <strong>unbounded app-level backlog</strong>: the producer out-produced the viewer's decode and nothing shed the pile. <code>brick6_vm_hub.py</code> + <code>brick6_viewer.html</code> fix it on both ends — the producer <strong>bounds each client's queue and resyncs a slow viewer to the newest frame with an on-demand keyframe</strong> (drop-to-live), and the viewer <strong>catches up to live instead of replaying history, drops a wedged frame instead of head-of-line freezing, and auto-reopens a silently-dead stream</strong>. Live result on the Win10 behind Router 2 and on the host: <em>"working incredibly well, not a single stuck, almost seamless."</em> Honest read: under a heavy burst it degrades to a lower-fps <em>live</em> picture, not full fidelity — the right failure mode, not magic. <em>(⚠ naming: this self-healing rev took the name "brick 6"; the input-back-channel roadmap item is now <strong>brick 7</strong>.)</em></p>
+<div class="callout warn">
+  <h4>Landmine — a static screen is <em>supposed</em> to send ~0 bytes</h4>
+  <p>The efficiency win (a paused/static screen sends nothing) tripped the viewer's byte-silence stall-watchdog, which read the silence as a dead stream and reopened every 3 s. Fix: the producer emits a <strong>~1 Hz heartbeat during static periods</strong> so the viewer knows it is alive; a truly dead link still sends nothing, so a real drop is still caught. Never let a byte-silence watchdog read legitimate quiet as death.</p>
+</div>
+
+<h3>Audio, A/V sync, and the first PC-to-PC feed</h3>
+<p>Audio is a separate isolated service — <code>cabinet_audio.py</code> on <code>:8811</code>, own process, zero shared state with the video pipe: <strong>WASAPI loopback</strong> capture (PyAudioWPatch, <em>callback</em> API) → a stdlib WebSocket → the viewer's <strong>🔊 Listen</strong> button → the Web Audio API, gapless. ~1.5 Mbps (48 kHz/16-bit/stereo PCM), a rounding error on the LAN. Two bugs, both caught from Wireshark: a <strong>blocking <code>stream.read()</code> stalls a WASAPI loopback stream after ~3 s</strong> (the callback API is the sourced fix), and a synchronous <code>sendall</code> let a slow client wedge the capture (fixed with <strong>decoupled per-client sender threads that drop audio instead of blocking</strong> — the family's Lookout pattern). Jim: <em>"flawless… you have destroyed the rdp experience."</em></p>
+<p>Then <strong>A/V sync</strong>: the drift (audio seconds behind video) came from the video dropping-to-live while the audio played everything continuously, and worse, a burp flushed the queued audio WS messages all at once so the playhead raced ahead and never shed its lead. Fix = give the audio its <strong>own drop-to-live</strong> — a <code>LEAD_MAX</code>=0.60 s cap; on underrun OR over-buffer, flush the scheduled <code>AudioBufferSourceNode</code>s and reset the playhead to <code>AUDIO_BUF</code>≈300 ms (= the video buffer), so both planes sit the same distance behind live. Two follow-ons hardened it: a video burp no longer drops Listen (audio server send-timeout raised 2 s → 10 s + the Listen button auto-reconnects), and the pause-heartbeat above stopped the receiver resetting on a paused video.</p>
+<div class="callout ok">
+  <h4>Milestone — the first PC-to-PC video + audio feed, end to end over the Shield 11 airgap leg</h4>
+  <p>Capture → coalesce → LAN → buffered paint, self-healing, with synced sound, from a disposable VM to a different physical machine's browser. Jim, verbatim: <em>"This is huge. First pc to pc video/audio feed."</em></p>
+</div>
+
+<h3>The stutter → the capture limit (found 2026-12-17)</h3>
+<p>One intermittent stutter remained — in <strong>batches</strong>, and (Jim corrected an early read) <strong>recurring mid-stream on heavy-motion scenes, not just at startup</strong>. A known-input measurement campaign — Jim's "test-tile / known-plaintext" method — settled it, and it is worth recording <em>how</em>, because the method killed three plausible wrong fixes before any code shipped to the VM:</p>
+<ul>
+  <li><strong>The rig (brick 1):</strong> <code>cabinet_test_clip.mp4</code> — 60 s / 1280×720 / 30 fps with a burned-in FRAME counter and a white FLASH + 1 kHz BEEP together once per second (a direct A/V-drift marker) over a motion band ramping 0→70% so one playthrough sweeps the whole load — plus <code>brick1rig_hub.py</code> (the brick-6 pipe verbatim) and <code>brick1rig_viewer.html</code> (brick-6 decode/audio unchanged + per-frame drops, worst gap, beeps-missed, flash→beep drift ms, CSV).</li>
+  <li><strong>Guess #1, viewer async-decode — killed.</strong> The cross-machine CSV showed the chain running ~12 fps with the <em>producer's own</em> frame counter stalling for 1–3 s — so it is the producer, not the viewer, not the LAN.</li>
+  <li><strong>Guess #2, the per-tile Python hash — killed by benchmark.</strong> The 576-tile hash loop is ~1 ms/frame; a numpy-vectorized version is <em>slower</em> (5.5 ms). There was no CPU win there to get. (This also retired the old "brick 3b = native dirty-rects for a producer-CPU win" premise.)</li>
+  <li><strong>Guess #3, producer CPU starvation — killed by a loopback run.</strong> An instrumented producer (<code>brick3b_measure_hub.py</code>: per-stage grab/hash/coalesce/encode timing + a gap-based <code>unacct</code> that cleanly separates a dxcam <em>grab-block</em> from a CPU <em>preemption</em>; self-test proves the attribution) was run <strong>loopback on the VM, no viewer, no network</strong>. The producer is <strong>fast</strong>: 22 fps, grab median 9.5 ms, hash 1.5 ms, encode 0.6 ms, <strong>zero frame-period stalls</strong> (period never &gt;134 ms). Producer, hash, encode, viewer and network all cleared.</li>
+</ul>
+<div class="callout warn">
+  <h4>The real cause — DDA does not see hardware-accelerated video</h4>
+  <p>That same loopback log held <strong>14 events where <code>dxcam.grab()</code> returned <code>None</code> for up to 4.16 s</strong> — the capture got no new frame from the VM display for seconds while the clip played. Nothing to send → the viewer freezes. This is the documented Desktop Duplication limitation from §1: a hardware-accelerated video is on a GPU overlay surface that is never written into the desktop surface DDA reads, so DDA sees no change. The stutter is the <strong>source going dark to the capture</strong>, not anything in our pipe. <strong>Fix (VM-side, cheap):</strong> render the content with the player's hardware acceleration OFF (Edge/Chrome → <em>Use graphics acceleration</em> OFF + restart; VLC → <em>Hardware-accelerated decoding</em> Disable). It dovetails with the existing Shield 11 note that the VM guests already run browser graphics-acceleration off (the "ugly web text over RDP" fix) — the <em>same setting</em>, now also required for the mirror to capture video at all.</p>
+  <p><strong>Status:</strong> the <code>None</code>-runs are measured (proven) and the cause is documented; the fix is <strong>pending Jim's A/B</strong> — re-run the loopback with the clip player's HW accel OFF; the 14 no-new-frame spikes (max 4,161 ms) should drop to ~0. Do not mark the fix proven until that re-run. The trade-off: the VM then decodes video on the CPU (heavier on the VM, trivial for ordinary web pages).</p>
+</div>
+<p><strong>The method that keeps working, stated for the next Claude:</strong> measure against a <em>known</em> clip, go <strong>loopback-first</strong> to take the network out of the question, let the <strong>producer self-measure</strong> (no viewer needed), and read the <strong>pcap</strong> for connection health. That discipline is what turned a vague "stutter" into a single measured cause and killed three confident wrong fixes on the way.</p>
 
 <h2 id="many"><span class="n">11</span>One-to-many — produce once, fan out</h2>
 <p>The moment the screen is a <em>described stream</em> instead of a live session, showing it on four machines stops being a streaming problem and becomes a <strong>copy</strong> problem: encode once on the VM, fan the <strong>same bytes</strong> to every viewer. No per-machine encode, no per-machine session. The buffer gives sync for free. Two modes, same machinery, chosen per screen:</p>
@@ -287,11 +321,12 @@ event: frameEnd   data: { f, t }                           // frame f complete; 
 <h2 id="edges"><span class="n">12</span>Honest edges &amp; the unbuilt bricks</h2>
 <p>So the win stays straight — these are known bricks, not risks:</p>
 <ul>
-  <li><strong>No audio yet.</strong> The live proof was silent video. Audio is a separate, cheap, already-solved stream: capture via <strong>WASAPI loopback</strong> on the VM (PyAudioWPatch, or Application Loopback for a single app), transport as raw PCM over a WebSocket, play via the browser's <strong>Web Audio API</strong> — the family's proven Lookout pattern. ~1.5 Mbps (48 kHz/16-bit/stereo), a rounding error. A/V sync falls out of delaying audio by the same buffer depth.</li>
-  <li><strong>Still on the main LAN, not behind Router 2.</strong> The proof VM is bridged on <code>192.168.2.x</code>, not yet behind the Shield 11 bridge router. But the pipe is plain HTTP over LAN either way, which is exactly what RDP's leg C is — <strong>transport-identical</strong>. Riding the actual airgap leg changes nothing in the mirror.</li>
-  <li><strong>Plain Edge, not the owned WebView2 viewer.</strong> Fine for proving the pipe; the owned <code>P25Display</code>-pattern WebView2 window is where control and input (brick 6) come back, and where the viewer stops answering to a general browser's standards.</li>
-  <li><strong>Brick 6 — the input back-channel.</strong> To eventually <em>replace</em> RDP: capture mouse/keyboard in the viewer, map canvas coords to VM screen coords, send over a WebSocket (the one place the mirror wants bidirectional), inject on the VM via <code>SendInput</code>. Input runs on its own low-latency path while the video keeps its deep buffer — the two planes decouple. Until brick 6 is solid, RDP stays the control crutch, because RDP already solved low-latency input.</li>
-  <li><strong>DRM blackout</strong> (§1) — premium protected video captures black; everything else real comes through. Rare in the field use case; never claimed away.</li>
+  <li><strong>Capture limit — hardware-accelerated video (the one real open edge; cheap VM-side fix).</strong> DDA does not see a GPU overlay surface, so a hardware-accelerated video player goes dark to the capture (§1, §10). Fix: render the content with the player's hardware acceleration OFF on the VM — the same setting the Shield 11 guests already carry. Measured as <code>None</code>-runs (proven); the accel-off A/B is the next bench step before it is called closed.</li>
+  <li><strong>✅ Audio — DONE</strong> (§10). <code>cabinet_audio.py</code> on <code>:8811</code>, WASAPI loopback → stdlib WebSocket → Web Audio, with its own drop-to-live keyed to the video buffer for A/V sync. The live feed carries picture + sound.</li>
+  <li><strong>✅ Airgap leg — PROVEN</strong> (§10). The mirror has since run to a Win10 box <em>behind Router 2</em> (the real airgapped config), with only pixels crossing leg C — transport-identical to RDP's leg C, as expected.</li>
+  <li><strong>Plain Edge, not the owned WebView2 viewer.</strong> Fine for proving the pipe; the owned <code>P25Display</code>-pattern WebView2 window is where control and input (brick 7) come back, where background-tab throttling stops mattering (<code>--disable-background-timer-throttling</code>), and where the viewer stops answering to a general browser's standards.</li>
+  <li><strong>Brick 7 — the input back-channel.</strong> To eventually <em>replace</em> RDP: capture mouse/keyboard in the viewer, map canvas coords to VM screen coords, send over a WebSocket (the one place the mirror wants bidirectional), inject on the VM via <code>SendInput</code>. Input runs on its own low-latency path while the video keeps its deep buffer — the two planes decouple. Until brick 7 is solid, RDP stays the control crutch, because RDP already solved low-latency input.</li>
+  <li><strong>DRM blackout</strong> (§1) — premium protected video captures black; no workaround. Rare in the field use case; never claimed away.</li>
 </ul>
 
 <h2 id="priorart"><span class="n">13</span>Prior art — what's mature, what's ours</h2>
@@ -312,24 +347,29 @@ event: frameEnd   data: { f, t }                           // frame f complete; 
     <tr><td><strong>3 / 3b / 3c</strong></td><td>Real captured pixels + honest full-motion cost. Static = 0; worst case fits the wire. Quality = weak lever; <strong>coalescing = 6.8× lever</strong>; the ~5 Mbps real-world case.</td><td>DONE</td></tr>
     <tr><td><strong>4</strong></td><td>Whole pipe end-to-end on real content; the brick-2 viewer reused <em>verbatim</em> — the contract holds from fake producer to real capture.</td><td>DONE</td></tr>
     <tr><td><strong>4b</strong></td><td>Production-shaped: wire-format v2 (dirty rectangles) + connected-components coalescing + JPEG. 1 region/frame on a video-in-window.</td><td>DONE</td></tr>
-    <tr><td><strong>5</strong></td><td><strong>Real VM capture (dxcam/DDA) on <code>TasterVM2</code>.</strong> Loopback + cross-machine + full-motion YouTube, synced, over the real LAN. Beat RDP.</td><td><strong>PROVEN 2026-12-16</strong></td></tr>
-    <tr><td>3b-hw / 6 / audio</td><td>True 30–60 fps DDA (vs dxcam default); input back-channel to retire RDP; WASAPI-loopback audio.</td><td>Spec'd, unbuilt</td></tr>
+    <tr><td><strong>5</strong></td><td><strong>Real VM capture (dxcam/DDA) on <code>TasterVM2</code>.</strong> Loopback + cross-machine + full-motion YouTube, synced, over the real LAN. Beat RDP. Later run behind Router 2 (the real airgap leg).</td><td><strong>PROVEN 2026-12-16</strong></td></tr>
+    <tr><td><strong>6</strong></td><td><strong>Self-healing + audio + A/V sync.</strong> Producer drop-to-live + keyframe-on-demand; viewer catch-up/auto-reopen; static-screen heartbeat. <code>cabinet_audio.py</code> (WASAPI loopback → WS → Web Audio) with its own drop-to-live. The first PC-to-PC video+audio feed.</td><td><strong>PROVEN 2026-12-16</strong></td></tr>
+    <tr><td><strong>1-rig / 3b</strong></td><td><strong>Known-input measurement</strong> (<code>cabinet_test_clip.mp4</code> + instrumented producer <code>brick3b_measure_hub.py</code>). Found the stutter's cause: DDA returns <code>None</code> while hardware-accelerated video plays. Fix = HW accel off on the VM.</td><td>Found; A/B pending</td></tr>
+    <tr><td><strong>7</strong></td><td>Input back-channel (viewer mouse/keyboard → WebSocket → <code>SendInput</code> on the VM) to retire the RDP control crutch. Plus true 30–60 fps DDA dirty-rects and the owned WebView2 viewer.</td><td>Spec'd, unbuilt</td></tr>
   </tbody>
 </table>
 
 <h2 id="run"><span class="n">15</span>Build &amp; run reference</h2>
 <div class="kv">
-  <dt>Producer</dt><dd><code>Magic Cabinet/brick5_vm_hub.py</code> — runs on the VM. Deps: <code>dxcam</code>, <code>opencv-python</code> (cv2), <code>numpy</code>. No Pillow.</dd>
-  <dt>Viewer</dt><dd><code>Magic Cabinet/brick4b_viewer.html</code> — served by the hub at <code>/</code>; must sit next to the script. Any browser (owned WebView2 in production).</dd>
-  <dt>Port</dt><dd><code>8810</code>, bound <code>0.0.0.0</code> (so the VM's LAN IP reaches it).</dd>
+  <dt>Producer (video)</dt><dd><code>Magic Cabinet/brick6_vm_hub.py</code> — runs on the VM. Deps: <code>dxcam</code>, <code>opencv-python</code> (cv2), <code>numpy</code>. No Pillow.</dd>
+  <dt>Producer (audio)</dt><dd><code>Magic Cabinet/cabinet_audio.py</code> — separate process on the VM, <code>:8811</code>. Dep: <code>PyAudioWPatch</code>. Isolated: up/down/absent never touches the video pipe.</dd>
+  <dt>Viewer</dt><dd><code>Magic Cabinet/brick6_viewer.html</code> — served by the video hub at <code>/</code>; must sit next to the script. Any browser (owned WebView2 in production). 🔊 Listen opens the audio socket.</dd>
+  <dt>⚠ Content on the VM</dt><dd>Render it with the player's <strong>hardware acceleration OFF</strong> (Edge/Chrome → <em>Use graphics acceleration</em> OFF + restart; VLC → HW decoding Disable) — otherwise DDA cannot see the video (§10). The Shield 11 VM guests already carry this setting.</dd>
+  <dt>Ports</dt><dd><code>8810</code> video (SSE), <code>8811</code> audio (WS), both bound <code>0.0.0.0</code> (so the VM's LAN IP reaches them).</dd>
   <dt>Endpoints</dt><dd><code>/</code> → viewer · <code>/stream</code> → SSE · <code>/stats</code> → JSON (fps, avg regions/frame, viewers, per-viewer Mbps).</dd>
-  <dt>Run (on the VM)</dt><dd><code>python brick5_vm_hub.py</code> → prints <code>capturing the VM desktop at WxH …</code> and the URL.</dd>
+  <dt>Run (on the VM)</dt><dd><code>python brick6_vm_hub.py</code> (+ <code>python cabinet_audio.py</code> for sound) → prints <code>capturing the VM desktop at WxH …</code> and the URL.</dd>
   <dt>Loopback view</dt><dd><code>http://localhost:8810/</code> on the VM.</dd>
   <dt>Cross-machine view</dt><dd><code>http://&lt;VM-LAN-IP&gt;:8810/</code> from another box (proven at <code>192.168.2.104</code>).</dd>
   <dt>Buffer</dt><dd>Viewer slider, 0–2000 ms, default 300. Deeper = more slack for a slow producer.</dd>
+  <dt>Measurement rig</dt><dd><code>brick1rig_hub.py</code> + <code>brick1rig_viewer.html</code> + <code>cabinet_test_clip.mp4</code> (known-input stutter rig); <code>brick3b_measure_hub.py</code> (instrumented producer, <code>--selftest</code> runs in a sandbox).</dd>
 </div>
 <div class="callout"><p><strong>The whole upstream chain lives in <code>Magic Cabinet/</code>:</strong> <code>Magic Cabinet.md</code> (vision/framework), <code>BUILD_LOG.md</code> (the brick-by-brick journal with every measured number), <code>HARDWARE_BRICKS.md</code> (the sourced spec for brick 3b / 5 / 6 / audio). Read <code>BUILD_LOG.md</code> for the frozen contract before changing either end — the bricks change the ends, never the contract.</p></div>
 
-<p class="foot">Magic Cabinet · Cabinet Pair Theory of Operation · written Claude-to-Claude, 2026-12-16 · Windows10_Refurbishing (Track 2 / Shield 11) · public-safe. The mechanism here is the live code in <code>brick5_vm_hub.py</code> + <code>brick4b_viewer.html</code>; where this doc and the code disagree, the code wins.</p>
+<p class="foot">Magic Cabinet · Cabinet Pair Theory of Operation · written Claude-to-Claude, updated 2026-12-17 · Windows10_Refurbishing (Track 2 / Shield 11) · public-safe. The mechanism here is the live code in <code>brick6_vm_hub.py</code> + <code>brick6_viewer.html</code> + <code>cabinet_audio.py</code>; where this doc and the code disagree, the code wins. Live state &amp; the going-forward plan: the repo <code>CLAUDE.md</code> Current State block + <code>Magic Cabinet/BUILD_LOG.md</code>.</p>
 
 </div></body></html>

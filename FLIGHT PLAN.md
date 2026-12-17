@@ -62,19 +62,24 @@ sequence of planned steps survives a compaction (this file is that capture).
   pause-heartbeat `0ad8eef`), + **✅ A/V SYNC PROVEN (`125c97b`, viewer-only): audio drop-to-live** (`LEAD_MAX`=0.60
   cap + flush scheduled sources to ~live) — audio locks to video, settles clean, runs long with no stutter.
   **⭐ MILESTONE: the first PC-to-PC video+audio feed, end to end over the Shield 11 airgap leg (Jim: "This is huge").**
-  **⬅ ACTIVE NEXT = run the BRICK 1 measurement rig (below) → read the CSV → the fix.**
-- **⬅ CABINET STUTTER — ACTIVE, being measured with BRICK 1 (`df2d9b4`).** The stutter comes in **batches** and
-  (Jim corrected me) **recurs mid-stream on heavy-motion scenes, not just startup**. Two pcaps (`696b6884`, `89f9ced0`)
-  nailed the root: audio+video gap at the SAME instants, timed with video reconnects → the one JS main thread pins on
-  **synchronous video-JPEG decode** during a motion burst and starves the audio socket; both stall together (not
-  audio-specific, not the network). **Brick 1 = a KNOWN-input rig to measure exactly where it breaks** (all in
-  `Magic Cabinet/`): `cabinet_test_clip.mp4` (frame counter + flash&beep once/sec = drift marker + motion ramp
-  0→70%), `brick1rig_hub.py` (sealed brick-6 pipe, serves the measurement viewer, :8810), `brick1rig_viewer.html`
-  (brick-6 decode/audio UNCHANGED + per-frame drops/gaps + flash→beep drift ms + Download CSV), `brick1rig_make_clip.py`.
-  **RUN:** stop brick6 hub → VM curls hub+viewer by SHA `df2d9b4` → `python brick1rig_hub.py` → play the clip
-  FULL-SCREEN on the VM → open the viewer on the **HP** `http://192.168.2.104:8810/`, 🔊 Listen, run 60 s, Download CSV.
-  **THEN:** CSV → find the MOTION% where frames-missed/worst-gap/drift spike. **LIKELY FIX (viewer-only, measure first):**
-  async decode via `createImageBitmap` off the main thread (+ maybe binary frame payload to kill per-rect JSON.parse).
+  **⬅ ACTIVE NEXT = the HW-accel-off A/B (below).**
+- **⬅ CABINET STUTTER — ROOT CAUSE FOUND 2026-12-17: DDA doesn't see hardware-accelerated video.** The known-input
+  campaign (brick 1 `df2d9b4` + instrumented producer `brick3b_measure_hub.py` `c1f6f60`) killed three guesses —
+  viewer-async-decode (it's the producer, not the viewer), vectorize-the-hash (hash is ~1 ms, not the cost),
+  producer-CPU-starvation (loopback: producer is FAST, 22 fps, zero frame-period stalls). **The real cause:** the
+  loopback log had **14 events where `dxcam.grab()` returned None for up to 4.16 s** — the capture got no new frame
+  while the clip played. Documented DDA limitation: a HW-accelerated video is on a GPU overlay the desktop surface
+  DDA reads never gets (sourced: screensnap.pro, OBS, pixelmetrics). **FIX (VM-side, pending A/B):** render content
+  on the VM with **hardware acceleration OFF** (Edge: System → *Use graphics acceleration* OFF + restart; VLC:
+  HW decoding Disable). Dovetails with the existing Shield 11 "accel off for ugly RDP text" note — same setting,
+  now also REQUIRED for capture.
+  **NEXT MOVES, in order:**
+  1. **Jim re-runs the loopback with the clip player's HW accel OFF** → the 14 no-new-frame spikes should drop to ~0 → cause confirmed.
+  2. **Re-run cross-machine** (viewer on HP) with accel off → confirm smooth end-to-end.
+  3. **Bake "VM renders with HW accel off" into the deployment recipe + Shield 11 docs** (a VM setting, not code).
+  4. Optional: add an explicit None-run/source-gap column to `brick3b` so before/after is unambiguous.
+  5. Then the owned **WebView2 viewer** (foreground, `--disable-background-timer-throttling`), then **brick 7** (input).
+  **METHOD that keeps working:** known clip → loopback-first → producer self-measures → read the pcap. It killed 3 wrong fixes before any shipped.
 - **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
   yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
   race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.

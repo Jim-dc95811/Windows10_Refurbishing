@@ -486,3 +486,48 @@ run itself needs Windows → Jim's run is the proof (same as all viewer work); t
 threshold. **Likely fix (viewer-only, measure first — don't ship blind):** async decode via `createImageBitmap`
 (off the main thread) so the thread stays free to service the audio socket + frame queue during a burst; maybe
 also a **binary** frame payload to kill the per-rect `JSON.parse`/base64 main-thread cost.
+
+---
+
+## 2026-12-17 — THE STUTTER IS THE CAPTURE, NOT OUR CODE: DDA doesn't see hardware-accelerated video
+
+The brick-1 known-input campaign + an instrumented producer landed the cause and killed three guesses in a
+row. **The async-decode "likely fix" noted at the end of the brick-1 entry above is OVERTURNED — do not build
+it.** The chain:
+
+- **Guess #1 (viewer async-decode) — KILLED.** The brick-1 cross-machine CSV showed the whole chain ~12 fps
+  with the PRODUCER's own frame counter stalling 1–3 s at a time → producer, not viewer, not LAN.
+- **Guess #2 (the per-tile Python hash) — KILLED by benchmark.** The 576-tile hash loop is ~1 ms/frame; a
+  numpy-vectorized version is *slower* (5.5 ms). No CPU win there. (Retires the old "brick 3b = native
+  dirty-rects for a producer-CPU win" premise too.)
+- **Guess #3 (producer CPU starvation) — KILLED by a loopback run.** Built `brick3b_measure_hub.py` — the
+  brick-6 pipe + per-stage timing (grab/hash/coal/enc) + a gap-based `unacct` that separates a dxcam
+  grab-block from a CPU preemption (self-test proves the attribution; `--selftest` runs in the sandbox,
+  ALL PASS). Jim ran it **loopback on the VM, no viewer, no network**. Producer is FAST: **22 fps, grab median
+  9.5 ms, hash 1.5 ms, enc 0.6 ms, zero frame-period stalls** (period never >134 ms). Producer/hash/enc/
+  viewer/network all cleared.
+- **✅ THE REAL CAUSE.** That same loopback log had **14 events where `dxcam.grab()` returned `None` for up to
+  4.16 s** — the capture got no new frame while the clip played. **Documented DDA limitation: a
+  hardware-accelerated video is on a GPU overlay surface that is never written into the desktop surface DDA
+  reads → grab→None (or black).** Sources: screensnap.pro, OBS forums, pixelmetrics/virtualdub; the universal
+  fix is turning the *player's* hardware acceleration OFF.
+
+**FIX (VM-side, cheap, pending A/B):** render content on the VM with hardware acceleration OFF — Edge/Chrome →
+*Use graphics acceleration* OFF + restart; VLC → HW decoding Disable. Dovetails with the existing Shield 11
+note that the VM guests already run browser graphics-accel off (the "ugly web text over RDP" fix) — the SAME
+setting, now also required for the mirror to capture video at all. Trade-off: the VM then decodes video on the
+CPU (heavier on the VM, trivial for web pages).
+
+**A/B (next bench step):** re-run the loopback with the clip player's HW accel OFF → the 14 no-new-frame spikes
+(max 4,161 ms) should drop to ~0. Then re-run cross-machine with accel off → confirm smooth end to end. Only
+then is it closed; until then it's "None-runs measured (proven) + documented cause + A/B pending."
+
+**Then:** bake "VM content renders with HW accel off" into the deployment recipe + Shield 11 docs (a VM
+setting, not code); optionally add an explicit None-run/source-gap column to `brick3b`; then the owned WebView2
+viewer (foreground, `--disable-background-timer-throttling`), then **brick 7** (input back-channel).
+
+**Committed:** brick-1 rig (`df2d9b4`), `brick3b_measure_hub.py` + `.gitignore` (`c1f6f60`). Theory-of-Operation
+HTML + CLAUDE.md + FLIGHT PLAN updated with all of the above.
+
+**The method that keeps working:** known clip → loopback-first → producer self-measures → read the pcap. It
+killed three confident wrong fixes before any code shipped to the VM.
