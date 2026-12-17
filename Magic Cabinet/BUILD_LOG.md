@@ -446,3 +446,43 @@ main thread pins on synchronous video-JPEG decode and stops reading the audio so
 drops that window = a gap. Two real-time streams contend for one thread; video wins while bursts are heavy; then
 both reach steady state and run clean. **The one real lever if the startup stutter ever matters: async video decode
 (`createImageBitmap`) to free the main thread during catch-up** — deliberately not done; the transient self-clears.
+
+## Brick 1 RIG — known-input measurement (2026-12-16)  ·  pinning the stutter
+**Why.** After sync was proven, a stutter remained that comes in **batches** and **recurs mid-stream on
+heavy-motion scenes** (Jim corrected an earlier "startup-only" read). Two pcaps (`696b6884-newlog.pcapng`,
+`89f9ced0-stutter.pcapng`) showed audio+video gapping at the **identical instants**, timed with video
+reconnects → the single JS main thread pins on **synchronous video-JPEG decode** during a motion burst and
+starves the audio socket; both planes stall together. Not audio-specific, not the network.
+
+**The method (Jim's — known plaintext / TPKX test tiles).** Control the input so every gap is measurable.
+Research first (per the gate): no good ready-made clip — Jellyfish bitrate files are `.mkv` with **no markers**
+(repo.jellyfin.org/archive/jellyfish), a flash+beep A/V-sync clip is a **paid** generator (drastic.tv). So we
+MINT our own with ffmpeg (6.1.1 here has drawtext + testsrc + sine).
+
+**The rig (`Magic Cabinet/`, commit `df2d9b4`):**
+- `cabinet_test_clip.mp4` — 60 s / 1280×720 / 30 fps / H.264+AAC, 2.3 MB. Burned-in **FRAME counter + timecode**
+  (see a dropped frame); a white **FLASH + a 1 kHz BEEP on the SAME frame, once per second** (the direct
+  A/V-drift marker: at the viewer, beep-heard − flash-seen = drift ms); a **motion band that RAMPS 0→70%** over
+  the minute (one playthrough sweeps the producer load → shows the break threshold). Frames rendered in Python
+  (PIL+numpy) piped raw to ffmpeg; beep track built in numpy. Visually verified (flash only on second boundary).
+- `brick1rig_make_clip.py` — regenerates the clip (reproducible, same bytes).
+- `brick1rig_hub.py` — the **proven brick-6 pipe VERBATIM** (sealed), only swapped to serve the measurement
+  viewer. Port 8810. Keeps the product pristine.
+- `brick1rig_viewer.html` — brick-6 decode + audio **UNCHANGED** (so numbers reflect the real product), plus
+  instrumentation layered on: per-drawn-frame **drops** (jumps in hub frame id) + **worst draw-gap**; audio
+  **beeps-missed** + **worst silence gap**; the **flash→beep drift (ms)** via center-box luma detect (video) +
+  PCM peak-onset detect (audio) mapped onto one clock (`audibleStartPerf = pnow + (startAc − now)*1000`); and a
+  **Download CSV** of per-frame rows. `+ drift = audio behind video`.
+
+**Run (cross-machine = the real path).** Stop the brick6 hub (frees :8810) → on the VM curl the hub+viewer by
+SHA → `python brick1rig_hub.py` → play the clip **FULL-SCREEN on the VM** (dxcam captures only the clean input)
+→ open the viewer on the **HP** `http://192.168.2.104:8810/`, 🔊 Listen, run 60 s, Download CSV. (Viewer on the
+HP, not the VM, or the captured screen includes the viewer = feedback.)
+
+**What's testable here vs on the box.** JS node-checked; hub parses; clip visually verified. The browser/dxcam
+run itself needs Windows → Jim's run is the proof (same as all viewer work); the pipe is sealed brick-6.
+
+**NEXT.** Jim's CSV → find the MOTION% on the ramp where frames-missed / worst-gap / drift spike = the break
+threshold. **Likely fix (viewer-only, measure first — don't ship blind):** async decode via `createImageBitmap`
+(off the main thread) so the thread stays free to service the audio socket + frame queue during a burst; maybe
+also a **binary** frame payload to kill the per-rect `JSON.parse`/base64 main-thread cost.

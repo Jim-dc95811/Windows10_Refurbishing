@@ -62,13 +62,19 @@ sequence of planned steps survives a compaction (this file is that capture).
   pause-heartbeat `0ad8eef`), + **✅ A/V SYNC PROVEN (`125c97b`, viewer-only): audio drop-to-live** (`LEAD_MAX`=0.60
   cap + flush scheduled sources to ~live) — audio locks to video, settles clean, runs long with no stutter.
   **⭐ MILESTONE: the first PC-to-PC video+audio feed, end to end over the Shield 11 airgap leg (Jim: "This is huge").**
-  **NEXT = nothing required; it's working.** All remaining items are optional polish (see PARKED).
-- **CABINET — INTERMITTENT STARTUP STUTTER (later, Jim: "work on intermittent bugs later").** First ~10 s only:
-  pcap `696b6884-newlog.pcapng` shows the audio *connection* perfect (0 drops) but the audio *server stops sending*
-  up to 4.8 s, timed with the *video* reconnecting 3× — the one JS main thread pins on synchronous video-JPEG decode
-  during heavy catch-up and starves the audio socket read. Clears itself once both streams settle. **The one real
-  lever = async video decode (`createImageBitmap`) in `brick6_viewer.html`** so the thread stays free during catch-up.
-  Bounded, but deliberately not done while the transient self-clears.
+  **⬅ ACTIVE NEXT = run the BRICK 1 measurement rig (below) → read the CSV → the fix.**
+- **⬅ CABINET STUTTER — ACTIVE, being measured with BRICK 1 (`df2d9b4`).** The stutter comes in **batches** and
+  (Jim corrected me) **recurs mid-stream on heavy-motion scenes, not just startup**. Two pcaps (`696b6884`, `89f9ced0`)
+  nailed the root: audio+video gap at the SAME instants, timed with video reconnects → the one JS main thread pins on
+  **synchronous video-JPEG decode** during a motion burst and starves the audio socket; both stall together (not
+  audio-specific, not the network). **Brick 1 = a KNOWN-input rig to measure exactly where it breaks** (all in
+  `Magic Cabinet/`): `cabinet_test_clip.mp4` (frame counter + flash&beep once/sec = drift marker + motion ramp
+  0→70%), `brick1rig_hub.py` (sealed brick-6 pipe, serves the measurement viewer, :8810), `brick1rig_viewer.html`
+  (brick-6 decode/audio UNCHANGED + per-frame drops/gaps + flash→beep drift ms + Download CSV), `brick1rig_make_clip.py`.
+  **RUN:** stop brick6 hub → VM curls hub+viewer by SHA `df2d9b4` → `python brick1rig_hub.py` → play the clip
+  FULL-SCREEN on the VM → open the viewer on the **HP** `http://192.168.2.104:8810/`, 🔊 Listen, run 60 s, Download CSV.
+  **THEN:** CSV → find the MOTION% where frames-missed/worst-gap/drift spike. **LIKELY FIX (viewer-only, measure first):**
+  async decode via `createImageBitmap` off the main thread (+ maybe binary frame payload to kill per-rect JSON.parse).
 - **THE YOUTUBE REMUX — now the SHELF optimization (`Video Forwarding.md`).** The narrow, efficient path:
   yt-dlp fetch/remux → HLS/MP4 over the LAN → WebView2 `<video>`+hls.js. Breaks on DRM, fights an arms
   race. Build it ONLY if one specific heavy case ever demands more efficiency than the dumb path gives.
@@ -103,6 +109,13 @@ sequence of planned steps survives a compaction (this file is that capture).
   for the standard kit; pull out only for a paranoid/high-security site.
 
 ## JUST FINISHED (trail for a fresh Claude)
+- **MAGIC CABINET — BRICK 1 MEASUREMENT RIG BUILT (2026-12-16, `df2d9b4`).** Known-input instrument to pin the
+  stutter: generated `cabinet_test_clip.mp4` (ffmpeg; frame counter + flash&beep once/sec + motion ramp 0→70%),
+  `brick1rig_hub.py` (sealed brick-6 pipe serving the measurement viewer), `brick1rig_viewer.html` (brick-6 decode/
+  audio unchanged + per-frame drops/worst-gap, beeps-missed/silence, flash→beep drift ms, Download CSV). Clip
+  visually verified (flash only on second boundary); JS node-checked; hub parses. **Delivered to Jim (clip attached +
+  curl by SHA); his run on the VM is the proof.** Research first confirmed no good ready-made clip (Jellyfish=.mkv
+  no markers; Drastic flash+beep=paid) → mint our own. NEXT = Jim runs it, sends CSV.
 - **⭐ MAGIC CABINET — A/V SYNC PROVEN → FIRST PC-TO-PC VIDEO+AUDIO FEED (2026-12-16, `125c97b`, Jim: "This is
   huge. First pc to pc video/audio feed").** Audio got its own drop-to-live (`LEAD_MAX`=0.60 cap + flush scheduled
   `AudioBufferSourceNode`s to ~live when underrun/over-buffer), so it can't creep behind the video; both sit ~300 ms
