@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><video id=v src="/master.webm" playsinline></video>
+<script>
+window.__rec = async (secs)=>{
+  const v=document.getElementById('v'); v.muted=false;
+  await v.play();
+  const stream=v.captureStream();
+  const at=stream.getAudioTracks().length, vt=stream.getVideoTracks().length;
+  const mime=['video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const chunks=[]; const r=new MediaRecorder(stream, mime?{mimeType:mime}:undefined);
+  r.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  const done=new Promise(res=>r.onstop=res);
+  r.start(); await new Promise(x=>setTimeout(x,secs*1000)); r.stop(); await done;
+  const blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'video/webm'});
+  const buf=new Uint8Array(await blob.arrayBuffer()); let s='';
+  for(let i=0;i<buf.length;i++) s+=String.fromCharCode(buf[i]);
+  return {b64:btoa(s), audioTracks:at, videoTracks:vt, bytes:buf.length, mime};
+};
+</script>

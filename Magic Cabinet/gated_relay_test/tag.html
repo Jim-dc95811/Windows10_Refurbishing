@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><video id=v src="/master.webm" playsinline></video>
+<script>
+function mk(stream){const m=['video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  return new MediaRecorder(stream,m?{mimeType:m}:undefined);}
+window.__tag = async (pieceSecs,n)=>{
+  const v=document.getElementById('v'); v.muted=false; await v.play();
+  const stream=v.captureStream(); const pieces=[],gaps=[],starts=[]; let lastStop=null;
+  for(let k=0;k<n;k++){
+    const chunks=[]; const r=mk(stream);
+    r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const done=new Promise(res=>r.onstop=res);
+    const vt=v.currentTime; starts.push(+vt.toFixed(3));
+    if(lastStop!=null) gaps.push(+(performance.now()-lastStop).toFixed(1));
+    r.start(); await new Promise(x=>setTimeout(x,pieceSecs*1000));
+    r.stop(); await done; lastStop=performance.now();
+    const blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'video/webm'});
+    const buf=new Uint8Array(await blob.arrayBuffer()); let s='';for(let i=0;i<buf.length;i++)s+=String.fromCharCode(buf[i]);
+    pieces.push(btoa(s));
+  }
+  return {pieces,gaps,starts};
+};
+</script>

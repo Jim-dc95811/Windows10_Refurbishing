@@ -1,0 +1,62 @@
+# The 4-Way Gated, Clock-Locked, Deeply-Buffered Relay
+
+*Design concept — Jim, 2026-12-17. Captured from the tag-team experiment run the same night.*
+
+## The problem this solves
+
+A tag-team of recorders/players hands a continuous signal across piece boundaries ("seams").
+Measured tonight, the weak joint is the **record handoff**, and it's weak for one specific reason:
+it hands off on a **gap**. Recorder B starts *after* recorder A stops, and the source keeps running
+during that wall-clock gap — so a sliver of source is captured by **no** recorder at every seam, and
+the loss **accumulates**.
+
+**Measured (sandbox, 20 s master, audio fingerprinted — a clean 1 s tone step 500→2400 Hz, so any
+gap/overlap/drift reads as a number):**
+
+| Stage | Result vs master |
+|---|---|
+| Control — exact (ffmpeg) split into 4×5 s + reassemble | tones 0→19 in order, 0 silence, **0 off** (proves the harness + the concept) |
+| Real record tag-team (2 browser `MediaRecorder`s, 4×5 s) | recorders tagged in at **0, 5.02, 10.083, 15.129 s** (each late; wall gaps 81/60/44 ms); reassembled = **4 windows off, ~130 ms cumulative drift** |
+| Full loop (record tag-team → senders tag-team, captured) | 0→19 in order, 0 silence, **0 off** (the sender stage used a gain-swap, not stop/start, so it added no drift) |
+
+Across the whole loop: **audio was never lost** — 0 silence, 0 unreadable, tone order perfect. (Note:
+this is the seam-**drift** problem. The *total audio failure* seen on the real VM→Win10 box did **not**
+reproduce in this loop — that is a separate issue, specific to that environment, not fixed by this.)
+
+## The concept
+
+Replace event-timed, gap-based handoffs with **overlap handoffs gated by one shared clock**.
+
+1. **One master clock, four gates.** All four participants — 2 recorders + 2 senders — pass the baton
+   on a tick of the **same** clock, never on their own `stop`/`ended` event. The cut is a fixed
+   timestamp everyone agrees on (A owns [0–5), B owns [5–10), …). Because nothing waits on "A
+   finished" — it waits on "the clock said 5" — no per-component latency enters, and the ~130 ms drift
+   goes to **zero**.
+
+2. **Overlap, then gated trim.** B starts recording *before* A stops, so both cover the seam and there
+   is never an uncaptured instant (the **push**). At the join, the gate picks the one precise cut inside
+   the overlap and trims the other side (the **pull**) — so there's no duplication either. Gap becomes a
+   clean butt-joint. Same baton on the two senders.
+
+3. **Prime the pump.** Before the output plays a single frame, let the chain run ahead and **bank
+   several finished segments** in a buffer. The sender then always has the next segment — and the one
+   after — already in hand, so a slow recorder or a fat handoff never starves the output. Buffer depth
+   is pure slack, spent freely, because latency does not matter here (record-and-forward, not a live
+   stream).
+
+**The two halves do two different jobs:** the **shared clock** makes every seam land in exactly the
+right place; the **primed buffer** makes sure a seam never arrives empty.
+
+## What it fixes / doesn't
+
+- **Fixes:** the accumulating seam drift measured above (gap-based, event-timed handoff → clock-gated
+  overlap handoff).
+- **Does NOT address:** the total-audio-failure on the real box. That never reproduced in this loop; it
+  is a capture/environment problem to be diagnosed from a real recorded file, separately.
+
+## Test harness (reproducible)
+
+`Magic Cabinet/gated_relay_test/` — builds the fingerprinted master, runs the control split, the real
+two-recorder tag team, and the sender tag team, and measures each output against the master with
+`measure.py` (per-window dominant tone → which original second it maps to → gap/overlap/drift as
+numbers). Re-run any stage to reproduce the table above.

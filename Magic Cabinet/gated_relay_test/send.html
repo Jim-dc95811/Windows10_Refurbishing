@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><video id=a></video><video id=b></video>
+<script>
+const P=['/r0.webm','/r1.webm','/r2.webm','/r3.webm'];
+window.__send = async ()=>{
+  const V=[document.getElementById('a'),document.getElementById('b')];
+  const ac=new AudioContext({sampleRate:48000});
+  const g=[ac.createGain(),ac.createGain()]; const dest=ac.createMediaStreamDestination();
+  V.forEach((v,i)=>{ac.createMediaElementSource(v).connect(g[i]); g[i].connect(dest); g[i].gain.value=i===0?1:0;});
+  const rec=new MediaRecorder(dest.stream,{mimeType:'audio/webm;codecs=opus'}); const chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const recdone=new Promise(r=>rec.onstop=r);
+  let live=0, playing=0;
+  V[0].src=P[0]; V[1].src=P[1]; V[0].load(); V[1].load();
+  rec.start();
+  await new Promise(async finish=>{
+    function onEnd(){
+      if(playing>=P.length-1){ finish(); return; }
+      const old=live, nw=live^1;
+      g[nw].gain.value=1; g[old].gain.value=0;
+      V[nw].play().catch(()=>{}); V[nw].addEventListener('ended',onEnd,{once:true});
+      playing++; live=nw;
+      const np=playing+1; if(np<P.length){ V[old].src=P[np]; V[old].load(); }
+    }
+    V[0].addEventListener('ended',onEnd,{once:true});
+    await V[0].play();
+  });
+  await new Promise(x=>setTimeout(x,150)); rec.stop(); await recdone;
+  const blob=new Blob(chunks,{type:'audio/webm'}); const buf=new Uint8Array(await blob.arrayBuffer());
+  let s='';for(let i=0;i<buf.length;i++)s+=String.fromCharCode(buf[i]); return btoa(s);
+};
+</script>
