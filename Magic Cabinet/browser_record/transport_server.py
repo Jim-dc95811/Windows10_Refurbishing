@@ -24,10 +24,11 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <div class="list" id="list"><span class="muted">loading…</span></div>
 <script>
 const v=document.getElementById('v'), list=document.getElementById('list');
-async function load(){
+// Load the list ONCE and set the player ONCE. Nothing on a timer, so nothing resets.
+(async function(){
   try{
     const r=await fetch('/list',{cache:'no-store'}); const items=await r.json();
-    if(!items.length){ list.innerHTML='<span class="muted">no recordings yet</span>'; return; }
+    if(!items.length){ list.innerHTML='<span class="muted">no recordings yet — record one, then refresh this page</span>'; return; }
     list.innerHTML='';
     items.forEach(it=>{ const a=document.createElement('a');
       a.textContent='▶ '+it.name+'  ('+(it.bytes/1048576).toFixed(1)+' MB)';
@@ -35,8 +36,7 @@ async function load(){
       list.appendChild(a); });
     v.src='/recordings/'+encodeURIComponent(items[items.length-1].name);  // newest, ready to play
   }catch(e){ list.innerHTML='<span class="muted">could not reach the box: '+e.message+'</span>'; }
-}
-load(); setInterval(load, 4000);
+})();
 </script></div></body></html>"""
 
 class H(http.server.BaseHTTPRequestHandler):
