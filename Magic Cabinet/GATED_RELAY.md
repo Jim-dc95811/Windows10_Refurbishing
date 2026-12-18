@@ -101,7 +101,7 @@ Carved a continuous 20 s recording's payload at webm **Cluster** boundaries into
 original with the harness: **0→19 in order, 0 silence, 0 off — zero drift, byte-identical to the
 original.** A piece **alone** is undecodable (`EBML header parsing failed`) — confirming the pieces
 carry no header of their own and only reassemble under the single shared header. Script:
-`gated_relay_test/slice_headerless.py`. (Beats the standalone-file tag team, which lost ~130 ms, because
+`gated_relay_test/slice_headerless.py`. **Holds at scale (2026-12-17):** 20/60/180/600 s recordings sliced into 5/15/43/117 headerless pieces — every one reassembled **byte-identical** to the original. No drift at any length: these are packets, they come out the same or they don't, and they come out the same. (Duration/size are metadata we author — not a constraint.) (Beats the standalone-file tag team, which lost ~130 ms, because
 there is only ever one header and the payload is never interrupted.)
 
 ## Test harness (reproducible)
