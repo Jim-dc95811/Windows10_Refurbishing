@@ -32,7 +32,9 @@ let stream=null, broadcasting=false, idx=0, mr=null, timer=null;
 async function post(i, blob){
   try{ const r=await fetch('/seg?i='+i,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob});
        const j=await r.json(); document.getElementById('cnt').textContent=(i+1);
-       log('seg '+i+'  '+(blob.size/1024|0)+' KB  '+(j.ok?'ok':'FAIL')); }
+       // trust the segment only if the WHOLE file landed (v5's proven check)
+       const good = j.ok && j.bytes===blob.size;
+       log('seg '+i+'  '+(blob.size/1024|0)+' KB  '+(good?'ok':('FAIL — on disk '+(j.bytes||0)+' vs sent '+blob.size))); }
   catch(e){ log('seg '+i+' POST error: '+e.message); }
 }
 function recordOne(i){

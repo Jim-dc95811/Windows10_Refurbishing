@@ -81,38 +81,46 @@ class H(http.server.BaseHTTPRequestHandler):
         self._hdrs(404, "text/plain", 0)
 
     def _serve_seg(self, n):
+        # Range handler lifted verbatim-in-logic from Browser Recorder v5 (the proven part):
+        # single range, suffix bytes=-N, 416-unsatisfiable, chunked write, disconnect-safe.
         fp = os.path.join(SEG_DIR, f"seg_{n}.webm")
         if not os.path.isfile(fp):
             return self._hdrs(404, "text/plain", 0)
-        size = os.path.getsize(fp)
-        rng = self.headers.get("Range")
-        if rng and rng.startswith("bytes="):
-            try:
-                a, b = rng[6:].split("-", 1)
-                start = int(a) if a else 0
-                end = int(b) if b else size - 1
-            except ValueError:
-                start, end = 0, size - 1
-            start = max(0, start); end = min(end, size - 1)
-            if start > end: start, end = 0, size - 1
-            length = end - start + 1
-            self.send_response(206)
-            self.send_header("Content-Type", "video/webm")
-            self.send_header("Content-Length", str(length))
-            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-            self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Cache-Control", "no-cache")
-            self.end_headers()
-            try:
-                with open(fp, "rb") as f:
-                    f.seek(start); self.wfile.write(f.read(length))
-            except (BrokenPipeError, ConnectionResetError): pass
-            return
-        with open(fp, "rb") as f:
-            body = f.read()
-        self._hdrs(200, "video/webm", len(body), {"Accept-Ranges": "bytes"})
-        try: self.wfile.write(body)
-        except (BrokenPipeError, ConnectionResetError): pass
+        try:
+            size = os.path.getsize(fp)
+            rng = self.headers.get("Range")
+            s, e, partial = 0, size - 1, False
+            if rng and rng.startswith("bytes=") and "," not in rng:   # single range only
+                lo, dash, hi = rng[6:].partition("-")
+                if dash != "-":
+                    return self._hdrs(400, "text/plain", 0)
+                try:
+                    if lo == "":                       # suffix: bytes=-N (last N bytes)
+                        nn = int(hi)
+                        if nn <= 0:
+                            raise ValueError
+                        s, e = max(0, size - nn), size - 1
+                    else:
+                        s = int(lo)
+                        e = int(hi) if hi else size - 1
+                except ValueError:
+                    return self._hdrs(400, "text/plain", 0)
+                if s < 0 or s >= size or e < s:        # unsatisfiable
+                    return self._hdrs(416, "text/plain", 0, {"Content-Range": f"bytes */{size}"})
+                e = min(e, size - 1); partial = True
+            length = e - s + 1
+            extra = {"Accept-Ranges": "bytes"}
+            if partial:
+                extra["Content-Range"] = f"bytes {s}-{e}/{size}"
+            self._hdrs(206 if partial else 200, "video/webm", length, extra)
+            with open(fp, "rb") as f:
+                f.seek(s); remaining = length
+                while remaining > 0:
+                    chunk = f.read(min(65536, remaining))
+                    if not chunk: break
+                    self.wfile.write(chunk); remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass   # viewer went away mid-stream
 
     def do_POST(self):
         p = self.path.split("?")[0]
