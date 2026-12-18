@@ -47,6 +47,21 @@ Replace event-timed, gap-based handoffs with **overlap handoffs gated by one sha
 **The two halves do two different jobs:** the **shared clock** makes every seam land in exactly the
 right place; the **primed buffer** makes sure a seam never arrives empty.
 
+### Over-record and shave — the margin (Jim, 2026-12-17)
+
+Make the overlap a deliberate, generous **margin**: capture past both edges on purpose, then the gate
+**shaves** back to the exact clock window. The margin absorbs real-world slop — a recorder that tags in
+a few ms late, or clock jitter — because the true seam sample is still inside what was captured, so the
+gate always has material to trim to the precise cut. No margin → any wobble is a gap; generous margin →
+wobble is harmless. Over-record freely.
+
+**CPU cost — light, with one nuance:** the extra captured material is a few frames / a few ms of samples
+per segment (nothing), and this is record-and-forward, not a whole-stream real-time encode — fine on old
+Win10 hardware. The shave itself: **audio** trims sample-exact anywhere (cheap); **video** cuts cleanly
+only on a **keyframe**, so a frame-exact video shave means either forcing frequent keyframes (one always
+near the cut) or re-encoding just the boundary sliver — CPU only at the seam, never the whole stream.
+Two knobs: margin size and keyframe spacing.
+
 ### Steady state — "true synchronicity" (Jim, 2026-12-17)
 
 The first few segments (~4) are a **fill transient**: nothing plays yet, the chain just banks the
