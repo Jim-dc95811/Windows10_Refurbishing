@@ -18,7 +18,7 @@ files were "re-read" is not the same as you reading them. Three moves, in order:
 2. **LOOK at the live state, don't recall it:** `git log --oneline -8` + the repo tree; the live site
    <https://jim-dc95811.github.io/Windows10_Refurbishing/> (if the sandbox can't fetch it, the latest
    `docs/` commit is your proxy); and the Google Drive **"Windows 10
-   Refurbishing"** deliverables folder (no Drive connector? its 9 files are named in CURRENT STATE —
+   Refurbishing"** deliverables folder (no Drive connector? its 4 files are named in CURRENT STATE —
    that's your proxy).
 3. **Verify before you state.** Before you call anything "done" or "open," you looked at the live thing
    *this turn* — or you don't say it. (A resuming Claude once called the Pages flip "open" when the site
