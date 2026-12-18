@@ -1,0 +1,47 @@
+<svg width="100%" viewBox="0 0 680 500" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Magic Cabinet — canonical flow (locked by Jim 2026-12-18)</title>
+<desc>Record a webm file from the browser, cut that file into pieces, reassemble the pieces into one continuous webm, broadcast it across the LAN, and the Win10 plays it as one file until end-of-file.</desc>
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#555"/>
+</marker>
+<style>
+text{font-family:system-ui,Segoe UI,Arial,sans-serif}
+.t{font-size:14px;font-weight:600;fill:#1b1b1b}
+.s{font-size:12px;fill:#555}
+.box{fill:#f4f4f3;stroke:#777;stroke-width:1}
+.key{fill:#e1f5ee;stroke:#0f6e56;stroke-width:1.5}
+.kt{fill:#04342c}
+.ks{fill:#0f6e56}
+.arr{stroke:#555;stroke-width:1.5}
+.cap{font-size:12px;fill:#888}
+</style>
+</defs>
+
+<text class="t" x="340" y="26" text-anchor="middle">Magic Cabinet — canonical flow</text>
+<text class="cap" x="340" y="44" text-anchor="middle">locked by Jim 2026-12-18 · the one and only approved method</text>
+
+<rect class="box" x="180" y="60" width="320" height="56" rx="8"/>
+<text class="t" x="340" y="82" text-anchor="middle" dominant-baseline="central">1 · VM browser plays the video</text>
+<text class="s" x="340" y="100" text-anchor="middle" dominant-baseline="central">we take its output only</text>
+<line class="arr" x1="340" y1="116" x2="340" y2="142" marker-end="url(#arw)"/>
+
+<rect class="box" x="180" y="144" width="320" height="56" rx="8"/>
+<text class="t" x="340" y="166" text-anchor="middle" dominant-baseline="central">2 · Record a webm file from the browser</text>
+<text class="s" x="340" y="184" text-anchor="middle" dominant-baseline="central">then cut that file into pieces</text>
+<line class="arr" x1="340" y1="200" x2="340" y2="226" marker-end="url(#arw)"/>
+
+<rect class="key" x="180" y="228" width="320" height="56" rx="8"/>
+<text class="t kt" x="340" y="250" text-anchor="middle" dominant-baseline="central">3 · Reassemble into one webm</text>
+<text class="s ks" x="340" y="268" text-anchor="middle" dominant-baseline="central">shared header + pieces in order</text>
+<line class="arr" x1="340" y1="284" x2="340" y2="310" marker-end="url(#arw)"/>
+
+<rect class="box" x="180" y="312" width="320" height="56" rx="8"/>
+<text class="t" x="340" y="334" text-anchor="middle" dominant-baseline="central">4 · Broadcast across the LAN</text>
+<text class="s" x="340" y="352" text-anchor="middle" dominant-baseline="central">the single continuous webm</text>
+<line class="arr" x1="340" y1="368" x2="340" y2="394" marker-end="url(#arw)"/>
+
+<rect class="key" x="180" y="396" width="320" height="56" rx="8"/>
+<text class="t kt" x="340" y="418" text-anchor="middle" dominant-baseline="central">5 · Win10 plays it as one file</text>
+<text class="s ks" x="340" y="436" text-anchor="middle" dominant-baseline="central">until end-of-file</text>
+</svg>
