@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><video id=v src="/master.webm" playsinline></video>
+<script>
+window.__live = async ()=>{
+  const v=document.getElementById('v'); v.muted=false; await v.play();
+  const stream=v.captureStream();
+  const mime=['video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const chunks=[]; const r=new MediaRecorder(stream, mime?{mimeType:mime}:undefined);
+  r.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };   // one chunk per timeslice = a live headerless piece
+  const done=new Promise(res=>r.onstop=res);
+  r.start(1000);                                   // ONE continuous recording, 1s timeslices, never stopped mid-way
+  await new Promise(res=>{ v.onended=res; setTimeout(res,24000); });
+  r.stop(); await done;
+  const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);};
+  const reasm=new Blob(chunks,{type:chunks[0].type});           // reassemble = header-chunk + raw chunks, in order
+  const mid=chunks[Math.floor(chunks.length/2)];                // a middle chunk ALONE (should be headerless/undecodable)
+  return {nchunks:chunks.length, sizes:chunks.map(c=>c.size),
+          reasm:await b64(reasm), chunk0:await b64(chunks[0]), mid:await b64(mid)};
+};
+</script>

@@ -104,6 +104,16 @@ carry no header of their own and only reassemble under the single shared header.
 `gated_relay_test/slice_headerless.py`. **Holds at scale (2026-12-17):** 20/60/180/600 s recordings sliced into 5/15/43/117 headerless pieces — every one reassembled **byte-identical** to the original. No drift at any length: these are packets, they come out the same or they don't, and they come out the same. (Duration/size are metadata we author — not a constraint.) (Beats the standalone-file tag team, which lost ~130 ms, because
 there is only ever one header and the payload is never interrupted.)
 
+### FULL LIVE TEST PASSED (2026-12-17) — `gated_relay_test/live_test.js`
+
+The live pipeline, not a finished file: ONE continuous `MediaRecorder` on the playing master, never
+stopped, 1 s timeslices → **20 live headerless chunks**. A middle chunk **alone** is undecodable
+(`EBML header parsing failed`). Reassembled (header-chunk + raw chunks, in order) and served as a
+**plain continuous stream** (no MSE), measured vs master: **0→19 in order, 0 silence, 0 off — zero
+drift.** This is the end-to-end non-traditional design proven in the live case, and it works precisely
+where the MSE version broke: we reassemble into one continuous stream ourselves instead of feeding
+chunks to MSE. (Still separate from, and not a fix for, the real-box total-audio-failure.)
+
 ## Test harness (reproducible)
 
 `Magic Cabinet/gated_relay_test/` — builds the fingerprinted master, runs the control split, the real
