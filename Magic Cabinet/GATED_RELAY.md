@@ -93,6 +93,17 @@ at a seam and the gap is back; 4 is a sound starting depth, tunable.
 - **Does NOT address:** the total-audio-failure on the real box. That never reproduced in this loop; it
   is a capture/environment problem to be diagnosed from a real recorded file, separately.
 
+
+### PROVEN in miniature (2026-12-17) — headerless slice & reassemble
+
+Carved a continuous 20 s recording's payload at webm **Cluster** boundaries into **headerless** pieces
+(one shared header kept aside), handed them as 4 pieces, reassembled = header + pieces. Measured vs the
+original with the harness: **0→19 in order, 0 silence, 0 off — zero drift, byte-identical to the
+original.** A piece **alone** is undecodable (`EBML header parsing failed`) — confirming the pieces
+carry no header of their own and only reassemble under the single shared header. Script:
+`gated_relay_test/slice_headerless.py`. (Beats the standalone-file tag team, which lost ~130 ms, because
+there is only ever one header and the payload is never interrupted.)
+
 ## Test harness (reproducible)
 
 `Magic Cabinet/gated_relay_test/` — builds the fingerprinted master, runs the control split, the real
