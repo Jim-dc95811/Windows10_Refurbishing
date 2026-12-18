@@ -1,135 +1,86 @@
-import http.server, socketserver, os, json, re, urllib.parse
+import http.server, socketserver, os, json, re, urllib.parse, glob
 
-# v6 recorder server: localhost only. Takes the segments the recorder page POSTs and
-# writes each one whole (stream to .part, verify full length, atomic rename). Same proven
-# save path as v5 -- unchanged on purpose.
+# v7 recorder server: localhost only. Takes the ONE continuous recording's ordered chunks
+# (chunk 0 = the webm init segment; chunks 1..N = clusters) and stores each by index.
+# The LAN-facing transport_server reads the same chunks/ folder and feeds them to the viewer via MSE.
 PORT = 8823
-HOST = "127.0.0.1"                      # getDisplayMedia needs only a localhost secure context
+HOST = "127.0.0.1"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-REC  = os.path.join(ROOT, "recordings")
-os.makedirs(REC, exist_ok=True)
+CH   = os.path.join(ROOT, "chunks")
+os.makedirs(CH, exist_ok=True)
 
-_SAFE = re.compile(r"[^A-Za-z0-9._-]")
+def chunk_path(n): return os.path.join(CH, f"chunk-{int(n):08d}.webm")
+_MIME_OK = re.compile(r"^[A-Za-z0-9=;,.\-/\" ]{1,120}$")
 
-def safe_name(raw):
-    name = os.path.basename(raw or "")
-    name = _SAFE.sub("_", name).strip("._")
-    if not name:
-        return None
-    if not name.lower().endswith(".webm"):
-        name += ".webm"
-    return name
+def clear_store():
+    for f in glob.glob(os.path.join(CH, "chunk-*.webm")) + \
+             glob.glob(os.path.join(CH, "chunk-*.webm.part")):
+        try: os.remove(f)
+        except OSError: pass
+    for f in ("mime.txt", "done.flag"):
+        try: os.remove(os.path.join(CH, f))
+        except OSError: pass
 
 class H(http.server.BaseHTTPRequestHandler):
     def _hdr(self, code, ctype, length, extra=None):
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
+        self.send_response(code); self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(length))
-        for k, v in (extra or {}).items():
-            self.send_header(k, v)
+        for k, v in (extra or {}).items(): self.send_header(k, v)
         self.end_headers()
-
     def _json(self, code, obj):
-        b = json.dumps(obj).encode()
-        self._hdr(code, "application/json", len(b))
-        self.wfile.write(b)
+        b = json.dumps(obj).encode(); self._hdr(code, "application/json", len(b)); self.wfile.write(b)
 
     def do_GET(self):
         try:
-            u = urllib.parse.urlparse(self.path)
-            path = urllib.parse.unquote(u.path)
+            path = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
             if path in ("/", "/index.html"):
-                with open(os.path.join(ROOT, "index.html"), "rb") as f:
-                    b = f.read()
+                with open(os.path.join(ROOT, "index.html"), "rb") as f: b = f.read()
                 self._hdr(200, "text/html; charset=utf-8", len(b), {"Cache-Control": "no-cache"})
                 self.wfile.write(b); return
-            if path == "/list":
-                data = []
-                for n in sorted(os.listdir(REC)):
-                    if not n.endswith(".webm"):
-                        continue
-                    try:
-                        data.append({"name": n, "bytes": os.path.getsize(os.path.join(REC, n))})
-                    except OSError:
-                        pass
-                return self._json(200, data)
-            if path.startswith("/recordings/"):
-                return self._serve_recording(os.path.basename(path[len("/recordings/"):]))
             self._hdr(404, "text/plain", 9); self.wfile.write(b"not found")
         except (BrokenPipeError, ConnectionResetError):
             pass
 
-    def _serve_recording(self, name):
-        fp = os.path.join(REC, name)
-        if not name.endswith(".webm") or not os.path.isfile(fp):
-            self._hdr(404, "text/plain", 9); self.wfile.write(b"not found"); return
-        size = os.path.getsize(fp)
-        rng = self.headers.get("Range")
-        s, e, partial = 0, size - 1, False
-        if rng and rng.startswith("bytes=") and "," not in rng:
-            lo, dash, hi = rng[6:].partition("-")
-            if dash != "-":
-                self._hdr(400, "text/plain", 3); self.wfile.write(b"bad"); return
-            try:
-                if lo == "":
-                    n = int(hi)
-                    if n <= 0: raise ValueError
-                    s, e = max(0, size - n), size - 1
-                else:
-                    s = int(lo); e = int(hi) if hi else size - 1
-            except ValueError:
-                self._hdr(400, "text/plain", 3); self.wfile.write(b"bad"); return
-            if s < 0 or s >= size or e < s:
-                self._hdr(416, "text/plain", 3, {"Content-Range": f"bytes */{size}"}); self.wfile.write(b"rng"); return
-            e = min(e, size - 1); partial = True
-        length = e - s + 1
-        extra = {"Accept-Ranges": "bytes"}
-        if partial: extra["Content-Range"] = f"bytes {s}-{e}/{size}"
-        self._hdr(206 if partial else 200, "video/webm", length, extra)
-        with open(fp, "rb") as f:
-            f.seek(s); remaining = length
-            while remaining > 0:
-                chunk = f.read(min(65536, remaining))
-                if not chunk: break
-                self.wfile.write(chunk); remaining -= len(chunk)
-
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
-        if u.path != "/save":
-            self._hdr(404, "text/plain", 9); self.wfile.write(b"not found"); return
         q = urllib.parse.parse_qs(u.query)
-        name = safe_name(q.get("name", [""])[0])
-        if not name:
-            return self._json(400, {"ok": False, "error": "bad name"})
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            length = 0
-        if length <= 0:
-            return self._json(400, {"ok": False, "error": "no content-length / empty body"})
-        final = os.path.join(REC, name)
-        part  = final + ".part"
-        got = 0
-        try:
-            with open(part, "wb") as f:
-                remaining = length
-                while remaining > 0:
-                    chunk = self.rfile.read(min(65536, remaining))
-                    if not chunk: break
-                    f.write(chunk); got += len(chunk); remaining -= len(chunk)
-            if got != length:
-                os.remove(part)
-                return self._json(400, {"ok": False, "error": "short upload", "got": got, "expected": length})
-            os.replace(part, final)
-            return self._json(200, {"ok": True, "name": name, "bytes": os.path.getsize(final)})
-        except Exception as ex:
+        if u.path == "/start":
+            clear_store()
+            mime = (q.get("mime", ["video/webm"])[0] or "video/webm")
+            if not _MIME_OK.match(mime): mime = "video/webm"
+            with open(os.path.join(CH, "mime.txt"), "w", encoding="utf-8") as f: f.write(mime)
+            return self._json(200, {"ok": True, "mime": mime})
+        if u.path == "/stop":
+            open(os.path.join(CH, "done.flag"), "w").close()
+            return self._json(200, {"ok": True})
+        if u.path == "/push":
+            try: n = int(q.get("n", ["-1"])[0])
+            except ValueError: n = -1
+            if n < 0: return self._json(400, {"ok": False, "error": "bad index"})
+            try: length = int(self.headers.get("Content-Length", "0"))
+            except ValueError: length = 0
+            if length <= 0: return self._json(400, {"ok": False, "error": "empty chunk"})
+            final = chunk_path(n); part = final + ".part"; got = 0
             try:
-                if os.path.exists(part): os.remove(part)
-            except OSError: pass
-            return self._json(500, {"ok": False, "error": str(ex)})
+                with open(part, "wb") as f:
+                    remaining = length
+                    while remaining > 0:
+                        b = self.rfile.read(min(65536, remaining))
+                        if not b: break
+                        f.write(b); got += len(b); remaining -= len(b)
+                if got != length:
+                    os.remove(part)
+                    return self._json(400, {"ok": False, "error": "short chunk", "got": got, "expected": length})
+                os.replace(part, final)
+                return self._json(200, {"ok": True, "n": n, "bytes": got})
+            except Exception as ex:
+                try:
+                    if os.path.exists(part): os.remove(part)
+                except OSError: pass
+                return self._json(500, {"ok": False, "error": str(ex)})
+        self._hdr(404, "text/plain", 9); self.wfile.write(b"not found")
 
-    def log_message(self, *a):
-        pass
+    def log_message(self, *a): pass
 
 class S(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
@@ -137,8 +88,6 @@ class S(socketserver.ThreadingTCPServer):
 
 if __name__ == "__main__":
     with S((HOST, PORT), H) as s:
-        print(f"Browser Recorder v6 server on http://localhost:{PORT}/   (segments -> {REC})")
-        try:
-            s.serve_forever()
-        except KeyboardInterrupt:
-            print("\nstopped.")
+        print(f"Browser Recorder v7 server on http://localhost:{PORT}/   (chunks -> {CH})")
+        try: s.serve_forever()
+        except KeyboardInterrupt: print("\nstopped.")

@@ -16,22 +16,17 @@
   .ok{color:#49d38a} .warn{color:#f0b454}
   a{color:#7fb0ff}
   code{background:#17202f;border:1px solid #26344a;border-radius:5px;padding:1px 6px}
-  label{color:#c3d2e6}
-  input[type=number]{width:62px;background:#17202f;color:#e7eef7;border:1px solid #26344a;border-radius:6px;padding:7px 8px;font:inherit}
 </style></head><body><div id="wrap">
-<h1>Browser Recorder <span style="color:#8aa0bd;font-weight:400">v6 · continuous</span></h1>
-<p class="sub">Records a browser tab — video + sound — as a <b>stream of short <code>.webm</code> segments</b> on the box. The viewer plays them back-to-back as one continuous feed.</p>
+<h1>Browser Recorder <span style="color:#8aa0bd;font-weight:400">v7 · continuous (gapless)</span></h1>
+<p class="sub">Records a browser tab — video + sound — as <b>one continuous stream</b>, sent to the box in ~1s chunks. The viewer stitches them into a single timeline (MSE), so <b>audio and video never split</b> and there is no boundary blip.</p>
 
 <ol>
   <li>Open the video you want in <b>another tab</b> and start it playing (sound on).</li>
-  <li>Set the <b>segment length</b> below (longer = fewer tiny hitches at the joins; costs a little more lag).</li>
-  <li>Click <b>Record a tab</b>. In the share box: pick the <b>Chrome/Edge Tab</b> option, choose that video's tab, tick <b>Share tab audio</b>, then Share.</li>
-  <li>Leave it running. Each segment saves itself. On the other machine, run <b>step 2</b> and open the player — it plays the feed live, one segment behind.</li>
+  <li>Come back here, click <b>Record a tab</b>.</li>
+  <li>In the share box: pick the <b>Chrome/Edge Tab</b> option, choose that video's tab, tick <b>Share tab audio</b>, then Share.</li>
+  <li>Leave it running. On the other machine, run <b>step 2</b> and open the player — one smooth feed, a few seconds behind.</li>
 </ol>
 
-<div class="row">
-  <label>Segment length <input id="seg" type="number" min="2" max="600" value="30"> seconds</label>
-</div>
 <div class="row">
   <button id="rec">● Record a tab</button>
   <button id="stop" class="stop" disabled>■ Stop</button>
@@ -39,84 +34,89 @@
 <div class="row"><span id="hud">idle</span></div>
 
 <script>
-let stream, recording=false, currentRec=null, segTimer=null, session=0, seq=0, segCount=0, totalBytes=0, segSec=30;
-const recBtn=document.getElementById('rec'), stopBtn=document.getElementById('stop'),
-      hud=document.getElementById('hud'), segInput=document.getElementById('seg');
+let stream, rec=null, seq=0, sent=0, bytes=0, startT=0, timer=null, postQ=[], posting=false, recording=false;
+const recBtn=document.getElementById('rec'), stopBtn=document.getElementById('stop'), hud=document.getElementById('hud');
 
 function pickMime(){
   const c=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
   for(const m of c){ try{ if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
   return '';
 }
+function fmt(ms){ const s=Math.floor(ms/1000); return (s/60|0)+':'+String(s%60).padStart(2,'0'); }
 function updateHud(extra){
-  hud.innerHTML='recording · segment length <b>'+segSec+'s</b> · <b>'+segCount+'</b> segments saved · <b>'+
-    (totalBytes/1048576).toFixed(1)+'</b> MB'+(extra?(' · '+extra):'');
+  hud.innerHTML='recording <b>'+fmt(Date.now()-startT)+'</b> · <b>'+sent+'</b> chunks sent · <b>'+
+    (bytes/1048576).toFixed(1)+'</b> MB'+(extra?(' · '+extra):'');
+}
+function tick(){ if(recording) updateHud(); }
+
+// chunks are POSTed strictly in order; the server stores each by its index n
+async function drain(){
+  if(posting) return; posting=true;
+  while(postQ.length){
+    const item=postQ.shift();
+    try{
+      const r=await fetch('/push?n='+item.n,{method:'POST',body:item.blob});
+      const j=await r.json();
+      if(j && j.ok){ sent++; bytes+=item.blob.size; }
+      else { updateHud('<span class="warn">chunk '+item.n+' rejected ('+((j&&j.error)||'?')+')</span>'); }
+    }catch(e){ updateHud('<span class="warn">chunk '+item.n+' send error: '+e.message+'</span>'); }
+  }
+  posting=false;
 }
 
 async function start(){
-  segSec = Math.min(600, Math.max(2, parseInt(segInput.value,10)||30));
-  segInput.value = segSec;
   try{ stream = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:30 }, audio:true }); }
   catch(e){ hud.innerHTML='<span class="warn">cancelled or blocked: '+e.message+'</span>'; return; }
-  session=Date.now(); seq=0; segCount=0; totalBytes=0; recording=true;
-  segInput.disabled=true; recBtn.disabled=true; stopBtn.disabled=false;
-  updateHud();
-  const vt=stream.getVideoTracks()[0];
-  if(vt) vt.addEventListener('ended', stop);     // "Stop sharing" from the browser bar -> full cleanup
-  startSegment(segSec*1000);
-}
-
-// Each call records ONE complete segment, then (if still recording) chains the next.
-function startSegment(ms){
-  if(!recording || !stream) return;
   const mime=pickMime();
-  const rec=new MediaRecorder(stream, mime? {mimeType:mime} : undefined);
-  const chunks=[];
-  rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
-  rec.onstop=()=>{
-    const type=chunks[0]?chunks[0].type:'video/webm';
-    const blob=new Blob(chunks,{type});
-    if(blob.size){ seq++; saveSegment(blob, seq); }
-    if(recording) startSegment(ms);               // begin the next segment immediately
-  };
-  rec.onerror=ev=>{ hud.innerHTML='<span class="warn">recorder error: '+((ev.error&&ev.error.name)||'unknown')+'</span>'; };
-  currentRec=rec;
-  rec.start();
-  segTimer=setTimeout(()=>{ try{ if(rec.state!=='inactive') rec.stop(); }catch(e){} }, ms);
+  rec = new MediaRecorder(stream, mime? {mimeType:mime} : undefined);
+  // tell the box the exact codec string so the viewer can open a matching MSE buffer, and clear any old chunks
+  try{ await fetch('/start?mime='+encodeURIComponent(rec.mimeType||mime||'video/webm'),{method:'POST'}); }
+  catch(e){ hud.innerHTML='<span class="warn">could not reach the box: '+e.message+'</span>'; stream.getTracks().forEach(t=>t.stop()); return; }
+  seq=0; sent=0; bytes=0; postQ=[]; recording=true;
+  rec.ondataavailable=e=>{ if(e.data && e.data.size){ postQ.push({n:seq++, blob:e.data}); drain(); } };
+  rec.onstop=()=>{ /* final chunk already queued by the last dataavailable */ };
+  rec.onerror=ev=>{ hud.innerHTML='<span class="warn">recorder error: '+((ev.error&&ev.error.name)||'unknown')+'</span>'; stop(); };
+  rec.start(1000);                       // ONE continuous recording; a chunk every ~1s (NOT stop/restart)
+  startT=Date.now(); timer=setInterval(tick,300); updateHud();
+  recBtn.disabled=true; stopBtn.disabled=false;
+  const vt=stream.getVideoTracks()[0];
+  if(vt) vt.addEventListener('ended', stop);     // "Stop sharing" from the browser bar
 }
 
 function stop(){
   recording=false;
-  if(segTimer){ clearTimeout(segTimer); segTimer=null; }
-  if(currentRec && currentRec.state!=='inactive') currentRec.stop();   // flushes the final segment (recording=false -> no chain)
+  if(rec && rec.state!=='inactive') rec.stop();  // flushes the final chunk via ondataavailable
   if(stream) stream.getTracks().forEach(t=>t.stop());
-  stream=null;
-  segInput.disabled=false; recBtn.disabled=false; stopBtn.disabled=true;
-  hud.innerHTML='<span class="ok">stopped</span> · '+segCount+' segments · '+(totalBytes/1048576).toFixed(1)+' MB on the box';
+  if(timer){ clearInterval(timer); timer=null; }
+  fetch('/stop',{method:'POST'}).catch(()=>{});
+  recBtn.disabled=false; stopBtn.disabled=true;
+  hud.innerHTML='<span class="ok">stopped</span> · '+sent+' chunks · '+(bytes/1048576).toFixed(1)+' MB sent';
 }
-
-async function saveSegment(blob, n){
-  const name='seg-'+session+'-'+String(n).padStart(6,'0')+'.webm';
-  try{
-    const r=await fetch('/save?name='+encodeURIComponent(name), {method:'POST', body:blob});
-    const j=await r.json();
-    if(j.ok && j.bytes===blob.size){ segCount++; totalBytes+=j.bytes; if(recording) updateHud(); }
-    else { updateHud('<span class="warn">segment '+n+' FAILED ('+(j.error||'size mismatch')+')</span>'); }
-  }catch(e){ updateHud('<span class="warn">segment '+n+' save error: '+e.message+'</span>'); }
-}
-
 recBtn.onclick=start; stopBtn.onclick=stop;
 
-// headless self-test: segment-loop a canvas stream for ms at segMs segments, return how many segments saved.
-window.__selfTest=(ms, segMs)=>new Promise(res=>{
+// headless self-test: record a canvas (video) + oscillator (audio) continuous stream for ms; returns chunks sent.
+window.__selfTest=(ms)=>new Promise(res=>{
   const cv=document.createElement('canvas'); cv.width=320; cv.height=180; const g=cv.getContext('2d'); let f=0;
   (function draw(){ g.fillStyle='#'+((f*7)%360).toString(16).padStart(3,'0'); g.fillRect(0,0,320,180);
     g.fillStyle='#fff'; g.font='28px monospace'; g.fillText('FRAME '+f,20,100); f++; if(f<100000) requestAnimationFrame(draw); })();
-  stream=cv.captureStream(30); session=Date.now(); seq=0; segCount=0; totalBytes=0; recording=true; segSec=segMs/1000;
-  startSegment(segMs);
-  setTimeout(()=>{ recording=false; if(segTimer)clearTimeout(segTimer);
-    if(currentRec&&currentRec.state!=='inactive') currentRec.stop();
-    stream.getTracks().forEach(t=>t.stop());
-    setTimeout(()=>res({segments:segCount, bytes:totalBytes}), 1200); }, ms);
+  const vstream=cv.captureStream(30);
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ac.createOscillator(); osc.frequency.value=440; const dest=ac.createMediaStreamDestination();
+  osc.connect(dest);
+  (async()=>{ try{ await ac.resume(); }catch(e){} osc.start(); })();
+  const mixed=new MediaStream([vstream.getVideoTracks()[0], dest.stream.getAudioTracks()[0]]);
+  const mime=pickMime();
+  (async()=>{
+    const r=new MediaRecorder(mixed, mime?{mimeType:mime}:undefined);
+    await fetch('/start?mime='+encodeURIComponent(r.mimeType||mime||'video/webm'),{method:'POST'});
+    let s=0, n=0, q=[], busy=false;
+    async function dr(){ if(busy)return; busy=true; while(q.length){ const it=q.shift();
+      const rr=await fetch('/push?n='+it.n,{method:'POST',body:it.blob}); const j=await rr.json(); if(j.ok)s++; } busy=false; }
+    r.ondataavailable=e=>{ if(e.data&&e.data.size){ q.push({n:n++,blob:e.data}); dr(); } };
+    r.start(1000);
+    setTimeout(async()=>{ r.stop(); mixed.getTracks().forEach(t=>t.stop()); osc.stop(); await ac.close();
+      setTimeout(async()=>{ await fetch('/stop',{method:'POST'});
+        setTimeout(()=>res({chunks:s, mime:r.mimeType}), 600); }, 800); }, ms);
+  })();
 });
 </script></div></body></html>

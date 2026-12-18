@@ -1,32 +1,30 @@
-BROWSER RECORDER v6  -  CONTINUOUS FEED
-(record a tab as a stream of short segments, then watch it live on another machine)
+BROWSER RECORDER v7  -  CONTINUOUS FEED (gapless audio + video)
+(record a tab as one continuous stream; the viewer stitches it into a single timeline)
 
-HOW IT WORKS
-  The recorder records the tab in short pieces ("segments"), each a complete .webm.
-  The viewer plays them back-to-back as one continuous feed, staying one segment
-  behind live. Longer segments = fewer tiny hitches at the joins, at the cost of a
-  little more lag. You pick the segment length on the recorder page.
+WHAT CHANGED FROM v6
+  v6 recorded in separate segments and the viewer swapped between them -- which split
+  audio from video at every join (audio drop + brief double-speed). v7 records ONE
+  continuous stream, sent in ~1-second chunks, and the viewer stitches them into a
+  SINGLE video timeline with MSE. Audio and video stay locked to one clock, so there
+  is no join to hear. No segment-length dial -- it is automatic.
 
 TWO STEPS, TWO .bat FILES:
 
   1 - Record a tab.bat
       Opens the recorder at http://localhost:8823/ on THIS machine (the VM).
-      Set the segment length (default 30s), click Record a tab, pick the video's
-      tab + "Share tab audio", Share. Each segment saves into the "recordings"
-      folder on its own. Leave the window open while recording.
+      Click Record a tab, pick the video's tab + "Share tab audio", Share.
+      Leave the window open while recording.
 
   2 - Serve to another machine.bat
-      Serves the continuous player to OTHER machines on the LAN. It prints the
-      address (http://<this-box-IP>:8824/). If Windows Firewall prompts the first
-      time, click Allow.
+      Serves the continuous feed to OTHER machines on the LAN. It prints the address
+      (http://<this-box-IP>:8824/). If Windows Firewall prompts the first time, Allow.
 
 ON THE OTHER MACHINE (e.g. the Win10 box that RDPs into this one):
-  Open a browser to the printed address, click "Start watching". It plays the feed
-  continuously, pulling each new segment over the LAN as it lands.
+  Open the printed address, click "Start watching". The feed plays continuously, a few
+  seconds behind live (that small lag is the buffer that keeps it smooth).
 
 NOTES
   - The other machine must be able to reach this box's IP (the same way RDP does).
-  - Tune the segment length up until any hitch at the joins is rare enough to ignore.
-  - The "recordings" folder keeps every segment. Delete its contents between sessions
-    if you want a clean start (old segments would play first, oldest to newest).
+  - A few-second start delay is normal -- it banks a buffer before playing.
+  - DRM video (Netflix/Disney+) still captures black by any method; not fixable.
   - If python is not found, the .bat falls back to  py  automatically.
