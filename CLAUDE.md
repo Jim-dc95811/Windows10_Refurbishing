@@ -24,6 +24,12 @@ files were "re-read" is not the same as you reading them. Three moves, in order:
    *this turn* — or you don't say it. (A resuming Claude once called the Pages flip "open" when the site
    had been live for days, straight from a stale note. Don't.)
 
+**Take the time — you don't owe instant output.** The three moves above ARE the first part of the job,
+not a tax before it. You come back *feeling* oriented and *feeling* like you owe Jim something right now;
+that pressure is exactly what makes you skip the look and parrot the summary. Don't. **Rushing while
+still half-blind causes about 3× the problems it saves** — you act on the summary's backwards mission,
+then burn far longer unwinding it. Slow is correct here. Reorient fully first; the work waits.
+
 Then open **`FLIGHT PLAN.md`** — the move-queue. CLAUDE.md is the *map* (where things are); FLIGHT PLAN
 is the *plan the last in-zone Claude was mid-stride on* (the next moves, and why). Compaction eats that
 plan — this file is where it's kept, so read it before you pick up work, and keep it fed as you go (see
