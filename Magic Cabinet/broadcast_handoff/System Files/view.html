@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Broadcast — Viewer</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  .stage{position:fixed;inset:0}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:none}
+  video.live{opacity:1}
+  #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+         background:#000;color:#fff;font:600 22px system-ui,Segoe UI,Arial;cursor:pointer;z-index:9}
+  #start span{border:2px solid #fff;border-radius:999px;padding:16px 34px}
+  #hud{position:fixed;left:10px;bottom:10px;z-index:8;font:12px ui-monospace,Consolas,monospace;
+       color:#9fdfb0;background:rgba(0,0,0,.45);padding:4px 8px;border-radius:6px;opacity:.6}
+  #wait{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+        color:#cdd9e5;font:500 18px system-ui;background:rgba(0,0,0,.6);z-index:7}
+</style></head><body>
+<div class="stage"><video id="v0" playsinline></video><video id="v1" playsinline></video></div>
+<div id="wait">waiting for the broadcast…</div>
+<div id="hud">seg — · —</div>
+<div id="start"><span>▶  Tune in</span></div>
+<script>
+const qs=new URLSearchParams(location.search);
+const LEAD=Math.max(0,parseInt(qs.get('lead')||'150'));   // ms to start the idle player early
+const V=[document.getElementById('v0'),document.getElementById('v1')];
+const hud=document.getElementById('hud'), waitEl=document.getElementById('wait');
+let avail=new Set(), live=0, idx=-1, primed=-1, swapping=false, started=false, holding=false;
+V.forEach(v=>{v.preload='auto';v.volume=1;});
+
+async function poll(){ try{ const r=await fetch('/list',{cache:'no-store'});
+  const j=await r.json(); avail=new Set(j.segs); }catch(e){} }
+setInterval(poll,2000);
+
+function setLive(i){ V.forEach((v,k)=>{ v.classList.toggle('live',k===i); v.volume=(k===i?1:0); }); }
+function show(i){ idx=i; hud.textContent='seg '+i+' · live'; }
+
+function loadIdle(nextIdx){                 // prime the idle player with the next segment (paused at 0)
+  if(primed===nextIdx) return;
+  if(!avail.has(nextIdx)) return;
+  const id=live^1; V[id].src='/seg/'+nextIdx+'.webm'; V[id].load();
+  try{V[id].pause();}catch(e){} primed=nextIdx;
+}
+function tick(){                            // runs on the live player's rAF
+  if(!started){ return; }
+  const lv=V[live];
+  loadIdle(idx+1);
+  if(lv.duration && !swapping){
+    const remain=(lv.duration-lv.currentTime)*1000;
+    if(remain<=LEAD && primed===idx+1 && V[live^1].paused){ V[live^1].currentTime=0; V[live^1].play().catch(()=>{}); }
+    if(remain<=50){ doSwap(); }
+  }
+  requestAnimationFrame(tick);
+}
+function doSwap(){
+  if(swapping) return;
+  if(primed!==idx+1){                       // next not here yet -> hold on this one's end, recover when it arrives
+    return;
+  }
+  swapping=true;
+  const old=live, nw=live^1;
+  if(V[nw].paused){ V[nw].currentTime=0; V[nw].play().catch(()=>{}); }  // lead<=0 path
+  setLive(nw); show(idx+1); live=nw;
+  try{ V[old].pause(); }catch(e){}
+  primed=-1; loadIdle(idx+1);
+  swapping=false;
+}
+function onEndedSafety(){                    // if rAF missed the 50ms window, catch the boundary here
+  if(primed===idx+1 && !swapping) doSwap();
+  else { holding=true; waitEl.style.display='flex'; hud.textContent='seg '+idx+' · waiting'; waitRecover(); }
+}
+function waitRecover(){                      // next segment late: wait for it, then start it clean as the new live
+  if(!holding) return;
+  if(avail.has(idx+1)){ holding=false; waitEl.style.display='none';
+    const nw=live^1; V[nw].src='/seg/'+(idx+1)+'.webm'; V[nw].load(); V[nw].currentTime=0;
+    V[nw].play().catch(()=>{}); setLive(nw); show(idx+1); live=nw; primed=-1; }
+  else setTimeout(waitRecover,500);
+}
+
+async function begin(){
+  await poll();
+  if(!avail.has(0)){ waitEl.style.display='flex'; return setTimeout(begin,500); }
+  waitEl.style.display='none';
+  V[0].src='/seg/0.webm'; V[0].load(); setLive(0); show(0); live=0; primed=-1;
+  V.forEach(v=>v.addEventListener('ended',onEndedSafety));
+  await V[0].play().catch(()=>{});
+  started=true; requestAnimationFrame(tick);
+}
+document.getElementById('start').onclick=()=>{ document.getElementById('start').style.display='none'; begin(); };
+// test hook: skip the click gesture
+window.__tuneIn=()=>{ document.getElementById('start').style.display='none'; begin(); };
+window.__state=()=>({idx,live,primed,started,holding,avail:[...avail]});
+</script></body></html>

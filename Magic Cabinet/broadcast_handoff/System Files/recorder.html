@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Broadcast — Recorder (VM)</title>
+<style>
+  body{font:15px system-ui,Segoe UI,Arial;margin:0;background:#0f1720;color:#e7eef5}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px}
+  h1{font-size:20px;margin:0 0 4px} .sub{color:#8aa0b4;margin:0 0 20px}
+  button{font:600 16px system-ui;padding:12px 22px;border:0;border-radius:8px;cursor:pointer}
+  #go{background:#1e8e5a;color:#fff} #stop{background:#8e2f2f;color:#fff;margin-left:10px}
+  button:disabled{opacity:.4;cursor:default}
+  .card{background:#17212e;border:1px solid #243244;border-radius:10px;padding:16px 18px;margin-top:20px}
+  .big{font-size:34px;font-weight:700} .lbl{color:#8aa0b4;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  code{background:#0b1118;padding:2px 6px;border-radius:4px}
+  #log{white-space:pre-wrap;font:12px ui-monospace,Consolas,monospace;color:#9fb3c6;margin-top:14px;max-height:160px;overflow:auto}
+</style></head><body><div class="wrap">
+<h1>Broadcast — Recorder</h1>
+<p class="sub">Run this on the <b>VM</b>. Click Start, then in the share picker choose the <b>browser tab</b> playing your video (tick <b>Share tab audio</b>).</p>
+<button id="go">Start broadcasting</button><button id="stop" disabled>Stop</button>
+<div class="card"><div class="lbl">Segments sent</div><div class="big" id="cnt">0</div>
+<div class="lbl" style="margin-top:8px">Each segment</div><div id="seglen">—</div></div>
+<div id="log"></div>
+</div>
+<script>
+const qs=new URLSearchParams(location.search);
+const SEG=Math.max(3,parseInt(qs.get('seg')||'30'));           // seconds per segment (dial)
+document.getElementById('seglen').textContent=SEG+' s  (change with ?seg=<seconds>)';
+const log=m=>{const l=document.getElementById('log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight;};
+function pickMime(){
+  for(const m of ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])
+    if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+  return 'video/webm';
+}
+let stream=null, broadcasting=false, idx=0, mr=null, timer=null;
+async function post(i, blob){
+  try{ const r=await fetch('/seg?i='+i,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob});
+       const j=await r.json(); document.getElementById('cnt').textContent=(i+1);
+       log('seg '+i+'  '+(blob.size/1024|0)+' KB  '+(j.ok?'ok':'FAIL')); }
+  catch(e){ log('seg '+i+' POST error: '+e.message); }
+}
+function recordOne(i){
+  if(!broadcasting) return;
+  const chunks=[]; mr=new MediaRecorder(stream,{mimeType:pickMime()});
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  mr.onstop=()=>{ const blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'video/webm'});
+                  post(i, blob); if(broadcasting) recordOne(i+1); };
+  mr.start();                         // ONE complete recording per segment = independently playable
+  timer=setTimeout(()=>{ try{mr.stop();}catch(e){} }, SEG*1000);
+}
+document.getElementById('go').onclick=async()=>{
+  try{ stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true}); }
+  catch(e){ log('share cancelled: '+e.message); return; }
+  // when the user clicks the browser's "Stop sharing", end cleanly
+  stream.getVideoTracks()[0].addEventListener('ended',()=>{ stopAll(); });
+  broadcasting=true; idx=0;
+  document.getElementById('go').disabled=true; document.getElementById('stop').disabled=false;
+  log('broadcasting — '+SEG+'s segments'); recordOne(0);
+};
+function stopAll(){
+  broadcasting=false; clearTimeout(timer);
+  try{ if(mr&&mr.state!=='inactive') mr.stop(); }catch(e){}
+  try{ stream&&stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  document.getElementById('go').disabled=false; document.getElementById('stop').disabled=true;
+  log('stopped');
+}
+document.getElementById('stop').onclick=stopAll;
+// test hook: drive the segment loop off a synthetic stream (no getDisplayMedia)
+window.__testStart=(s)=>{ stream=s; broadcasting=true; idx=0; recordOne(0); };
+window.__testStop=stopAll;
+</script></body></html>
