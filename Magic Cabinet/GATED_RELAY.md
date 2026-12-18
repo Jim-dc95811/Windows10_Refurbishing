@@ -47,6 +47,17 @@ Replace event-timed, gap-based handoffs with **overlap handoffs gated by one sha
 **The two halves do two different jobs:** the **shared clock** makes every seam land in exactly the
 right place; the **primed buffer** makes sure a seam never arrives empty.
 
+### Steady state — "true synchronicity" (Jim, 2026-12-17)
+
+The first few segments (~4) are a **fill transient**: nothing plays yet, the chain just banks the
+buffer. Once full, the pipeline is in **steady state** — each clock period the recorders finish exactly
+one segment and the senders consume exactly one. The buffer level then stays constant, and the record
+side and the send side run **phase-locked, separated by a fixed offset = the buffer depth**. That
+constant-offset lockstep *is* the true synchronicity: producer rate == consumer rate, both gated by the
+one clock, push (bank ahead) balancing pull (draw). Price = the initial fill latency (~4 segments),
+free here. Constraint = **prime depth must exceed worst-case handoff jitter**, or the buffer underruns
+at a seam and the gap is back; 4 is a sound starting depth, tunable.
+
 ## What it fixes / doesn't
 
 - **Fixes:** the accumulating seam drift measured above (gap-based, event-timed handoff → clock-gated
