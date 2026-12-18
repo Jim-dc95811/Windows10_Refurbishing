@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Cabinet — Theory of Operation (Browser-Record)</title>
+<style>
+  :root{
+    --navy:#16324f; --navy2:#1f466b; --gold:#a9772a; --gold2:#c89a4e;
+    --ink:#182430; --dim:#5a6b7d; --line:#d7dee7; --bg:#ffffff; --soft:#f3f6fa;
+    --code:#0e2033; --codebg:#f6f8fb; --ok:#2e7d52; --warn:#9a5b1e;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    --sans:"Inter",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:0 28px 120px}
+  header.doc{border-bottom:3px solid var(--gold);padding:44px 0 24px;margin-bottom:8px}
+  .eyebrow{color:var(--gold);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin:0 0 10px}
+  h1{font-size:33px;line-height:1.1;margin:0 0 10px;color:var(--navy);letter-spacing:-.01em}
+  .lede{font-size:17px;color:var(--ink);margin:14px 0 0;max-width:730px}
+  .meta{color:var(--dim);font-size:13px;margin-top:18px}
+  .meta b{color:var(--navy)}
+  .status{display:inline-block;background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;border-radius:6px;padding:5px 11px;margin-top:16px}
+  .status .dot{color:#7fe3b0}
+  h2{font-size:21px;color:var(--navy);margin:48px 0 6px;padding-top:8px;letter-spacing:-.01em}
+  h2 .n{color:var(--gold);font-variant-numeric:tabular-nums;margin-right:10px;font-weight:800}
+  h3{font-size:16px;color:var(--navy2);margin:24px 0 4px}
+  p{margin:11px 0}
+  code{font-family:var(--mono);font-size:.9em;background:var(--codebg);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--code)}
+  ul,ol{margin:11px 0;padding-left:22px} li{margin:5px 0}
+  strong{color:var(--navy)} em{color:var(--ink)}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:600;font-size:13px}
+  tbody tr:nth-child(even){background:var(--soft)}
+  .callout{border:1px solid var(--line);border-left:4px solid var(--navy2);background:var(--soft);border-radius:8px;padding:14px 18px;margin:20px 0}
+  .callout.gold{border-left-color:var(--gold)}
+  .callout.warn{border-left-color:var(--warn);background:#fbf5ee}
+  .callout.ok{border-left-color:var(--ok);background:#f0f8f3}
+  .callout h4{margin:0 0 6px;font-size:13.5px;color:var(--navy);letter-spacing:.02em;text-transform:uppercase;font-weight:700}
+  .callout.warn h4{color:var(--warn)} .callout.ok h4{color:var(--ok)}
+  figure{margin:24px 0}
+  figure svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  figcaption{color:var(--dim);font-size:13px;margin-top:8px;text-align:center}
+  .toc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:24px 0;font-size:14px}
+  .toc h4{margin:0 0 8px;color:var(--navy);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
+  .toc ol{columns:2;column-gap:36px;margin:0;padding-left:20px}
+  .foot{margin-top:60px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px}
+  svg text{font-family:var(--sans)}
+  @media print{
+    body{font-size:11pt} .wrap{max-width:none;padding:0 .3in}
+    h2{page-break-after:avoid} h3{page-break-after:avoid}
+    p,ul,ol,table,figure,.callout{page-break-inside:avoid}
+    .status{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style></head>
+<body><div class="wrap">
+
+<header class="doc">
+  <p class="eyebrow">Magic Cabinet · Claude-to-Claude engineering record</p>
+  <h1>Theory of Operation — Browser-Record &amp; Record-and-Forward</h1>
+  <p class="lede">A second pipe alongside RDP that carries the one thing RDP chokes on: full-motion video, with sound, to a weak Win10 box — by recording the video inside a browser we own and forwarding it to be played behind a buffer. The airgap comes along for free.</p>
+  <p class="status"><span class="dot">●</span>&nbsp; FINISHED-FILE PATH PROVEN ON THE BOX (v5). CONTINUOUS-FEED PATH OPEN (v6/v7 — an audio artifact under controlled test).</p>
+  <p class="meta"><b>Lineage:</b> Windows10_Refurbishing · Track 2 / Shield 11. &nbsp;<b>Build:</b> <code>Magic Cabinet/browser_record/</code>. &nbsp;<b>Supersedes:</b> the "Cabinet Pair" pixel-stream theory of operation (that whole capture→SSE→canvas branch is retired — see §8). &nbsp;<b>Public-safe.</b> &nbsp;<b>Updated:</b> 2026-12-17.</p>
+</header>
+
+<div class="toc">
+  <h4>Contents</h4>
+  <ol>
+    <li>1 · The thesis — a second pipe for video</li>
+    <li>2 · Record-and-forward, not live-stream</li>
+    <li>3 · Browser-record, not screen-capture</li>
+    <li>4 · The airgap is inherited for free</li>
+    <li>5 · Architecture — the whole trip</li>
+    <li>6 · The pipeline, stage by stage</li>
+    <li>7 · Two delivery modes</li>
+    <li>8 · Dead branches — do not resurrect</li>
+    <li>9 · Proven vs open — honest status</li>
+    <li>10 · Honest edges</li>
+    <li>11 · Build &amp; run reference</li>
+  </ol>
+</div>
+
+<h2><span class="n">1</span>The thesis — a second pipe for video</h2>
+<p>In Shield 11, each kept-frozen Win10 box RDPs into a disposable Win11 VM for safe internet. RDP carries the desktop and control well, but it is a <strong>live, interactive, bidirectional protocol</strong> — the thin client must decode a running session frame-by-frame with no slack. On an old Win10 box, <strong>full-motion video is exactly what that real-time decode budget chokes on</strong>: stutter, low frame rate, bad audio.</p>
+<p>So we do not try to make RDP better at video. We add a <strong>second, parallel pipe</strong> that carries <em>only</em> the video surface, as a recording. RDP stays beside it for control; the Magic Cabinet pipe handles the one job RDP is worst at. The weak box does the easiest thing a browser can do — play a video file.</p>
+
+<h2><span class="n">2</span>Record-and-forward, not live-stream — the load-bearing idea</h2>
+<p>This is the move that makes everything else work, and it is the opposite of what every remote-display tool does. We do <strong>not</strong> keep the video live. We treat it as a <strong>recording watched behind a deep buffer</strong>. A watched window does not need to be live, so we trade away interactivity on the video plane and spend a buffer instead.</p>
+<p>The consequence is decisive. Every attempt to <em>push</em> live, low-latency pixels across the LAN jammed — a backlog builds in the TCP and browser buffers and is read oldest-first, so latency and stutter compound. The <strong>same LAN path, carrying the same bytes as a buffered recording, plays flawlessly</strong>, because a backlog is no longer a problem — it is just more buffer. Latency and A/V-sync stop being constraints because we are always playing from behind.</p>
+<div class="callout gold">
+  <h4>The one rule this buys</h4>
+  <p>The buffer can be as deep as we like (seconds). The encoder and the wire only have to clear real-time <em>on average</em>, not instant-by-instant. On a free gigabit LAN carrying one window, that is easy.</p>
+</div>
+
+<h2><span class="n">3</span>Browser-record, not screen-capture</h2>
+<p>The video is already playing inside a browser on the VM — a browser <strong>we own</strong> — which means it has already decoded the real video into a clean stream. So we capture it <strong>from inside that browser</strong> (<code>getDisplayMedia</code> tab-capture → <code>MediaRecorder</code> → WebM), not by scraping the Windows desktop.</p>
+<p>Why not OS screen-capture: the Windows capture path is the fragile part. <code>ffmpeg</code> <code>gdigrab</code> + DirectShow audio is a documented regression (ffmpeg #10504) that collapses to about <strong>1 frame per second</strong> on current ffmpeg. Capturing inside the browser sidesteps it entirely and gives us the real decoded picture and the tab's own audio in one stream.</p>
+<div class="callout warn">
+  <h4>The one hard limit — DRM</h4>
+  <p>Premium DRM-protected video (Netflix / Disney+ class) captures <strong>black</strong> by any method — browser-record or screen-capture alike. There is no workaround; it is enforced at the source. Rarely relevant to the field use case, never claimed away.</p>
+</div>
+
+<h2><span class="n">4</span>The airgap is inherited for free</h2>
+<p>Only media crosses the pipe — a one-way stream of recorded video, no channel back. The recorder runs <strong>on the VM</strong> (<code>192.168.2.x</code>, on the bridge router's WAN subnet); the Win10 box pulls the recording over the <strong>same route RDP already takes</strong> — Win10 → Router 2 NAT → the VM's LAN address. That address has <strong>no route to the internet</strong> (the bridge router's dead-end gateway), so nothing on this pipe can reach the web. The Win10 renders nothing from the internet; it plays a file served from the VM. The security model does not change — if anything it is a tighter surface than a whole RDP desktop (one window, one one-way media stream, no clipboard/drive/printer channels).</p>
+
+<h2><span class="n">5</span>Architecture — the whole trip</h2>
+<figure>
+<svg viewBox="0 0 860 250" role="img" aria-label="On the VM a browser tab plays the video; getDisplayMedia and MediaRecorder record it to a local server; a LAN server forwards it to the Win10 box's browser, which plays it behind a buffer.">
+  <defs><marker id="ar" markerWidth="11" markerHeight="11" refX="8.5" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 z" fill="#16324f"/></marker></defs>
+  <!-- Producer -->
+  <rect x="20" y="40" width="300" height="170" rx="8" fill="#f3f6fa" stroke="#16324f" stroke-width="1.6"/>
+  <text x="170" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16324f">PRODUCER — on the VM</text>
+  <g font-size="12" fill="#182430">
+    <rect x="38" y="80" width="264" height="26" rx="4" fill="#fff" stroke="#d7dee7"/><text x="48" y="97">browser tab plays the real video</text>
+    <rect x="38" y="112" width="264" height="26" rx="4" fill="#fff" stroke="#d7dee7"/><text x="48" y="129">getDisplayMedia — capture tab + audio</text>
+    <rect x="38" y="144" width="264" height="26" rx="4" fill="#fff" stroke="#d7dee7"/><text x="48" y="161">MediaRecorder → WebM (VP9/Opus)</text>
+    <rect x="38" y="176" width="264" height="26" rx="4" fill="#fff" stroke="#d7dee7"/><text x="48" y="193">recorder_server :8823 (localhost)</text>
+  </g>
+  <!-- arrow -->
+  <line x1="320" y1="125" x2="372" y2="125" stroke="#16324f" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="346" y="114" text-anchor="middle" font-size="10" fill="#a9772a">LAN</text>
+  <!-- Transport -->
+  <rect x="376" y="86" width="150" height="78" rx="8" fill="#16324f"/>
+  <text x="451" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">TRANSPORT</text>
+  <text x="451" y="136" text-anchor="middle" font-size="11" fill="#c8d6e6">:8824 serves it</text>
+  <text x="451" y="152" text-anchor="middle" font-size="11" fill="#c8d6e6">to the LAN</text>
+  <line x1="526" y1="125" x2="578" y2="125" stroke="#16324f" stroke-width="2" marker-end="url(#ar)"/>
+  <!-- Viewer -->
+  <rect x="582" y="40" width="258" height="170" rx="8" fill="#f3f6fa" stroke="#16324f" stroke-width="1.6"/>
+  <text x="711" y="64" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16324f">VIEWER — the Win10 box</text>
+  <text x="711" y="86" text-anchor="middle" font-size="12" fill="#182430">a browser plays it,</text>
+  <text x="711" y="104" text-anchor="middle" font-size="12" fill="#182430">a few seconds behind</text>
+  <rect x="600" y="120" width="222" height="34" rx="5" fill="#fff" stroke="#2e7d52"/><text x="711" y="141" text-anchor="middle" font-size="11.5" fill="#2e7d52">finished file · &lt;video&gt; (v5 ✓)</text>
+  <rect x="600" y="162" width="222" height="34" rx="5" fill="#fff" stroke="#9a5b1e" stroke-dasharray="4 3"/><text x="711" y="183" text-anchor="middle" font-size="11.5" fill="#9a5b1e">continuous · MSE (v6/v7 · open)</text>
+</svg>
+<figcaption>Record inside the owned browser on the VM → forward over the LAN → play behind a buffer on the Win10. Same route RDP uses; only media crosses.</figcaption>
+</figure>
+
+<h2><span class="n">6</span>The pipeline, stage by stage</h2>
+<ol>
+  <li><strong>Play.</strong> The real video plays in a browser tab on the VM (we own this browser).</li>
+  <li><strong>Capture.</strong> <code>getDisplayMedia({video, audio:true})</code> captures that tab — picture plus the tab's own audio — as one <code>MediaStream</code>. It needs a <strong>secure context</strong>, so the recorder page is served from <code>localhost</code> (not <code>file://</code>).</li>
+  <li><strong>Encode.</strong> <code>MediaRecorder</code> encodes WebM — VP9 video + Opus audio (Chromium records Opus at 48&nbsp;kHz).</li>
+  <li><strong>Hand off.</strong> The recorder POSTs the bytes to a tiny stdlib Python server on the VM (<code>recorder_server.py</code>, <code>localhost:8823</code>), which writes them to disk (streamed, length-verified, atomic commit — a truncated upload is rejected, never half-saved).</li>
+  <li><strong>Forward.</strong> A second stdlib server (<code>transport_server.py</code>, <code>0.0.0.0:8824</code>, read-only) serves the recording to the Win10 box over the LAN, with HTTP range support.</li>
+  <li><strong>Play behind the buffer.</strong> The Win10 browser pulls it and plays it a few seconds behind — the buffer that keeps it smooth.</li>
+</ol>
+
+<h2><span class="n">7</span>Two delivery modes</h2>
+<h3>A · Finished file — PROVEN (v5)</h3>
+<p>Record a complete clip, forward the whole <code>.webm</code>, play it on the Win10 in a <strong>normal <code>&lt;video&gt;</code> element</strong>. No stitching, no MSE. This ran end-to-end on the real VM→Win10 LAN path and played straight through, <strong>audio and video clean</strong>. This is the solid ground: record-then-watch works today. The only lesson it cost (fixed in v5) was a player bug — do not re-set a playing video's <code>src</code> on a poll timer, or it snaps back to the start.</p>
+<h3>B · Continuous feed — OPEN (v6 / v7)</h3>
+<p>To watch <em>while it is still recording</em>, the recording has to be delivered in pieces and reassembled. Two attempts:</p>
+<ul>
+  <li><strong>v6 — segment loop.</strong> Record short self-contained segments; the viewer swaps between two <code>&lt;video&gt;</code> elements at each boundary. <strong>Video was rock-stable</strong>, but each element swap <strong>split the audio from the video</strong> — a drop plus a brief speed-up at every join, because each segment is a separate media/audio pipeline and the player resyncs audio independently. Making segments longer only makes the join rarer, not clean. Superseded.</li>
+  <li><strong>v7 — one continuous recording + MSE.</strong> One <code>MediaRecorder</code> that never stops, cut into ~1&nbsp;s chunks, appended to a single <code>MediaSource</code> so the viewer plays <strong>one timeline on one clock</strong>. Headless, the stitched timeline is one continuous range with no gaps, and video is smooth. On real content, though, a <strong>pitch artifact</strong> appeared — the audio ran high (roughly doubled) and the player fought to resync. That is the open item.</li>
+</ul>
+<div class="callout">
+  <h4>How the continuous-feed audio is being settled — by measurement, not by ear</h4>
+  <p>The right way to resolve the pitch artifact is a <strong>controlled test pattern</strong> — a known tone and a frame counter — recorded through the exact pipeline, with a <strong>measuring recorder at the far end</strong> that reads the played pitch as a number against the known input. That turns "the audio sounds wrong" into a ratio we can see, isolates whether the fault is in the recording or in the playback, and proves any fix objectively. (Not live video, which cannot be measured.)</p>
+</div>
+
+<h2><span class="n">8</span>Dead branches — do not resurrect</h2>
+<ul>
+  <li><strong>OS screen-capture</strong> (<code>gdigrab</code> + DirectShow audio) — the ffmpeg 6.0+ regression (#10504), ~1&nbsp;fps. Browser-record replaces it.</li>
+  <li><strong>Low-latency pixel <em>push</em></strong> (SSE / request-ack over the LAN) — a backlog builds and is read oldest-first; a live push cannot cross the LAN smoothly. Record-and-forward with a deep buffer replaced it.</li>
+  <li><strong>The "Cabinet Pair" pixel-stream mirror</strong> (desktop capture → dirty-tiles → SSE → canvas) — the whole earlier theory-of-operation branch. It ran briefly but never proved sustained steady-state, and it is the live-push model the point above retired. This document supersedes it.</li>
+</ul>
+
+<h2><span class="n">9</span>Proven vs open — honest status</h2>
+<table>
+  <thead><tr><th>Piece</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Browser-record a tab (video + audio) to a real <code>.webm</code></td><td><strong>PROVEN</strong> on the box</td></tr>
+    <tr><td>Forward a finished file over the LAN → play on the Win10, audio clean</td><td><strong>PROVEN</strong> on the box (v5)</td></tr>
+    <tr><td>Airgap inherited (only media crosses, no route back)</td><td><strong>PROVEN</strong> (same route as RDP)</td></tr>
+    <tr><td>Continuous feed — video (segments v6 / MSE v7)</td><td>Video stable; <strong>built, not yet signed off</strong></td></tr>
+    <tr><td>Continuous feed — audio across the stitch</td><td><strong>OPEN</strong> — pitch artifact, under controlled test</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="n">10</span>Honest edges</h2>
+<ul>
+  <li><strong>Is the live case even needed?</strong> Record-then-watch (the proven finished-file path) may be all the Win10 box needs. The continuous feed only buys watching <em>while</em> it records. That question is worth answering before more work goes into the stitch.</li>
+  <li><strong>The continuous-feed audio pitch</strong> is the one real open bug (§7B). If controlled measurement cannot settle the MSE path cleanly, the fallbacks are a chain of short <em>finished</em> files (the v5 path, repeated) or a fragmented-MP4 remux feeding MSE.</li>
+  <li><strong>DRM</strong> captures black (§3); never claimed away.</li>
+  <li><strong>The owned viewer.</strong> A plain browser is fine for proving the pipe; a purpose-built WebView2 window (the appliance's own display) is where an unattended Win10 box drops the share-prompt and auto-plays.</li>
+</ul>
+
+<h2><span class="n">11</span>Build &amp; run reference</h2>
+<table>
+  <thead><tr><th>Piece</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>Recorder page + server (on the VM)</td><td><code>index.html</code> + <code>recorder_server.py</code> (<code>localhost:8823</code>)</td></tr>
+    <tr><td>Transport + viewer (LAN-facing, on the VM)</td><td><code>transport_server.py</code> (<code>0.0.0.0:8824</code>)</td></tr>
+    <tr><td>Finished-file build (proven)</td><td>Browser Recorder <strong>v5</strong></td></tr>
+    <tr><td>Continuous builds (open)</td><td><strong>v6</strong> segment loop · <strong>v7</strong> MSE continuous + <code>test_v7.js</code></td></tr>
+    <tr><td>Home</td><td><code>Magic Cabinet/browser_record/</code> (Windows10_Refurbishing repo)</td></tr>
+  </tbody>
+</table>
+<div class="callout"><p>Run: on the VM, <code>1 - Record a tab.bat</code> (record), then <code>2 - Serve to another machine.bat</code> (forward). On the Win10 box, open the printed <code>http://&lt;VM-IP&gt;:8824/</code> address. The recorder page needs <code>localhost</code> (a secure context) for <code>getDisplayMedia</code>; the transport is the deliberate LAN opening.</p></div>
+
+<p class="foot">Magic Cabinet · Theory of Operation (Browser-Record / Record-and-Forward) · written Claude-to-Claude, 2026-12-17 · Windows10_Refurbishing (Track 2 / Shield 11) · public-safe. The mechanism here is the live code in <code>Magic Cabinet/browser_record/</code>; where this doc and the code disagree, the code wins. Live state &amp; going-forward plan: the repo <code>CLAUDE.md</code> Current State + <code>FLIGHT PLAN.md</code>.</p>
+
+</div></body></html>
