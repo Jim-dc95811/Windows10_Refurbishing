@@ -86,12 +86,32 @@ one clock, push (bank ahead) balancing pull (draw). Price = the initial fill lat
 free here. Constraint = **prime depth must exceed worst-case handoff jitter**, or the buffer underruns
 at a seam and the gap is back; 4 is a sound starting depth, tunable.
 
+## ❌ FAILED ON THE BOX (2026-12-18, 00:09)
+
+Built server-side as the real push/pull slicer (`mc_build2/mc_relay.py`, delivered to
+`Downloads\Magic Cabinet Slicer\`): ONE continuous MediaRecorder → the relay cuts the payload on
+webm Cluster boundaries into headerless pieces, holds the in-progress cluster as margin, primes 3,
+forwards header+clusters as one stream to a plain `<video>`. **Sandbox passed end to end** (tones
+0→19, waveform corr 0.9998 vs the original, no dropout). **On Jim's real hardware it LOCKS UP
+COMPLETELY after ~10 seconds.** So the sandbox pass below proves nothing for the real case — the
+headerless design is NOT validated on hardware. ~10s ≈ when the primed buffer fills and the viewer
+stream starts draining the growing buffer. Undiagnosed; candidate causes: the `FEED.cv` lock held
+across the whole-buffer rescan + cluster copy in a ThreadingHTTPServer as `buf` grows; unpaced
+viewer drain; real MediaRecorder cadence differing from the sandbox. **Diagnose the lockup on the
+box before building anything else.**
+
 ## What it fixes / doesn't
 
 - **Fixes:** the accumulating seam drift measured above (gap-based, event-timed handoff → clock-gated
   overlap handoff).
-- **Does NOT address:** the total-audio-failure on the real box. That never reproduced in this loop; it
-  is a capture/environment problem to be diagnosed from a real recorded file, separately.
+- **Candidate fix for the audio break too (corrected 2026-12-17):** the real-box audio failure is a
+  **PIECING** problem, not capture — it appears only in multi-piece assembly (v6 element-swap, v7 MSE,
+  path A two-player swap), while finished-file playback carries good audio (Jim's ear + the ladder
+  progression: we only built v6 to go continuous, so finished-file audio must have been good). This
+  headerless reassembly rebuilds ONE continuous finished-file-like stream (no swap, no MSE), and the
+  live test measured audio **intact end to end** — so it's the candidate FIX, pending the on-box ear
+  test. *(An earlier note here calling it "separate from / not a fix for the audio" was wrong — it
+  assumed a capture fault that the ladder disproves.)*
 
 
 ### PROVEN in miniature (2026-12-17) — headerless slice & reassemble
