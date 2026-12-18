@@ -47,6 +47,19 @@ Replace event-timed, gap-based handoffs with **overlap handoffs gated by one sha
 **The two halves do two different jobs:** the **shared clock** makes every seam land in exactly the
 right place; the **primed buffer** makes sure a seam never arrives empty.
 
+### The cut fires on a FRAME, not a wall-time (Jim, 2026-12-17)
+
+The clock does not *cut* at an idealized time (15.000 s); it **schedules** the handoff to roughly there,
+and the shaver **snaps the actual cut to a real frame** near that target — ideally a keyframe. Frames
+land on their own grid (30 fps = 33.37 ms apart; real capture is often variable), so a fixed 15.000 s
+cut never lands on a frame edge — it slices mid-frame and drifts from the real grid as segments
+accumulate. Anchoring the cut to a frame makes every seam frame-exact and butt-joined, and if that
+frame is a keyframe the shave needs no re-encode. This is standard segmenter behavior (HLS/DASH,
+ffmpeg's segment muxer): segment length is a **target**, the real cut snaps to a keyframe, so actual
+durations genuinely come out like 14.956 s — correct, not an error. **So the two roles sit together:
+the clock paces/coordinates the four gates (when, roughly); the frame mark is the exact cut (where).**
+The over-record margin guarantees a real frame/keyframe is always within reach of the target.
+
 ### Over-record and shave — the margin (Jim, 2026-12-17)
 
 Make the overlap a deliberate, generous **margin**: capture past both edges on purpose, then the gate
