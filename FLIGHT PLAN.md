@@ -1,5 +1,29 @@
 # FLIGHT PLAN — the move-queue
 
+## ⛔ GOVERNOR IS DEAD — speed-based drift correction wrecks this audio (2026-12-19). v5.8 = clean baseline.
+Hard-won across two builds, both confirmed BAD by Jim's ear: correcting cushion drift by changing the
+video playbackRate is audio-hostile for real screen+audio content, in EITHER form:
+  - v5.6 TOGGLED 0.97<->1.0 on the live element -> audio CUT in and out.
+  - v5.7 held 0.97 steady per-clip (baked at muted prime) -> pitch-preserving time-stretch WARBLE ("Donald Duck").
+So do NOT reintroduce ANY playbackRate manipulation as a drift fix. The mechanism itself is the problem,
+not where/when it's applied.
+v5.8 (DELIVERED to C:\Users\dc958\Downloads\Browser Recorder v5.8\; = the proven-clean v5.5 playback,
+no governor, constant 1.0x, readout kept; segment_server.py 11712, index.html 3259) is the clean-audio
+baseline. Source rebuilt from the staged v5.5 at /mnt/user-data/uploads/Downloads/Browser Recorder v5.5/.
+REMAINING ISSUE = the slow buffer drift (behind-live erodes toward 0 over ~20+ min -> one seam glitch;
+a viewer tab-refresh resets it). Must be solved WITHOUT touching playback speed. Candidate speed-free fixes
+to propose/try (Jim's call, no more surprise speed hacks):
+  1. Clean auto re-sync: when behind hits 0 (starvation), do ONE controlled re-buffer instead of a messy
+     glitch (a brief clean pause, every ~20-40 min) — far better than a per-clip artifact.
+  2. Bigger starting cushion (LEAD 5-6) so the drift takes much longer to matter (costs latency).
+  3. preservesPitch=false experiment (0.97 would become a clean ~3% pitch drop, no time-stretch warble,
+     but a tiny pitch STEP at seams when correcting) — UNTESTED by ear, lower priority after two speed failures.
+Also still queued (WALL 1 resilience, unbuilt): recorder drop empty clips (<~1KB) + re-enable Start on
+source-stop; viewer <video> onerror->skip; server flow-through cap (newest ~40).
+v6.0 customer build in Downloads still carries the OLD governor — do NOT ship it; rebuild from v5.8 when a
+drift answer is chosen.
+
+
 ## v5.7 — AUDIO-SAFE GOVERNOR (the "sound cutting in and out" fix), DELIVERED 2026-12-19
 Jim hit two walls in a live session, both diagnosed from packet captures (pure-Python pcapng parser,
 /home/claude/capwork/diag.py; captures in /home/claude/cap2 "cant restart", /home/claude/cap3 "sound in/out"):
