@@ -192,6 +192,19 @@ two-player handoff, SSE/pixel-path + the brick pipeline, the gated relay, live_w
 on-box relays that locked up ~10 s) are in `HISTORY.md` — **do NOT reopen or re-consult them** (Jim's
 standing instruction). The locked mechanism above replaces all of it.
 
+**⭐ v8 STATUS (2026-12-18): BUILT + SANDBOX-TESTED + DELIVERED — awaiting Jim's box run (the only unproven
+step).** Source in repo `Magic Cabinet/v8/`; delivered to `C:\Users\dc958\Downloads\Magic Cabinet v8\` (one
+`.bat` + `System Files/`). `relay_server.py` = live reassembler + prime/hold deep buffer (`:8830`);
+`recorder.html` = ONE continuous MediaRecorder, 1s timeslice, ordered live POST (one timeline); `viewer.html`
+= plain `<video src="/feed">`. **Both self-tests PASS** (`Magic Cabinet/v8/test_datapath.py`, `test_recorder.py`):
+(A) live producer→`/feed` = **byte-identical** (sha `2e477a18…`), deep buffer primes; (B) real MediaRecorder
+WITH AUDIO → server → `/feed` = ONE valid continuous webm, **vp8+opus, zero decode errors** (single timeline →
+audio intact — the thing that broke the old multi-piece paths). **Live-only steps (Jim's box):** the
+getDisplayMedia tab-pick, and a plain `<video>` playing the growing feed progressively (real-HW confirm, not a
+doubt — ffmpeg decoded it clean). Knobs: `MC_PRIME` (20s), `MC_HOLD` (10s). **Tag-team 2nd recorder = resilience
+overlap, NOT yet built** — correctness comes from the single continuous timeline; add the overlap only if a
+recorder stall shows in the field. Run steps + theory in `FLIGHT PLAN.md`.
+
 > **⚠ BRIDGE TO 'jims' IS CONNECTED this session** (verify with get_device_info, don't assume; folders: Downloads, C:\Shared, C:\Current Master Folder, C:\valhalla_data2, C:\Dump). **STANDING RULE (Jim 2026-12-17): test every program yourself before giving it to Jim.** Don't re-run the sandbox transport/split/handoff tests (done). Details below + `FLIGHT PLAN.md`.
 
 **v8 build landmines (durable — still true):** (a) getDisplayMedia needs a **secure context** → serve the
