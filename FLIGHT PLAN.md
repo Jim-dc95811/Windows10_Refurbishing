@@ -36,12 +36,12 @@
 
 **THE SEAM FIX — double-buffer two `<video>` elements:** A plays the current segment while B silently `preload`s the next; at A's `ended`, show B + start A loading the one after. The join lands on an already-buffered ready file → blip shrinks toward invisible, still 100% native video + Range (the HLS idea, no MSE/HLS.js dependency).
 
-**#2 MOVE-QUEUE (build on v5; prove EACH piece on real Edge over the LAN — not headless alone):**
-1. [ ] **Segmenting recorder.** Change v5's recorder to emit a *sequence of short COMPLETE segments* instead of one long file. Clean way for each to be independently playable (own EBML header) = **restart MediaRecorder per segment** (stop→save→start) or rolling N-second recorders. POST each as `seg-<n>.webm`. Start segment length ~3–4 s (tune later).
-2. [ ] **Serve segments + a tiny manifest.** Reuse v5's Range transport verbatim; add `/manifest` (ordered segment list, newest index) so the player knows what's next. Keep only the last few segments on disk (bounded).
-3. [ ] **Double-buffered player page.** Two `<video>` + preload-next + swap-on-`ended` + poll `/manifest`. Plain native video + Range (the v5 path, nothing else).
-4. [ ] **PROVE on real Edge over the LAN** (today's lesson: headless ≠ Edge, it's not proof). Watch the seam; tune segment length / preload lead / tiny crossfade if the blip shows.
-5. [ ] Then swap the test pattern for **real content** (a played tab via `getDisplayMedia`, like v5).
+**#2 MOVE-QUEUE — v5.1 BUILT + DELIVERED 2026-12-19 to `C:\Users\dc958\Downloads\Browser Recorder v5.1\` (source `/home/claude/v51/`): `segment_server.py` + `index.html` (recorder) + Start bat + README. One server on the VM: `/` recorder, `/watch` player (embedded), `/seg` POST, `/manifest`, `/seg/<name>` Range, `/played` delete. Port 8825, 3s segments.**
+1. [x] **Segmenting recorder** — restart-MediaRecorder-per-segment, real content via `getDisplayMedia` + tab audio, Start-broadcast gesture, POST each `seg-NNNNNN.webm`. (Core proven in `seg_test/`.)
+2. [x] **Serve segments + manifest** — reuses v5's Range transport verbatim (206/Content-Range confirmed); `/manifest` ordered list.
+3. [x] **Double-buffered player** — two `<video>`, preload-next, swap-on-`ended`, **Start button** (Jim: Win10 needs the gesture every time), **one-segment startup wait honored**, and **auto-deletes each segment after it plays** (Jim's directive; `/played` → server `os.remove`). Headless-proven (playback stubbed): plays in order, deletes each, manifest ends empty, 0 JS/console errors. *Real video decode + seam smoothness = Edge's proof.*
+4. [ ] **← OPEN GATE: Jim proves on real Edge over the LAN.** VM: run the bat, open `/`, Start broadcast, pick a tab. Win10: open `http://<vm-ip>:8825/watch`, click Start → ~3s wait → near-live playback. Watch the seam every 3s. Firewall Allow on first run.
+5. [ ] Tune from what Jim sees: segment length (the one knob), preload lead, tiny crossfade if the seam blips.
 
 **DO NOT:** resume the live-MSE `/home/claude/pipe/` (#3, parked — bug catalog in CLAUDE.md); trust headless Chromium as proof; add MSE/HLS.js unless #2's native double-buffer genuinely can't hide the seam. **Keep each piece diffable against the proven v5 native path.**
 
