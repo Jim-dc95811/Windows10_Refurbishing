@@ -15,11 +15,14 @@ erase it. Commits save what got *finished*; this file saves what was *about to h
 
 ## ⭐ ACTIVE THREAD — Magic Cabinet, Browser Recorder v8
 
-**The one mechanism (locked by Jim; full text + laws in CLAUDE.md Current State — recite it before any build):**
-record the browser's output as a webm FILE → **cut that file into pieces** → reassemble (shared header +
-pieces in order) into ONE continuous webm → broadcast that single webm across the LAN → the Win10 plays
-it as one file to end-of-file. Deep buffer in front (prime ~20s, hold ~10s behind the write edge; latency
-is free). NOT live video, NOT a queue of files swapped back-to-back, NOT MSE.
+**The one mechanism (locked by Jim — a CONCURRENT PIPELINE; full text + laws in CLAUDE.md, recite before any build):**
+the browser plays the video and streams its a/v output; **tag-team recorders** slice that stream into finished
+pieces IN REAL TIME (two alternating so capture never gaps); the pieces fill a **deep buffer** (banked so the
+reassembler is never time-stressed); the **reassembler** stitches them in order (shared header + pieces) into
+ONE continuous webm; that single webm is **broadcast across the LAN**; the Win10 plays it as one file to
+end-of-file. **Every stage runs at once — the Win10 plays the HEAD while the recorders capture the TAIL; you
+NEVER wait for the whole video.** Canonical picture: `Magic Cabinet/CANONICAL_PIPELINE.png`. NOT a queue of
+files swapped back-to-back, NOT MSE, NOT a raw live feed.
 
 **Proven so far — the foundation v8 wires together:**
 - Rung 1 — record a browser tab (video + audio) to a `.webm` on the box. ✅ PROVEN on Jim's box (v3/v5).
@@ -31,13 +34,14 @@ is free). NOT live video, NOT a queue of files swapped back-to-back, NOT MSE.
   rescans); `recv_pieces.py` strips the frames and reassembles. All four sha256 identical (`2e477a18…`). A
   piece alone = undecodable; header + piece = vp8+opus.
 
-**⛔ THE ONE OPEN DECISION — Jim's to define, do not guess (this is the "between step 1 and step 2" seam):**
-how the LIVE browser recording becomes the finished, sequenced pieces that get cut. In the sandbox the thing
-cut was a *finished* file. Live, `MediaRecorder` with `start(1000)` already emits the webm as ~1/sec ordered
-chunks. So: does v8 (a) treat those MediaRecorder chunks directly as the pieces, or (b) write the recording
-to a webm file first, then run the slicer's cluster-cut on it? The flight plan has always stopped here —
-"mechanism for producing/sequencing the finished units = Jim's to define; build only after his go." Settle
-this with Jim BEFORE writing v8.
+**✅ THE RECORD→CUT SEAM — SETTLED by Jim 2026-12-18 (was the one open decision):** the finished pieces are
+produced by **tag-team recorders slicing the PLAYING stream in real time** — two recorders alternating so
+capture never gaps and finished pieces march out continuously WHILE the video still plays. It is NOT
+"record the whole file, then cut it" (that sequential misread is THE recurring trap — see CLAUDE.md's
+locked mechanism). So v8 = the sandbox-proven slicer/relay/reassembler as the sealed middle, wrapped by the
+real-time tag-team recorder front end + the deep buffer, all running concurrently. (`MediaRecorder` with a
+short `timeslice` already emits ordered webm chunks live — that's the raw material the tag-team front end is
+built from; settle the exact alternation/handoff in code, but the model is fixed.)
 
 **Partial draft already started (do not treat as approved):** `/home/claude/magic_cabinet_v8/System Files/relay_server.py`
 (one-server byte-relay + prime/hold-back deep buffer, dict-by-seq, no byte-rescan). Recorder page / viewer
