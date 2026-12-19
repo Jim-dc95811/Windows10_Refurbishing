@@ -13,7 +13,36 @@ erase it. Commits save what got *finished*; this file saves what was *about to h
 
 ---
 
-## ⭐ ACTIVE THREAD — Magic Cabinet, Browser Recorder v8
+## 🔴 ACTIVE NOW — Magic Cabinet v10 (basic split/buffer/rejoin; the v8 tag-team text below is SUPERSEDED)
+
+**Where it stands:** v9.2 got Jim past the single-frame-on-Edge (autoplay gate → viewer tap-to-start, KEEP it).
+Then v9.2 FROZE at 0:30 on the box. Cause = MY sliding-window bias: v9 relay keeps a 30 s window AND starts the
+viewer at the oldest cluster, so the reader rides the purge edge and they collide at 0:30. Jim: that's my bug,
+not his design. **v10 DROPS the window entirely.** (Full cause + design in CLAUDE.md CURRENT STATE — read it.)
+
+**v10 directive (Jim, 22:37+22:40): "super basic signal splitting, buffering, and rejoining," test video UNDER
+5 min "so you get start and restart."**
+
+**v10 move-queue (do IN ORDER; prove before box):**
+1. [ ] Write `Magic Cabinet/v10/System Files/relay_server.py` — BASIC: per-generation ordered piece list;
+   POST /start = new gen + clear; POST /chunk?seq = append; POST /done = end feed; GET /feed = header(piece0) +
+   all pieces in order + live-forward, ends on gen-change/done. **NO window, NO cluster index, NO resync jump.**
+   RAM bounded by one <5 min video, cleared on /start. Reuse v9.2 recorder.html + viewer.html (tap-to-start) unchanged.
+2. [ ] Sandbox proof — a 5-MINUTE run with a <5 min video (vid2m.webm, 120 s) that PLAYS → ENDS → RESTARTS,
+   viewer resuming each cycle, decodedFrames climbing, NO freeze, ≥2 generations. Harness at `/home/claude/mc_v9_audit/e2e/`
+   (rebuild if gone: clip.webm 60s → loop to vid2m.webm 120s → slice to ~1 s ordered byte-pieces → feed 1× via /start,/chunk,
+   blank ~8 s, /start again; headless Chromium + autoplay flag; log currentTime+webkitDecodedFrameCount /10 s).
+3. [ ] Only after PASS: package `Magic Cabinet v10\` (one .bat + System Files/ = relay_server.py, recorder.html, viewer.html),
+   deliver to Downloads via bridge, bump version tells to v10, commit, update CLAUDE.md status to "v10 proven, Jim box-testing".
+4. [ ] Jim runs v10 on the box → confirm 5 min, start+restart, no freeze.
+
+**Guardrails (my bias leaks here every time):** judge v10 on never-stall + buffer-huge, NEVER on RAM-tightness or
+"live"/low-latency. If I reach for a sliding window / cluster-join / "efficient" purge again, that's the bias — STOP.
+Bring any design choice to Jim as a question first; don't silently resolve it in code. Test the ENTIRE thing to 5 min.
+
+---
+
+## ⚪ SUPERSEDED CONTEXT — Magic Cabinet, Browser Recorder v8 (tag-team; kept for background only)
 
 **The one mechanism (locked by Jim — a CONCURRENT PIPELINE; full text + laws in CLAUDE.md, recite before any build):**
 the browser plays the video and streams its a/v output; **tag-team recorders** slice that stream into finished
