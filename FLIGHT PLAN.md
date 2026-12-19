@@ -8,7 +8,9 @@
 - ✅ **Generate known test signals** — solid-color, soundless clips + controlled events (ffmpeg `color=`; built a red→blue-at-t=3 clip).
 - ✅ **Decode + verify to the PIXEL** — extract any frame (ffmpeg), assert per-channel min==max (uniform) + exact color. Detected the red→blue event to the second and the pixel (t=1.5 red `(253,0,0)`, t=4.5 blue `(0,0,254)`).
 - ✅ **Run the transport + log every byte** at the app layer = my "wireshark" (there is **no tshark/tcpdump/dumpcap** here — checked).
-- ❌ **CANNOT play ANY video in a browser in-sandbox** — headless Chromium is codec-stripped: **VP9 AND H.264 both error 4 / 0 frames.** Browser render is **never** verifiable by me, for any format.
+- ⚠️ **PARTLY CAN test browser video — CORRECTED 2026-12-19.** The old blanket "CANNOT play any video" was WRONG. Two separate paths:
+  - ❌ Playing a **finished file** (`<video src=clip.webm>`) — headless Chromium errors 4 / 0 frames (codec-stripped for file decode). Not testable.
+  - ✅ The **live MSE append path** (MediaRecorder → `SourceBuffer.appendBuffer` → `<video>`) — **WORKS in headless Chromium (Playwright, v158).** `currentTime` advances, `readyState` reports, and I **reproduced Jim's exact Edge freeze** (`rs=1`, stuck) AND the working case (`rs=4`, smooth). So live-pipe playback LOGIC is testable here; only the final on-Edge *paint* is Jim's. Harness: `/home/claude/pipe/repro.py` (late-join freeze), `repro_fresh.py` (fresh-join works), `mse_probe.py`.
 
 **The method (encode this; today's failure was ignoring all of it):**
 1. **Known signal first.** Start every test with a solid color, no audio — a video *test pattern*. It tests the CHANNEL, not the payload. Add ONE variable at a time: color-change event → motion → audio → real content. Diving into real video = guessing.
@@ -17,25 +19,29 @@
 4. **The render check is Jim's, always.** I can't play video in a browser here. The final "does Edge actually play it" is ALWAYS on the real machine. I hand over a file + exact byte/pixel evidence; Jim does the one check I can't.
 5. **The baseline trick:** get ONE file Jim confirms plays in Edge → prove every transform keeps it byte/pixel-identical → byte-identical to a working file = works, with no need for me to play it.
 
-## 🟢 ACTIVE NOW — the direct output→stream pipe (solid-red test) — WAITING ON JIM'S RENDER SCREENSHOT
+## 🟢 ACTIVE NOW — approach #2 (chunked-segment near-live) on the Browser Recorder v5 foundation — DECISION LOCKED (Jim, 2026-12-19)
 
-**The design (Jim, 2026-12-19):** for the LIVE case, go **straight from browser output to the stream, no hand-built buffer** — the LAN out-runs one video stream, and a plain TCP socket already carries the minimal burst cushion. The hard/unknown part is NOT the buffer — it's whether a **plain Win10 browser can RENDER a live, open-ended feed** (a plain `<video>` wants a finished seekable file; live needs MSE). That render is the ONE thing Claude CANNOT test in-sandbox (no video playback, ANY format — tested VP9 + H.264, both err 4). It is Jim's check, always.
+**THE DECISION (Jim):** go **#2 — record in short segments → serve each finished segment → play back-to-back** — built on **Browser Recorder v5** (the proven record-whole-file-then-serve engine). NOT #3 (true live / MSE / WebRTC — parked; every bug lived there). The three models + why #2: CLAUDE.md CURRENT STATE.
 
-**Built + SANDBOX-PROVEN (the half Claude can verify) — delivered to `C:\Users\dc958\Downloads\Pipe Test\`:**
-- `relay.py` — the direct pipe. Sender POSTs MediaRecorder chunks to `/push`; receivers GET `/feed` (HTTP chunked, live). Pins only the WebM init chunk (late receiver can start) + a tiny per-receiver burst queue (drop-if-slow, never stockpile = SPECIAL RULE #1). Serves `/sender` + `/receiver`. Run: `python relay.py [port=8900]`. (Source of truth: `/home/claude/pipe/`.)
-- `sender.html` — solid-RED canvas → `MediaRecorder('video/webm;codecs=vp9', start(200ms))` → POST each chunk. No getDisplayMedia (draws its own red → no secure-context / tab-pick needed for the test).
-- `receiver.html` — MSE: `MediaSource`+`SourceBuffer.appendBuffer` fed from `fetch('/feed')` → `<video>`. Prints status top-left.
-- **PROOF** (`/home/claude/pipe/test_pipe.py`, sandbox only): headless-Chromium sender → relay → raw-socket capture = **BYTE-EXACT (sha256 match, 4718==4718 B, lossless pipe)**, decodes **0 errors**, steady frames uniform red `(254,0,0)`; first VP9 keyframe a hair off `(255,0,3)` = compression, not the channel.
+**THE BASELINE (proven flawless on Jim's REAL Edge over the LAN) — `Browser_Recorder_v5_2.zip`, extracted `/home/claude/baseline/`:**
+- `index.html` (recorder, :8823): `getDisplayMedia`→`MediaRecorder`, `ondataavailable` **accumulates ALL chunks**, on Stop `new Blob(chunks)` = the COMPLETE file → `POST /save` (verifies full length, commits).
+- `transport_server.py` (LAN, :8824): serves `recordings/*.webm` as a **static file with full HTTP Range** (`Accept-Ranges`, `206`, `Content-Range`) to a plain **`<video controls src>`** on another machine. Threaded; `lan_ips()` prints the address.
+- **WHY IT WORKS:** a **finished, seekable file** played by the **native `<video>` element** + Range — the most battle-tested media path (complete EBML header, real duration, random access). **None of the live-MSE gotchas touch it** — that's the whole point.
 
-**THE OPEN GATE — do NOT advance past it without Jim's result:**
-1. [ ] Jim runs `python relay.py` on ONE machine, opens `/sender` + `/receiver` in two Edge tabs → **screenshots the receiver.** Live red = sender+pipe+MSE render all work. Black + error line (printed top-left) = render is the break, and the error says what.
-2. [ ] If local render works → add the NETWORK: relay on the VM, `http://<vm-ip>:8900/receiver` on the Win10 (firewall must allow 8900 inbound).
-3. [ ] If network works → add ONE variable at a time: motion → audio → real content.
-4. [ ] If local render FAILS → the MSE/live-playback path is the nut. RESEARCH it (don't guess): plain `<video src=/feed>` vs MSE, exact codec-string match sender↔receiver, init-segment for late joiners, a known live-WebM-over-MSE reference. Claude still can't render-test it; hand candidates to Jim.
+**WHY #2 (not #3):** #2 is **#1 in a loop** — each segment is a COMPLETE file played the exact native way v5 proved, so it inherits ZERO live-MSE bugs (late-join keyframe freeze, background power-pause, fetch sniff-buffer 1-chunk stall, audio-gesture-gate — ALL live only in #3). The one new problem is the **seam** between segments — a native-video technique, not MSE.
 
-**DO NOT:** rebuild the WebM/MP4 recorder-stitcher (dead — see CLAUDE.md); try to verify browser render in-sandbox (impossible, any format); pick up the superseded v8–v12 queue below.
+**THE SEAM FIX — double-buffer two `<video>` elements:** A plays the current segment while B silently `preload`s the next; at A's `ended`, show B + start A loading the one after. The join lands on an already-buffered ready file → blip shrinks toward invisible, still 100% native video + Range (the HLS idea, no MSE/HLS.js dependency).
 
-**Context for a fresh Claude (read this, don't repeat the day):** this session was rough — Claude flailed in its sandbox on MP4 playback it physically cannot test, made several measurement errors (phantom 20s gap; "0 errors" from grepping the wrong string; called a remux "proven" without ever watching it play — it then froze on Jim's machine), and over-engineered. Jim corrected it hard and then TAUGHT the way out: known signal first, simplest nut first, characterize the channel byte+pixel, the render check is Jim's. Read the TEST VISION above. Also: the **"watch-WHEN-DONE" case is already SOLVED** — a finished file in an SMB share just plays on the Win10 with the built-in player (SMB random access = seek works); no recorder/stitcher/server. Only the LIVE case (this section) needs work, and whether it's worth building is Jim's call.
+**#2 MOVE-QUEUE (build on v5; prove EACH piece on real Edge over the LAN — not headless alone):**
+1. [ ] **Segmenting recorder.** Change v5's recorder to emit a *sequence of short COMPLETE segments* instead of one long file. Clean way for each to be independently playable (own EBML header) = **restart MediaRecorder per segment** (stop→save→start) or rolling N-second recorders. POST each as `seg-<n>.webm`. Start segment length ~3–4 s (tune later).
+2. [ ] **Serve segments + a tiny manifest.** Reuse v5's Range transport verbatim; add `/manifest` (ordered segment list, newest index) so the player knows what's next. Keep only the last few segments on disk (bounded).
+3. [ ] **Double-buffered player page.** Two `<video>` + preload-next + swap-on-`ended` + poll `/manifest`. Plain native video + Range (the v5 path, nothing else).
+4. [ ] **PROVE on real Edge over the LAN** (today's lesson: headless ≠ Edge, it's not proof). Watch the seam; tune segment length / preload lead / tiny crossfade if the blip shows.
+5. [ ] Then swap the test pattern for **real content** (a played tab via `getDisplayMedia`, like v5).
+
+**DO NOT:** resume the live-MSE `/home/claude/pipe/` (#3, parked — bug catalog in CLAUDE.md); trust headless Chromium as proof; add MSE/HLS.js unless #2's native double-buffer genuinely can't hide the seam. **Keep each piece diffable against the proven v5 native path.**
+
+**THE ANALYSIS Jim asked for (why finished-file-native-video beats live-MSE):** native `<video>`+Range (v5/#1/#2) = complete file, real duration, native seek → no keyframe / background-pause / sniff-buffer / audio-gate problems, ever. Live-MSE (#3) = Infinity duration, append-only, keyframe-disciplined → every one of those gotchas. **The bugs are a property of LIVE-MSE, not of video-over-the-LAN.** v5 avoids them by not streaming live; #2 keeps that same native path and just loops short finished files.
 
 ---
 
