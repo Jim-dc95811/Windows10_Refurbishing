@@ -47,7 +47,7 @@
    - **v5.3 FIX (Jim: "start button not working"):** v5.2's player named a function `top()`, clobbering browser built-in `window.top` → fatal parse error → Start handler never attached. Renamed `top`→`front`, `status`→`showStatus`. Headless click now fires (Node missed it; real browser caught it). **Don't name top-level JS `top`/`status`/`name`/`open`.**
    - Player: **primed swap** — both `<video>`s keep decoding (opacity, not display:none); next revealed only after its first frame paints → kills the black flash.
    - Two knobs exposed: `SEG_MS` (recorder, segment length) + `LEAD` (player, buffer depth). Total delay ≈ LEAD × (SEG_MS + a bit).
-6. [ ] From Jim's v5.2 Edge report: if seams still show, raise `LEAD`/`SEG_MS` or add a short crossfade; the residual content gap between independent segments is intrinsic to #2 (only a dual-overlap recorder would remove it — don't, yet).
+6. [x] **ACCEPTED by Jim 2026-12-19** after a long play stretch on real Edge over the LAN: perfect performance, no visible transitions, A/V in sync, quality matches source. Approach #2 is PROVEN COMPLETE. Residual content gap between segments is invisible at `LEAD=3`/`SEG_MS=3000` — no tuning needed. If ever revisited: if seams still show, raise `LEAD`/`SEG_MS` or add a short crossfade; the residual content gap between independent segments is intrinsic to #2 (only a dual-overlap recorder would remove it — don't, yet).
 
 **DO NOT:** resume the live-MSE `/home/claude/pipe/` (#3, parked — bug catalog in CLAUDE.md); trust headless Chromium as proof; add MSE/HLS.js unless #2's native double-buffer genuinely can't hide the seam. **Keep each piece diffable against the proven v5 native path.**
 
