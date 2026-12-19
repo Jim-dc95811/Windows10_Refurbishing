@@ -43,20 +43,20 @@ real-time tag-team recorder front end + the deep buffer, all running concurrentl
 short `timeslice` already emits ordered webm chunks live — that's the raw material the tag-team front end is
 built from; settle the exact alternation/handoff in code, but the model is fixed.)
 
-**✅ v8 BUILT + SANDBOX-TESTED + DELIVERED (2026-12-18) — awaiting Jim's box run.** Source in repo `Magic Cabinet/v8/`
-(+ delivered to `C:\Users\dc958\Downloads\Magic Cabinet v8\`). One obvious `.bat` + `System Files/`
-(`relay_server.py` = live reassembler + prime/hold-back deep buffer; `recorder.html` = ONE continuous
-MediaRecorder, 1s timeslice, ordered live POST; `viewer.html` = plain `<video src="/feed">`). **Both self-tests
-PASS** (`test_datapath.py`, `test_recorder.py` in that folder): (A) live producer→`/feed` = **byte-identical**
-(sha `2e477a18…`), deep buffer primes; (B) a real continuous MediaRecorder with audio → server → `/feed` =
-ONE valid continuous webm, **vp8+opus, zero decode errors** (one timeline → audio intact).
-**Jim's box run (the only unproven step):** on the VM run the `.bat` → recorder opens on localhost → play a
-video in another tab → Start the cabinet → pick that tab + Share tab audio; on the Win10 open the printed
-`http://<vm-ip>:8830/` → Watch. The two live-only pieces: the getDisplayMedia tab-pick, and a plain `<video>`
-playing the growing feed progressively (real-HW confirm, not a doubt — ffmpeg decoded it clean).
-Deep-buffer knobs: `MC_PRIME` (default 20s), `MC_HOLD` (default 10s). **Tag-team second recorder = resilience
-overlap, NOT yet built** — core correctness comes from the single continuous timeline; add the overlap only if
-a recorder stall shows in the field.
+**⛔ v8 RAN ON THE BOX + WORKS FOR WATCHING, BUT HAS A FATAL FLAW. NEXT = BUILD v9 (gated on Jim's 5 answers). DO NOT write v9 code until the 5-question bridge below is answered.**
+- **v8 flaw (relay_server.py only):** `Bank.chunks` is an unbounded dict that keeps every piece from seq 0 and never evicts; `serve_feed` starts every connection at piece 0. So it's a growing LOG, not a buffer → **refresh replays from the start, RAM grows forever.** A buffer is bounded + self-purging by definition (size IS the purge: 22s into a 20s buffer → holds secs 2–22).
+- **GOOD PARTS STAY (do not touch):** `recorder.html` (ONE continuous MediaRecorder slicing the live encoder output — no .webm file ever formed; piece 0 = header; video+audio interleaved in the same bytes) + `viewer.html` (plain `<video src="/feed">`).
+- **v9 = relay-only rewrite, from scratch, clean `Magic Cabinet/v9/`:** pin piece 0 (header) forever; fixed **sliding window** (~30s) of recent pieces, drop older → bounded RAM; serve **header + live-edge window**, never from piece 0; **refresh rejoins live**. Win10 = dumb one-way receiver (can't request/seek/replay); adjustments happen over **RDP on the VM** (RDP = control, Magic Cabinet = view). Then **an agent audits it** (Jim's plan).
+- **Canonical doc:** `Magic Cabinet/Theory_of_Operation.html` (+ Jim's Downloads). Diagrams in Downloads: `Magic_Cabinet_Canonical.png`, `Magic_Cabinet_Flow_v2.png`.
+
+**⭐ THE 5-QUESTION BRIDGE — ask Jim, get answers, THEN code (recs given):**
+1. **Midstream join:** TEST plain `<video>` headless first (does it play header + high-timecode window, or stall?). Complexity ceiling is Jim's call — do NOT silently go to MSE/timecode-rebase; bring the test result back.
+2. **Window width + start:** rec 30s window, viewer starts at the OLDEST piece (plays 30s behind at 1x, stays 30s behind).
+3. **Viewers + slow handling:** rec support several; a viewer that falls off the window is dropped → rejoins live.
+4. **Video change:** rec continuous recorder (change video in the tab via RDP; header never changes; no re-handshake).
+5. **Cleanup + package:** rec fresh clean `Magic Cabinet/v9/` (one `.bat` + `System Files`); LIST old version folders for Jim to delete, don't delete his files.
+
+**BEHAVIORAL RULE (Jim nailed me on it this session):** surface open design questions AS QUESTIONS to Jim before writing code — never resolve design silently in the build. Test the REAL scenario (continuous + refresh + RAM + midstream join), not a toy clip. One "stop" = halt immediately.
 
 **Superseded delivery approaches are in `HISTORY.md` — do NOT reopen them:** v6 segment-loop, v7/MSE,
 two-player handoff, SSE pixel-path + the brick pipeline, gated relay, live_webm/ffmpeg-remux. The locked

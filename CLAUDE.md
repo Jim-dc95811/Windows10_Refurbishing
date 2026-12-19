@@ -192,18 +192,21 @@ two-player handoff, SSE/pixel-path + the brick pipeline, the gated relay, live_w
 on-box relays that locked up ~10 s) are in `HISTORY.md` — **do NOT reopen or re-consult them** (Jim's
 standing instruction). The locked mechanism above replaces all of it.
 
-**⭐ v8 STATUS (2026-12-18): BUILT + SANDBOX-TESTED + DELIVERED — awaiting Jim's box run (the only unproven
-step).** Source in repo `Magic Cabinet/v8/`; delivered to `C:\Users\dc958\Downloads\Magic Cabinet v8\` (one
-`.bat` + `System Files/`). `relay_server.py` = live reassembler + prime/hold deep buffer (`:8830`);
-`recorder.html` = ONE continuous MediaRecorder, 1s timeslice, ordered live POST (one timeline); `viewer.html`
-= plain `<video src="/feed">`. **Both self-tests PASS** (`Magic Cabinet/v8/test_datapath.py`, `test_recorder.py`):
-(A) live producer→`/feed` = **byte-identical** (sha `2e477a18…`), deep buffer primes; (B) real MediaRecorder
-WITH AUDIO → server → `/feed` = ONE valid continuous webm, **vp8+opus, zero decode errors** (single timeline →
-audio intact — the thing that broke the old multi-piece paths). **Live-only steps (Jim's box):** the
-getDisplayMedia tab-pick, and a plain `<video>` playing the growing feed progressively (real-HW confirm, not a
-doubt — ffmpeg decoded it clean). Knobs: `MC_PRIME` (20s), `MC_HOLD` (10s). **Tag-team 2nd recorder = resilience
-overlap, NOT yet built** — correctness comes from the single continuous timeline; add the overlap only if a
-recorder stall shows in the field. Run steps + theory in `FLIGHT PLAN.md`.
+**⭐ STATUS 2026-12-18 (eve): v8 RAN ON THE BOX AND WORKS FOR WATCHING — BUT HAS A FATAL DESIGN FLAW. v9 is designed, GATED on Jim's answers to the 5-question bridge below. DO NOT WRITE v9 CODE until those 5 are answered.** Jim ran v8 on the box: smooth video+audio across the LAN ("a revolutionary way of transferring video/audio"). Then he caught the flaw: **on refresh it replays from the very beginning, and the relay's RAM grows forever.**
+- **THE FLAW (relay_server.py only):** `Bank.chunks` is an **unbounded dict** that keeps EVERY piece from seq 0 and **never evicts** (only `reset()` on `/start` clears it); `serve_feed` starts every connection at **piece 0**. So it is a **growing archive / LOG, not a buffer** — a refresh re-streams from the start and memory climbs without bound. **A buffer is bounded and self-purging *by definition* (its fixed size IS the purge: feed 22s into a 20s buffer → it holds seconds 2–22, oldest 2s overwritten). v8's "buffer" never was one.**
+- **THE GOOD PARTS STAY — `recorder.html` + `viewer.html` are CORRECT, do not touch them.** The recorder is a live encoder: ONE continuous `MediaRecorder` (1s timeslice) emits the webm **in ordered pieces as it encodes** — **no .webm file is ever formed on the VM**, nothing is cut from a finished file; **piece 0 carries the header**, every piece after is video+audio interleaved in the **same bytes** (so: picture perfect ⇒ audio bytes arrived ⇒ an audio-only glitch is player-side decode, NOT transport). `viewer.html` = plain `<video src="/feed">`.
+- **v9 = a RELAY-ONLY rewrite (write from scratch, clean `Magic Cabinet/v9/`):** pin piece 0 (header) permanently; keep a **fixed sliding window** of recent pieces (~30s), **drop everything older** (bounded RAM forever); serve each viewer **header + the live-edge window**, NEVER from piece 0; a **refresh rejoins live** (Win10 is a **dumb one-way receiver** — it tunes into the broadcast, cannot request/seek/replay/pull history; it gets what it gets). Any *adjustment* to what's shown is made over **RDP on the VM** (RDP = control pipe, Magic Cabinet = view-only pipe); the broadcast just follows the live tab, so it needs no controls/seek/history.
+- **CANONICAL UNDERSTANDING DOC (read it):** `Magic Cabinet/Theory_of_Operation.html` (also in Jim's Downloads) — the two pipes, the laws, the concurrent pipeline + head/tail overlap, encoder-slices-live (no file), the self-purging sliding buffer, Win10-dumb-receiver, the forbidden wrong reading, the v8-fault/v9-fix. This session also delivered to Downloads: `Magic_Cabinet_Canonical.png` (the concurrent-pipeline diagram) + `Magic_Cabinet_Flow_v2.png`.
+- **BEHAVIORAL RULE Jim nailed me on this session (obey it):** when a design question is open (midstream joiners, window size, …), **bring it to Jim AS A QUESTION before writing code** — do NOT silently resolve a design choice inside the build. And **test the REAL scenario** (run continuous + refresh + watch RAM + midstream-join), never a toy finite clip you declare "done." One **"stop"** halts everything immediately.
+
+**⭐⭐ THE 5-QUESTION BRIDGE — a cold me must get these answered by Jim BEFORE writing v9 (recommendation on each; Jim may say "yes to your picks except…"):**
+1. **Midstream join (the real unknown):** a joiner gets header + a window whose timecodes start high — does a plain `<video>` play that or stall on the jump? *I must TEST plain `<video>` headless first.* Decision for Jim = the **complexity ceiling**: if the dumb `<video>` can't join mid-stream, do NOT silently jump to MSE / timecode-rebasing — bring the test result back and decide together. (Rec: test plain first, report back.)
+2. **Window width + start point:** rec = **30s window**, a new/refreshed viewer **starts at the oldest piece** → plays 30s behind live at 1x and stays exactly 30s behind forever (max cushion; RAM a few MB; latency is free).
+3. **How many viewers at once + slow-viewer handling:** rec = support **several** (each connection reads the shared window at its own pace); a viewer that falls off the back of the window is **dropped and rejoins at live**.
+4. **Changing the video — continuous or per-clip:** rec = **continuous** (recorder never stops; the operator changes video *in the same tab* via RDP; one unbroken broadcast, header never changes, no re-handshake). Restart = hard reset only.
+5. **Cleanup scope + package:** rec = build v9 as a **fresh clean folder** `Magic Cabinet/v9/` (one obvious `.bat` + `System Files/`, written from scratch — v8's relay is the only logic and it's being replaced); **list** the old version folders for Jim to delete rather than deleting his files myself.
+
+**After v9 is built: an AGENT audits it** (Jim's plan). Build landmines from v8 still apply (below).
 
 > **⚠ BRIDGE TO 'jims' IS CONNECTED this session** (verify with get_device_info, don't assume; folders: Downloads, C:\Shared, C:\Current Master Folder, C:\valhalla_data2, C:\Dump). **STANDING RULE (Jim 2026-12-17): test every program yourself before giving it to Jim.** Don't re-run the sandbox transport/split/handoff tests (done). Details below + `FLIGHT PLAN.md`.
 

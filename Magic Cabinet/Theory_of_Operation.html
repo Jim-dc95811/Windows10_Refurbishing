@@ -1,0 +1,188 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Magic Cabinet — Theory of Operation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#fff;color:#1b2430;font-family:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+.page{max-width:940px;margin:0 auto;padding:46px 44px 70px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.4px}
+.byline{color:#7a8795;font-size:16px;margin-top:6px}
+.lead{font-size:18px;margin-top:16px;color:#33404e}
+h2{font-size:22px;font-weight:800;margin:40px 0 4px;color:#13324a;border-bottom:2px solid #e4e9ee;padding-bottom:7px}
+h2 .nm{color:#0f6d57}
+p{margin-top:12px;font-size:16px}
+.k{font-weight:700}
+.sect{break-inside:avoid}
+ul{margin:12px 0 0 2px;list-style:none}
+li{position:relative;padding-left:22px;margin-top:8px;font-size:16px}
+li:before{content:"";position:absolute;left:2px;top:9px;width:8px;height:8px;background:#0f6d57;border-radius:2px}
+.law{background:#1f2a37;color:#fff;border-radius:12px;padding:18px 22px;margin-top:16px}
+.law b{color:#ffd37a}.law li{color:#e7eef7;font-size:16px}.law li:before{background:#ffd37a}
+/* generic diagram frame */
+.fig{margin:20px 0 6px;border:1px solid #e0e6ec;border-radius:12px;padding:22px 20px;background:#fafbfc}
+.cap{font-size:14px;color:#6b7785;margin-top:6px;text-align:center}
+/* two pipes */
+.pipes{display:flex;align-items:center;gap:0;justify-content:center}
+.node{width:200px;background:#eef1f4;border:2px solid #c6cdd6;border-radius:12px;padding:16px;text-align:center}
+.node .t{font-weight:800;font-size:17px}.node .s{font-size:13px;color:#6b7785;margin-top:3px}
+.chan{flex:1;padding:0 14px}
+.conn{border:2px solid #1565c0;border-radius:10px;background:#eaf2fd;padding:9px 10px;text-align:center;font-size:13.5px;color:#124a8f;font-weight:600}
+.conn.view{border-color:#0f6d57;background:#e6f3ee;color:#0b5b47;margin-top:12px}
+.conn .a{font-size:18px;font-weight:800}
+/* pipeline row */
+.pipe{display:flex;align-items:stretch}
+.pbox{flex:1;background:#eef1f4;border:2px solid #c6cdd6;border-radius:10px;padding:12px 9px;text-align:center}
+.pbox .n{font-size:18px;font-weight:800}.pbox .l{font-size:13.5px;font-weight:700;margin-top:3px;line-height:1.2}
+.pbox .d{font-size:11.5px;color:#6b7785;margin-top:4px;line-height:1.2}
+.pbox.key{background:#e6f3ee;border-color:#0f6d57}.pbox.key .l{color:#0b5b47}.pbox.key .d{color:#2f8a63}
+.arr{display:flex;align-items:center;justify-content:center;width:26px;color:#5a6672;font-size:20px;font-weight:800;flex:none}
+.brace{margin-top:9px;border:2px solid #0f6d57;border-bottom:none;height:12px;border-radius:9px 9px 0 0}
+.bl{text-align:center;color:#0b5b47;font-size:14.5px;font-weight:700;margin-top:7px}
+.bl b{background:#fff3df;padding:1px 5px;border-radius:4px;color:#8a5212}
+/* time axis */
+.axis{position:relative;height:138px;margin-top:4px}
+.ln{position:absolute;left:0;right:14px;top:66px;height:4px;background:#333;border-radius:2px}
+.ln:after{content:"";position:absolute;right:-14px;top:-8px;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:15px solid #333}
+.tm{position:absolute;top:80px;right:0;font-size:13px;color:#6b7785}
+.mk{position:absolute;width:3px;height:36px;background:#444;top:48px}
+.pin{position:absolute;top:40px;width:15px;height:15px;border-radius:50%;transform:translateX(-50%)}
+.lab{position:absolute;font-size:13.5px;line-height:1.2;width:210px}
+.buf{position:absolute;left:14%;width:70%;top:48px;height:36px;background:rgba(15,109,87,.12);border-left:2px dashed #0f6d57;border-right:2px dashed #0f6d57}
+.bufl{position:absolute;left:14%;width:70%;top:100px;text-align:center;color:#0b5b47;font-weight:700;font-size:14px}
+/* sliding buffer */
+.slide{position:relative;height:150px}
+.track{position:absolute;left:0;right:14px;top:60px;height:52px;border-bottom:3px solid #333}
+.win{position:absolute;right:120px;width:360px;top:52px;height:60px;background:#e6f3ee;border:2px solid #0f6d57;border-radius:6px}
+.winl{position:absolute;right:120px;width:360px;top:118px;text-align:center;color:#0b5b47;font-weight:700;font-size:13.5px}
+.ghost{position:absolute;left:30px;width:330px;top:60px;height:44px;background:repeating-linear-gradient(135deg,#f0d9d6,#f0d9d6 7px,#fbeeec 7px,#fbeeec 14px);border:1px dashed #c0392b;border-radius:5px;opacity:.8}
+.ghostl{position:absolute;left:30px;width:330px;top:16px;text-align:center;color:#b02a1c;font-weight:700;font-size:13px}
+.wp{position:absolute;right:120px;top:40px;transform:translateX(50%);color:#c0392b;font-weight:700;font-size:13px;text-align:center;width:150px}
+.rp{position:absolute;right:300px;top:40px;color:#1565c0;font-weight:700;font-size:13px;text-align:center;width:150px}
+.wpin{position:absolute;right:120px;top:48px;width:3px;height:64px;background:#c0392b}
+.rpin{right:300px;background:#1565c0}
+/* wrong/right */
+.dd{display:flex;gap:18px;margin-top:14px}
+.panel{flex:1;border-radius:11px;padding:16px 18px}
+.no{background:#fdecea;border:2px solid #c0392b}.yes{background:#e6f4ea;border:2px solid #1a8a5a}
+.panel h4{font-size:17px;font-weight:800;margin-bottom:5px}.no h4{color:#b02a1c}.yes h4{color:#157a47}
+.panel p{font-size:14.5px;margin-top:6px}.strike{text-decoration:line-through;color:#b02a1c;font-weight:700}
+.panel .sm{font-size:13px;color:#56606c;margin-top:7px}
+.note{background:#fff8ec;border:1px solid #e8c983;border-radius:10px;padding:14px 16px;margin-top:14px;font-size:15px;color:#6b541f}
+@media print{.page{max-width:none;padding:0}h2{page-break-after:avoid}.fig,.sect,.dd,.law{page-break-inside:avoid}}
+</style></head><body><div class="page">
+
+<h1>Magic Cabinet — Theory of Operation</h1>
+<div class="byline">locked by Jim · 2026-12-18 · the authoritative description · if a summary disagrees with this file, this file wins</div>
+<p class="lead">Magic Cabinet delivers <span class="k">smooth, full-motion video and audio</span> from a disposable Win11 VM to an airgapped Win10 box across the LAN — the one thing RDP does poorly. It sits <span class="k">beside</span> RDP, not in place of it.</p>
+
+<div class="sect">
+<h2>1 · The two pipes <span class="nm">— control vs. view</span></h2>
+<p>There are two independent connections from the Win10 box to the VM, each with one job. Never cross them.</p>
+<ul>
+<li><span class="k">RDP = control / input.</span> The operator drives the VM's browser here — play, pause, pick a different video, seek, restart. Every <span class="k">adjustment to what is shown</span> happens on the VM, over RDP.</li>
+<li><span class="k">Magic Cabinet = view / output.</span> It captures whatever that VM browser is playing and broadcasts it out, smooth and <span class="k">view-only</span>. It has no controls, and needs none — because control already lives on RDP.</li>
+</ul>
+<div class="fig"><div class="pipes">
+ <div class="node"><div class="t">WIN11 VM</div><div class="s">disposable · plays the video</div></div>
+ <div class="chan">
+   <div class="conn">RDP ⇄ control<div class="a">⇄</div>drive the browser: play · pause · pick · seek</div>
+   <div class="conn view">Magic Cabinet → view<div class="a">→</div>smooth video + audio, one-way</div>
+ </div>
+ <div class="node"><div class="t">WIN10</div><div class="s">airgapped · watches</div></div>
+</div><div class="cap">Two pipes, one VM. RDP carries control (both ways). Magic Cabinet carries the picture (one way out).</div></div>
+</div>
+
+<div class="sect">
+<h2>2 · The governing laws</h2>
+<div class="law"><ul>
+<li><span class="k">Latency is unlimited.</span> Seconds to minutes of delay are free and preferred. Nothing is ever judged on how "live" it feels.</li>
+<li><span class="k">Buffer huge on purpose.</span> Prime a deep cushion before the player ever starts; the read pointer stays far behind the write pointer. Output must never outrun input.</li>
+<li><span class="k">"Lower latency" / "feel live" is a STOP signal.</span> The winner is the dumbest pipe with the deepest buffer — judged on simplicity and never-stall, not speed.</li>
+</ul></div>
+</div>
+
+<div class="sect">
+<h2>3 · The concurrent pipeline <span class="nm">— all of it runs at once</span></h2>
+<p>This is <span class="k">one pipeline whose every stage runs at the same time.</span> It is <span class="k">not</span> a sequence of finish-then-next. At any instant the Win10 is playing the <span class="k">HEAD</span> while the recorder is still capturing the <span class="k">TAIL</span>.</p>
+<div class="fig">
+<div class="pipe">
+ <div class="pbox"><div class="n">1</div><div class="l">VM browser plays the video</div><div class="d">we tap its a/v output</div></div>
+ <div class="arr">→</div>
+ <div class="pbox key"><div class="n">2</div><div class="l">Recorder slices the live stream</div><div class="d">timeslice IS the cut · webm pieces, in order</div></div>
+ <div class="arr">→</div>
+ <div class="pbox"><div class="n">3</div><div class="l">Sliding buffer on the VM</div><div class="d">fixed width · self-purging</div></div>
+ <div class="arr">→</div>
+ <div class="pbox"><div class="n">4</div><div class="l">Reassemble → one webm</div><div class="d">header + pieces in order</div></div>
+ <div class="arr">→</div>
+ <div class="pbox key"><div class="n">5</div><div class="l">Win10 plays it as one file</div><div class="d">view-only · to end-of-file</div></div>
+</div>
+<div class="brace"></div>
+<div class="bl">at every instant: the Win10 plays the <b>HEAD</b> while the recorder captures the <b>TAIL</b></div>
+</div>
+<div class="fig"><div class="axis">
+ <div class="ln"></div><div class="tm">time / data flow →</div>
+ <div class="buf"></div><div class="bufl">deep buffer — the gap between head and tail, and it's free</div>
+ <div class="pin" style="left:14%;background:#1565c0"></div><div class="mk" style="left:14%"></div><div class="lab" style="left:5%;top:2px;color:#1565c0;font-weight:700">Win10 playing<br>piece N−25 (HEAD)</div>
+ <div class="pin" style="left:84%;background:#c0392b"></div><div class="mk" style="left:84%"></div><div class="lab" style="left:72%;top:2px;color:#c0392b;font-weight:700;text-align:right">recorder writing<br>piece N now (TAIL)</div>
+</div><div class="cap">One moment in time: both ends are live at once. That overlap is the whole idea.</div></div>
+</div>
+
+<div class="sect">
+<h2>4 · How the pieces are made <span class="nm">— no file is ever formed</span></h2>
+<p>The recorder is a live <span class="k">encoder</span> (<span class="k">MediaRecorder</span>), started with a 1-second timeslice and never stopped until the operator ends the session — <span class="k">one continuous encode, one timeline.</span> Every second it hands out the next slice of the webm <span class="k">as it is produced</span>, and each slice is sent onward in order.</p>
+<ul>
+<li>A complete <span class="k">.webm never exists</span> anywhere on the VM. We never hold a whole file, and we never cut a finished one — the slices come straight out of the encoder, already in order.</li>
+<li><span class="k">Piece 0 carries the header</span> (the webm's EBML/Segment init). Every piece after it is a continuation — clusters of <span class="k">video and audio interleaved in the same bytes.</span></li>
+<li>Concatenate the pieces in order and you get the exact byte stream the encoder would have written to one file. <span class="k">Proven byte-identical in the sandbox.</span></li>
+</ul>
+<div class="note"><span class="k">Why this matters:</span> because video and audio ride the <span class="k">same bytes on the same connection</span>, if the picture is perfect the audio bytes arrived too. An audio-only glitch is therefore downstream of delivery (the player's own audio decode), not the transport.</div>
+</div>
+
+<div class="sect">
+<h2>5 · The buffer <span class="nm">— a fixed window that purges itself</span></h2>
+<p>The buffer lives <span class="k">on the VM</span> and is the heart of the system. It is a <span class="k">fixed-size sliding window</span> — say 20–30 seconds of content at the stream's rate. Data flows <span class="k">through</span> it: new pieces enter at the live edge, old pieces fall off the back and are <span class="k">freed.</span> Occupancy is bounded forever; it never grows.</p>
+<ul>
+<li>The defining mechanic: a <span class="k">write pointer</span> (newest, the live edge) and a <span class="k">read pointer</span> (the playhead, kept well behind). The space behind the read pointer is free and gets reused.</li>
+<li><span class="k">The size IS the purge.</span> Feed a 22-second stream into a 20-second buffer and it holds seconds 2–22; the first 2 seconds have been overwritten and are gone. A fixed buffer cannot hold more than its own width — overflow evicts the oldest automatically. No separate cleanup logic.</li>
+<li>The one exception that is pinned and never dropped: <span class="k">piece 0 (the header)</span> — kept aside permanently, because any new viewer needs it to decode the window.</li>
+</ul>
+<div class="fig"><div class="slide">
+ <div class="ghostl">older than the window → overwritten · freed</div>
+ <div class="ghost"></div>
+ <div class="track"></div>
+ <div class="win"></div><div class="winl">the ~20s that exists (header pinned + the live window)</div>
+ <div class="rp">read pointer<br>(playhead)</div><div class="wpin rpin"></div>
+ <div class="wp">write pointer<br>(live edge · newest)</div><div class="wpin"></div>
+</div><div class="cap">A constant-width window slides right. New data in at the live edge, old data off the back — memory stays flat.</div></div>
+</div>
+
+<div class="sect">
+<h2>6 · The broadcast <span class="nm">— Win10 is a dumb receiver</span></h2>
+<p>The Win10 is a <span class="k">passive, one-way receiver.</span> It tunes into the live broadcast and takes whatever is going out at that moment — <span class="k">it gets what it gets.</span> It cannot request, cannot seek, cannot replay, cannot pull history.</p>
+<ul>
+<li>The VM decides what goes out: <span class="k">the header plus the current window</span> (the live edge). Every listener that connects or reconnects lands on <span class="k">live</span>, because live is the only thing offered.</li>
+<li>A <span class="k">refresh is just re-tuning</span> — you drop back into the broadcast where it is now. There is nothing older to replay, because the VM no longer holds anything older.</li>
+<li>Want to change what's shown? <span class="k">Do it over RDP on the VM.</span> The broadcast captures the live tab, so the change flows downstream on its own. The broadcast itself never needs controls, seek, or history.</li>
+</ul>
+</div>
+
+<div class="sect">
+<h2>7 · The one wrong reading <span class="nm">— named and forbidden</span></h2>
+<div class="dd">
+ <div class="panel no"><h4>✗ WRONG — never this</h4>
+  <p><span class="strike">Record the whole video → THEN cut it into pieces → THEN send it.</span></p>
+  <p class="sm">Nothing ever waits for a finished file. The pieces come out of the live encoder in order; a complete file is never formed. If the thought is "first finish recording, then…", that thought is the error — stop.</p></div>
+ <div class="panel yes"><h4>✓ RIGHT — always this</h4>
+  <p>Record + slice + buffer + reassemble + play are <span class="k">all live at the same time.</span> The buffer is a fixed sliding window that purges itself. The Win10 receives the live edge and nothing else.</p>
+  <p class="sm">Not MSE. Not segment-swapping. Not a live/un-finalized feed. One continuous webm, served from behind a bounded buffer, played to end-of-file.</p></div>
+</div>
+</div>
+
+<div class="sect">
+<h2>8 · What was wrong in v8, and the v9 fix</h2>
+<ul>
+<li><span class="k">v8's fault:</span> the relay held <span class="k">every piece in RAM forever</span> (an unbounded dict, no eviction) and served every connection <span class="k">from piece 0</span>. So it was a growing archive, not a buffer, and a refresh replayed from the start. That is not a buffer at all — a buffer is bounded and self-purging by definition.</li>
+<li><span class="k">v9 fix (relay only):</span> pin piece 0 (the header), keep a <span class="k">fixed sliding window</span> of recent pieces, drop everything older, and serve each viewer <span class="k">header + the live edge</span> — never piece 0 onward. Memory stays flat; a refresh rejoins live. The recorder and the plain <code>&lt;video&gt;</code> viewer do not change — they were already right.</li>
+<li><span class="k">The one thing to prove before shipping v9:</span> that a plain <code>&lt;video&gt;</code> cleanly joins mid-stream (header + live-edge clusters) rather than stalling on the timecode jump. Everything else is bounded-memory bookkeeping.</li>
+</ul>
+</div>
+
+</div></body></html>
