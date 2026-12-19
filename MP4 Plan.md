@@ -105,16 +105,29 @@ Jim recorded two real clips in Edge (`Edge_MP4_A.mp4`, `Edge_MP4_B.mp4`) with
 **Verdict:** record to MP4/H.264, stitch with `ffmpeg -c copy` → lossless, one clean file, seamless
 playback. The WebM pain (no duration, streamed, concat chokes) is gone.
 
-## The one remaining wrinkle — the seam DTS (under research, do NOT build yet)
+## RESOLVED — the seam is a non-issue; plain `-c copy` concat is the method (2026-12-19)
 
-Concatenating two independently-recorded clips throws a **non-monotonic DTS warning at the join** (the
-two clips' frame timestamps collide by ~one frame; e.g. `dts … 195 >= 195`). It is **cosmetic for our
-target** — the browser played through with 0 stalls — and it appears with the remux-first variant too,
-so it's the **seam itself**, not the fragmentation. A stricter downstream player could choke on it.
-Candidate fixes to evaluate (NOT chosen — researching how others handle it first): re-timestamp /
-`-fflags +genpts`, timescale/`-vsync` alignment, the concat **filter** vs **demuxer**, or a tiny bumper
-so the clips don't share a boundary frame. **Next (Jim, 2026-12-19): deep internet dive on how others
-got past this, then discuss before building anything.**
+Chased the seam to the end and it's settled:
+- The "non-monotonic DTS" I first flagged was **my own `-f null` re-decode test artifact**, not a flaw.
+  The actual `-c copy` output is **strictly monotonic** (392 video + 606 audio packets, 0 violations),
+  throws **no warning on creation**, and plays clean. (I overstated it; corrected.)
+- The only real seam artifact is a **~78 ms audio gap** from MediaRecorder recording audio slightly
+  shorter than video (a documented cross-browser MediaRecorder trait: Mozilla bugs 1294753/1300169/
+  1262851). It is **method-independent** — ConversionTab's lossy re-encode (which also cut video bitrate
+  ~5.6×, 1166→208 kbps) **still had the same ~67 ms gap**, so re-encoding buys nothing.
+- **Internet dive (VideoHelp threads + ffmpeg wiki/trac):** the people with *real* glitches were joining
+  `.ts`/open-GOP camera clips, worse than ours. Proven zero-warning fixes others use: **re-wrap each clip
+  to a fresh MP4 then concat-demuxer** (Wayneos: "No warnings and no playback glitches"), or **MP4Box
+  `-cat`**, or Avidemux for broken inputs. A VideoHelp super-mod's verdict: *"if the audio is in synch I
+  wouldn't worry that much."*
+- **THE DECIDER (Jim, 2026-12-19):** a ~10 s lossless demo of his two real clips (seam ~6.6 s, real ~80 ms
+  audio dropout) — **Jim could not detect the gap even while looking for it.** Below human perception.
+
+**SETTLED METHOD:** record MP4/H.264 in Edge → join with `ffmpeg -f concat -i list.txt -c copy out.mp4`.
+Lossless, instant, seamless to eye and ear. **No audio-pad, no re-encode, no flags needed.**
+**Only caveat for later:** the ~78 ms gap is per-seam; across *many* clips it could accumulate into
+audible audio drift (documented for 85–300-clip joins). Revisit an audio-align step ONLY if a long
+multi-clip stitch ever shows audible drift — not needed for normal use.
 
 ---
 
