@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Cabinet</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  video{position:fixed;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+  #tap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;
+       font:600 28px system-ui,"Segoe UI",sans-serif;background:rgba(0,0,0,.55);cursor:pointer;z-index:2}
+  #tap.hide{display:none}
+</style></head><body>
+<video id="v" playsinline></video>
+<div id="tap">Tap to start</div>
+<script>
+// The Win10 viewer: a bare full-screen video. It tries to start hands-free (works when the browser is
+// launched with the autoplay flag). If the browser blocks autoplay-with-sound (Edge/Chrome default),
+// one tap starts it with sound. It reconnects on its own if the broadcast restarts.
+var v = document.getElementById('v'), tap = document.getElementById('tap');
+function connect(){ v.src = '/feed?t=' + Date.now(); }
+function start(){ v.play().then(function(){ tap.className = 'hide'; }).catch(function(){ tap.className = ''; }); }
+v.addEventListener('ended', function(){ setTimeout(function(){ connect(); start(); }, 500); });   // feed closed -> reconnect
+v.addEventListener('error', function(){ setTimeout(function(){ connect(); start(); }, 1000); });  // relay not up yet -> retry
+document.addEventListener('click', function(){ v.muted = false; start(); });                      // a tap = the gesture that unlocks sound
+connect(); start();                                                                               // try hands-free first
+</script>
+</body></html>
