@@ -1,7 +1,15 @@
 # Magic Cabinet v9 — Independent Agent Audit (2026-12-18)
 
 Three fresh agents audited the shipped v9 (byte-identical to the delivered zip, relay sha `c0a58212…`).
-They **propose only** — no code was changed by them. Claude is lead on any edits; nothing applied yet.
+They **propose only** — no code was changed by them. Claude is lead on any edits.
+
+## ✅ FIX APPLIED + PROVEN (v9.1, 2026-12-18) — the frozen-frame bug is fixed
+
+**What changed:** the relay is now **cluster-aware**. It pins the WebM **init segment** (the 237 bytes before the first cluster) and indexes **cluster starts** (`0x1F43B675`) in a rolling window; `/feed` now serves **init + bytes from a CLUSTER boundary + live-forward**, instead of from an arbitrary piece boundary. Measured on Jim's real clip: every MediaRecorder cluster begins with a **keyframe (19/19)**, so a late joiner gets an instant clean picture. Relay-only change; `recorder.html`/`viewer.html` unchanged (title bumped to v9.1).
+
+**Proven end to end in the sandbox with Jim's real clip** (`cabinet_test_clip.mp4` → webm → genuine captured pieces → fixed relay → shipped `viewer.html`): a **FRESH join** and a **LATE join** (past the window — the previously-frozen case) BOTH play **moving decoded frames + audio** (fresh: +77 frames/2.5s, audio flowing; late: +76 frames/2.5s, audio flowing; both 1280×720, no decode error, real on-screen motion confirmed by screenshot showing live clip content). RAM stays flat (874 KB retained vs 3.78 MB fed; init pinned; stray out-of-order seq dropped by the ordering guard — incidentally closes robustness Finding 3).
+
+**Shipped:** `Magic Cabinet/v9/System Files/relay_server.py` (v9.1); delivered to Jim's Downloads as `Magic Cabinet v9.1\`. **NOT applied (separate, Jim's call):** robustness #1 (socket timeout) and #2 (Content-Length cap) — real reliability items, but not the frozen-frame fix and not asked for in this pass.
 
 ---
 

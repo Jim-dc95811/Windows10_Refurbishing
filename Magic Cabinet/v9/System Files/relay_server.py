@@ -1,106 +1,136 @@
 #!/usr/bin/env python3
-# Magic Cabinet v9 - one continuous broadcast, ONE viewer, flat RAM.
+# Magic Cabinet v9.1 relay - cluster-aware broadcast, ONE viewer, flat RAM.
 #
-#   WIN11 VM  : recorder.html runs a single never-stopping MediaRecorder; it emits the
-#               webm in ordered ~1s pieces AS IT ENCODES (no file is ever formed) and
-#               POSTs each piece here in order. Piece 0 carries the webm header.
-#   THIS RELAY: keeps ONLY the header (piece 0, pinned) + a rolling WINDOW of the most
-#               recent pieces. Every piece older than the window is freed, so memory
-#               stays flat no matter how long the broadcast runs. It is a buffer, not a log.
-#   WIN10     : viewer.html opens /feed ONCE and plays it as one continuous webm. It is a
-#               passive receiver - it cannot request, seek, or replay. If it ever drops,
-#               the operator restarts the broadcast over RDP (a fresh session, fresh header).
+# Fix over v9: a viewer that joins after the broadcast has run is served from a WebM CLUSTER
+# boundary (every MediaRecorder cluster begins with a keyframe), not an arbitrary piece boundary.
+# A piece boundary lands mid-cluster -> the <video> froze for seconds until the next keyframe.
+# Serving from a cluster boundary hands the decoder a keyframe immediately -> clean picture at once.
 #
-# One VM : one Win10 : one viewer. No sharing, no history, no mid-stream catch-up logic.
+#   recorder.html POSTs the webm in ordered ~1s pieces (POST /chunk?seq=N).
+#   This relay keeps the pinned INIT segment (bytes before the first cluster) + a rolling window of
+#   recent bytes, indexes cluster starts, frees everything older (flat RAM), and serves GET /feed =
+#   INIT + bytes from the oldest retained cluster + live-forward. One VM : one Win10 : one viewer.
 import http.server, socketserver, threading, os, socket, urllib.parse, webbrowser
+from collections import deque
 
 PORT = int(os.environ.get("MC_PORT", "8830"))
 HOST = "0.0.0.0"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SLICE_MS = 1000                                          # recorder timeslice; one piece ~= 1s
-WINDOW_SECONDS = int(os.environ.get("MC_WINDOW", "30"))  # rolling deep-buffer cushion
-WINDOW_PIECES = max(1, WINDOW_SECONDS * 1000 // SLICE_MS)
+WINDOW_SECONDS = int(os.environ.get("MC_WINDOW", "30"))   # ~1 cluster/sec, so ~= clusters retained
+WINDOW_CLUSTERS = max(2, WINDOW_SECONDS)
+CID = b"\x1fC\xb6u"                                        # EBML Cluster element id: 1F 43 B6 75
+
+
+def read_size(buf, pos):                                  # EBML size VINT
+    b0 = buf[pos]; mask = 0x80; length = 1
+    while length <= 8 and not (b0 & mask):
+        mask >>= 1; length += 1
+    val = b0 & (mask - 1)
+    for i in range(1, length):
+        val = (val << 8) | buf[pos + i]
+    return val, pos + length
 
 
 class Broadcast:
-    """Header + a bounded rolling window of the newest pieces. Nothing older is kept."""
     def __init__(self):
         self.cv = threading.Condition()
-        self.header = None      # piece 0 bytes, pinned for the life of a session
-        self.pieces = {}        # seq -> bytes, ONLY the current window
-        self.newest = -1        # highest seq received this session
-        self.gen = 0            # session id; bumped on /start so stale viewer feeds end
-        self.live = False       # a session is currently broadcasting
+        self.init = None            # bytes before the first cluster (pinned, needed to decode)
+        self.buf = bytearray()      # retained recent bytes (contiguous)
+        self.buf_start = 0          # absolute offset of buf[0]
+        self.total = 0              # absolute offset of the live edge (== buf_start + len(buf))
+        self.clusters = deque()     # absolute offsets of cluster starts within the retained buffer
+        self.carry = b""            # tail of the last append, to catch a cluster id split across pieces
+        self.expected = 0           # next seq expected (ordering guard; the recorder POSTs in order)
+        self.gen = 0
+        self.live = False
 
-    def start(self):            # new session: drop everything, a fresh header will arrive
+    def start(self):
         with self.cv:
-            self.header = None
-            self.pieces.clear()
-            self.newest = -1
-            self.gen += 1
-            self.live = True
+            self.init = None; self.buf = bytearray(); self.buf_start = 0; self.total = 0
+            self.clusters = deque(); self.carry = b""; self.expected = 0
+            self.gen += 1; self.live = True
             self.cv.notify_all()
 
     def stop(self):
         with self.cv:
-            self.live = False
-            self.cv.notify_all()
+            self.live = False; self.cv.notify_all()
 
-    def put(self, seq, data):
+    def append(self, seq, data):
         with self.cv:
-            if seq == 0:
-                self.header = data
-            self.pieces[seq] = data
-            if seq > self.newest:
-                self.newest = seq
-            cutoff = self.newest - WINDOW_PIECES         # free everything older than the window
-            for s in [s for s in self.pieces if s != 0 and s <= cutoff]:
-                del self.pieces[s]
+            if seq != self.expected:          # drop out-of-order / duplicate / stray pieces
+                return
+            self.expected += 1
+            scan = self.carry + data
+            scan_base = self.total - len(self.carry)
+            newest = self.clusters[-1] if self.clusters else -1
+            p = 0
+            while True:
+                f = scan.find(CID, p)
+                if f < 0:
+                    break
+                p = f + 1
+                abs_off = scan_base + f
+                if abs_off <= newest:
+                    continue
+                if f + 8 > len(scan):         # not enough bytes to validate yet; the carry catches it next time
+                    break
+                try:
+                    _sz, after = read_size(scan, f + 4)
+                except Exception:
+                    continue
+                if after >= len(scan) or scan[after] != 0xE7:   # a real cluster begins with a Timecode child
+                    continue
+                self.clusters.append(abs_off); newest = abs_off
+            self.buf += data; self.total += len(data)
+            self.carry = bytes(self.buf[-16:])
+            if self.init is None and self.clusters and self.buf_start == 0:
+                fc = self.clusters[0]
+                if self.total >= fc:
+                    self.init = bytes(self.buf[:fc])
+            while len(self.clusters) > WINDOW_CLUSTERS:        # free bytes older than the window; keeps RAM flat
+                self.clusters.popleft()
+                cut = self.clusters[0] - self.buf_start
+                if cut > 0:
+                    del self.buf[:cut]; self.buf_start += cut
             self.cv.notify_all()
-
-    def window_start(self):     # oldest body seq a viewer should begin at (deepest cushion)
-        return max(1, self.newest - WINDOW_PIECES + 1)
 
 
 BC = Broadcast()
 
 
 def serve_feed(wfile):
-    # Hand the viewer the header, then the current window, then every new piece - forever.
     with BC.cv:
-        while BC.header is None:                 # wait for a session to have a header
+        while BC.init is None or not BC.clusters:
             BC.cv.wait()
         my_gen = BC.gen
-        header = BC.header
-        i = BC.window_start()
+        init = BC.init
+        pos = BC.clusters[0]            # oldest retained cluster = deepest keyframe-aligned cushion
     try:
-        wfile.write(header); wfile.flush()
-    except (BrokenPipeError, ConnectionResetError):
+        wfile.write(init); wfile.flush()
+    except OSError:
         return
     while True:
         with BC.cv:
             while True:
-                if BC.gen != my_gen:             # operator restarted -> end this feed
+                if BC.gen != my_gen:
                     return
-                if i in BC.pieces:
-                    data = BC.pieces[i]; i += 1
+                if pos < BC.buf_start:            # fell behind the window -> resync to a fresh keyframe cluster
+                    pos = BC.clusters[0]
+                if pos < BC.total:
+                    data = bytes(BC.buf[pos - BC.buf_start: BC.total - BC.buf_start]); pos = BC.total
                     break
-                if i < BC.window_start():        # viewer lagged past the window -> resync to live
-                    i = BC.window_start()
-                    continue
-                if not BC.live and i > BC.newest:  # session stopped and fully drained
+                if not BC.live and pos >= BC.total:
                     return
                 BC.cv.wait()
         try:
             wfile.write(data); wfile.flush()
-        except (BrokenPipeError, ConnectionResetError):
+        except OSError:
             return
 
 
 class H(http.server.BaseHTTPRequestHandler):
     def _ok(self):
-        self.send_response(200); self.send_header("Content-Length", "2"); self.end_headers()
-        self.wfile.write(b"ok")
+        self.send_response(200); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok")
 
     def _file(self, name, ctype):
         try:
@@ -124,7 +154,7 @@ class H(http.server.BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
             data = self.rfile.read(n) if n > 0 else b""
             if seq >= 0 and data:
-                BC.put(seq, data)
+                BC.append(seq, data)
             return self._ok()
         if u.path == "/done":
             BC.stop(); return self._ok()
@@ -140,7 +170,7 @@ class H(http.server.BaseHTTPRequestHandler):
             try:
                 self.send_response(200); self.send_header("Content-Type", "video/webm")
                 self.send_header("Cache-Control", "no-store"); self.end_headers()
-            except (BrokenPipeError, ConnectionResetError):
+            except OSError:
                 return
             return serve_feed(self.wfile)
         self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
@@ -167,20 +197,13 @@ def lan_ips():
 if __name__ == "__main__":
     with S((HOST, PORT), H) as srv:
         print("=" * 64)
-        print("  MAGIC CABINET v9  -  keep this window open")
+        print("  MAGIC CABINET v9.1  -  keep this window open")
         print("=" * 64)
-        print(f"  rolling buffer: {WINDOW_SECONDS}s window, header pinned, nothing older kept")
-        print()
-        print("  ON THIS VM: the recorder page is opening now.")
-        print("     play your video in another tab -> Start the cabinet -> pick that tab + Share tab audio.")
-        print("     (leave a blank/test tab showing between videos - the broadcast runs continuously.)")
-        print()
+        print(f"  rolling window ~{WINDOW_SECONDS}s, cluster-aligned; init pinned; nothing older kept")
         ips = lan_ips()
         print("  ON THE WIN10 BOX: open a browser to:")
         for ip in (ips or ["<this-VM-IP>"]):
             print(f"       http://{ip}:{PORT}/")
-        print("     for hands-free sound, launch that browser with the autoplay flag, e.g.:")
-        print('       msedge.exe --autoplay-policy=no-user-gesture-required "http://<vm-ip>:%d/"' % PORT)
         print("=" * 64)
         try:
             webbrowser.open(f"http://localhost:{PORT}/record")
