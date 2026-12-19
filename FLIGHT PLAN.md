@@ -43,9 +43,20 @@ real-time tag-team recorder front end + the deep buffer, all running concurrentl
 short `timeslice` already emits ordered webm chunks live — that's the raw material the tag-team front end is
 built from; settle the exact alternation/handoff in code, but the model is fixed.)
 
-**Partial draft already started (do not treat as approved):** `/home/claude/magic_cabinet_v8/System Files/relay_server.py`
-(one-server byte-relay + prime/hold-back deep buffer, dict-by-seq, no byte-rescan). Recorder page / viewer
-page not yet written. Hold until the open decision above is settled.
+**✅ v8 BUILT + SANDBOX-TESTED + DELIVERED (2026-12-18) — awaiting Jim's box run.** Source in repo `Magic Cabinet/v8/`
+(+ delivered to `C:\Users\dc958\Downloads\Magic Cabinet v8\`). One obvious `.bat` + `System Files/`
+(`relay_server.py` = live reassembler + prime/hold-back deep buffer; `recorder.html` = ONE continuous
+MediaRecorder, 1s timeslice, ordered live POST; `viewer.html` = plain `<video src="/feed">`). **Both self-tests
+PASS** (`test_datapath.py`, `test_recorder.py` in that folder): (A) live producer→`/feed` = **byte-identical**
+(sha `2e477a18…`), deep buffer primes; (B) a real continuous MediaRecorder with audio → server → `/feed` =
+ONE valid continuous webm, **vp8+opus, zero decode errors** (one timeline → audio intact).
+**Jim's box run (the only unproven step):** on the VM run the `.bat` → recorder opens on localhost → play a
+video in another tab → Start the cabinet → pick that tab + Share tab audio; on the Win10 open the printed
+`http://<vm-ip>:8830/` → Watch. The two live-only pieces: the getDisplayMedia tab-pick, and a plain `<video>`
+playing the growing feed progressively (real-HW confirm, not a doubt — ffmpeg decoded it clean).
+Deep-buffer knobs: `MC_PRIME` (default 20s), `MC_HOLD` (default 10s). **Tag-team second recorder = resilience
+overlap, NOT yet built** — core correctness comes from the single continuous timeline; add the overlap only if
+a recorder stall shows in the field.
 
 **Superseded delivery approaches are in `HISTORY.md` — do NOT reopen them:** v6 segment-loop, v7/MSE,
 two-player handoff, SSE pixel-path + the brick pipeline, gated relay, live_webm/ffmpeg-remux. The locked
