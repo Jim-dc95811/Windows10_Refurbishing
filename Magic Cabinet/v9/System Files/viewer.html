@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Cabinet</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  video{position:fixed;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+</style></head><body>
+<video id="v" autoplay playsinline></video>
+<script>
+// The Win10 viewer: a bare full-screen video, no controls. It opens /feed once and plays
+// the continuous broadcast. If the feed ever ends (the operator restarted over RDP), it
+// reconnects on its own - there is nothing for the user to click.
+const v = document.getElementById('v');
+function connect(){ v.src = '/feed?t=' + Date.now(); v.play().catch(function(){}); }
+v.addEventListener('ended', function(){ setTimeout(connect, 500); });   // feed closed -> reconnect
+v.addEventListener('error', function(){ setTimeout(connect, 1000); });  // relay not up yet -> retry
+connect();
+</script>
+</body></html>
