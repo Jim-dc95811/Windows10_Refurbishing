@@ -1,5 +1,29 @@
 # FLIGHT PLAN — the move-queue
 
+## v5.9 — CLEAN AUDIO + SPEED-FREE DRIFT RE-SYNC, DELIVERED + TESTED 2026-12-19 (Jim "clean, 5.9")
+v5.8 confirmed clean audio by Jim's ear. v5.9 = v5.8's clean playback (ZERO playback-speed changes) PLUS
+a speed-free fix for the slow buffer drift, replacing the dead governor.
+MECHANISM: priming is now interval-driven (tryPrime every 100ms) instead of a parked await, and the swap
+checks readiness. Normal seam = smooth swap, unchanged. At a true STARVATION (next clip not ready at a
+seam), the player HOLDS the current last frame (clean pause, audio silent, NOT a glitch, NO speed/pitch
+change), rebuilds the cushion to LEAD, then resumes ("⟳ re-syncing… rebuilding buffer N/3" on the readout).
+Rare + clean instead of a ragged seam break. No playbackRate anywhere.
+TESTED HARD in a real browser (generated real webm clips, fed at a controlled rate):
+  - smooth path: plays every clip once, strictly in order [0..11], no skips/dupes, 0 errors.
+  - starvation path: forced mid-play starve -> last frame HELD (cur paused, not black), rebuilt, resumed
+    past the starve point, 0 errors.
+  - full lifecycle (smooth -> starve -> re-sync -> resume to end): PASS.
+  - one bug caught+fixed in test: startup race where the tryPrime interval stole clip 0 before Start
+    consumed it (played 1 before 0) -> guard added: tryPrime no-ops until curName is set.
+DELIVERED C:\Users\dc958\Downloads\Browser Recorder v5.9\ (segment_server.py 12846, index.html 3259,
+bat 529, readme 1558). Source /home/claude/v59/. Recorder byte-identical to v5.8 (relabeled). LEAD=3 is
+both the start cushion and the re-sync rebuild target.
+NEXT if v5.9 proves out live: fold into the customer build (strip readout -> replaces the OLD-governor v6.0).
+STILL QUEUED (WALL 1 resilience, unbuilt): recorder drop empty clips (<~1KB) + re-enable Start on source-
+stop; viewer already won't glitch on starvation now but a <video> onerror->skip for a truly CORRUPT clip
+is still worth adding; server flow-through cap (newest ~40).
+
+
 ## ⛔ GOVERNOR IS DEAD — speed-based drift correction wrecks this audio (2026-12-19). v5.8 = clean baseline.
 Hard-won across two builds, both confirmed BAD by Jim's ear: correcting cushion drift by changing the
 video playbackRate is audio-hostile for real screen+audio content, in EITHER form:
