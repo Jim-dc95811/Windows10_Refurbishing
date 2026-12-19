@@ -81,35 +81,40 @@ relay saga (DESIGN LAW, LOCKED MECHANISM, v9–v12) is parked/superseded.
 
 ---
 
-## The one honest open question (not yet proven)
+## RESOLVED — the duration question (2026-12-19, proven on Jim's real Edge files)
 
-MediaRecorder's MP4 is typically a **fragmented MP4 (fMP4)**, written streaming-style, and
-browser-recorded MP4 has had its own **duration quirks** (some platforms reprocess it into standard
-non-fragmented MP4). So **"MP4 fixes the duration/stitch problem" is a hypothesis to verify on Jim's
-real file, not yet proven.** We proved WebM's structure by cracking a real file open; we do the same
-for a real MP4 off Jim's Edge before betting on it.
+Edge's MP4 IS a **fragmented MP4 (fMP4)** — but, unlike the WebM, it **writes a real header duration**
+(test files: A = 6.605 s, B = 6.469 s in `mvhd`, timescale 1000) plus an `mfra` seek index. So the
+feared "fMP4 has no/zero duration" quirk **did not bite** on Edge. MP4/H.264 off Edge is well-formed
+and stitch-friendly.
 
 ---
 
-## In flight — the deciding test
+## PROVEN — the deciding test passed (2026-12-19, Jim's real Edge files)
 
-**Tools delivered to Jim's Downloads:**
-- `Edge Format Probe\Check Edge Recording Formats.html` — DONE, confirmed MP4 support on Edge 159.
-- `MP4 Test Recorder\Record MP4 Test Clip.html` — records a real MP4/H.264 clip from an animated
-  canvas + a WebAudio tone (no camera/mic, so it works on `file://`; getUserMedia would need https).
-  Self-test passed in a real engine: produced a clean, decodable H.264/MP4 file.
+Jim recorded two real clips in Edge (`Edge_MP4_A.mp4`, `Edge_MP4_B.mp4`) with
+`MP4 Test Recorder\Record MP4 Test Clip.html`. Dissection + concat:
+- Both = **H.264 video + AAC audio**, 1280×720, 48 kHz stereo; fragmented MP4, each with a **real header
+  duration** (6.605 / 6.469 s) + `mfra` index.
+- **`ffmpeg -f concat -i list.txt -c copy out.mp4` = LOSSLESS** (stream copy, no re-encode; codecs
+  preserved) and it **de-fragmented into ONE clean progressive MP4** (`ftyp/moov/free/mdat`), correct
+  header duration **13.058 s**.
+- **Real-browser play-through: clean.** Headless Chromium played 0 → 13 s straight through the 6.6 s
+  join — **0 stalls, 0 errors**, correct order (A→B, confirmed by frame grabs), fully seekable across the seam.
 
-**The test (next):** Jim opens the recorder **in Edge**, records clip **A** (~6 s) and clip **B**,
-sends both `.mp4` files. Then Claude dissects them:
-1. Is Edge's MP4 **fragmented** (fMP4: `ftyp` + `moov` with empty-ish duration + `moof`/`mdat`
-   fragments) or progressive?
-2. Does the header carry a **real duration** (`mvhd`/`tkhd` duration), or is it 0/unknown like the WebM?
-3. **The decider:** do two of Jim's Edge MP4s **`-c copy` concat into ONE clean file losslessly**
-   (no re-encode), playing straight through the join with correct total duration?
+**Verdict:** record to MP4/H.264, stitch with `ffmpeg -c copy` → lossless, one clean file, seamless
+playback. The WebM pain (no duration, streamed, concat chokes) is gone.
 
-If yes → switching the recorder to MP4 makes stitching simple and lossless; that becomes the design.
-If the fMP4 fights `-c copy` → fall back to the known-good remux step
-(`ffmpeg -i a.mp4 -c copy -movflags +faststart a_fixed.mp4`) before concat, still lossless.
+## The one remaining wrinkle — the seam DTS (under research, do NOT build yet)
+
+Concatenating two independently-recorded clips throws a **non-monotonic DTS warning at the join** (the
+two clips' frame timestamps collide by ~one frame; e.g. `dts … 195 >= 195`). It is **cosmetic for our
+target** — the browser played through with 0 stalls — and it appears with the remux-first variant too,
+so it's the **seam itself**, not the fragmentation. A stricter downstream player could choke on it.
+Candidate fixes to evaluate (NOT chosen — researching how others handle it first): re-timestamp /
+`-fflags +genpts`, timescale/`-vsync` alignment, the concat **filter** vs **demuxer**, or a tiny bumper
+so the clips don't share a boundary frame. **Next (Jim, 2026-12-19): deep internet dive on how others
+got past this, then discuss before building anything.**
 
 ---
 
