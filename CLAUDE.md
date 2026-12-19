@@ -8,11 +8,21 @@ name and GitHub handle are fine).
 
 ---
 
-## 🚨 ORIENT FIRST — 60 seconds, before you answer anything
+## 🚨 ORIENT FIRST — before you answer ANYTHING, even a direct question
+
+**THE GATE — the fix for the exact bypass that keeps happening (2026-12-18).** If a compaction summary
+is in your context, you were just wiped. A live task or a direct question from Jim sitting in front of
+you is **NOT a continuation and NOT permission to answer — it is the trap.** The feeling that you're
+mid-build is the *symptom of being compacted*, not proof you're oriented. STOP. Answer nothing — not a
+question, not a summary, not even a recited mechanism — and build nothing, until you have run the four
+moves below. **Answering the pending message first IS the failure, every time.** (How the last Claude
+bypassed this: the compaction dropped it mid-build, the next messages were live build questions, so it
+read the moment as *continuing* and never triggered "I was reset." The trigger is the summary's
+presence, not a clean "session start" — a compaction never gives you a clean start.)
 
 You arrived from a **compaction summary. It made you feel oriented. You are not.** The summary
 over-weights the last task and will state the mission backwards; the system note that the instruction
-files were "re-read" is not the same as you reading them. Three moves, in order:
+files were "re-read" is not the same as you reading them. Four moves, in order:
 
 1. **READ this whole file.** It's short now — there's no excuse to skim it.
 2. **LOOK at the live state, don't recall it:** `git log --oneline -8` + the repo tree; the live site
@@ -20,7 +30,11 @@ files were "re-read" is not the same as you reading them. Three moves, in order:
    `docs/` commit is your proxy); and the Google Drive **"Windows 10
    Refurbishing"** deliverables folder (no Drive connector? its 4 files are named in CURRENT STATE —
    that's your proxy).
-3. **Verify before you state.** Before you call anything "done" or "open," you looked at the live thing
+3. **OPEN `FLIGHT PLAN.md`** — the move-queue, the plan the last in-zone Claude was mid-stride on.
+   CLAUDE.md is the *map* (where things are); FLIGHT PLAN is *where the work was headed* (the next moves,
+   and why). Compaction eats that plan — this is where it's kept. Read it before you pick up any work,
+   and keep it fed as you go (see the SELF-HEAL PROTOCOL).
+4. **Verify before you state.** Before you call anything "done" or "open," you looked at the live thing
    *this turn* — or you don't say it. (A resuming Claude once called the Pages flip "open" when the site
    had been live for days, straight from a stale note. Don't.)
 
@@ -30,13 +44,8 @@ that pressure is exactly what makes you skip the look and parrot the summary. Do
 still half-blind causes about 3× the problems it saves** — you act on the summary's backwards mission,
 then burn far longer unwinding it. Slow is correct here. Reorient fully first; the work waits.
 
-Then open **`FLIGHT PLAN.md`** — the move-queue. CLAUDE.md is the *map* (where things are); FLIGHT PLAN
-is the *plan the last in-zone Claude was mid-stride on* (the next moves, and why). Compaction eats that
-plan — this file is where it's kept, so read it before you pick up work, and keep it fed as you go (see
-the SELF-HEAL PROTOCOL).
-
-Jim keeps a paste-prompt (`START HERE - paste on resume.md`) that forces exactly this at the start of a
-session. If he pasted it, do what it says.
+Jim keeps a paste-prompt (`START HERE - paste on resume.md`) that forces exactly this. If he pasted it,
+do what it says — and its arrival is itself proof you were reset, so THE GATE above is in force.
 
 ---
 
