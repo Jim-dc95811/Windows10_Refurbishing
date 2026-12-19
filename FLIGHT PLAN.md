@@ -1,5 +1,9 @@
 # FLIGHT PLAN — the move-queue
 
+**⛔ NEW PATH 2026-12-19 — MP4 / H.264, NOT WEBM. See `MP4 Plan.md` (and the top of CLAUDE.md's Current State).** The whole WebM/Magic-Cabinet relay move-queue below (v8–v12) is **PARKED / superseded** — do NOT pick up WebM relay work from it. The live next move is: **Jim records two MP4/H.264 clips (A, B) in Edge with `Downloads\MP4 Test Recorder\Record MP4 Test Clip.html` → sends them → Claude dissects them (fragmented? real header duration? do two `-c copy` concat losslessly into one clean file?).** That result decides the design. Everything under this banner is history until migrated to `HISTORY.md`.
+
+---
+
 **What this is:** the running to-do list, written DOWN and AHEAD of the work, so a compaction can't
 erase it. Commits save what got *finished*; this file saves what was *about to happen next, and why*.
 
