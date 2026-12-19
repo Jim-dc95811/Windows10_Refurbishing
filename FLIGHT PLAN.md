@@ -1,5 +1,22 @@
 # FLIGHT PLAN — the move-queue
 
+## v6.0 CUSTOMER BUILD — BUILT + DELIVERED (2026-12-19), governor edge-proof still pending
+Built while context was fresh (Jim: "wouldnt hurt to have you build it now while you have it in your ram").
+Source: /home/claude/v60/ . Delivered to C:\Users\dc958\Downloads\Browser Recorder v6.0\ (sizes verified:
+segment_server.py 12399, index.html 3259, bat 546, readme 2022). = proven v5.6 + the two bundled customer mods:
+  1. On-screen session-log counter REMOVED (showStatus + lowWater + #s-during-play gone). Startup "buffering… N/3"
+     text kept, then #s hidden once playback begins (S.hidden=true in the onclick). Clean viewing screen.
+  2. Governor trigger bumped: slow@behind<=2, resume@behind>=3 (holds a ~3-segment cushion = 2-seg safety margin
+     vs v5.6's 1). Governor itself unchanged (0.97x, one-way, playbackRate only). Core playback byte-for-byte v5.3.
+Real-browser verified: behind=1/2 -> 0.97x, behind=3/4 -> 1.0x, startup text hides on play, button works, 0 pageerrors,
+5 core playback lines intact, JS parses, versions consistent (v6.0 across index/server/player title + bat + readme).
+STILL PENDING before this SHIPS: the governor must be edge-proven on a FRESH/immediate-start run (small cushion ~2-3)
+so behind drives to the trigger at the ~22-min mark where v5.5 fell to 0 and glitched. Prove on v5.6 (it has the
+on-screen readout to watch); v6.0 has no readout, so it can't be used to watch the proof. v6.0 ships only after that.
+LANDMINE: never name a top-level browser JS function/const top/status/name/open/length (window globals -> SyntaxError,
+whole player script fails to parse, Start button silently dead). Node misses it; real-browser Playwright pageerror catches it.
+
+
 **⛔ SUPERSEDED 2026-12-19 — both the WebM (v8–v12) and the MP4-recorder move-queues below are PARKED.** The browser-recorder/stitcher approach burned a day and failed on the real machine (MediaRecorder MP4 freezes in Edge at ~20s; I could not diagnose or fix it because I can't play video in my sandbox — see TEST VISION). Jim's own questions then showed the simple truth: a **finished file in an SMB share just plays directly on the Win10** with its built-in player — no recorder, no stitcher, no server. The real open question is **LIVE (watch while still being written) vs WHEN-DONE (play the finished file)** — and that's Jim's call, not a build to resume unasked.
 
 ## 🧭 TEST VISION — how video work gets done here (Jim's teaching, 2026-12-19)
