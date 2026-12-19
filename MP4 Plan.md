@@ -1,3 +1,18 @@
+## ⛔⛔⛔ SPECIAL RULE #1 — THE MOST IMPORTANT RULE OF ALL (Jim, 2026-12-19) ⛔⛔⛔
+
+**NO CACHING FOR BROADCAST PURPOSES. FLOW-THROUGH ONLY.** Once the broadcaster starts, a chunk of
+data lives in RAM **only long enough to make it out of the broadcaster, then it is gone** — freed
+immediately, never accumulated, never kept as history or an archive. The woodchipper analogy: chips
+blow straight through the chute and out; nothing piles up behind it.
+
+**If this rule is broken, memory fills and the whole thing crashes.** A broadcaster is a **pipe, not
+a bucket.** Hold a byte only as long as it takes to push it out, then release it. No seek-back, no
+replay buffer, no "just in case" cache — the Win10 side is forward-only (rewind/re-feed happens at the
+RDP level, not here). Any design that retains more than the few chunks in flight is WRONG and is
+rejected on sight.
+
+---
+
 # MP4 Plan — the new path for stitching browser recordings
 
 **Written 2026-12-19. Supersedes the WebM/Magic-Cabinet stitching struggle.**
