@@ -17,6 +17,26 @@
 4. **The render check is Jim's, always.** I can't play video in a browser here. The final "does Edge actually play it" is ALWAYS on the real machine. I hand over a file + exact byte/pixel evidence; Jim does the one check I can't.
 5. **The baseline trick:** get ONE file Jim confirms plays in Edge → prove every transform keeps it byte/pixel-identical → byte-identical to a working file = works, with no need for me to play it.
 
+## 🟢 ACTIVE NOW — the direct output→stream pipe (solid-red test) — WAITING ON JIM'S RENDER SCREENSHOT
+
+**The design (Jim, 2026-12-19):** for the LIVE case, go **straight from browser output to the stream, no hand-built buffer** — the LAN out-runs one video stream, and a plain TCP socket already carries the minimal burst cushion. The hard/unknown part is NOT the buffer — it's whether a **plain Win10 browser can RENDER a live, open-ended feed** (a plain `<video>` wants a finished seekable file; live needs MSE). That render is the ONE thing Claude CANNOT test in-sandbox (no video playback, ANY format — tested VP9 + H.264, both err 4). It is Jim's check, always.
+
+**Built + SANDBOX-PROVEN (the half Claude can verify) — delivered to `C:\Users\dc958\Downloads\Pipe Test\`:**
+- `relay.py` — the direct pipe. Sender POSTs MediaRecorder chunks to `/push`; receivers GET `/feed` (HTTP chunked, live). Pins only the WebM init chunk (late receiver can start) + a tiny per-receiver burst queue (drop-if-slow, never stockpile = SPECIAL RULE #1). Serves `/sender` + `/receiver`. Run: `python relay.py [port=8900]`. (Source of truth: `/home/claude/pipe/`.)
+- `sender.html` — solid-RED canvas → `MediaRecorder('video/webm;codecs=vp9', start(200ms))` → POST each chunk. No getDisplayMedia (draws its own red → no secure-context / tab-pick needed for the test).
+- `receiver.html` — MSE: `MediaSource`+`SourceBuffer.appendBuffer` fed from `fetch('/feed')` → `<video>`. Prints status top-left.
+- **PROOF** (`/home/claude/pipe/test_pipe.py`, sandbox only): headless-Chromium sender → relay → raw-socket capture = **BYTE-EXACT (sha256 match, 4718==4718 B, lossless pipe)**, decodes **0 errors**, steady frames uniform red `(254,0,0)`; first VP9 keyframe a hair off `(255,0,3)` = compression, not the channel.
+
+**THE OPEN GATE — do NOT advance past it without Jim's result:**
+1. [ ] Jim runs `python relay.py` on ONE machine, opens `/sender` + `/receiver` in two Edge tabs → **screenshots the receiver.** Live red = sender+pipe+MSE render all work. Black + error line (printed top-left) = render is the break, and the error says what.
+2. [ ] If local render works → add the NETWORK: relay on the VM, `http://<vm-ip>:8900/receiver` on the Win10 (firewall must allow 8900 inbound).
+3. [ ] If network works → add ONE variable at a time: motion → audio → real content.
+4. [ ] If local render FAILS → the MSE/live-playback path is the nut. RESEARCH it (don't guess): plain `<video src=/feed>` vs MSE, exact codec-string match sender↔receiver, init-segment for late joiners, a known live-WebM-over-MSE reference. Claude still can't render-test it; hand candidates to Jim.
+
+**DO NOT:** rebuild the WebM/MP4 recorder-stitcher (dead — see CLAUDE.md); try to verify browser render in-sandbox (impossible, any format); pick up the superseded v8–v12 queue below.
+
+**Context for a fresh Claude (read this, don't repeat the day):** this session was rough — Claude flailed in its sandbox on MP4 playback it physically cannot test, made several measurement errors (phantom 20s gap; "0 errors" from grepping the wrong string; called a remux "proven" without ever watching it play — it then froze on Jim's machine), and over-engineered. Jim corrected it hard and then TAUGHT the way out: known signal first, simplest nut first, characterize the channel byte+pixel, the render check is Jim's. Read the TEST VISION above. Also: the **"watch-WHEN-DONE" case is already SOLVED** — a finished file in an SMB share just plays on the Win10 with the built-in player (SMB random access = seek works); no recorder/stitcher/server. Only the LIVE case (this section) needs work, and whether it's worth building is Jim's call.
+
 ---
 
 **What this is:** the running to-do list, written DOWN and AHEAD of the work, so a compaction can't
