@@ -21,6 +21,10 @@
 
 ## 🟢 ACTIVE NOW — approach #2 (chunked-segment near-live) on the Browser Recorder v5 foundation — DECISION LOCKED (Jim, 2026-12-19)
 
+**⛔⛔ THE #11-FAILURE LANDMINE — DO NOT TRY TO ELIMINATE THE FIRST-SEGMENT PAUSE (Jim, 2026-12-19: "10 failures because of an obsession to simulate streaming and start playing right away").** In #2 a segment is playable ONLY after it is a COMPLETE file (header + duration). Therefore playback of segment 1 **cannot begin until segment 1 finishes recording** → there is a **mandatory, permanent startup delay of one segment length.** THAT DELAY IS THE DESIGN, not a bug. Every prior Claude failed by trying to shave it ("start playing the first one as it records") — which means playing an unfinished file = **live-MSE = #3 = the whole bug catalog.** The pause is the wall between #2 (works) and #3 (fails); killing it = abandoning #2. **The ONLY knob is segment length** (shorter = smaller startup delay + closer to live, never zero). v5.1 rule, non-negotiable: **record segment 1 to a complete file → THEN start playing → stay exactly one segment behind, continuously.** No instant-start, no simulated streaming, no peeking at a half-written segment.
+
+**✅ CORE MECHANISM PROVEN (headless, `/home/claude/seg_test/`):** restart-MediaRecorder-per-segment (`r.start()` no timeslice → `setTimeout(r.stop, N)` → `onstop` saves the complete blob → start the next) yields **complete standalone .webm segments** — 3 × ~1.5s, 45–47 frames each, ffprobe duration present, **0 decode errors.** Each segment is independently playable. This is the engine for move #1.
+
 **THE DECISION (Jim):** go **#2 — record in short segments → serve each finished segment → play back-to-back** — built on **Browser Recorder v5** (the proven record-whole-file-then-serve engine). NOT #3 (true live / MSE / WebRTC — parked; every bug lived there). The three models + why #2: CLAUDE.md CURRENT STATE.
 
 **THE BASELINE (proven flawless on Jim's REAL Edge over the LAN) — `Browser_Recorder_v5_2.zip`, extracted `/home/claude/baseline/`:**
