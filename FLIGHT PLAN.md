@@ -21,11 +21,9 @@
 
 ## 🟢 ACTIVE NOW — THE BAKE-OFF + CUSTOMER-READY PLAN (Jim's call, 2026-12-19 16:54)
 
-**⛔ DECISION TREE — do NOT build ahead of it; let Jim's running test decide:**
-- **v5.5 (simple, NO governor) is on trial and must FAIL (produce a visible/audible glitch) before it's abandoned.** If it **keeps working** over a long run (the drift plateaus at the 1-edge and never reaches 0 — which is what it's doing: "mocking us, never dipping too low"), **v5.5 WINS** and the governor is unneeded complexity (v5.6 parked).
-- **IF v5.5 WINS → build v5.7 = v5.5 with the on-screen session-log readout REMOVED** (strip the top-center `#s` "behind live · buffered · session low" diagnostic text + its JS; keep everything else). **That stripped build = CUSTOMER-READY.** Build v5.7 ONLY when Jim declares v5.5 the winner.
-- **IF v5.5 FAILS (glitches) → v5.6 (governor, already built + delivered) becomes the path;** customer-ready would then be v5.6 minus the readout.
-- **STATUS: v5.5 still running, no glitch yet (Jim watching). HOLDING — do not build v5.7, do not push v5.6.** The readout is a DIAGNOSTIC tool, not a customer feature — the customer build has a clean screen (just the video).
+**✅ VERDICT IN (Jim, 2026-12-19 16:55): v5.5 FAILED — session low hit 0 at 22 min into the test and the glitches came back.** Full drift mechanism CONFIRMED end-to-end on real Edge: cushion erodes behind-live 2→1→0 over ~22 min → seam underruns at 0 → visible/audible glitch (refresh resets). So the simple build is OUT; **v5.6 (the CUSHION GOVERNOR) is the path.**
+**→ NEXT: Jim runs v5.6 (already built + delivered `Browser Recorder v5.6`) through the SAME long test.** The governor should hold behind-live off 0 (slows to 0.97× at behind≤1, readout shows `· holding (0.97×)`), so `session low` should stay ≥1 and NO glitch past 22 min. **If v5.6 holds → build the CUSTOMER-READY build = v5.6 with the on-screen `#s` session-log readout stripped** (remove the top-center "behind live · buffered · session low" text + its JS/governor-readout; KEEP the governor itself — it's not a readout, it's the fix). Clean screen, just the video. (Supersedes the earlier "v5.7 from v5.5" plan — v5.5 lost, so customer-ready is v5.6-based.)
+- **HOLDING on the customer-ready build until v5.6 is PROVEN to hold over a long run on real Edge** (the governor is real-browser-verified for the rate logic, but "no glitch past 22 min" is Jim's Edge proof, same as every #2 claim). Keep the readout IN v5.6 for this test — it's how Jim confirms the governor works.
 
 ---
 
