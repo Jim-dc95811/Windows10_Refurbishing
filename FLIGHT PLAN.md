@@ -1,6 +1,21 @@
 # FLIGHT PLAN — the move-queue
 
-**⛔ NEW PATH 2026-12-19 — MP4 / H.264, NOT WEBM. See `MP4 Plan.md` (and the top of CLAUDE.md's Current State).** The whole WebM/Magic-Cabinet relay move-queue below (v8–v12) is **PARKED / superseded** — do NOT pick up WebM relay work from it. The live next move is: **Jim records two MP4/H.264 clips (A, B) in Edge with `Downloads\MP4 Test Recorder\Record MP4 Test Clip.html` → sends them → Claude dissects them (fragmented? real header duration? do two `-c copy` concat losslessly into one clean file?).** That result decides the design. Everything under this banner is history until migrated to `HISTORY.md`.
+**⛔ SUPERSEDED 2026-12-19 — both the WebM (v8–v12) and the MP4-recorder move-queues below are PARKED.** The browser-recorder/stitcher approach burned a day and failed on the real machine (MediaRecorder MP4 freezes in Edge at ~20s; I could not diagnose or fix it because I can't play video in my sandbox — see TEST VISION). Jim's own questions then showed the simple truth: a **finished file in an SMB share just plays directly on the Win10** with its built-in player — no recorder, no stitcher, no server. The real open question is **LIVE (watch while still being written) vs WHEN-DONE (play the finished file)** — and that's Jim's call, not a build to resume unasked.
+
+## 🧭 TEST VISION — how video work gets done here (Jim's teaching, 2026-12-19)
+
+**Sandbox capability map — each line PROVEN today by test, not assumed:**
+- ✅ **Generate known test signals** — solid-color, soundless clips + controlled events (ffmpeg `color=`; built a red→blue-at-t=3 clip).
+- ✅ **Decode + verify to the PIXEL** — extract any frame (ffmpeg), assert per-channel min==max (uniform) + exact color. Detected the red→blue event to the second and the pixel (t=1.5 red `(253,0,0)`, t=4.5 blue `(0,0,254)`).
+- ✅ **Run the transport + log every byte** at the app layer = my "wireshark" (there is **no tshark/tcpdump/dumpcap** here — checked).
+- ❌ **CANNOT play ANY video in a browser in-sandbox** — headless Chromium is codec-stripped: **VP9 AND H.264 both error 4 / 0 frames.** Browser render is **never** verifiable by me, for any format.
+
+**The method (encode this; today's failure was ignoring all of it):**
+1. **Known signal first.** Start every test with a solid color, no audio — a video *test pattern*. It tests the CHANNEL, not the payload. Add ONE variable at a time: color-change event → motion → audio → real content. Diving into real video = guessing.
+2. **Simplest nut first.** Rank formats/approaches by COMPLEXITY; crack the simplest one that works — not the one with the feature you wish for. (MediaRecorder MP4 = newest/most-fragile = worst nut; I bet the day on it.)
+3. **Characterize the channel to the byte and the pixel.** A delivered file is "good" iff byte-identical to a known-good baseline, OR its decoded frames are pixel-exact vs source at the right times. The solid color makes any fault a non-uniform pixel.
+4. **The render check is Jim's, always.** I can't play video in a browser here. The final "does Edge actually play it" is ALWAYS on the real machine. I hand over a file + exact byte/pixel evidence; Jim does the one check I can't.
+5. **The baseline trick:** get ONE file Jim confirms plays in Edge → prove every transform keeps it byte/pixel-identical → byte-identical to a working file = works, with no need for me to play it.
 
 ---
 
