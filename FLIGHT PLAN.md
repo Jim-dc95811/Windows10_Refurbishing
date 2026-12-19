@@ -1,5 +1,37 @@
 # FLIGHT PLAN — the move-queue
 
+## v5.7 — AUDIO-SAFE GOVERNOR (the "sound cutting in and out" fix), DELIVERED 2026-12-19
+Jim hit two walls in a live session, both diagnosed from packet captures (pure-Python pcapng parser,
+/home/claude/capwork/diag.py; captures in /home/claude/cap2 "cant restart", /home/claude/cap3 "sound in/out"):
+  WALL 1 "cant restart": a source-side video stall made the recorder emit an EMPTY 110-byte webm (header,
+    no media) — PROVEN by reassembling the clip bytes from the wire (seg-000397 = 110 bytes, no Cluster;
+    seg-000398 = full 1.27MB). The guard-less viewer choked on the empty clip and FROZE; recorder kept
+    producing (397->420 growing), nothing drained (zero /played), backlog piled = the wall. Jim's own theory
+    ("vm video might have stopped") confirmed by the bytes. Immediate recovery = restart the server (clears
+    segments/) + hard-refresh both browser tabs.
+  WALL 2 "sound cutting in and out": diagnosed via the 5.5->5.6 DIFF (Jim's instinct). Recorder + server are
+    BYTE-IDENTICAL 5.5->5.6; the ONLY change was the cushion governor, whose one audio-touching line set
+    A.playbackRate/B.playbackRate 0.97<->1.0 on the LIVE element. Changing playbackRate re-times (pitch-
+    preserving time-stretch) the audio; toggling it ~1x/sec as behind-live crossed 1<->2 chopped the sound.
+    Clean during the "all 7's perfection" run because the cushion was high (7) -> governor dormant. Broke this
+    session because the cushion ran thin (VM producing ~4s/3s-clip) -> governor engaged -> toggled -> chop.
+FIX (v5.7, option B, Jim "b go"): the governor now only DECIDES a targetRate; that speed is baked into the
+  NEXT clip during its MUTED prime (primeNext onloadeddata: nxt.playbackRate=targetRate), so the clip you
+  HEAR never changes speed mid-play. Wide hysteresis: slow@behind<=1, resume@behind>=3. Recorder/server
+  untouched. VERIFIED in a real browser (generated real webm clips, sampled A/B (playbackRate,muted)
+  throughout): governor engaged (targetRate hit 0.97), ZERO rate changes while audible, 0 pageerrors, core
+  5 playback lines intact. Delivered to C:\Users\dc958\Downloads\Browser Recorder v5.7\ (segment_server.py
+  13477, index.html 3259, bat 542, readme 1500). Source /home/claude/v57/.
+STILL OPEN (the resilience fix I was mid-building when WALL 2 arrived — queued, still needed):
+  (a) recorder: drop clips too small to hold media (b.size<~1KB) + re-enable the Start button on a real
+      track-end (fixes literal "cant restart" without a reload); (b) viewer: <video> onerror -> skip the bad
+      clip instead of freezing (Finding A); (c) server: flow-through cap (keep newest ~40, delete older even
+      without /played) to enforce pipe-not-a-bucket so a stalled viewer can't pile a backlog. All three are
+      justified by WALL 1's evidence.
+NOTE: v5.7 keeps the on-screen readout (test line) so Jim can watch the governor + confirm clean audio. Once
+  proven, fold into the customer build (v6.0 strips the readout). v6.0 in Downloads still has the OLD governor.
+
+
 ## v6.0 CUSTOMER BUILD — BUILT + DELIVERED (2026-12-19), governor edge-proof still pending
 Built while context was fresh (Jim: "wouldnt hurt to have you build it now while you have it in your ram").
 Source: /home/claude/v60/ . Delivered to C:\Users\dc958\Downloads\Browser Recorder v6.0\ (sizes verified:
