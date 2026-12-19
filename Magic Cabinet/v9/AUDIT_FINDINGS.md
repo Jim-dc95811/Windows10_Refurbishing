@@ -1,3 +1,18 @@
+# Magic Cabinet v9.2 — autoplay-gate fix (2026-12-18, after Jim's Edge test)
+
+Jim ran v9.1 in **MS Edge** → still one frame. Reproduced in-sandbox under Chromium's
+`--autoplay-policy=document-user-activation-required` (mirrors headed Edge): v9.1's viewer had bare
+`<video autoplay>` + no click handler → Edge blocks autoplay-with-sound → paused on frame 1
+(videoWidth 1280, error null — decode was fine; the v9.1 cluster fix is correct and stayed in).
+My v9.1 test missed it because it launched the browser WITH the autoplay flag (happy path, one layer down).
+
+FIX (v9.2, viewer-only): try hands-free first; if blocked, a "Tap to start" overlay — one tap plays
+video+sound. PROVEN 3 cases: (1) blocked policy → click → continuous video+sound (105 frames/3.5s,
+audio climbing); (2) with the flag → hands-free continuous; (3) late join 7s in → continuous, no error.
+Relay byte-unchanged from v9.1. Zero-click option: launch Edge with `--autoplay-policy=no-user-gesture-required`.
+
+---
+
 # Magic Cabinet v9 — Independent Agent Audit (2026-12-18)
 
 Three fresh agents audited the shipped v9 (byte-identical to the delivered zip, relay sha `c0a58212…`).

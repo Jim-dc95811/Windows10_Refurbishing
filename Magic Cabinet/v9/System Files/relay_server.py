@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Magic Cabinet v9.1 relay - cluster-aware broadcast, ONE viewer, flat RAM.
+# Magic Cabinet v9.2 relay - cluster-aware broadcast, ONE viewer, flat RAM.
 #
 # Fix over v9: a viewer that joins after the broadcast has run is served from a WebM CLUSTER
 # boundary (every MediaRecorder cluster begins with a keyframe), not an arbitrary piece boundary.
@@ -197,7 +197,7 @@ def lan_ips():
 if __name__ == "__main__":
     with S((HOST, PORT), H) as srv:
         print("=" * 64)
-        print("  MAGIC CABINET v9.1  -  keep this window open")
+        print("  MAGIC CABINET v9.2  -  keep this window open")
         print("=" * 64)
         print(f"  rolling window ~{WINDOW_SECONDS}s, cluster-aligned; init pinned; nothing older kept")
         ips = lan_ips()
