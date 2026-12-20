@@ -5,7 +5,7 @@
 **Completed on the real LAN:** OBS Studio 33.0.3 Window Capture + application audio → WHIP → MediaMTX 1.22.1 inside the Win11 avatar → WebRTC playback in existing Win10 Edge. Jim: “plays beautifully.” The revised 62-page manual (new S-G chapter) and original configuration backup package were delivered; Jim reported uploading them to the [Drive folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link). No Python is required for Shield 11. The initial successful single-seat playback is the evidence, not a sustained or fleet test.
 
 **Next when Jim is ready:**
-1. Confirm RDP interaction and WebRTC playback together without duplicated sound.
+1. **DONE: simultaneous RDP connection and WebRTC streaming.** Jim verified both running together; 10.054-second LAN capture corroborates TCP 3389 (10 packets) and UDP 8189 (7,431 packets, ~6.38 Mbit/s outbound UDP payload) overlapping. Follow-up: check active-control responsiveness and duplicate audio under load, not yet measured.
 2. Test a sustained real-machine playback run and record observed CPU/RAM, dropped packets and responsiveness.
 3. Restore the saved profile, scene and YAML on a fresh avatar; confirm its correct LAN IP and playback.
 4. Add additional simultaneously streaming seats, measure host capacity, and qualify the manual's sizing guidance.

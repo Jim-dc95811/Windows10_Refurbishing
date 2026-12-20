@@ -216,6 +216,16 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}th{te
 <p>OBS displayed the live Edge picture and audio. MediaMTX reported the <code>edge</code> stream online with two tracks (Opus, H.264). The Windows 10 Edge player then rendered the stream, and the operator reported that it “plays beautifully.” The existing router and network-adapter configuration was not modified to achieve this result.</p>
 <p class="small">This validates initial playback across the actual LAN. Long-duration stability, additional simultaneous terminals and total host resource utilization have not yet been measured. The original HTTP/WebM stuttering root cause was not conclusively established.</p>
 </div>
+<div class="panel" style="margin-top:14px">
+<h3>Follow-up proof: Remote Desktop and live media at the same time</h3>
+<p>December 19, 2026, 11:42 p.m. Eastern — Jim verified both connections working simultaneously. The supplied 10.054-second Ethernet packet capture corroborates that the RDP TCP session remained established while the WebRTC media flow was active, on the same VM-to-bridge link.</p>
+<table><thead><tr><th>Observed flow</th><th>Captured evidence</th></tr></thead><tbody>
+<tr><td>MediaMTX WebRTC (UDP 8189)</td><td>7,431 packets, both directions; 7,369 VM-to-bridge packets carrying 8,016,327 bytes of UDP payload, approximately 6.38 Mbit/s over the capture.</td></tr>
+<tr><td>Remote Desktop (TCP 3389)</td><td>10 packets (5 server payload packets and 5 acknowledgments), spanning elapsed 0.250–8.347 seconds, while media traffic continued.</td></tr>
+<tr><td>Overlap</td><td>Media packets were observed in every one-second interval of the capture; the RDP packets occurred within the same flow interval.</td></tr>
+</tbody></table>
+<p class="small">This is wire-level evidence of concurrent connections, not a measure of interactive keyboard/mouse responsiveness, decoded frame continuity, playback quality over a long run, or multi-seat load. The raw capture remains private; only aggregate results are published.</p>
+</div>
 </section>
 
 <section>

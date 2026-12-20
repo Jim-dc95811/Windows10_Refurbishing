@@ -19,7 +19,7 @@ The primary implementers are small computer repair shops and local IT providers.
 
 ## Shield 11 — working live picture and sound
 
-**December 19, 2026 bench milestone:** the Windows 11 avatar streamed its Edge window and audio to a Windows 10 browser on the actual two-router LAN. The operator reported that it “plays beautifully.”
+**December 19, 2026 bench milestone:** the Windows 11 avatar streamed its Edge window and audio to a Windows 10 browser on the actual two-router LAN. The operator reported that it “plays beautifully.” A subsequent 10.05-second capture confirmed an established Remote Desktop TCP connection and continuous MediaMTX WebRTC UDP traffic on the same VM/bridge link. Jim verified simultaneous operation.
 
 Remote Desktop remains the interaction path. For full-motion audiovisual playback, OBS captures and encodes the rendered browser window inside the VM, publishes to MediaMTX locally using WHIP, and MediaMTX serves a WebRTC player to the Windows 10 browser. The original network separation stays intact.
 
