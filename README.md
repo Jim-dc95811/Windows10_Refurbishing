@@ -43,11 +43,13 @@ Windows 10 ─── Remote Desktop interaction ───→ Windows 11 VM
 
 [**Live-media pictogram and theory of operation**](https://jim-dc95811.github.io/Windows10_Refurbishing/shield11-live-media.html)
 
-### Third subsystem — preview and selectively retrieve files
+### Optional third subsystem — preview and selectively retrieve files
 
 The avatar can open and preview material in its own browser (PDFs, images, documents supported by Edge, video). OBS captures the rendered browser window rather than imposing a file-format-specific player on the old PC. Content opened in a separate application can be inspected over RDP or captured by selecting that application in OBS.
 
 Jim also set up two separate Windows SMB shares: `vmshare` stored on the physical Win11 host and reachable from the VM, and `win11` stored inside the VM and reachable from its Win10 terminal. A selected download can be placed in the guest's share, scanned, and retrieved for local use. File retrieval is an explicit third path, separate from Remote Desktop and WebRTC; it is not RDP drive redirection. The precise share permissions and scan workflow should be documented for each deployment.
+
+**Higher-isolation, viewing-only option:** omit the SMB shares entirely and keep Remote Desktop file/drive and clipboard redirection disabled. Download, open and inspect internet files only inside the disposable VM. The Windows 10 terminal receives remote display and encoded audiovisual data rather than intentionally receiving the original downloaded files. Windows file sharing is not a dependency of RDP or the OBS/MediaMTX playback path.
 
 The protected LAN is a routed network, not a literal one-way or physical air gap. The design reduces direct internet exposure; it does not guarantee immunity to compromise, phishing or malicious media. The initial playback test is not yet a long-duration, restored-clone or simultaneous multi-seat proof.
 

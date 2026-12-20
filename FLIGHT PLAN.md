@@ -6,6 +6,8 @@
 
 **Companion file-sharing capability (Dec 20):** Jim reports established private-network Windows SMB sharing, with `vmshare` physically on the Win11 host (VM access) and `win11` physically inside the VM (Win10 access). Password-protected sharing was disabled in the bench arrangement. This is a distinct retrieval path, not RDP redirection. Document exact named share/UNC paths, scoped permissions, and how the selected download is scanned before local use. No automated scanning gate is claimed. The browser window's rendered documents are viewable through OBS; separate application windows require an appropriate capture source or RDP.
 
+**Viewing-only option (Dec 20):** Optional shares can be omitted altogether for higher isolation. Keep RDP drive/file and clipboard redirection disabled; users can open and inspect downloads inside the VM without an intended file-copy path to Windows 10. Document as a distinct deployment option, not as the bench configuration with existing shares.
+
 **Next when Jim is ready:**
 1. **DONE: simultaneous RDP connection and WebRTC streaming.** Jim verified both running together; 10.054-second LAN capture corroborates TCP 3389 (10 packets) and UDP 8189 (7,431 packets, ~6.38 Mbit/s outbound UDP payload) overlapping. Follow-up: check active-control responsiveness and duplicate audio under load, not yet measured.
 2. Test a sustained real-machine playback run and record observed CPU/RAM, dropped packets and responsiveness.

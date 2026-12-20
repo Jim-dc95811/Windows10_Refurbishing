@@ -229,7 +229,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}th{te
 </section>
 
 <section id="file-retrieval">
-<h2>Companion subsystem: preview and selected file retrieval</h2>
+<h2>Optional companion subsystem: preview and selected file retrieval</h2>
 <p>Operator-confirmed setup (December 20, 2026). RDP allows interaction with the avatar, and OBS captures the selected Edge window regardless of the web content it is displaying: a PDF preview, image, browser-supported document or video. If a document opens in a different application, use RDP to inspect it or select that application as a separate OBS capture source.</p>
 <div class="two">
   <div class="panel"><h3>Host ↔ avatar</h3><p><b>vmshare</b> — folder physically stored on the Windows 11 host, accessed by the VM through Windows file sharing.</p></div>
@@ -237,6 +237,11 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}th{te
 </div>
 <p style="margin-top:15px">The bench operator enabled Windows file sharing on the private network profile and turned off password-protected sharing. This records the bench arrangement, not a prescribed setting for every deployment. Exact UNC paths, account/share permissions and the scanning procedure have not yet been independently inspected.</p>
 <p>When a selected item is needed locally, download it into the guest's designated share, scan it before local opening or transfer, and retrieve it via the terminal's Windows file sharing connection. The guest's share is a separate file-transfer path; it does not automatically grant access to the host-side folder. This is not an automated scanning or approval gate, and a scan is not a guarantee that a file is harmless.</p>
+</section>
+
+<section id="viewing-only">
+<h2>Higher-isolation option: viewing only</h2>
+<div class="panel media"><p><strong>For users who want internet-downloaded files to stay off the Windows 10 workstation:</strong> do not configure the shared folders. Keep Remote Desktop file/drive and clipboard redirection disabled. Download, open and inspect files inside the Windows 11 avatar; use RDP and the independent OBS/MediaMTX WebRTC player to see them there. The RDP and live-media systems do not depend on SMB shares.</p><p>This removes the deliberate file-transfer path, not every possible exposure through the remaining local network connections. It is a deployment option; the bench configuration described above includes file shares.</p></div>
 </section>
 
 <section>
