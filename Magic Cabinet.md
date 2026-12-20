@@ -1,5 +1,8 @@
 # The Magic Cabinet — a dumb, universal screen mirror, buildable because we own both ends
 
+> **December 19, 2026 update:** This is retained as the earlier custom video-transport investigation, not the recommended Shield 11 live-media installation. Jim subsequently confirmed smooth initial playback with stock OBS Studio 33.0.3 + MediaMTX 1.22.1 (WebRTC to the existing Windows 10 browser), without Python or custom relay code. See the [current S-G live-media pictogram and theory](docs/shield11-live-media.html) and [revised manual/configuration downloads](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link). The historical status and experimental code below are preserved; do not interpret them as the present default build.
+
+
 *Vision capture, 2026-12-16. Brainstorm/dream stage — nothing built yet. This is the framework the
 general contractor is holding; it reframes `Video Forwarding.md` (the YouTube remux-proxy) as a
 narrow optimization kept on the shelf. Public-safe. Track 2 / Shield 11 lineage.*

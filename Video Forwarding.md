@@ -1,5 +1,8 @@
 # Video Forwarding — watching big video on a Shield 11 Win10 box
 
+> **December 19, 2026 update:** This is retained as the earlier custom video-transport investigation, not the recommended Shield 11 live-media installation. Jim subsequently confirmed smooth initial playback with stock OBS Studio 33.0.3 + MediaMTX 1.22.1 (WebRTC to the existing Windows 10 browser), without Python or custom relay code. See the [current S-G live-media pictogram and theory](docs/shield11-live-media.html) and [revised manual/configuration downloads](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link). The historical status and experimental code below are preserved; do not interpret them as the present default build.
+
+
 **What this is:** a captured design exploration (2026-12-16, reasoned out with Jim) for how a
 Shield 11 Win10 fleet box can watch **full-motion video** well, which plain RDP into the avatar VM
 cannot. **Status: reasoning + prior-art research DONE; nothing built yet.** This doc exists so the

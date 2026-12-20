@@ -195,7 +195,8 @@
     <span class="brand"><span class="dot"></span>Windows 10 Refurbishing</span>
     <span class="navlinks">
       <a href="#track1">Repurpose</a>
-      <a href="#track2">Keep it online</a>
+      <a href="#track2">Shield 11</a>
+      <a href="#live-media">Live media</a>
       <a href="#get">Downloads</a>
     </span>
   </div>
@@ -265,7 +266,7 @@
         <div class="l">of e-waste if they're scrapped — the weight of 320,000 cars <span style="opacity:.7">(Reuters)</span></div>
       </div>
     </div>
-    <div class="twist rv"><b>The twist:</b> an end-of-life Windows 10 box is only dangerous <b style="color:var(--ink)">on a network</b>. Take it offline — or wall it off behind a disposable VM — and the one thing that makes unpatched Windows risky is designed out.</div>
+    <div class="twist rv"><b>The twist:</b> unsupported Windows 10 is much more exposed when it accesses the internet directly. Take it offline — or move web browsing to a disposable VM — and that direct exposure is substantially reduced.</div>
   </div>
 </section>
 
@@ -286,7 +287,7 @@
         <p class="one">Erase Windows 10, clean-install, freeze it offline, and give the machine one purpose-built job.</p>
         <ul>
           <li>A map appliance, info kiosk, signage/display box, or a dedicated tool</li>
-          <li>Offline and frozen — no updates to break it, nothing for an attacker to reach</li>
+          <li>Offline and frozen — no direct internet route; a small, dedicated workload</li>
           <li>The old setup is gone; the hardware gets a fresh single-job life</li>
           <li>Guided start-to-finish: reset-trap ladder, clean install, your license survives the wipe</li>
         </ul>
@@ -296,13 +297,13 @@
       <div class="track t2 rv" id="track2">
         <div class="cap"></div>
         <div class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3.5v6C20 17 16.5 20.5 12 22 7.5 20.5 4 17 4 11.5v-6L12 2z"/><path d="M8.5 12l2.5 2.5L16 9"/></svg></div>
-        <div class="tag">Track 2 · don't wipe</div>
+        <div class="tag">Track 2 · Shield 11 · don't wipe</div>
         <h3>Keep it, safely online</h3>
-        <p class="one">Preserve the Win10 exactly as-is — every program and file — and put a disposable Win11 VM in front of it for safe internet.</p>
+        <p class="one">Preserve the Win10 exactly as-is — every program and file — and shift internet browsing into a disposable Windows 11 VM.</p>
         <ul>
           <li>The Win10 keeps all its Windows-only programs and its old job</li>
-          <li>It's air-gapped — it never touches the internet; the VM takes all the risk</li>
-          <li>You drive the VM from the Win10 by Remote Desktop — a plain terminal, nothing installed</li>
+          <li>Its direct internet route is deliberately blocked; the VM is the web-facing machine</li>
+          <li>Remote Desktop controls the VM; a separate WebRTC player delivers live picture and sound</li>
           <li>No "time capsule" — it's a living machine that goes online daily, not a box in a drawer</li>
         </ul>
         <div class="foot"><a class="btn primary" href="#track2-detail">How it works &rarr;</a></div>
@@ -333,7 +334,7 @@
         <div class="num">3</div>
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
         <h4>Freeze offline</h4>
-        <p>Pull it off the network and lock it down. No updates, no cloud, no attack surface — just the one job, forever.</p>
+        <p>Pull it off the network and lock it down. No direct internet connection, no cloud dependency — just the one job.</p>
       </div>
     </div>
     <div class="subkick rv" style="color:var(--gold)">A repurposed box, running one job</div>
@@ -353,7 +354,7 @@
   <div class="wrap">
     <div class="kicker c rv">Track 2 — Keep frozen behind a Win11 VM</div>
     <h2 class="rv">The Win10 never touches the internet. A disposable VM does.</h2>
-    <p class="rv">The Win10 fleet sits behind a second router whose WAN gateway is left <b style="color:var(--ink)">blank</b> — one setting, and the whole fleet has no road to the internet at all. The Windows 11 VMs live on the host side and <b style="color:var(--ink)">do</b> have internet; you reach one from your Win10 over Remote Desktop. The Win10 renders nothing from the web itself; the VM eats the web's risk and can be rolled back any time.</p>
+    <p class="rv">The Win10 fleet sits behind a second router whose WAN gateway is left <b style="color:var(--ink)">blank</b> — one setting, and the whole fleet has no road to the internet at all. The Windows 11 VMs live on the host side and <b style="color:var(--ink)">do</b> have internet; you reach one from your Win10 over Remote Desktop. The VM fetches and renders the external web content; the Windows 10 terminal receives remote-display data, and can also receive a separate encoded audiovisual stream. The avatar can be rolled back or rebuilt.</p>
 
     <div class="subkick rv">The whole system on one page</div>
     <figure class="lead rv">
@@ -407,11 +408,33 @@
           <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">what to buy — the fleet sizing</span></div>
           <img src="images/buying_chart.png" alt="Fleet sizing chart: RAM, SSD and CPU needed to run 1 to 10 virtual-machine seats, with a single capable box recommendation.">
         </div>
-        <figcaption>Buy <b>one</b> capable box and rescue the whole fleet you were told to replace.</figcaption>
+        <figcaption>One capable host may serve several older PCs. This sizing chart is for the base RDP configuration; concurrent OBS encoding capacity still needs measurement.</figcaption>
       </figure>
     </div>
 
-    <div class="honest rv"><b>The honest claim:</b> this keeps your <b style="color:var(--ink)">Windows 10 from getting permanently infected</b> — the box the web can reach is the disposable VM, not your machine. It is not a shield against phishing or handing over a password; those live wherever you type them. We'd rather tell you exactly what it does than oversell it.</div>
+    <div class="subkick rv" id="live-media">Shield 11 · new live-media subsystem · December 19, 2026</div>
+    <h2 class="rv" style="font-size:clamp(23px,3.4vw,31px)">Smooth picture and sound without a custom video relay.</h2>
+    <p class="rv">Remote Desktop is still the control path. For audiovisual playback, two established programs run inside the Windows 11 VM; the Windows 10 box uses its existing browser. No Python, pairing key or custom WebM relay is needed for this implementation.</p>
+    <div class="steps">
+      <div class="step rv">
+        <h4>Capture in the VM</h4>
+        <p><b>OBS Studio 33.0.3</b> captures the Edge window and its application audio, encodes H.264 video and Opus audio, and publishes using WHIP.</p>
+      </div>
+      <div class="step rv">
+        <h4>Serve on the LAN</h4>
+        <p><b>MediaMTX 1.22.1</b> runs in the same VM and serves a WebRTC player. The existing switch and bridge router carry the stream.</p>
+      </div>
+      <div class="step rv">
+        <h4>Watch on Windows 10</h4>
+        <p>The existing <b>Microsoft Edge</b> player opens the actual VM's LAN address, port 8889, path <code>/edge</code>. No new terminal software.</p>
+      </div>
+    </div>
+    <div class="honest rv"><b>Bench result:</b> the OBS preview and audio meter worked; MediaMTX reported both tracks online; the operator confirmed playback on the real Windows 10 LAN, saying it “plays beautifully.” One-seat initial playback is proven. Fresh-VM restoration, sustained stability, RDP integration and multi-seat load remain to be tested.</div>
+    <div class="feat-btns rv" style="justify-content:flex-start">
+      <a class="btn primary" href="shield11-live-media.html">Live-media pictogram &amp; theory &rarr;</a>
+      <a class="btn ghost" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link" target="_blank" rel="noopener">Manual and configuration files &rarr;</a>
+    </div>
+    <div class="honest rv"><b>The honest claim:</b> Shield 11 removes the intended direct internet route from the Windows 10 terminal and moves external web browsing into a disposable VM. The RDP and media sessions are still bidirectional local network connections. This reduces direct exposure; it does not guarantee protection from compromise, phishing or malicious media.</div>
   </div>
 </section>
 
@@ -421,11 +444,11 @@
     <h2 class="rv">Hand it to your own AI and build it together.</h2>
     <p class="sub rv">Each track has a plain-language guide written to be read <b style="color:var(--ink)">with your own AI</b> — walk through it step by step.</p>
     <div class="getfeat rv">
-      <div class="tag">The whole manual &middot; both tracks &middot; one file</div>
+      <div class="tag">Revised December 19, 2026 &middot; both tracks &middot; 62 pages</div>
       <h3>System Technical Reference</h3>
-      <p>The full service-manual-grade reference — both routes, soup to nuts: theory, screenshot-by-screenshot install, the post-install tuning, and the proof each piece works, with a clickable table of contents. Opens in any browser; print it to a PDF yourself if you want paper. The <b>System Summary</b> is the short, vetted picture of the Track&nbsp;2 kit — the two-router "Shield&nbsp;11" setup.</p>
+      <p>The revised service manual covers both routes: theory, screenshot-by-screenshot installation, optimization and proof. The new S-G chapter documents the working OBS/MediaMTX live-media system, its exact software versions and how to restore the configuration. Download the PDF on its own or the complete ZIP with the manual, pictogram and original configuration backup. The <b>System Summary</b> remains the base two-router Shield&nbsp;11 topology.</p>
       <div class="feat-btns">
-        <a class="btn gold" href="https://drive.google.com/file/d/19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno/view?usp=drive_link" target="_blank" rel="noopener">Open the full reference &rarr;</a>
+        <a class="btn gold" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link" target="_blank" rel="noopener">Current manual &amp; configuration ZIP &rarr;</a>
         <a class="btn primary" href="https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view?usp=drive_link" target="_blank" rel="noopener">Read the System Summary &rarr;</a>
       </div>
     </div>
@@ -439,7 +462,7 @@
       <div class="getcard c2 rv">
         <div class="tag">Track 2</div>
         <h3>Keep It Behind a Win11 VM — With Your AI</h3>
-        <p>The VM / Remote-Desktop build manual for a no-IT shop: assess the network read-only, lock the Win10 down, stand up the Win11 VM(s), and wire the Remote Desktop links.</p>
+        <p>The original base VM / Remote Desktop guide. Build the two-router network and avatar first, then follow S-G in the revised technical reference for live media.</p>
         <a class="btn primary" href="https://drive.google.com/file/d/1ihv_uO96noQSSw15-0UJbs02Fl0SbC60/view?usp=drive_link" target="_blank" rel="noopener">Open the guide &rarr;</a>
       </div>
     </div>

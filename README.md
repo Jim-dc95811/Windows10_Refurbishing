@@ -1,30 +1,73 @@
 # Windows 10 Refurbishing
 
-**The Windows 10 Slow Club — giving a working machine that failed the Windows 11 test a clean, frozen, fully-offline second life.**
+**The Windows 10 Slow Club — too slow for Eleven, overkill for us.**
 
-When Windows 11 set its hardware line — TPM 2.0 and a CPU no older than Intel's 8th generation —
-it stranded a whole generation of working computers on Windows 10. They're not slow and they're
-not broken; they failed one checkbox. Call them the **slow club.** Taken **offline, frozen, and
-given one job,** each becomes a cheap, dependable, single-purpose appliance — a **"Claude
-broadcaster":** its own little Wi-Fi hotspot serving information to any phone by QR code, with no
-app, no internet, no cloud, and no fees. The very thing that makes an end-of-life Windows 10 box
-risky — being online and unpatched — is designed out: a machine that never touches a network
-needs no updates.
+Working PCs that missed the Windows 11 hardware requirements don't have to become e-waste. This project documents two independent ways to give them a useful second life, with practical build instructions, actual screenshots and recorded bench results.
 
-This repository collects the know-how for that second life, and it grows as the subject fills out.
+[**Visit the project website**](https://jim-dc95811.github.io/Windows10_Refurbishing/) · [**Download the current manuals and configuration package**](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link)
 
-## What's here
+## Pick your route
 
-| Document | Covers |
+| | Track 1 — Repurpose | Track 2 — Shield 11 |
+|---|---|---|
+| Fate of the drive | Wipe it and clean-install Windows 10 | Preserve the existing installation, programs and files |
+| New job | A dedicated offline appliance: map, kiosk, signage, information server or another tool | Keep the old PC doing its existing work; browse the web inside a disposable Windows 11 avatar |
+| Network | Offline, or an isolated local network appropriate to the payload | Windows 10 terminals behind a second router with a dead-end WAN gateway; Windows 11 VMs on the internet-capable side |
+| Main tools | Windows 10, Rufus, and the chosen payload | VirtualBox, Windows 11 Pro, Remote Desktop Connection, OBS Studio, MediaMTX and the existing browser |
+
+The primary implementers are small computer repair shops and local IT providers. The beneficiaries include budget-conscious small businesses, schools, nonprofits and households with several older PCs. A capable DIY operator can build it with their AI as well.
+
+## Shield 11 — working live picture and sound
+
+**December 19, 2026 bench milestone:** the Windows 11 avatar streamed its Edge window and audio to a Windows 10 browser on the actual two-router LAN. The operator reported that it “plays beautifully.”
+
+Remote Desktop remains the interaction path. For full-motion audiovisual playback, OBS captures and encodes the rendered browser window inside the VM, publishes to MediaMTX locally using WHIP, and MediaMTX serves a WebRTC player to the Windows 10 browser. The original network separation stays intact.
+
+```text
+Internet → Windows 11 VM: Edge → OBS Studio → MediaMTX
+                                              │
+                                 local switch / bridge router
+                                              │
+                                    Windows 10: Edge player
+
+Windows 10 ─── Remote Desktop interaction ───→ Windows 11 VM
+```
+
+| Component | Tested baseline |
 |---|---|
-| **Repurposing Windows 10 devices for PC P25 Appliance Use.pdf** | The erasure / clean-install field guide — the *how*: the built-in "Reset this PC" trap, the repair ladder, a guaranteed clean install from a Rufus USB, matching the partition scheme, why your license survives the wipe, and the set-up-then-freeze order. |
-| **Win 10 App Ideas.md** | The *what* — a living catalog of jobs a condemned box can do: Wi-Fi info kiosks (zoos, museums, parks, trailheads), the after-hours storefront greeter, service-bay manuals, events and fairs, wayfinding, content serving, and the public-safety fleet map. |
+| OBS Studio (inside the VM) | 33.0.3; Window Capture + application audio |
+| MediaMTX (inside the VM) | 1.22.1; local WHIP publish; WebRTC player |
+| Media | H.264 video + Opus audio |
+| Windows 10 viewer | Existing Microsoft Edge; open the reachable VM address at port 8889 and path `/edge` |
+| Python / custom relay | **Not required for Shield 11.** Only use Python for a Repurpose payload if it needs it. |
 
-## Coming next
+[**Live-media pictogram and theory of operation**](https://jim-dc95811.github.io/Windows10_Refurbishing/shield11-live-media.html)
 
-- **The news story** — one-page flyers and proposals that sell the idea: the machines Windows 11 rejected, the scale of the waste, and the irony that they run this work idling. *"Too slow for Eleven. Perfect for us."*
-- **The equipment** — once the big players are mapped, a survey of the specific stranded models (rugged laptops and tablets, office machines) and their fit for a dedicated offline box.
+The protected LAN is a routed network, not a literal one-way or physical air gap. The design reduces direct internet exposure; it does not guarantee immunity to compromise, phishing or malicious media. The initial playback test is not yet a long-duration, restored-clone or simultaneous multi-seat proof.
 
----
+## Current downloadable documentation
 
-*A standalone project — self-contained, with no dependency on any other repository.*
+The [Google Drive deliverables folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link) is the current distribution point. Look for:
+
+- `Keeping_Windows_10_Alive_Technical_Reference_2026-12-19.pdf` — the revised 62-page service manual with both tracks, the new S-G live-media chapter, actual installation screenshots, software list and configuration restoration.
+- `Keeping_Windows_10_Alive_Manual_and_Configuration_2026-12-19.zip` — the complete manual, pictogram HTML, original saved OBS/MediaMTX configuration archive and restoration notes.
+- Shield 11 System Summary — the canonical base topology, device roles and signal flow.
+- The original **Build It With Your AI** guide and other source/reference materials.
+
+## Repository map
+
+| Resource | Purpose |
+|---|---|
+| [Project website source](docs/index.html) | Public two-track introduction and download links |
+| [Live-media theory of operation](docs/shield11-live-media.html) | S-G pictogram, configuration and bench result |
+| [Repurpose guide](Repurpose%20an%20Old%20Win10%20PC%20-%20With%20Your%20AI.md) | Track 1 clean install and freeze |
+| [Application ideas](Win%2010%20App%20Ideas.md) | A living catalog of offline appliance jobs |
+| [Universal Display Engine](Universal%20Display%20Engine.md) | Track 1 offline file-display payload |
+| [System Summary source](graphics/shield11_system_summary.html) | Canonical Shield 11 base architecture |
+| [Build With Your AI source](graphics/build_with_your_ai.html) | Two-track build guidance |
+| [Magic Cabinet experiments](Magic%20Cabinet/README.md) | Earlier custom streaming and record-and-forward research; retained for reference |
+| [Project state](CLAUDE.md) · [Flight plan](FLIGHT%20PLAN.md) · [History](HISTORY.md) | Engineering continuity and outstanding tests |
+
+The older technical-reference HTML sources in `graphics/` are retained as earlier source snapshots; the December 19 PDF in Drive and S-G addendum above are the current live-media documentation.
+
+The project is free, open and non-commercial. Not affiliated with Microsoft, Oracle, OBS Project or MediaMTX.

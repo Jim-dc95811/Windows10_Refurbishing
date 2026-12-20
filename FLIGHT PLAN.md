@@ -1,5 +1,20 @@
 # FLIGHT PLAN — the move-queue
 
+## CURRENT — Shield 11 stock live-media path (December 19, 2026 evening)
+
+**Completed on the real LAN:** OBS Studio 33.0.3 Window Capture + application audio → WHIP → MediaMTX 1.22.1 inside the Win11 avatar → WebRTC playback in existing Win10 Edge. Jim: “plays beautifully.” The revised 62-page manual (new S-G chapter) and original configuration backup package were delivered; Jim reported uploading them to the [Drive folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link). No Python is required for Shield 11. The initial successful single-seat playback is the evidence, not a sustained or fleet test.
+
+**Next when Jim is ready:**
+1. Confirm RDP interaction and WebRTC playback together without duplicated sound.
+2. Test a sustained real-machine playback run and record observed CPU/RAM, dropped packets and responsiveness.
+3. Restore the saved profile, scene and YAML on a fresh avatar; confirm its correct LAN IP and playback.
+4. Add additional simultaneously streaming seats, measure host capacity, and qualify the manual's sizing guidance.
+5. If revising the original HTML source manual, integrate S-G and rebuild the previous source pipeline to match the current December 19 PDF. Keep the existing Drive source/links until the actual current file IDs are confirmed.
+
+**PARKED / HISTORICAL:** All earlier Browser Recorder / Magic Cabinet custom live or near-live build queues below are retained for their evidence, not the next task. The finished-file and segmented-file experiments are distinct alternatives, not dependencies of the current Shield 11 WebRTC design. Do not resume the older queues without Jim's direction. The other base-network and documentation threads are still separate.
+
+---
+
 ## v5.9 — CLEAN AUDIO + SPEED-FREE DRIFT RE-SYNC, DELIVERED + TESTED 2026-12-19 (Jim "clean, 5.9")
 v5.8 confirmed clean audio by Jim's ear. v5.9 = v5.8's clean playback (ZERO playback-speed changes) PLUS
 a speed-free fix for the slow buffer drift, replacing the dead governor.
