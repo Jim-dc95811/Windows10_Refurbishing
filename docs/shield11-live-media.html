@@ -228,6 +228,17 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}th{te
 </div>
 </section>
 
+<section id="file-retrieval">
+<h2>Companion subsystem: preview and selected file retrieval</h2>
+<p>Operator-confirmed setup (December 20, 2026). RDP allows interaction with the avatar, and OBS captures the selected Edge window regardless of the web content it is displaying: a PDF preview, image, browser-supported document or video. If a document opens in a different application, use RDP to inspect it or select that application as a separate OBS capture source.</p>
+<div class="two">
+  <div class="panel"><h3>Host ↔ avatar</h3><p><b>vmshare</b> — folder physically stored on the Windows 11 host, accessed by the VM through Windows file sharing.</p></div>
+  <div class="panel media"><h3>Avatar ↔ terminal</h3><p><b>win11</b> — folder physically stored inside the Windows 11 VM, shared with the Windows 10 terminal.</p></div>
+</div>
+<p style="margin-top:15px">The bench operator enabled Windows file sharing on the private network profile and turned off password-protected sharing. This records the bench arrangement, not a prescribed setting for every deployment. Exact UNC paths, account/share permissions and the scanning procedure have not yet been independently inspected.</p>
+<p>When a selected item is needed locally, download it into the guest's designated share, scan it before local opening or transfer, and retrieve it via the terminal's Windows file sharing connection. The guest's share is a separate file-transfer path; it does not automatically grant access to the host-side folder. This is not an automated scanning or approval gate, and a scan is not a guarantee that a file is harmless.</p>
+</section>
+
 <section>
 <h2>Reference material</h2>
 <ul class="source-list">

@@ -4,6 +4,8 @@
 
 **Completed on the real LAN:** OBS Studio 33.0.3 Window Capture + application audio → WHIP → MediaMTX 1.22.1 inside the Win11 avatar → WebRTC playback in existing Win10 Edge. Jim: “plays beautifully.” The revised 62-page manual (new S-G chapter) and original configuration backup package were delivered; Jim reported uploading them to the [Drive folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link). No Python is required for Shield 11. The initial successful single-seat playback is the evidence, not a sustained or fleet test.
 
+**Companion file-sharing capability (Dec 20):** Jim reports established private-network Windows SMB sharing, with `vmshare` physically on the Win11 host (VM access) and `win11` physically inside the VM (Win10 access). Password-protected sharing was disabled in the bench arrangement. This is a distinct retrieval path, not RDP redirection. Document exact named share/UNC paths, scoped permissions, and how the selected download is scanned before local use. No automated scanning gate is claimed. The browser window's rendered documents are viewable through OBS; separate application windows require an appropriate capture source or RDP.
+
 **Next when Jim is ready:**
 1. **DONE: simultaneous RDP connection and WebRTC streaming.** Jim verified both running together; 10.054-second LAN capture corroborates TCP 3389 (10 packets) and UDP 8189 (7,431 packets, ~6.38 Mbit/s outbound UDP payload) overlapping. Follow-up: check active-control responsiveness and duplicate audio under load, not yet measured.
 2. Test a sustained real-machine playback run and record observed CPU/RAM, dropped packets and responsiveness.
