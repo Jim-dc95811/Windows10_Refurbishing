@@ -57,6 +57,7 @@ The protected LAN is a routed network, not a literal one-way or physical air gap
 
 The [Google Drive deliverables folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link) is the current distribution point. Look for:
 
+- [**Shield11 Quick Start Guide (17-page illustrated PDF)**](docs/Shield11_Quick_Start_Guide.pdf) — start the configured VM, MediaMTX and OBS, test local playback, and step through the Windows 10 RDP setup. Also available from the project website and Google Drive.
 - `Keeping_Windows_10_Alive_Technical_Reference_2026-12-19.pdf` — the revised 62-page service manual with both tracks, the new S-G live-media chapter, actual installation screenshots, software list and configuration restoration.
 - `Keeping_Windows_10_Alive_Manual_and_Configuration_2026-12-19.zip` — the complete manual, pictogram HTML, original saved OBS/MediaMTX configuration archive and restoration notes.
 - Shield 11 System Summary — the canonical base topology, device roles and signal flow.
