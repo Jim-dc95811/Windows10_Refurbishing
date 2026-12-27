@@ -80,6 +80,8 @@
     <figcaption>The documented base test layout. It is a routed local network, not a physical air gap. Validate isolation for each deployment; the drawing is not a guarantee.</figcaption>
   </figure>
 
+  <div class="parthead">Optional deployment — on-demand internet viewing</div><p>Use a dedicated broadcasting VM on Router 1’s internet-capable side for an invited client or family viewer. A separately secured browser-facing service may use a reachable public IP; prefer port translation at Router 1 from an available external port to the secured service’s internal port. Keep the saved rule disabled except during the intended session. Router 2’s dead-end gateway remains unchanged. The native ScreenTransporter LAN HTTP viewer has no authentication or encryption and must not be forwarded directly. This is a proposed use, not a tested WAN configuration. <a href="https://jim-dc95811.github.io/The_ScreenTransporter/#on-demand-broadcast">Read the concept.</a></p>
+
   <!-- ===================== PART 2 · SIGNAL-FLOW TRACE ===================== -->
   <div class="pgbreak"></div>
   <div class="parthead">Signal-flow trace — Win&nbsp;10 to the internet and back</div>
@@ -108,7 +110,7 @@
   </div>
 
   <div class="leg b">
-    <h2>B &middot; The avatar VM &rarr; the internet — the only leg that touches the edge router.</h2>
+    <h2>B &middot; The avatar VM &rarr; the internet — the only leg that touches the edge router in the documented local-viewing arrangement.</h2>
     <div class="body">
       <ol start="5">
         <li>In the session the user opens a browser on the VM and requests a page. The VM
