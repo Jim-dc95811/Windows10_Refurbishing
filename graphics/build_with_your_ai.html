@@ -100,9 +100,7 @@
   <div class="hero">
     <p class="eyebrow">The Windows 10 Slow Club</p>
     <h1>Rescue an Old Windows&nbsp;10&nbsp;PC<span class="alt">— build it with your AI</span></h1>
-    <p>A working PC that failed the Windows&nbsp;11 test isn't broken — it just can't run Eleven. This guide
-    gives it a cheap second life, either way you choose to go. Hand this file to your AI assistant and build
-    it together, one step at a time.</p>
+    <p>Windows 10 Refurbishing is a free, open project with two practical ways to give older PCs a useful second life: a dedicated offline appliance, or the existing Windows 10 installation with web browsing handled by a Windows 11 virtual desktop. Hand this guide to your AI assistant and work through it together.</p>
   </div>
 
   <p class="lead">This guide is written for an AI — a Claude, or any capable assistant — helping someone
@@ -114,8 +112,9 @@
   <i>"I have an old Windows&nbsp;10 laptop I want to put back to work."</i> That's the intended way: AI help
   from the very first step.</p>
 
-  <div class="info"><span class="k">Public-safe.</span> No employer or agency names anywhere; your own name
-  is fine.</div>
+  <div class="info"><span class="k">Before you begin:</span> Verify backups of important files, confirm the computer’s Windows edition and activation, and check the hardware. Never erase a drive without explicit confirmation. Check whether a supported operating system suits the workload; maintain the chosen system even when isolated.</div>
+
+  <div class="info"><span class="k">Related projects:</span> <a href="https://jim-dc95811.github.io/PC-P25-Receiver-and-GPS-Map-Plotter/">PC P25 Appliance</a> illustrates a dedicated radio/navigation appliance. <a href="https://jim-dc95811.github.io/The_ScreenTransporter/">ScreenTransporter</a> grew out of Shield 11's need for quality picture and sound alongside Remote Desktop, then evolved into a separate desktop broadcaster with broader applications. The current Shield 11 media path uses OBS Studio and MediaMTX; see the <a href="https://jim-dc95811.github.io/Windows10_Refurbishing/">project website</a> for current guides and configuration files.</div>
 
   <!-- ===================== THE FORK ===================== -->
   <h2>First, the fork — which path are you on?</h2>
@@ -129,8 +128,7 @@
       <h3>Repurpose it</h3>
       <p>Erase Windows&nbsp;10, clean-install a fresh Windows, and give the box <b>one job</b> — a map
       appliance, an info kiosk, a signage display, a dedicated tool. Then freeze it offline.</p>
-      <p><b class="navy">Safe because</b> it's offline and frozen: the risk of an unsupported OS only exists on
-      a network, and this box never has one.</p>
+      <p><b class="navy">Reduced exposure:</b> run without direct internet access after setup. Use a trusted local network only when needed, and plan periodic maintenance.</p>
     </div>
     <div class="card keep">
       <p class="tag">Track 2 · Keep</p>
@@ -138,19 +136,13 @@
       <p>You want to <b>keep</b> this Windows&nbsp;10 exactly as it is — its programs, its files, its daily
       use. Wall it off from the internet and let it reach the web only through a disposable Windows&nbsp;11 VM
       over Remote Desktop.</p>
-      <p><b class="gold">Safe because</b> the Win&nbsp;10 box sees only <b>pixels</b> — the throwaway VM takes
-      every hit from the live internet.</p>
+      <p><b class="gold">Reduced exposure:</b> the supported VM handles internet browsing. Remote display and optional media travel over a local network; this is not a physical air gap or a guarantee against compromise.</p>
     </div>
   </div>
 
-  <div class="net"><span class="k">The one law both paths obey:</span> the Windows&nbsp;10 machine — the jewel
-  — <b>never touches the live internet itself</b>. Track&nbsp;1 does it by taking the box offline for good;
-  Track&nbsp;2 does it by putting a disposable VM between the box and the web. Everything below is just how you
-  reach that in each case.</div>
+  <div class="net"><span class="k">The design goal in both paths:</span> remove unnecessary direct internet exposure after provisioning. Track&nbsp;1 dedicates the PC to its chosen offline job; Track&nbsp;2 uses a supported virtual desktop for web access. Verify the intended isolation and continue maintenance.</div>
 
-  <p style="margin-top:14px;"><b>Already on a clean, working Windows you just want to dedicate as-is, with no
-  wipe?</b> That's Track&nbsp;2. <b>Want a bare-metal fresh start for a single-purpose box?</b> That's
-  Track&nbsp;1. Jump to yours below.</p>
+  <p style="margin-top:14px;"><b>Want to keep programs and files for everyday work?</b> Choose Track&nbsp;2. <b>Want a dedicated single-purpose box?</b> Choose Track&nbsp;1. If an existing installation is already suitable for a dedicated appliance, a destructive reinstall may not be necessary.</p>
 
   <!-- ============================================================= -->
   <!-- =====================  TRACK 1  ============================== -->
@@ -225,7 +217,7 @@
   <b>Healthy</b>, or an operational status that isn't <b>OK</b> → the drive is going. Back up, replace the
   drive, then reinstall. A reinstall on a dying disk only delays the next failure.</div>
 
-  <h3>The guaranteed bypass — a USB clean install</h3>
+  <h3>When recovery fails — a USB clean install</h3>
   <p>When both resets fail and the repairs don't take, stop using the built-in reset. A bootable Windows&nbsp;10
   USB runs its <b>own</b> install environment, so it sidesteps the broken WinRE and the corrupt on-disk store
   entirely — and you get a <b>bloat-free, factory-clean base</b>, better than an OEM reset. <b>Rufus</b> is the
@@ -248,12 +240,7 @@
 
   <h4>3 · Click START — two dialogs are normal, not errors</h4>
   <ul>
-    <li><b>"Revoked UEFI bootloader detected" → OK.</b> Rufus is flagging that the ISO's boot manager is on
-      Microsoft's Secure Boot revocation list (the CVE-2023-24932 / "BlackLotus" fix) — <b>not malware; the
-      ISO is genuine.</b> It still boots normally on most machines, because the revocation only blocks a box
-      whose Secure Boot block-list was actually updated — a step most old refurb machines never had applied.
-      If a target does reject it (a "Security Violation" at first boot), it's a 30-second fix: temporarily turn
-      <b>Secure Boot OFF</b> in the target's BIOS, install, then turn it back on.</li>
+    <li><b>Secure Boot or revoked bootloader warning:</b> stop and verify the installation media against current Microsoft and hardware-vendor guidance. Prefer current, trusted installation media; do not disable protections merely to force an incompatible installer to boot.</li>
     <li><b>"Windows User Experience" (Customize installation?).</b> For an appliance, tick <b>Create a local
       account</b> (name it, e.g. <code>box</code>) and <b>Disable data collection</b> → OK. This bakes in a
       clean local admin and skips the whole Microsoft-account push — exactly the no-MS-account / no-PIN box an
@@ -266,12 +253,8 @@
   on HP). <b>Install now</b> → when asked for a key, click <b>"I don't have a product key"</b> → pick the
   <b>same edition</b> the box shipped with (Home vs Pro) → <b>delete the old Windows partitions</b> → install.</p>
 
-  <h3>Your Windows license is safe — don't fear the wipe</h3>
-  <p>Since Windows&nbsp;10, activation is a <b>digital license tied to the machine's hardware</b> — it lives in
-  the UEFI firmware (embedded OEM key) and on Microsoft's activation servers. It is <b>not on the hard drive</b>,
-  so wiping the drive cannot erase it. A clean reinstall re-activates automatically as long as you install the
-  <b>same edition</b> (Home→Home / Pro→Pro) on the <b>same hardware</b>. You never type a key — click "I don't
-  have a product key", finish, connect to the internet once, and it flips to <i>activated</i> on its own.</p>
+  <h3>Confirm your Windows license before wiping</h3>
+  <p>If the device has a valid digital license, reinstalling the same Windows edition on the same hardware can normally reactivate it. Check activation and the edition before installation; significant hardware changes and other license types can require additional steps. Follow <a href="https://support.microsoft.com/en-us/windows/activation/activate-windows">Microsoft’s activation guidance</a> and confirm successful activation before removing the direct internet route.</p>
   <div class="box"><span class="k">Belt-and-suspenders, before you wipe</span> (admin PowerShell): record
   <code>(Get-CimInstance SoftwareLicensingService).OA3xOriginalProductKey</code> (the firmware OEM key) and
   <code>winver</code> (note Home vs Pro).</div>
@@ -285,10 +268,7 @@
       requires. A frozen offline box can't fetch anything later.</li>
     <li><b class="navy">Make it autostart.</b> Set the one app to launch on boot, set auto-login → power-on =
       running, no clicks.</li>
-    <li><b class="navy">Take it offline and freeze it.</b> Give it a static address with a <b>dead-end
-      gateway</b> (or no network at all), and disable Windows Update. The box goes offline and stays frozen, so
-      the usual "unsupported Windows&nbsp;10 is risky" problem is designed out — that risk needs a network this
-      box never has.</li>
+    <li><b class="navy">Take it offline for its dedicated job.</b> Remove the direct internet route (or disconnect the network altogether), verify the needed local functions and arrange periodic maintenance using trusted update media when available. An isolated network still has local risks.</li>
   </ol>
   <div class="box"><span class="k">Vendor-driver note for the online window.</span> If the job needs a device
   with its own driver (a GPS puck, a capture card, a USB instrument), install that driver while you're
@@ -297,7 +277,7 @@
   3.5</b>, which a fresh Windows&nbsp;10 doesn't include — Windows offers to fetch it on demand the first time
   you run the installer; let it. Confirm the device works <b>before</b> you freeze.</div>
   <p><b>That's Track&nbsp;1.</b> A machine headed for the landfill, wiped to a clean factory base and frozen
-  into a single-purpose, offline appliance — no updates to fear, because it's never on a network.</p>
+  into a single-purpose, offline appliance — reduced direct exposure, with periodic maintenance still needed.</p>
 
   <!-- ============================================================= -->
   <!-- =====================  TRACK 2  ============================== -->
@@ -306,12 +286,10 @@
   <div class="rule"></div>
   <p>This track is for the machine you want to <b>keep</b> — every Windows-only program, the files, the daily
   workflow, untouched. You don't wipe it. You wall it off from the internet and let it reach the web only
-  through a <b>disposable Windows&nbsp;11 VM</b> over Remote Desktop. The Win&nbsp;10 box renders nothing from
-  the web; it sees only the VM's screen. If the VM ever gets infected, you throw it away and clone a fresh one
-  in minutes — the Win&nbsp;10 jewel is never touched.</p>
+  through a <b>disposable Windows&nbsp;11 VM</b> over Remote Desktop. The Windows 11 VM renders external web content; the old PC receives remote display and, when configured, local encoded audio/video. Restoring a VM is an isolation aid, not a guarantee that the terminal or host is protected. Use the updated technical reference for current Shield 11 live-media guidance.</p>
 
   <h3>The architecture in one breath — the Shield&nbsp;11 Kit</h3>
-  <p>All stock gear, and the whole airgap comes down to <b>one setting</b>. A second small router (call it the
+  <p>The documented test used standard hardware and a separate routed local network. A second small router (call it the
   <b>bridge router</b>, or Router&nbsp;2) sits between your normal network and the Win&nbsp;10 fleet:</p>
   <ul>
     <li>Your <b>edge router</b> (the one you already have) runs the internet and hands out addresses to the
@@ -319,7 +297,7 @@
     <li>A <b>plain switch</b> ties the edge router, the Win&nbsp;11 host, and the bridge router's WAN together
       on the host-side network.</li>
     <li>The <b>bridge router's WAN</b> gets <b>one static address</b> inside the host's range, with the
-      <b class="gold">gateway field left BLANK</b> (or a <b class="gold">fictitious address that doesn't exist</b>, if the router won't take blank). That single dead field is the entire isolation — the
+      <b class="gold">gateway field left BLANK</b> (or a <b class="gold">fictitious address that doesn't exist</b>, if the router won't take blank). That setting is one part of the intended isolation — the
       bridge can reach the directly-wired network where the VMs live (so Remote Desktop works), but it has
       <b>no road to any other network, the internet included</b>.</li>
     <li>By the WAN-to-LAN rule (below), that one WAN choice makes the bridge <b>auto-move its own LAN to the
@@ -332,11 +310,10 @@
   and its internet isolation all fall out on their own — everything else is handed out automatically by
   DHCP.</div>
 
-  <div class="box"><span class="k">⚠ A hardening add worth doing — the reset-proof second lock.</span> Set the
+  <div class="box"><span class="k">⚠ A hardening add worth doing — the secondary isolation control.</span> Set the
   <b>edge router to MAC-block the bridge router's hardware WAN address</b>. If someone ever factory-resets the
   bridge — which would wipe the blank-gateway trick and revert its WAN to DHCP — the edge router still refuses
-  it a road out. Two independent locks (the dead-end gateway <i>and</i> the MAC block); both must fail for the
-  fleet to touch the internet. Block the <b>hardware</b> MAC, not a cloned one — a reset drops any clone.</div>
+  it a road out. Verify both controls after router changes and periodically confirm that the intended local traffic works without direct internet access. Block the <b>hardware</b> MAC, not a cloned one — a reset drops any clone.</div>
 
   <h3>The WAN-to-LAN rule — why the fleet addresses itself</h3>
   <p>On a consumer router the <b>WAN address is primary</b>: the router automatically renumbers its own LAN to
@@ -364,10 +341,7 @@
       it defaults the <b>OS Edition to Windows&nbsp;11 Home — change it to Windows&nbsp;11 Pro</b>. This is the
       single make-or-break click: <b>only Pro can be driven from another computer over Remote Desktop.</b> Home
       cannot host RDP. (The wizard also turns on TPM&nbsp;2.0 and Secure Boot for the guest automatically.)</li>
-    <li><b>Licensing is free and legitimate:</b> the VM can run <b>unactivated</b> — a corner watermark and a
-      locked wallpaper are the only effects; Remote Desktop, video, and browsing all work 100%. (A real Pro key
-      is ~$200 direct from Microsoft and only needed if you're shipping VMs to paying customers. Never buy a
-      $29/$149 "lifetime key" or run an activation crack.)</li>
+    <li><b>Windows licensing:</b> use appropriately licensed Windows 11 Pro guests and check applicable terms for each VM or user. The project guide and VirtualBox are available without charge; that does not make a Windows guest license free. Avoid activation cracks and unsupported keys.</li>
     <li><b>Resources:</b> <b>6144&nbsp;MB RAM</b> (5000 minimum), <b>4 CPUs</b>, Use EFI on, <b>80&nbsp;GB
       disk</b> — the proven baseline for one VM.</li>
     <li><b>Make the VM act like its own machine on the wire</b> (set its network so it gets its own address on
@@ -387,7 +361,7 @@
   with no windows of their own), so that person is never disturbed by the fleet's activity. The one condition
   is RAM: it must cover that user's own work <b>plus</b> ~6&nbsp;GB per hidden VM.</div>
 
-  <h3>Part B — Stand up the airgap (the Kit)</h3>
+  <h3>Part B — Stand up the separated local network (the Kit)</h3>
   <ol>
     <li><b>Wire it.</b> Edge router LAN → switch. Switch → the Windows&nbsp;11 host, and switch → the bridge
       router's <b>WAN</b> port. The Win&nbsp;10 fleet plugs into the bridge router's <b>LAN</b> ports (or its
@@ -395,7 +369,7 @@
     <li><b>Set the bridge router's WAN.</b> In the bridge router's admin page, set its <b>WAN</b> to a
       <b>static</b> address that sits inside the host's range (read what range the edge router's DHCP handed the
       host, and pick an unused address in it, outside the DHCP pool). <b class="gold">Leave the gateway field
-      BLANK.</b> That blank field is the airgap.</li>
+      BLANK.</b> This is a routing control, not a physical air gap.</li>
     <li><b>Let the fleet self-address.</b> The bridge auto-moves its LAN to the opposite range and runs DHCP
       there. Plug in a Win&nbsp;10 box; it gets an address automatically, with the bridge as its gateway — and
       the bridge has no road out, so the box reaches the VMs and nothing else.</li>
@@ -424,21 +398,17 @@
   connection, nothing to sync. That one connection is why Remote Desktop is used instead of anything
   home-built: Microsoft spent decades getting it right and it ships in every copy of Windows.</p>
 
-  <h4>3 · Seal the connection — set redirection OFF, on the Win&nbsp;10 side</h4>
-  <p>The seal stops a compromised VM from reaching back into the Win&nbsp;10 box through the Remote Desktop
-  session. Set it <b>on the Win&nbsp;10 (client) side, in the Remote Desktop Connection window itself — no
+  <h4>3 · Restrict unnecessary device and file redirection</h4>
+  <p>Disabling redirection removes deliberate file and device sharing paths; it does not eliminate all risks of a remote session. Set the options <b>on the Win&nbsp;10 (client) side, in the Remote Desktop Connection window itself — no
   <code>.rdp</code> files.</b> In <b>Remote Desktop Connection</b> → <b>Show Options → Local Resources</b> tab:</p>
   <ul>
     <li>Under <b>Local devices and resources</b>, uncheck <b>Clipboard</b> and <b>Printers</b>.</li>
     <li>Click <b>More…</b>, then uncheck <b>Drives</b>, <b>Video capture devices</b>, and <b>Other supported
       PnP devices</b>.</li>
-    <li><b>Remote audio</b> (Settings…): "Play on this computer," "Do not record."</li>
+    <li><b>Remote audio:</b> for base RDP-only use, “Play on this computer,” “Do not record.” If using the dedicated Shield 11 live-media player, follow the current Quick Start Guide instead.</li>
     <li><b>Keyboard:</b> "Apply Windows key combinations: On the remote computer (full screen only)."</li>
   </ul>
-  <p>That collapses Remote Desktop to <b>pixels-down / input-up</b> — the single clean pipe. It must be set on
-  the Win&nbsp;10 (client) side, because the VM is the machine that could be compromised and won't honor its
-  own rule. (The frozen Win&nbsp;10 client needs no updates for this — its Remote Desktop authentication was
-  fixed back in 2018 and is permanent in every Windows&nbsp;10 since.)</p>
+  <p>These settings minimize intentional device redirection. Use the current operating system updates available to the host and guests, avoid unnecessary sharing, and validate the settings at each terminal.</p>
 
   <h3>Verify — the honest check</h3>
   <p>Don't rely on a failed ping as "proof" — a ping that fails proves little on its own. Check the two things
@@ -453,45 +423,32 @@
   bridge's dead-end WAN — blank or fictitious gateway — alongside the live Remote Desktop stream), see the <b>System Technical Reference</b> —
   the shop-grade manual below.</p>
 
-  <h3>The plain-words safety story — so you can reassure, not just instruct</h3>
-  <p>An unsure person will ask <i>"is this safe?"</i> and <i>"why isn't my old Windows&nbsp;10 the dangerous
-  one?"</i> Here's how to answer honestly and calmly — use it when they ask, don't lecture it unprompted.</p>
+  <h3 class="pgbreak">The plain-words safety story</h3>
+  <p>Shield 11 is intended to preserve useful older hardware and reduce direct internet exposure while supported Windows 11 virtual desktops handle web browsing. Here is what that means in practice.</p>
   <ul>
-    <li><b class="navy">Why the Windows&nbsp;10 box is safe now.</b> It has no road to the internet — it reaches
-      its VM and nothing else. A machine the internet can't touch can't be attacked from the internet,
-      supported or not. The whole danger of an unsupported OS exists <i>while it's online</i>; we took it
-      offline.</li>
-    <li><b class="navy">Why "unsupported" scared everyone anyway.</b> On the day support ended, nothing visibly
-      broke — the machine kept working. What quietly stopped was security patching. The fear attaches to the
-      <i>word</i> "unsupported," not to any real risk in this setup.</li>
-    <li><b class="navy">The honest flip: the Windows&nbsp;11 VM carries the live risk, not the Windows&nbsp;10
-      box.</b> The VM is the one actually online — browsing, opening things. "Supported" never meant "no holes";
-      it means holes get patched on a schedule that always runs behind. In this design that's fine on purpose:
-      the VM is the disposable front-man that takes the internet's hits so the Win&nbsp;10 jewel never has to.
-      If a VM is ever infected, you throw it away and clone a fresh one in minutes; the Win&nbsp;10 box and its
-      programs are untouched.</li>
-    <li><b class="navy">"Can someone on the street get in?"</b> No. The Win&nbsp;10 box has no road to the
-      internet and the internet has no road to it. (And a device being <i>reachable</i> is still not the same
-      as being <i>owned</i> — but here there's nothing even to reach.)</li>
+    <li><b class="navy">The Windows 10 computer is still useful.</b> End of standard support does not make hardware stop working, but missing security updates increase risk.</li>
+    <li><b class="navy">Internet activity takes place in a maintained VM.</b> The isolated terminal receives remote display and, with the documented live media subsystem, an encoded audio/video stream. The VM can be restored from a known-good baseline.</li>
+    <li><b class="navy">This reduces direct exposure, not every risk.</b> Local network connections, devices, files and remote sessions remain relevant. Use trusted networks, keep unnecessary sharing off, maintain the systems, and verify the separation.</li>
+    <li><b class="navy">Is a compromise impossible?</b> No. If compromise is suspected, isolate and assess the affected VM, host and terminals; do not assume restoring one guest resolves every issue.</li>
   </ul>
 
   <!-- ===================== CLOSE ===================== -->
-  <h2 class="pgbreak">When you need more depth</h2>
+  <h2>When you need more depth</h2>
   <div class="rule"></div>
   <p>This guide is the <b>"build it with your AI"</b> walkthrough — enough for you and your assistant to stand
-  up either path together. Two companion documents go deeper:</p>
+  up either path together. The companion documents go deeper:</p>
   <ul>
-    <li><b class="navy">The System Technical Reference</b> — the full shop-grade service manual: both tracks in
+    <li><a href="https://drive.google.com/file/d/19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno/view"><b class="navy">The System Technical Reference</b></a> — the full shop-grade service manual: both tracks in
       four lanes (theory → install → optimization → proof), with real screenshots, the wire-level packet proof,
       sizing and buying guidance, and the appendices. Hand it to a deployer who wants the whole thing in one
       place.</li>
-    <li><b class="navy">The Shield&nbsp;11 System Summary</b> — the vetted one-page drawing of the Kit, the
+    <li><a href="https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view"><b class="navy">The Shield&nbsp;11 System Summary</b></a> — the vetted one-page drawing of the Kit, the
       hop-by-hop signal-flow trace, and what each device does. The canonical picture of Track&nbsp;2.</li>
+    <li><a href="https://jim-dc95811.github.io/Windows10_Refurbishing/shield11-live-media.html"><b class="navy">Shield 11 live-media theory</b></a> and <a href="https://jim-dc95811.github.io/Windows10_Refurbishing/Shield11_Quick_Start_Guide.pdf"><b class="navy">Quick Start Guide</b></a> — the current audiovisual implementation and startup steps.</li>
   </ul>
 
   <p class="foot">The Windows&nbsp;10 Slow Club — giving stranded, Windows-11-rejected machines a cheap second
-  life. Public-safe: no employer or agency names anywhere; your own name is fine. Keep each section whole on a
-  page when this is printed to PDF.</p>
+  life. Revised public guidance, December 26, 2026. <a href="https://jim-dc95811.github.io/Windows10_Refurbishing/">Current project website and documentation.</a></p>
 
 </div>
 </body>
