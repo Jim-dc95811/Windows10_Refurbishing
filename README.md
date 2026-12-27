@@ -52,6 +52,18 @@ Windows 10 ─── Remote Desktop interaction ───→ Windows 11 VM
 
 [**Live-media pictogram and theory of operation**](https://jim-dc95811.github.io/Windows10_Refurbishing/shield11-live-media.html)
 
+### Optional deployment concept — your own on-demand viewing station
+
+A business owner could show a client a product demonstration or a family could share a live event with relatives across the country. The viewer receives a browser link and watches; no social-media account, cloud video host or file upload is required. The owner opens a temporary viewing window and closes it when the session ends.
+
+A dedicated Windows 11 broadcasting VM can live on the internet-capable side of Shield 11. A reachable public address at Router 1 allows a separately secured viewing service on that side to serve invited remote viewers without giving the Windows 10 terminals a direct internet route. Router 2’s dead-end WAN gateway stays unchanged.
+
+For approved off-site access, prefer port translation at the internet-facing edge router: choose an available external port appropriate to the secured viewing service, and translate it to that service’s internal port. The numbers need not match. Do not forward the native ScreenTransporter listener directly. Keep the saved forwarding rule disabled by default. Enable it only for the intended session, then disable it immediately afterward; retain the rule for the next authorized broadcast.
+
+**Boundary:** This is an optional deployment concept, not a tested internet feature of the current software. ScreenTransporter’s native LAN viewer (HTTP, TCP 8834) has no login or encryption. Keep it private; an independently secured, authenticated and encrypted viewing gateway would be needed for private off-site viewing. A VM and a port forward alone do not provide that protection. WAN playback and capacity have not been validated.
+
+This is separate from the tested local OBS/MediaMTX path. See the [ScreenTransporter remote-viewing concept](https://jim-dc95811.github.io/The_ScreenTransporter/#on-demand-broadcast).
+
 ### Optional third subsystem — preview and selectively retrieve files
 
 The avatar can open and preview material in its own browser (PDFs, images, documents supported by Edge, video). OBS captures the rendered browser window rather than imposing a file-format-specific player on the old PC. Content opened in a separate application can be inspected over RDP or captured by selecting that application in OBS.
@@ -67,7 +79,7 @@ The protected LAN is a routed network, not a literal one-way or physical air gap
 The [Google Drive deliverables folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv) is the current distribution point. Guides and saved configuration files are provided separately:
 
 - [**Build It With Your AI — both tracks (PDF)**](https://drive.google.com/file/d/1ihv_uO96noQSSw15-0UJbs02Fl0SbC60/view) — start here, select a route, and review prerequisites.
-- [**System Technical Reference — revised December 19, 2026 (62 pages)**](https://drive.google.com/file/d/19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno/view) — service manual with both tracks, the S-G live-media chapter, actual installation screenshots and configuration restoration.
+- [**System Technical Reference — December 19, 2026 build record (62 pages + viewing concept addendum)**](https://drive.google.com/file/d/19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno/view) — service manual with both tracks, the S-G live-media chapter, actual installation screenshots and configuration restoration.
 - [**Saved Shield 11 configuration files**](https://drive.google.com/drive/folders/15WtO_IYdeKvoV2E2AHNmbWxP7d2r_Vwn) — separate configuration folder.
 - [**Shield 11 Quick Start Guide (17-page illustrated PDF)**](docs/Shield11_Quick_Start_Guide.pdf) — startup companion for an already configured system, covering the VM, MediaMTX, OBS, local playback and Windows 10 RDP.
 - [**Shield 11 System Summary (PDF)**](https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view) — base topology, device roles and signal flow.
