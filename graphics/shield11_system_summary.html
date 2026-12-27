@@ -72,6 +72,8 @@
   <div class="rule"></div>
 
   <!-- ===================== PART 1 · THE DRAWING ===================== -->
+  <div class="parthead">The dead-end gateway principle</div>
+  <p><b>Keep local networking, remove the road to the internet.</b> Router 2 can reach the directly connected VM subnet without a usable WAN default gateway. The Windows 10 terminals retain Router 2 as their local gateway; the Windows 11 VMs use Router 1 to reach the internet. Unlike time freezing a standalone appliance, Shield 11 retains useful local connections. No Windows Update modification is required by this routing design.</p>
   <div class="parthead">The system on one page</div>
   <figure>
     <img src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 Kit system drawing — Win10 fleet behind a bridge router, reaching the internet only through disposable Win11 VMs over RDP">
