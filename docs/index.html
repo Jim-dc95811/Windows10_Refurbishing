@@ -270,7 +270,7 @@ h1{font-size:clamp(36px,5.5vw,66px);margin:0;max-width:1080px;text-wrap:balance}
         <p class="one">Clean-install Windows 10, prepare the software you need, then dedicate the PC to one offline job.</p>
         <ul>
           <li>A map appliance, info kiosk, signage/display box, or a dedicated tool</li>
-          <li>Designed to run without a direct internet connection after setup</li>
+          <li>Time freezing: prepare, prove, then permanently disconnect from the internet</li>
           <li>Back up and verify your files first: a clean install removes the existing setup.</li>
           <li>Step-by-step clean-install and activation guidance</li>
         </ul>
@@ -285,7 +285,7 @@ h1{font-size:clamp(36px,5.5vw,66px);margin:0;max-width:1080px;text-wrap:balance}
         <p class="one">Keep your existing Windows 10 installation and applications. A Windows 11 virtual desktop handles internet browsing.</p>
         <ul>
           <li>The Win10 keeps all its Windows-only programs and its old job</li>
-          <li>Its direct internet route is deliberately blocked; the VM is the web-facing machine</li>
+          <li>A dead-end gateway at Router 2 removes the intended direct internet route; the VM browses the web</li>
           <li>Remote Desktop controls the VM; a separate WebRTC player delivers live picture and sound</li>
           <li>One supported host may serve several older PCs; capacity depends on the workload.</li>
         </ul>
@@ -305,7 +305,8 @@ h1{font-size:clamp(36px,5.5vw,66px);margin:0;max-width:1080px;text-wrap:balance}
 <section class="band tint detail" id="track1-detail">
   <div class="wrap">
     <div class="kicker g rv">Track 1 — Repurpose</div>
-    <h2 class="rv">Wipe it clean, give it one job, freeze it offline.</h2>
+    <h2 class="rv">Time freezing: give it one job, then leave it offline.</h2>
+    <p class="rv"><b>Time freezing is a connectivity decision, not a modification to Windows.</b> Install the required software, drivers, maps or other content while online, prove that the dedicated job works, then permanently remove its internet connection. Leave Windows Update and background services as they are. They cannot fetch internet updates without an internet connection. Check the system clock occasionally and correct it locally as needed.</p>
     <p class="rv">The guide walks you through recovery and clean installation when Reset this PC fails. Before wiping, back up and verify everything you need, confirm the installed edition and activation status, and check the hardware. A valid digital license can normally reactivate the same edition on the same device.</p>
     <div class="steps">
       <div class="step rv">
@@ -324,7 +325,7 @@ h1{font-size:clamp(36px,5.5vw,66px);margin:0;max-width:1080px;text-wrap:balance}
         <div class="num">3</div>
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
         <h4>Freeze offline</h4>
-        <p>Remove the direct internet route and use a trusted local network only if the job needs one. Plan periodic maintenance; isolation reduces exposure, not every risk.</p>
+        <p>Disconnect the network entirely if the appliance needs only its own screen. If local sharing is needed, keep it on a trusted offline or appropriately isolated LAN. Do not reconnect it to the internet for routine operation.</p>
       </div>
     </div>
     <div class="subkick rv" style="color:var(--gold)">A repurposed box, running one job</div>
@@ -346,6 +347,10 @@ h1{font-size:clamp(36px,5.5vw,66px);margin:0;max-width:1080px;text-wrap:balance}
     <h2 class="rv">Keep your Windows 10 programs. Move the web to Windows 11.</h2>
     <p class="rv">Shield 11 uses a supported Windows 11 host, a separate Windows 11 virtual machine for a user, and a routed local network designed to remove the older PC’s direct internet route. Remote Desktop gives the old PC keyboard, mouse and display access to the VM. The VM browses and renders web content; an optional separate local player delivers full-motion picture and sound. The VM can be restored or rebuilt. It is network separation, not a physical air gap or a guarantee of security.</p>
 
+    <div class="subkick rv" id="dead-end-gateway">The dead-end gateway principle</div>
+    <h3 class="rv" style="font-size:clamp(20px,3vw,27px);margin:8px 0 12px">Keep the local network. Remove the road to the internet.</h3>
+    <p class="rv">A gateway is the way out of a local network. In Shield 11, the Windows 10 PCs keep their normal local gateway: Router 2. Router 2 can still reach the Windows 11 virtual desktops on its directly connected WAN subnet, but its own WAN gateway is deliberately blank or points to a nonexistent address. The Windows 11 VMs have a real internet gateway at Router 1. That is why Remote Desktop and local video work without a direct internet route for the old PCs.</p>
+    <div class="honest rv"><b>Different from time freezing:</b> a standalone dedicated appliance can simply be disconnected. Shield 11 preserves useful local networking and remote interaction while separating internet browsing. The dead-end gateway is a routing control, backed by the documented edge-router restriction; verify the isolation in the actual deployment.</div>
     <div class="subkick rv">The whole system at a glance</div>
 <figure class="rv" style="margin:18px auto 12px;max-width:1000px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff">
         <img src="images/shield11-simple-diagram.webp" alt="Shield 11 system diagram: the Internet connects through the edge router to a Windows 11 host and its virtual machines. A bridge router with a dead-end WAN gateway separates the downstream LAN workstations." width="2048" height="1713" decoding="async" style="display:block;width:100%;height:auto">
