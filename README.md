@@ -15,6 +15,10 @@
 | Network | Offline, or an isolated local network appropriate to the payload | A routed local network designed to remove the terminals' direct internet route; Windows 11 VMs on the internet-capable side |
 | Main tools | Windows 10, Rufus, and the chosen payload | VirtualBox, Windows 11 Pro, Remote Desktop Connection, OBS Studio, MediaMTX and the existing browser |
 
+**Time freezing (Track 1):** prepare and prove the dedicated job, then permanently remove internet connectivity. Leave Windows Update and background services unchanged; routine operation is offline, with occasional local clock correction as needed. A standalone appliance needs no network or gateway.
+
+**Dead-end gateway (Shield 11 / Track 2):** the older PCs retain Router 2 as their local gateway. Router 2 can reach the VMs on its directly connected WAN subnet, but its own WAN has no usable default gateway. The Windows 11 guests use Router 1's real gateway to browse. This keeps local RDP and media working without an intended direct internet path for the older PCs. Validate the routing controls; this is not a physical air gap.
+
 The primary implementers are small computer repair shops and local IT providers. The beneficiaries include budget-conscious small businesses, schools, nonprofits and households with several older PCs. A capable DIY operator can build it with their AI as well.
 
 ## Related projects — working examples and the origin of ScreenTransporter
