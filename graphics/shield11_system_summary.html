@@ -10,7 +10,7 @@
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   body{ font-family:"Inter","Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
-        color:var(--ink); font-size:12px; line-height:1.55; }
+        color:var(--ink); font-size:12px; line-height:1.45; }
   .page{ padding:0 2px; }
   h1{ font-family:"Inter Display",Georgia,"Times New Roman",serif; color:var(--navy);
       font-size:25px; margin:0 0 3px; letter-spacing:.2px; }
@@ -34,7 +34,7 @@
   figcaption{ color:var(--grey); font-size:11px; font-style:italic; margin-top:5px; text-align:center; }
 
   /* signal-flow legs */
-  .leg{ break-inside:avoid; margin:0 0 12px; }
+  .leg{ break-inside:avoid; margin:0 0 9px; }
   .leg h2{ color:#fff; background:var(--navy); font-size:13px; margin:0; padding:7px 12px;
            border-radius:6px 6px 0 0; }
   .leg.b h2{ background:var(--gold); }
@@ -44,7 +44,7 @@
   ol{ margin:4px 0; padding-left:22px; }
   ol li{ margin:5px 0; }
   .note{ border:1.5px solid var(--amberbd); background:var(--amberbg);
-         border-radius:8px; padding:11px 14px; margin:0 0 12px; break-inside:avoid; }
+         border-radius:8px; padding:9px 14px; margin:0 0 9px; break-inside:avoid; }
   .note .k{ color:var(--amber); font-weight:800; }
   .net{ border:1.5px solid var(--greenbd); background:var(--greenbg);
         border-radius:8px; padding:11px 14px; break-inside:avoid; }
@@ -68,14 +68,14 @@
 <div class="page">
 
   <h1>The Shield 11 Kit — System Summary</h1>
-  <p class="sub">The whole system in one place: the drawing, how a request flows through it, and what each device does.</p>
+  <p class="sub">Shield 11 keeps existing Windows 10 programs and files in use while a supported Windows 11 virtual desktop handles internet browsing. This is the base network architecture; see <a href="https://jim-dc95811.github.io/Windows10_Refurbishing/shield11-live-media.html">the live-media addendum</a> for the current audiovisual path.</p>
   <div class="rule"></div>
 
   <!-- ===================== PART 1 · THE DRAWING ===================== -->
   <div class="parthead">The system on one page</div>
   <figure>
     <img src="Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Shield 11 Kit system drawing — Win10 fleet behind a bridge router, reaching the internet only through disposable Win11 VMs over RDP">
-    <figcaption>The canonical system drawing — the trace that follows walks it hop by hop.</figcaption>
+    <figcaption>The documented base test layout. It is a routed local network, not a physical air gap. Validate isolation for each deployment; the drawing is not a guarantee.</figcaption>
   </figure>
 
   <!-- ===================== PART 2 · SIGNAL-FLOW TRACE ===================== -->
@@ -122,29 +122,26 @@
   </div>
 
   <div class="leg c">
-    <h2>C &middot; The page &rarr; back to the Win&nbsp;10 — as pixels only.</h2>
+    <h2>C &middot; The rendered page returns to Win&nbsp;10 as remote display.</h2>
     <div class="body">
       <ol start="8">
         <li>The VM pushes the rendered screen <b>down</b> the RDP session: VM &rarr; switch &rarr; bridge WAN
           &rarr; bridge (NAT back into the Win&nbsp;10's session) &rarr; bridge LAN &rarr; Win&nbsp;10. The
-          user sees the web page. <b class="g">Only pixels crossed back — no web data ever lands on the
-          Win&nbsp;10.</b></li>
+          user sees the web page. <b class="g">The external web page is rendered inside the VM; remote-display data returns to the Windows 10 terminal.</b> Other local connections or enabled redirection can carry additional data.</li>
       </ol>
     </div>
   </div>
 
   <div class="note">
-    <span class="k">Why the Win&nbsp;10 can never reach the internet on its own:</span> a direct browse would go
+    <span class="k">How the test design removes the intended direct internet route:</span> a direct browse would go
     Win&nbsp;10 &rarr; bridge (its gateway) &rarr; and the bridge would have to forward it <i>past</i> its two
     wired subnets (<code>10.1.1.x</code>, <code>192.168.2.x</code>) — but the <b>bridge's WAN gateway is
     blank</b>, so there's no road beyond <code>192.168.2.x</code>. The packet <b>dies at the bridge</b>. The
-    Win&nbsp;10 reaches the VMs and nothing else. And the <b>edge router MAC-blocks the bridge's WAN MAC</b>,
-    so even a reset bridge gets no road out — two independent locks.
+    intended local traffic can reach the VMs. The test also uses a separate edge-router restriction as a secondary control. Validate both controls and the intended network isolation.
   </div>
 
   <div class="net">
-    <span class="k">Net:</span> the Win&nbsp;10 touches only its avatar; the avatar touches the internet;
-    only pixels come back.
+    <span class="k">Net:</span> web browsing is performed in the VM. RDP, media and any configured file sharing are local network sessions; isolation reduces direct exposure but does not eliminate all risks.
   </div>
 
   <!-- ===================== PART 3 · DEVICE ROLES ===================== -->
@@ -168,7 +165,7 @@
     Windows&nbsp;11 host AND to each VM</b> — every VM looks like its own machine on the wire, so each gets its
     own lease. <b class="navy">Router&nbsp;2's one WAN static address is derived from the range this DHCP hands
     the Win&nbsp;11 host</b>: you read that range and place the WAN static in it. Its one special job here is
-    the <b class="navy">second, reset-proof lock</b>: it's set to <b>MAC-block the bridge router's hardware
+    the <b class="navy">secondary isolation control</b>: it's set to <b>MAC-block the bridge router's hardware
     WAN address</b>, so even a factory-reset of the bridge — which would wipe the blank-gateway trick — still
     can't win back a road to the internet.</p>
   </div>
@@ -201,14 +198,13 @@
     own IP address and everything</b>, oblivious of the main PC and the other VMs. As far as a VM is
     concerned, <b>it's its own PC</b> <span class="exnote">(its address is handed out automatically — you
     don't assign it)</span>. These are the <b class="navy">disposable, internet-facing avatars</b>: each one
-    actually renders the web and absorbs all the risk. One VM per simultaneous user; if one is ever infected
-    you throw it away and re-clone a fresh one in minutes, and the Win&nbsp;10 jewels are never touched.</p>
+    renders the web in a maintained guest. One VM per simultaneous user is the documented design; capacity requires testing. A known-good VM can be restored, but a suspected compromise also warrants checking the other connected systems.</p>
   </div>
 
   <div class="dev">
     <h2 class="dev-h">The VM Bridge Router <span class="ip">· WAN = the one address you set; LAN = auto-assigned</span></h2>
-    <p>The second router, and the <b class="navy">airgap</b>. You give its <b>WAN one static address that
-    sits inside the host's range</b>, with the <b class="gold">gateway field left BLANK</b> (or, if the firmware won't take blank — many NETGEAR models don't — a <b class="gold">fictitious address that doesn't exist on the subnet</b>) — that single dead field is the entire isolation. The bridge can still reach its own directly-wired WAN subnet (where
+    <p>The second router, and the <b class="navy">network separation</b>. You give its <b>WAN one static address that
+    sits inside the host's range</b>, with the <b class="gold">gateway field left BLANK</b> (or, if the firmware won't take blank — many NETGEAR models don't — a <b class="gold">fictitious address that doesn't exist on the subnet</b>) — that setting is one part of the intended isolation. The bridge can still reach its own directly-wired WAN subnet (where
     the VMs live), so RDP works, but it has <b>no road to any other network, the internet included</b>. And
     by the WAN-to-LAN rule, that one WAN choice makes the router <b>auto-move its own LAN to the opposite
     range</b> and drop the whole Win&nbsp;10 fleet there — <b class="g">you never type the fleet's
@@ -221,7 +217,7 @@
     Windows-only program. In the kit they're <b>plain DHCP clients</b> on the bridge router's LAN (the
     opposite range the router auto-assigned), so there is <b>no per-box network surgery</b>. The user sits
     here and runs <b>Remote Desktop Connection (TCP&nbsp;3389)</b> to drive a VM — browsing safely
-    through the avatar while the box itself has <b>literally no route to the internet</b>. To set up each
+    through the avatar while the box itself has <b>no intended direct internet route</b>. To set up each
     session you point <b>Remote Desktop Connection</b> at a specific VM, so <b class="navy">that VM's address has to be
     known</b> — you read it in the VM (<code>ipconfig</code>) and that's the number its Win&nbsp;10 box
     connects to.</p>
