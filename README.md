@@ -2,20 +2,25 @@
 
 **The Windows 10 Slow Club — too slow for Eleven, overkill for us.**
 
-Working PCs that missed the Windows 11 hardware requirements don't have to become e-waste. This project documents two independent ways to give them a useful second life, with practical build instructions, actual screenshots and recorded bench results.
+**Windows 10 Refurbishing is a free, open project that shows you two practical ways to give an older Windows 10 computer a useful second life.** Turn it into a dedicated offline appliance, or keep its existing programs and files while a Windows 11 computer handles internet browsing through a virtual desktop. Practical build instructions, actual screenshots and recorded bench results are included.
 
-[**Visit the project website**](https://jim-dc95811.github.io/Windows10_Refurbishing/) · [**Download the current manuals and configuration package**](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link)
+[**Visit the project website**](https://jim-dc95811.github.io/Windows10_Refurbishing/) · [**Browse the current manuals and configuration files**](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link)
 
 ## Pick your route
 
 | | Track 1 — Repurpose | Track 2 — Shield 11 |
 |---|---|---|
-| Fate of the drive | Wipe it and clean-install Windows 10 | Preserve the existing installation, programs and files |
+| Fate of the drive | Back up and verify files, then wipe it and clean-install Windows 10 | Preserve the existing installation, programs and files |
 | New job | A dedicated offline appliance: map, kiosk, signage, information server or another tool | Keep the old PC doing its existing work; browse the web inside a disposable Windows 11 avatar |
-| Network | Offline, or an isolated local network appropriate to the payload | Windows 10 terminals behind a second router with a dead-end WAN gateway; Windows 11 VMs on the internet-capable side |
+| Network | Offline, or an isolated local network appropriate to the payload | A routed local network designed to remove the terminals' direct internet route; Windows 11 VMs on the internet-capable side |
 | Main tools | Windows 10, Rufus, and the chosen payload | VirtualBox, Windows 11 Pro, Remote Desktop Connection, OBS Studio, MediaMTX and the existing browser |
 
 The primary implementers are small computer repair shops and local IT providers. The beneficiaries include budget-conscious small businesses, schools, nonprofits and households with several older PCs. A capable DIY operator can build it with their AI as well.
+
+## Related projects — working examples and the origin of ScreenTransporter
+
+- [**PC P25 Appliance**](https://jim-dc95811.github.io/PC-P25-Receiver-and-GPS-Map-Plotter/) — a dedicated radio receiver, GPS map plotter and offline navigation station, illustrating Track 1.
+- [**ScreenTransporter**](https://jim-dc95811.github.io/The_ScreenTransporter/) — grew out of the Shield 11 need to use Remote Desktop for web interaction from an isolated Windows 10 PC while receiving quality video and audio. The idea turned out to have far wider applications than Shield 11: it evolved into a separate free Windows desktop broadcasting station for classrooms, demonstrations, meetings and other shared viewing, sending a selected screen region over a local Wi-Fi network. The current Shield 11 build uses OBS Studio and MediaMTX rather than requiring ScreenTransporter. ScreenTransporter remains in field evaluation.
 
 ## Shield 11 — working live picture and sound
 
@@ -55,13 +60,15 @@ The protected LAN is a routed network, not a literal one-way or physical air gap
 
 ## Current downloadable documentation
 
-The [Google Drive deliverables folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link) is the current distribution point. Look for:
+The [Google Drive deliverables folder](https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv) is the current distribution point. Guides and saved configuration files are provided separately:
 
-- [**Shield11 Quick Start Guide (17-page illustrated PDF)**](docs/Shield11_Quick_Start_Guide.pdf) — start the configured VM, MediaMTX and OBS, test local playback, and step through the Windows 10 RDP setup. Also available from the project website and Google Drive.
-- `Keeping_Windows_10_Alive_Technical_Reference_2026-12-19.pdf` — the revised 62-page service manual with both tracks, the new S-G live-media chapter, actual installation screenshots, software list and configuration restoration.
-- `Keeping_Windows_10_Alive_Manual_and_Configuration_2026-12-19.zip` — the complete manual, pictogram HTML, original saved OBS/MediaMTX configuration archive and restoration notes.
-- Shield 11 System Summary — the canonical base topology, device roles and signal flow.
-- The original **Build It With Your AI** guide and other source/reference materials.
+- [**Build It With Your AI — both tracks (PDF)**](https://drive.google.com/file/d/1ihv_uO96noQSSw15-0UJbs02Fl0SbC60/view) — start here, select a route, and review prerequisites.
+- [**System Technical Reference — revised December 19, 2026 (62 pages)**](https://drive.google.com/file/d/19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno/view) — service manual with both tracks, the S-G live-media chapter, actual installation screenshots and configuration restoration.
+- [**Saved Shield 11 configuration files**](https://drive.google.com/drive/folders/15WtO_IYdeKvoV2E2AHNmbWxP7d2r_Vwn) — separate configuration folder.
+- [**Shield 11 Quick Start Guide (17-page illustrated PDF)**](docs/Shield11_Quick_Start_Guide.pdf) — startup companion for an already configured system, covering the VM, MediaMTX, OBS, local playback and Windows 10 RDP.
+- [**Shield 11 System Summary (PDF)**](https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view) — base topology, device roles and signal flow.
+
+The project guidance is free; Windows guest licensing and other third-party requirements still apply. Check [Microsoft's Windows 10 servicing information](https://learn.microsoft.com/en-us/windows/release-health/release-information/) and [Windows 11 requirements](https://support.microsoft.com/en-us/windows/experience/compatibility/windows-11-system-requirements). Before any clean installation, make and verify backups and confirm your Windows edition and activation.
 
 ## Repository map
 
@@ -77,6 +84,6 @@ The [Google Drive deliverables folder](https://drive.google.com/drive/folders/19
 | [Magic Cabinet experiments](Magic%20Cabinet/README.md) | Earlier custom streaming and record-and-forward research; retained for reference |
 | [Project state](CLAUDE.md) · [Flight plan](FLIGHT%20PLAN.md) · [History](HISTORY.md) | Engineering continuity and outstanding tests |
 
-The older technical-reference HTML sources in `graphics/` are retained as earlier source snapshots; the December 19 PDF in Drive and S-G addendum above are the current live-media documentation.
+The older technical-reference HTML sources in `graphics/` are retained as earlier source snapshots; the December 19 technical reference in Drive and S-G addendum above are the current live-media documentation.
 
 The project is free, open and non-commercial. Not affiliated with Microsoft, Oracle, OBS Project or MediaMTX.
