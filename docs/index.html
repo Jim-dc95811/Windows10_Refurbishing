@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Windows 10 Refurbishing</title>
-<meta name="description" content="Up to 240 million working PCs were stranded by Windows 11 over one hardware checkbox. They're not junk. Two ways to give one a safe second life.">
+<meta name="description" content="Free practical guides for refurbishing older Windows 10 PCs: repurpose one as a dedicated offline appliance or keep existing programs and use Shield 11 for remote browsing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap">
@@ -186,6 +186,38 @@
     .tracks,.stats,.getcards,.figs2,.steps,.gallery3{grid-template-columns:1fr}
     header{padding:50px 0 24px}
   }
+/* First-time visitors: definition, decision, working examples. */
+.rv{opacity:1;transform:none}
+header{padding:44px 0 28px}
+h1{font-size:clamp(36px,5.5vw,66px);margin:0;max-width:1080px;text-wrap:balance}
+.lede{font-size:clamp(17px,2vw,21px);max-width:980px;margin:14px 0 0}
+.hero-note{color:var(--mut);font-size:14px;margin:12px 0 0}
+.choice-band{padding:28px 0 34px;border-top:0}
+.choice-band .axis{margin-bottom:20px;text-align:left}
+.choice-band .axis h2{font-size:clamp(24px,3.2vw,32px);margin:0}
+.choice-band .axis p{margin:8px 0 0;max-width:none;font-size:16px}
+.choice-band .track{padding:0 24px 24px}
+.choice-band .track .cap{margin:0 -24px}
+.choice-band .track .badge{display:none}
+.choice-band .track .tag{margin-top:20px}
+.choice-band .track ul{margin-top:12px}
+.choice-band .track li{padding-top:6px;padding-bottom:6px}
+.choice-band .track .foot{padding-top:16px}
+.proof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.proof-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(20,40,70,.06);display:flex;flex-direction:column}
+.proof-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#eaf2f8}
+.proof-card>div{padding:20px 24px;display:flex;flex-direction:column;flex:1}
+.proof-card h3{font-size:23px}.proof-card p{color:var(--mut);margin:10px 0 14px}.proof-card .btn{align-self:start;margin-top:auto}
+.small-note{color:var(--mut);font-size:14px;margin:14px 0 0}
+.small-note a{text-decoration:underline;text-underline-offset:3px}
+.detail-diagram{background:white;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px}
+.detail-diagram summary{font-family:Poppins,sans-serif;font-weight:700;color:var(--cyan2);cursor:pointer}
+.detail-diagram[open] summary{margin-bottom:18px}
+.compact-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.all-guides{text-align:center;margin-top:26px}
+[id]{scroll-margin-top:84px}
+@media(max-width:760px){.proof-grid,.compact-stats{grid-template-columns:1fr}.choice-band{padding-top:18px}.choice-band .track{padding:0 20px 20px}.choice-band .track .cap{margin:0 -20px}}
+@media(max-width:640px){nav .wrap{height:auto;padding-top:10px;padding-bottom:10px;align-items:flex-start;flex-direction:column;gap:6px}.navlinks{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:12px}header{padding:30px 0 20px}[id]{scroll-margin-top:114px}}
 </style>
 </head>
 <body>
@@ -196,89 +228,25 @@
     <span class="navlinks">
       <a href="#track1">Repurpose</a>
       <a href="#track2">Shield 11</a>
+      <a href="#examples">Examples</a>
       <a href="#live-media">Live media</a>
       <a href="#get">Downloads</a>
     </span>
   </div>
 </nav>
 
-<header>
-  <div class="wrap">
-    <span class="eyebrow rv">Windows 10 · end of support Oct 14 2025</span>
-    <h1 class="rv">Your Windows 10 PC <span class="accent">isn't junk.</span></h1>
-    <p class="lede rv">Up to <b>240 million</b> working computers were stranded by Windows 11 — not because they're slow, but because they failed <b>one hardware checkbox</b> (no TPM 2.0, or a CPU older than Intel's 8th generation). They have power to spare. Here are <b>two ways</b> to give one a safe second life.</p>
-    <div class="cta-row rv">
-      <a class="btn gold" href="#track1">Repurpose it &rarr;</a>
-      <a class="btn primary" href="#track2">Keep it, safely online &rarr;</a>
-      <a class="btn ghost" href="#get">Downloads</a>
-    </div>
-  </div>
+<header><div class="wrap">
+  <h1>Your Windows 10 PC <span class="accent">isn't junk.</span></h1>
+  <p class="lede"><b>Windows 10 Refurbishing is a free, open project that shows you two practical ways to give an older Windows 10 computer a useful second life.</b> Turn it into a dedicated offline appliance, or keep its existing programs and files while a Windows 11 computer handles internet browsing through a virtual desktop.</p>
+  <p class="hero-note">For households, repair shops, small businesses, schools and nonprofits. Free guides, real builds and AI-assisted instructions.</p>
+</div></header>
 
-  <div class="forkband">
-    <div class="wrap">
-      <figure class="rv" style="margin:0 auto 32px;max-width:1000px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff">
-        <img src="images/shield11-simple-diagram.webp" alt="Shield 11 system diagram: the Internet connects through the edge router to a Windows 11 host and its virtual machines. A bridge router with a dead-end WAN gateway separates the downstream LAN workstations." width="2048" height="1713" decoding="async" style="display:block;width:100%;height:auto">
-      </figure>
-      <figure class="rv" style="margin:0;max-width:1000px;margin-left:auto;margin-right:auto">
-        <svg viewBox="0 0 1300 740" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" role="img" aria-label="One stranded Windows 10 PC splits by the fate of its drive into two tracks. Track 1 wipes the drive, freezes it offline and makes it a purpose-built appliance. Track 2 keeps Windows 10 as-is, walls it off from the internet behind a second router, and reaches the web only by driving a disposable Windows 11 VM over Remote Desktop." style="width:100%;height:auto;display:block"><rect x="410" y="28" width="480" height="86" rx="6" fill="#fff" stroke="#000" stroke-width="3.5"/><svg x="432" y="52" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l18 0" />
-  <path d="M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8" /></svg><text x="494" y="64" font-size="19" font-weight="bold" fill="#000">ONE STRANDED WINDOWS 10 PC</text><text x="494" y="92" font-size="13" fill="#000">Fails the Windows 11 test — no TPM 2.0 / pre-8th-gen CPU</text><line x1="650" y1="114" x2="650" y2="140" stroke="#000" stroke-width="3"/><rect x="520" y="140" width="260" height="52" rx="6" fill="#fff" stroke="#000" stroke-width="3.5"/><svg x="536" y="152" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" />
-  <path d="M4 6v6a8 3 0 0 0 16 0v-6" />
-  <path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg><text x="574" y="172" font-size="17" font-weight="bold" fill="#000">FATE OF THE DRIVE?</text><line x1="650" y1="192" x2="650" y2="220" stroke="#000" stroke-width="3"/><line x1="340" y1="220" x2="960" y2="220" stroke="#000" stroke-width="3"/><line x1="340" y1="220" x2="340" y2="262" stroke="#000" stroke-width="3"/><line x1="960" y1="220" x2="960" y2="262" stroke="#000" stroke-width="3"/><rect x="130" y="262" width="420" height="56" rx="6" fill="#fff" stroke="#000" stroke-width="3.5"/><text x="340" y="297" text-anchor="middle" font-size="18" font-weight="bold" fill="#000">TRACK 1 — REPURPOSE (wipe)</text><rect x="750" y="262" width="420" height="56" rx="6" fill="#fff" stroke="#000" stroke-width="3.5"/><text x="960" y="297" text-anchor="middle" font-size="18" font-weight="bold" fill="#000">TRACK 2 — KEEP (don't wipe)</text><line x1="340" y1="318" x2="340" y2="350" stroke="#000" stroke-width="3"/><line x1="960" y1="318" x2="960" y2="350" stroke="#000" stroke-width="3"/><rect x="130" y="350" width="420" height="84" rx="6" fill="#fff" stroke="#000" stroke-width="3"/><svg x="146" y="372" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" />
-  <path d="M4 6v6a8 3 0 0 0 16 0v-6" />
-  <path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg><text x="204" y="384" font-size="16" font-weight="bold" fill="#000">Wipe the drive</text><text x="204" y="410" font-size="13" fill="#000">A fresh, clean Windows install</text><line x1="340" y1="434" x2="340" y2="464" stroke="#000" stroke-width="3"/><rect x="130" y="464" width="420" height="84" rx="6" fill="#fff" stroke="#000" stroke-width="3"/><svg x="146" y="486" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.55 17.733a5.806 5.806 0 0 1 -7.356 -4.052a5.81 5.81 0 0 1 1.537 -5.627l2.054 -2.054l7.165 7.165" />
-  <path d="M4 20l3.5 -3.5" />
-  <path d="M15 4l-3.5 3.5" />
-  <path d="M20 9l-3.5 3.5" />
-  <path d="M16 16l4 4" />
-  <path d="M20 16l-4 4" /></svg><text x="204" y="498" font-size="16" font-weight="bold" fill="#000">Freeze it offline</text><text x="204" y="524" font-size="13" fill="#000">Never online — so it never needs an update</text><line x1="340" y1="548" x2="340" y2="578" stroke="#000" stroke-width="3"/><rect x="130" y="578" width="420" height="84" rx="6" fill="#fff" stroke="#000" stroke-width="3"/><svg x="146" y="600" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5" />
-  <path d="M9 4v13" />
-  <path d="M15 7v5.5" />
-  <path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879" />
-  <path d="M19 18v.01" /></svg><text x="204" y="612" font-size="16" font-weight="bold" fill="#000">One purpose-built job</text><text x="204" y="638" font-size="13" fill="#000">An offline map / kiosk appliance</text><text x="340" y="700" text-anchor="middle" font-size="15" fill="#000">Offline forever.</text><rect x="750" y="350" width="420" height="84" rx="6" fill="#fff" stroke="#000" stroke-width="3"/><svg x="766" y="372" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l18 0" />
-  <path d="M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8" /></svg><text x="824" y="384" font-size="16" font-weight="bold" fill="#000">Keep Windows 10 as-is</text><text x="824" y="410" font-size="13" fill="#000">Every program and file stays put</text><line x1="960" y1="434" x2="960" y2="464" stroke="#000" stroke-width="3"/><rect x="750" y="464" width="420" height="84" rx="6" fill="#fff" stroke="#000" stroke-width="3"/><svg x="766" y="486" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" />
-  <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" />
-  <path d="M8 11v-4a4 4 0 1 1 8 0v4" /></svg><text x="824" y="498" font-size="16" font-weight="bold" fill="#000">Airgap it</text><text x="824" y="524" font-size="13" fill="#000">Walled off behind a router — no route to the internet</text><line x1="960" y1="548" x2="960" y2="578" stroke="#000" stroke-width="3"/><rect x="750" y="578" width="420" height="84" rx="6" fill="#fff" stroke="#000" stroke-width="3"/><svg x="766" y="600" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-  <path d="M3.6 9h16.8" />
-  <path d="M3.6 15h16.8" />
-  <path d="M11.5 3a17 17 0 0 0 0 18" />
-  <path d="M12.5 3a17 17 0 0 1 0 18" /></svg><text x="824" y="612" font-size="16" font-weight="bold" fill="#000">Reach the web safely</text><text x="824" y="638" font-size="13" fill="#000">Drives a disposable Win11 VM by RDP</text><text x="960" y="700" text-anchor="middle" font-size="15" fill="#000">Online — but only the throwaway VM ever is.</text></svg>
-      </figure>
-    </div>
-  </div>
-</header>
 
-<section class="band tint">
-  <div class="wrap">
-    <div class="kicker rv" style="color:var(--cyan)">The setup</div>
-    <h2 class="rv" style="font-family:Poppins;font-weight:800;font-size:clamp(24px,3.6vw,34px);margin:12px 0 0;max-width:780px;text-wrap:balance">Condemned by a date, not a failure.</h2>
-    <p class="rv" style="color:var(--mut);max-width:760px;margin:16px 0 0;font-size:16px">Windows 10 support ended October 14, 2025. The machines it left behind are fine — they handle everyday work with power to spare. They were retired by a support calendar, not by hardware.</p>
-    <div class="stats">
-      <div class="stat rv">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
-        <div class="n" data-to="240" data-suffix="M" data-prefix="~">~240M</div>
-        <div class="l">PCs that can't meet Windows 11's requirements <span style="opacity:.7">(Canalys)</span></div>
-      </div>
-      <div class="stat rv">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>
-        <div class="n" data-to="1" data-prefix="">1</div>
-        <div class="l">compatibility checkbox — TPM 2.0 / the 8th-gen CPU line — is the whole villain</div>
-      </div>
-      <div class="stat rv">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-        <div class="n" data-to="480" data-suffix="M kg" data-prefix="~">~480M kg</div>
-        <div class="l">of e-waste if they're scrapped — the weight of 320,000 cars <span style="opacity:.7">(Reuters)</span></div>
-      </div>
-    </div>
-    <div class="twist rv"><b>The twist:</b> unsupported Windows 10 is much more exposed when it accesses the internet directly. Take it offline — or move web browsing to a disposable VM — and that direct exposure is substantially reduced.</div>
-  </div>
-</section>
-
-<section class="band">
+<section class="band choice-band" aria-labelledby="choose-title">
   <div class="wrap">
     <div class="axis rv">
-      <div class="kicker">The whole idea, in one split</div>
-      <h2>Two tracks. Pick by the fate of the drive.</h2>
-      <p>Decide one thing: do you want to <span class="fate">start the machine over</span>, or <span class="fate">keep it exactly as it is</span>? Everything else follows.</p>
+      <h2 id="choose-title">Choose what happens to your PC.</h2>
+      <p>Start with a clean slate, or preserve the Windows installation you already use.</p>
     </div>
 
     <div class="tracks">
@@ -287,45 +255,52 @@
         <div class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 2.5-6.3M3 4v4h4"/></svg></div>
         <div class="tag">Track 1 · wipe the drive</div>
         <h3>Repurpose it</h3>
-        <p class="one">Erase Windows 10, clean-install, freeze it offline, and give the machine one purpose-built job.</p>
+        <p class="one">Clean-install Windows 10, prepare the software you need, then dedicate the PC to one offline job.</p>
         <ul>
           <li>A map appliance, info kiosk, signage/display box, or a dedicated tool</li>
-          <li>Offline and frozen — no direct internet route; a small, dedicated workload</li>
-          <li>The old setup is gone; the hardware gets a fresh single-job life</li>
-          <li>Guided start-to-finish: reset-trap ladder, clean install, your license survives the wipe</li>
+          <li>Designed to run without a direct internet connection after setup</li>
+          <li>Back up and verify your files first: a clean install removes the existing setup.</li>
+          <li>Step-by-step clean-install and activation guidance</li>
         </ul>
-        <div class="foot"><a class="btn gold" href="#track1-detail">How it works &rarr;</a></div>
+        <div class="foot"><a class="btn gold" href="#track1-detail">Explore Repurpose &rarr;</a></div>
       </div>
 
       <div class="track t2 rv" id="track2">
         <div class="cap"></div>
         <div class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3.5v6C20 17 16.5 20.5 12 22 7.5 20.5 4 17 4 11.5v-6L12 2z"/><path d="M8.5 12l2.5 2.5L16 9"/></svg></div>
         <div class="tag">Track 2 · Shield 11 · don't wipe</div>
-        <h3>Keep it, safely online</h3>
-        <p class="one">Preserve the Win10 exactly as-is — every program and file — and shift internet browsing into a disposable Windows 11 VM.</p>
+        <h3>Keep it working</h3>
+        <p class="one">Keep your existing Windows 10 installation and applications. A Windows 11 virtual desktop handles internet browsing.</p>
         <ul>
           <li>The Win10 keeps all its Windows-only programs and its old job</li>
           <li>Its direct internet route is deliberately blocked; the VM is the web-facing machine</li>
           <li>Remote Desktop controls the VM; a separate WebRTC player delivers live picture and sound</li>
-          <li>No "time capsule" — it's a living machine that goes online daily, not a box in a drawer</li>
+          <li>One supported host may serve several older PCs; capacity depends on the workload.</li>
         </ul>
-        <div class="foot"><a class="btn primary" href="#track2-detail">How it works &rarr;</a></div>
+        <div class="foot"><a class="btn primary" href="#track2-detail">Explore Shield 11 &rarr;</a></div>
       </div>
     </div>
   </div>
 </section>
 
+<section class="band tint" id="examples"><div class="wrap"><div class="axis"><h2>Give the old computer a real job.</h2><p>Two related, working projects illustrate what the refurbishing effort made possible.</p></div>
+  <div class="proof-grid">
+    <article class="proof-card"><img src="images/appliance_map.png" alt="PC P25 Appliance live offline map with turn-by-turn directions" loading="lazy"><div><h3>PC P25 Appliance</h3><p>A dedicated Windows radio receiver, GPS map plotter and offline navigation station.</p><a class="btn ghost" href="https://jim-dc95811.github.io/PC-P25-Receiver-and-GPS-Map-Plotter/">Explore the P25 Appliance &rarr;</a></div></article>
+    <article class="proof-card"><img src="https://jim-dc95811.github.io/The_ScreenTransporter/site-assets/one-source-many-screens.webp" alt="Concept illustration of a Windows laptop broadcasting to viewing devices through a Wi-Fi router" loading="lazy"><div><h3>ScreenTransporter</h3><p>ScreenTransporter grew out of the Shield 11 effort: an isolated Windows 10 PC needed to control web browsing through Remote Desktop and still receive quality picture and sound. The idea turned out to have far wider applications than Shield 11: it became a separate free Windows desktop broadcast station for sharing screen content and optional audio with compatible devices through a local Wi-Fi router — from classrooms and demonstrations to meetings and portable presentations.</p><p class="small-note">ScreenTransporter is a separate field-evaluation project. The current Shield 11 live-media build uses OBS Studio and MediaMTX, not ScreenTransporter as a required component.</p><a class="btn ghost" href="https://jim-dc95811.github.io/The_ScreenTransporter/">Explore ScreenTransporter &rarr;</a></div></article>
+  </div>
+</div></section>
+
 <section class="band tint detail" id="track1-detail">
   <div class="wrap">
     <div class="kicker g rv">Track 1 — Repurpose</div>
     <h2 class="rv">Wipe it clean, give it one job, freeze it offline.</h2>
-    <p class="rv">The hard part isn't the new job — it's getting a tired old box back to a clean Windows. The built-in Reset usually <b style="color:var(--ink)">fails</b> on old hardware, so the guide walks the whole path. The digital license is tied to the hardware, so a clean install reactivates on its own; nobody loses Windows by wiping.</p>
+    <p class="rv">The guide walks you through recovery and clean installation when Reset this PC fails. Before wiping, back up and verify everything you need, confirm the installed edition and activation status, and check the hardware. A valid digital license can normally reactivate the same edition on the same device.</p>
     <div class="steps">
       <div class="step rv">
         <div class="num">1</div>
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 7l1.5 13h13L20 7M9 7V4h6v3M10 11v6M14 11v6"/></svg>
         <h4>Wipe</h4>
-        <p>Clean-install Windows 10 from a USB stick — the guaranteed bypass when Reset won't run. The license reactivates itself.</p>
+        <p>After confirming the backup and license, use appropriate installation media to clean-install Windows 10. Confirm activation before taking the machine offline.</p>
       </div>
       <div class="step rv">
         <div class="num">2</div>
@@ -337,7 +312,7 @@
         <div class="num">3</div>
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>
         <h4>Freeze offline</h4>
-        <p>Pull it off the network and lock it down. No direct internet connection, no cloud dependency — just the one job.</p>
+        <p>Remove the direct internet route and use a trusted local network only if the job needs one. Plan periodic maintenance; isolation reduces exposure, not every risk.</p>
       </div>
     </div>
     <div class="subkick rv" style="color:var(--gold)">A repurposed box, running one job</div>
@@ -355,18 +330,23 @@
 
 <section class="band detail" id="track2-detail">
   <div class="wrap">
-    <div class="kicker c rv">Track 2 — Keep frozen behind a Win11 VM</div>
-    <h2 class="rv">The Win10 never touches the internet. A disposable VM does.</h2>
-    <p class="rv">The Win10 fleet sits behind a second router whose WAN gateway is left <b style="color:var(--ink)">blank</b> — one setting, and the whole fleet has no road to the internet at all. The Windows 11 VMs live on the host side and <b style="color:var(--ink)">do</b> have internet; you reach one from your Win10 over Remote Desktop. The VM fetches and renders the external web content; the Windows 10 terminal receives remote-display data, and can also receive a separate encoded audiovisual stream. The avatar can be rolled back or rebuilt.</p>
+    <div class="kicker c rv">Track 2 — Shield 11</div>
+    <h2 class="rv">Keep your Windows 10 programs. Move the web to Windows 11.</h2>
+    <p class="rv">Shield 11 uses a supported Windows 11 host, a separate Windows 11 virtual machine for a user, and a routed local network designed to remove the older PC’s direct internet route. Remote Desktop gives the old PC keyboard, mouse and display access to the VM. The VM browses and renders web content; an optional separate local player delivers full-motion picture and sound. The VM can be restored or rebuilt. It is network separation, not a physical air gap or a guarantee of security.</p>
 
-    <div class="subkick rv">The whole system on one page</div>
+    <div class="subkick rv">The whole system at a glance</div>
+<figure class="rv" style="margin:18px auto 12px;max-width:1000px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff">
+        <img src="images/shield11-simple-diagram.webp" alt="Shield 11 system diagram: the Internet connects through the edge router to a Windows 11 host and its virtual machines. A bridge router with a dead-end WAN gateway separates the downstream LAN workstations." width="2048" height="1713" decoding="async" style="display:block;width:100%;height:auto">
+      </figure>
+    <p class="small-note">A Windows 11 host handles internet activity. Older PCs remain on a separate local network.</p>
+    <details class="detail-diagram"><summary>See the detailed two-router topology</summary>
     <figure class="lead rv">
       <div class="frame">
-        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">all stock gear — one setting is the whole air-gap</span></div>
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">Documented two-router test topology</span></div>
         <img src="images/Win10_RDP_Airgap_Diagram_2_router.jpg" alt="Full system diagram. The internet reaches an edge router, which feeds a switch. The switch connects a Windows 11 host running disposable Windows 11 Pro VMs, and a second 'bridge' router whose WAN has a static IP with a dead-end gateway (blank, or a fictitious address that doesn't exist). The Windows 10 laptops sit behind that second router and reach the VMs over Remote Desktop, but the dead-end gateway gives them no route to the internet. The switch carries the remote-desktop traffic, and the edge router MAC-blocks the bridge router as a reset failsafe.">
       </div>
-      <figcaption>The whole thing on one page, all stock gear. One Windows&nbsp;11 box hosts disposable VMs that render the web; the Windows&nbsp;10 fleet drives them over Remote Desktop through a second router whose WAN is set static with a <b style="color:var(--ink)">dead-end gateway</b> — blank, or a fictitious address if the router won't accept blank — so the old machines reach the VMs but never the internet. A switch carries the Remote-Desktop traffic, and the edge router MAC-blocks the second router as a reset failsafe.</figcaption>
-    </figure>
+      <figcaption>The whole thing on one page, all stock gear. One Windows&nbsp;11 box hosts disposable VMs that render the web; the Windows&nbsp;10 fleet drives them over Remote Desktop through a second router whose WAN is set static with a <b style="color:var(--ink)">dead-end gateway</b> — blank, or a fictitious address if the router won't accept blank — so the intended local route to the VMs remains, without a direct internet route. A switch carries the Remote-Desktop traffic; the documented test includes a second-layer router restriction. Actual isolation depends on configuration and validation.</figcaption>
+    </figure></details>
 
     <p class="rv" style="text-align:center;margin:20px 0 2px">
       <a class="btn primary" href="https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view?usp=drive_link" target="_blank" rel="noopener">Read the full System Summary &rarr;</a>
@@ -380,7 +360,7 @@
           <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">1 · create the VM</span></div>
           <img src="images/vbox_create.png" alt="VirtualBox's New Virtual Machine wizard creating a Windows 11 Pro VM from an ISO.">
         </div>
-        <figcaption>Spin up a throwaway <b>Windows 11 Pro</b> VM in VirtualBox — free.</figcaption>
+        <figcaption>Create a <b>Windows 11 Pro</b> VM in VirtualBox. VirtualBox is available without charge; Windows guest licensing still applies.</figcaption>
       </figure>
       <figure class="rv">
         <div class="frame">
@@ -404,7 +384,7 @@
           <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">double duty — one box, two worlds</span></div>
           <img src="images/double_duty.png" alt="Double-duty concept: one capable Windows 11 box runs its owner's work on the host while a bridged VM serves the stranded Windows 10 machines their everyday web.">
         </div>
-        <figcaption>One capable box can do its owner's work <em>and</em> be the safe VM host for a small fleet.</figcaption>
+        <figcaption>One capable box can do its owner's work <em>and</em> host virtual desktops for a small fleet.</figcaption>
       </figure>
       <figure class="rv">
         <div class="frame">
@@ -417,7 +397,7 @@
 
     <div class="subkick rv" id="live-media">Shield 11 · new live-media subsystem · December 19, 2026</div>
     <h2 class="rv" style="font-size:clamp(23px,3.4vw,31px)">Smooth picture and sound without a custom video relay.</h2>
-    <p class="rv">Remote Desktop is still the control path. For audiovisual playback, two established programs run inside the Windows 11 VM; the Windows 10 box uses its existing browser. No Python, pairing key or custom WebM relay is needed for this implementation.</p>
+    <p class="rv">The need to keep Remote Desktop for web interaction while delivering smoother video and audio inspired the ScreenTransporter project. Shield 11’s current live-media implementation takes a different path: two established programs run inside the Windows 11 VM, and the Windows 10 box uses its existing browser. Remote Desktop remains the control path.</p>
     <div class="steps">
       <div class="step rv">
         <h4>Capture in the VM</h4>
@@ -446,42 +426,36 @@
   </div>
 </section>
 
-<section id="get">
-  <div class="wrap">
-    <div class="kicker rv">Get the guides</div>
-    <h2 class="rv">Hand it to your own AI and build it together.</h2>
-    <p class="sub rv">Each track has a plain-language guide written to be read <b style="color:var(--ink)">with your own AI</b> — walk through it step by step.</p>
-    <div class="getfeat rv">
-      <div class="tag">Revised December 19, 2026 &middot; both tracks &middot; 62 pages</div>
-      <h3>System Technical Reference</h3>
-      <p>The revised service manual covers both routes: theory, screenshot-by-screenshot installation, optimization and proof. The new S-G chapter documents the working OBS/MediaMTX live-media system, its exact software versions and how to restore the configuration. Download the PDF on its own or the complete ZIP with the manual, pictogram and original configuration backup. The <b>System Summary</b> remains the base two-router Shield&nbsp;11 topology.</p>
-      <div class="feat-btns">
-        <a class="btn gold" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv?usp=drive_link" target="_blank" rel="noopener">Current manual &amp; configuration ZIP &rarr;</a>
-        <a class="btn primary" href="https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view?usp=drive_link" target="_blank" rel="noopener">Read the System Summary &rarr;</a>
-      </div>
+<section class="band tint" id="why"><div class="wrap">
+  <div class="axis"><h2>Working hardware deserves a second life.</h2><p>Standard Windows 10 support ended October 14, 2025; some extended security update and long-term servicing options follow separate timelines. A PC that does not meet Windows 11 requirements may still be useful for a suitable workload.</p></div>
+  <div class="stats compact-stats"><div class="stat"><div class="n">~240M</div><div class="l">PCs potentially headed for disposal in a December 2023 Canalys forecast</div></div><div class="stat"><div class="n">~480M kg</div><div class="l">Potential electronic waste if all those PCs were discarded — not a measured total</div></div></div>
+  <p class="small-note">Read the <a href="https://www.investing.com/news/stock-market-news/microsoft-ending-support-for-windows-10-could-send-240-million-pcs-to-landfills--report-3261916">December 2023 Reuters report on the Canalys estimate</a>, <a href="https://learn.microsoft.com/en-us/windows/release-health/release-information/">Microsoft's Windows 10 support information</a> and <a href="https://support.microsoft.com/en-us/windows/experience/compatibility/windows-11-system-requirements">Windows 11 requirements</a>.</p>
+  <div class="twist"><b>The guiding idea:</b> reuse the hardware for a suitable task, remove unnecessary internet exposure, and keep a maintenance plan. Check whether a supported Windows upgrade or other supported operating system is appropriate first.</div>
+</div></section>
+
+<section id="get"><div class="wrap">
+    <h2>Get the guides and build with your AI.</h2>
+    <p class="sub">Choose Repurpose or Shield 11 first. All project guides are free; computers, networking equipment, Windows licenses and third-party software have their own requirements.</p>
+    <div class="getfeat">
+      <div class="tag">Start here · both routes</div>
+      <h3>Windows 10 Refurbishing — Build It With Your AI</h3>
+      <p>Plain-language guidance for both routes. Pick the appropriate track, review the prerequisites and back up the computer before a destructive step. A capable assistant can help you interpret the instructions; verify each consequential action yourself.</p>
+      <div class="feat-btns"><a class="btn gold" href="https://drive.google.com/file/d/1ihv_uO96noQSSw15-0UJbs02Fl0SbC60/view" target="_blank" rel="noopener">Open the two-track guide (PDF) &rarr;</a></div>
     </div>
-    <div class="getfeat rv">
-      <div class="tag">December 20, 2026 &middot; Track 2 &middot; 17 pages</div>
-      <h3>Shield11 Quick Start Guide</h3>
-      <p>The screen-by-screen startup companion for an already configured system. Follow the actual VirtualBox, MediaMTX, OBS and Remote Desktop settings, then verify that the Windows 10 browser stream and remote desktop work together.</p>
+    <div class="getfeat">
+      <div class="tag">Revised December 19, 2026 · both tracks · 62 pages</div>
+      <h3>System Technical Reference</h3>
+      <p>The service manual covers the two routes, installation screenshots, configuration and documented bench evidence. The S-G chapter covers the OBS/MediaMTX live-media subsystem. Original saved configuration files are available separately.</p>
       <div class="feat-btns">
-        <a class="btn primary" href="Shield11_Quick_Start_Guide.pdf" target="_blank" rel="noopener">Open the Quick Start Guide (PDF) &rarr;</a>
+        <a class="btn gold" href="https://drive.google.com/file/d/19IMcAHoFJUAXtqsV7TKXDJAN_PnvAVno/view" target="_blank" rel="noopener">Open the technical reference (PDF) &rarr;</a>
+        <a class="btn ghost" href="https://drive.google.com/drive/folders/15WtO_IYdeKvoV2E2AHNmbWxP7d2r_Vwn" target="_blank" rel="noopener">Saved configuration files &rarr;</a>
       </div>
     </div>
     <div class="getcards">
-      <div class="getcard c1 rv">
-        <div class="tag">Track 1</div>
-        <h3>Repurpose an Old Win10 PC — With Your AI</h3>
-        <p>The wipe / clean-install playbook: the reset-trap ladder, a proven USB clean install, the license-survives-the-wipe facts, and the hand-off to a purpose-built build.</p>
-        <a class="btn gold" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv" target="_blank" rel="noopener">Download from Google Drive &rarr;</a>
-      </div>
-      <div class="getcard c2 rv">
-        <div class="tag">Track 2</div>
-        <h3>Keep It Behind a Win11 VM — With Your AI</h3>
-        <p>The original base VM / Remote Desktop guide. Build the two-router network and avatar first, then follow S-G in the revised technical reference for live media.</p>
-        <a class="btn primary" href="https://drive.google.com/file/d/1ihv_uO96noQSSw15-0UJbs02Fl0SbC60/view?usp=drive_link" target="_blank" rel="noopener">Open the guide &rarr;</a>
-      </div>
+      <div class="getcard c2"><div class="tag">Shield 11 · December 20, 2026 · 17 pages</div><h3>Shield 11 Quick Start Guide</h3><p>For an already configured system. Start the virtual machine and streaming programs, then confirm remote desktop, picture and sound.</p><a class="btn primary" href="Shield11_Quick_Start_Guide.pdf" target="_blank" rel="noopener">Open the Quick Start Guide (PDF) &rarr;</a></div>
+      <div class="getcard c2"><div class="tag">Shield 11 · system design</div><h3>System Summary &amp; Live Media</h3><p>The base two-router architecture and the separate live audiovisual subsystem with documented bench results.</p><div class="feat-btns"><a class="btn primary" href="https://drive.google.com/file/d/1yreyC6f8xD5TwsRpfzCvS_eDxlAl-SuB/view" target="_blank" rel="noopener">System Summary (PDF) &rarr;</a><a class="btn ghost" href="shield11-live-media.html">Live media theory &rarr;</a></div></div>
     </div>
+    <p class="all-guides"><a class="btn ghost" href="https://drive.google.com/drive/folders/19zilHZUTCSo5df1Hr6edaghP6K80c5Vv" target="_blank" rel="noopener">Browse all documents and configuration files &rarr;</a></p>
     <div class="verify rv">
       <h3>Don't take our word for it.</h3>
       <p>Paste any of this to your own AI and have it checked — the guides, the diagram, the tradeoffs. The honest version is the one that invites the audit.</p>
@@ -495,15 +469,15 @@
       <div>Windows 10 Refurbishing — too slow for Eleven, overkill for us.</div>
       <div><a href="https://github.com/Jim-dc95811/Windows10_Refurbishing" target="_blank" rel="noopener">Source on GitHub &rarr;</a></div>
     </div>
-    <p class="fine">A free, open, non-commercial project. Figures (240M PCs, e-waste estimates, the Windows 11 requirement line) are drawn from public reporting — verify any of them before you rely on it. "Windows" is a trademark of Microsoft; this project is not affiliated with or endorsed by Microsoft.</p>
+    <p class="fine">A free, open, non-commercial project. The 2023 disposal and e-waste estimates are potential outcomes, not measured totals. The project reduces direct exposure by design but does not replace supported software, backups or maintenance. "Windows" is a trademark of Microsoft; this project is not affiliated with or endorsed by Microsoft.</p>
   </div>
 </footer>
 
 <script>
-  var io = new IntersectionObserver(function(es){
+  var io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
   }, {threshold:.12});
-  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  if(io) document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
 
   function countUp(el){
     var to = +el.getAttribute('data-to'), pre = el.getAttribute('data-prefix')||'', suf = el.getAttribute('data-suffix')||'';
@@ -512,10 +486,10 @@
       el.textContent = pre + v + suf; if(p<1) requestAnimationFrame(tick); }
     requestAnimationFrame(tick);
   }
-  var io2 = new IntersectionObserver(function(es){
+  var io2 = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){ countUp(e.target); io2.unobserve(e.target);} });
   }, {threshold:.6});
-  document.querySelectorAll('.n[data-to]').forEach(function(el){ io2.observe(el); });
+  if(io2) document.querySelectorAll('.n[data-to]').forEach(function(el){ io2.observe(el); });
 </script>
 </body>
 </html>
