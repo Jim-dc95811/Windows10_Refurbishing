@@ -132,7 +132,7 @@
     </div>
     <div class="card keep">
       <p class="tag">Track 2 · Keep</p>
-      <h3>Shield it (keep it frozen)</h3>
+      <h3>Shield it (preserve the existing PC)</h3>
       <p>You want to <b>keep</b> this Windows&nbsp;10 exactly as it is — its programs, its files, its daily
       use. Wall it off from the internet and let it reach the web only through a disposable Windows&nbsp;11 VM
       over Remote Desktop.</p>
@@ -140,7 +140,7 @@
     </div>
   </div>
 
-  <div class="net"><span class="k">The design goal in both paths:</span> remove unnecessary direct internet exposure after provisioning. Track&nbsp;1 dedicates the PC to its chosen offline job; Track&nbsp;2 uses a supported virtual desktop for web access. Verify the intended isolation and continue maintenance.</div>
+  <div class="net"><span class="k">Two distinct approaches:</span> Track&nbsp;1 <b>time-freezes</b> a proven, dedicated appliance by permanently disconnecting it from the internet; it does not disable Windows Update. Track&nbsp;2 <b>uses a dead-end gateway</b> at Router 2 so local RDP and media remain available while supported Windows 11 guests handle internet browsing.</div>
 
   <p style="margin-top:14px;"><b>Want to keep programs and files for everyday work?</b> Choose Track&nbsp;2. <b>Want a dedicated single-purpose box?</b> Choose Track&nbsp;1. If an existing installation is already suitable for a dedicated appliance, a destructive reinstall may not be necessary.</p>
 
@@ -268,7 +268,7 @@
       requires. A frozen offline box can't fetch anything later.</li>
     <li><b class="navy">Make it autostart.</b> Set the one app to launch on boot, set auto-login → power-on =
       running, no clicks.</li>
-    <li><b class="navy">Take it offline for its dedicated job.</b> Remove the direct internet route (or disconnect the network altogether), verify the needed local functions and arrange periodic maintenance using trusted update media when available. An isolated network still has local risks.</li>
+    <li><b class="navy">Time-freeze the appliance.</b> Prove normal operation, then permanently remove its internet connection. Leave Windows Update and background services unchanged. No router or gateway is needed for standalone use; a trusted offline LAN is optional for local sharing. Check the system clock and correct it locally as needed.</li>
   </ol>
   <div class="box"><span class="k">Vendor-driver note for the online window.</span> If the job needs a device
   with its own driver (a GPS puck, a capture card, a USB instrument), install that driver while you're
@@ -277,12 +277,12 @@
   3.5</b>, which a fresh Windows&nbsp;10 doesn't include — Windows offers to fetch it on demand the first time
   you run the installer; let it. Confirm the device works <b>before</b> you freeze.</div>
   <p><b>That's Track&nbsp;1.</b> A machine headed for the landfill, wiped to a clean factory base and frozen
-  into a single-purpose, offline appliance — reduced direct exposure, with periodic maintenance still needed.</p>
+  into a single-purpose appliance with no internet connection during routine operation.</p>
 
   <!-- ============================================================= -->
   <!-- =====================  TRACK 2  ============================== -->
   <!-- ============================================================= -->
-  <h2 class="pgbreak">Track 2 · Shield&nbsp;11 — keep it frozen, behind a VM</h2>
+  <h2 class="pgbreak">Track 2 · Shield&nbsp;11 — preserve it, behind a VM</h2>
   <div class="rule"></div>
   <p>This track is for the machine you want to <b>keep</b> — every Windows-only program, the files, the daily
   workflow, untouched. You don't wipe it. You wall it off from the internet and let it reach the web only
