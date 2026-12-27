@@ -15,7 +15,7 @@ laptop clean."* That's the intended way — AI help from the very first command.
 > box (a map appliance, an info kiosk, a display, whatever one job you have in mind). This guide gets you
 > to a clean, factory-fresh Windows. When you reach that clean desktop, you're done here — go load your
 > one purpose's software, set it to autostart, and freeze it offline. (Already on a working Windows you
-> just want to dedicate as-is? You don't need this guide at all — that's Track 2, keep-it-frozen-behind-a-VM.)
+> just want to dedicate as-is? You don't need this guide at all — you can simply use the time-freezing approach without cleaning the drive. Track 2 is Shield 11, for preserving ongoing work while web browsing takes place in a VM.)
 
 > **This is public-safe.** No employer or agency names anywhere; the reader's own name is fine.
 
@@ -172,10 +172,11 @@ data screen, a dedicated tool). The pattern is the same whatever the job:
    the freeze.
 2. **Make it autostart** — set the one app to launch on boot, set auto-login, so power-on → running, no
    clicks.
-3. **Take it offline and freeze it** — pull it off the network entirely, or (if it still has to serve
-   phones) sit it behind a small router whose WAN is left blank — the wall goes on the router, never on
-   the box's own gateway — and disable Windows Update. The whole point: the box goes offline and **stays frozen**, so the usual
-   "unsupported Windows 10 is risky" problem is designed out — the risk needs a network the box never has.
+3. **Time-freeze the appliance** — after proving the job works, permanently disconnect its internet access.
+   Leave Windows Update and background services unchanged. A standalone appliance needs no network;
+   an appliance serving other devices may use an isolated trusted local network. Correct its clock locally
+   as needed. This is different from Shield 11, which uses a dead-end gateway at Router 2 to keep RDP
+   and local media connected to a Windows 11 VM.
 
 > **A vendor-driver note for the online window.** If the job needs a device with its own driver (a GPS
 > puck, a capture card, a USB instrument), install that driver *while you're still online*, before you
@@ -185,7 +186,7 @@ data screen, a dedicated tool). The pattern is the same whatever the job:
 > the installer; let it (you're online anyway). Confirm the device works **before you freeze.**
 
 **That's Track 1.** A machine that was headed for the landfill, wiped to a clean factory base and frozen
-into a single-purpose, offline appliance — no updates to fear, because it's never on a network.
+into a single-purpose appliance that operates without internet connectivity. Removing the connection reduces direct internet exposure.
 
 ---
 
